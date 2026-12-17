@@ -28,6 +28,7 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.draw()`), filled once at the top of the page's script. Only list real `function`s there:
   a `const` further down does not exist yet at that moment and the app does not start.
+- Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`).
 

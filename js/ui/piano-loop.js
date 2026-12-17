@@ -1,9 +1,10 @@
 // The piano's loop pedal (free length): tap Loop and play, the loop starts with your first note. Tap again to close it,
 // and it repeats. Tap again to add a layer on top (tap to finish it); ↶ takes the last layer away, ❚❚ pauses, ✕ clears.
 import { S, $ } from '../state.js';
+import { ensureCtx, keyVol, voiceOff, voiceOn } from '../sound.js';
 
-// from the piano, handed over by initLoop: sound, and marks / info to repaint the keys and the line on top
-let ensureCtx, voiceOn, voiceOff, keyVol, marks, info;
+// from the piano, handed over by initLoop: repaint the keys (marks) and the line on top (info)
+let marks, info;
 
 export const LP = {
   state: 'empty',
@@ -146,7 +147,7 @@ function loopPaint() {
 }
 
 export function initLoop(piano) {
-  ({ ensureCtx, voiceOn, voiceOff, keyVol, marks, info } = piano);
+  ({ marks, info } = piano);
   $('#pnoLoop').addEventListener('click', loopTap);
   $('#pnoLpMute').addEventListener('click', () => {
     LP.muted = !LP.muted;

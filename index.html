@@ -1223,9 +1223,11 @@ import { checkShared, initUpdates } from './js/ui/updates.js';
 import { canReport, repSpot, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
+import { ensureCtx, applyGains, normalize, decode, keyVol, GRAND_NOTES, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
+import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { SCALE_STEPS, keyName, keyShort, relKey, scaleSpelling } from './js/lib/music.js';
-import { BLACK, noteName, f2m, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
+import { BLACK, noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
 import { detectBeatGrid } from './js/lib/beats.js';
 import { fft } from './js/lib/fft.js';
 import { wsola, wsolaHQ } from './js/lib/stretch.js';
@@ -1238,52 +1240,13 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,curSongName,curT,draw,ensurePart,idxAt,installTip,loopActive,lyrChanged,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintSetup,partOf,partsSave,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,setupActive,setupSave,setupSteps,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
+Object.assign(app,{FB,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,curRange,curSongName,curT,draw,ensurePart,idxAt,installTip,loopActive,lyrChanged,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,setupActive,setupSave,setupSteps,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.8';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
-
-function ensureCtx(){
-  if(!S.ctx){
-    const AC=window.AudioContext||window.webkitAudioContext; S.ctx=new AC({latencyHint:'interactive'});
-    const c=S.ctx;
-    S.limiter=c.createDynamicsCompressor();
-    S.limiter.threshold.value=-8; S.limiter.knee.value=6; S.limiter.ratio.value=16; S.limiter.attack.value=0.003; S.limiter.release.value=0.2;
-    S.master=c.createGain(); S.master.gain.value=S.muteAll?0:1.3;
-    S.limiter.connect(S.master).connect(c.destination);
-    S.gGuide=c.createGain(); S.gBack=c.createGain(); S.gTone=c.createGain(); S.gMet=c.createGain();
-    S.gGuide.connect(S.limiter); S.gBack.connect(S.limiter); S.gTone.connect(S.limiter); S.gMet.connect(S.limiter);
-    applyGains();
-  }
-  return S.ctx;
-}
-function applyGains(){
-  if(!S.gGuide) return;
-  S.gGuide.gain.value=S.guideMuted?0:+$('#volGuide').value*(S.normGuide||1);
-  S.gBack.gain.value=S.backMuted?0:+$('#volBack').value*(S.normBack||1);
-  S.gTone.gain.value=S.toneMuted?0:+$('#volTone').value*0.35;
-  if(S.gMet) S.gMet.gain.value=+$('#volMet').value*0.9;
-}
-// loudness of the louder passages (90th percentile of 50 ms RMS)
-function loudness(buf){
-  if(!buf) return 0;
-  const x=buf.getChannelData(0), win=Math.round(buf.sampleRate*0.05), vals=[];
-  for(let s=0;s+win<=x.length;s+=win){ let e=0; for(let j=0;j<win;j+=2){ const v=x[s+j]; e+=v*v; } vals.push(Math.sqrt(e/(win/2))); }
-  if(!vals.length) return 0; vals.sort((a,b)=>a-b); return vals[Math.floor(vals.length*0.9)];
-}
-function normalize(){
-  const target=0.15, lg=loudness(S.guideBuf), lb=loudness(S.backBuf);
-  S.normGuide=lg>1e-4?Math.min(10,Math.max(0.3,target/lg)):1;
-  S.normBack=lb>1e-4?Math.min(4,Math.max(0.3,target/lb)):1;
-  applyGains();
-}
-async function decode(buf){
-  const ctx=ensureCtx();
-  return await new Promise((res,rej)=>{ const p=ctx.decodeAudioData(buf,res,rej); if(p&&p.catch) p.catch(rej); });
-}
 
 // ===== guide loading =====
 function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; S.onsets=computeOnsets(); S.tim={next:0,res:new Map()}; S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.sel=null; if(typeof updateSelInfo==='function') updateSelInfo(); S.viewManual=false; computeView(); }
@@ -3008,21 +2971,6 @@ function repCheckTime(i,delta){ const L=S.lyrics[i]; if(!L||Math.abs(delta)<0.02
   repShow('<span>Move '+(found.length>1?'the '+found.length+' repeats':'the repeat')+' of “'+esc(L.text.length>40?L.text.slice(0,38)+'…':L.text)+'” by '+(delta>0?'+':'−')+Math.abs(delta).toFixed(2)+' s too?</span><div class="row">'+repChips(found)+'</div><div class="row"><button type="button" class="primary" data-go>'+(found.length>1?'Apply to '+found.length:'Apply')+'</button><button type="button" class="link-btn" data-no>Not now</button></div>',
     pick=>{ const use=found.filter((x,k)=>pick[k]); if(!use.length) return; undoPush({lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))}); for(const x of use) S.lyrics[x.k].t=Math.round((S.lyrics[x.k].t+delta)*1000)/1000; lyrChanged(); setStatus('Moved '+use.length+' repeat'+(use.length>1?'s':'')+' by '+(delta>0?'+':'−')+Math.abs(delta).toFixed(2)+' s.'); }); }
 // ===== voice recording =====
-const REC_SRC=`class PcRec extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.t=0;}
-process(inp){const c=inp[0]&&inp[0][0];if(c){if(this.n===0)this.t=currentTime;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage({t:this.t,d:this.b.slice(0,this.n)});this.n=0;}}return true;}}
-registerProcessor('pc-rec',PcRec);`;
-async function attachRecorder(src){
-  const ctx=S.ctx, sink=ctx.createGain(); sink.gain.value=0; sink.connect(ctx.destination);
-  try{
-    if(!S.recModule){ const url=URL.createObjectURL(new Blob([REC_SRC],{type:'text/javascript'})); await ctx.audioWorklet.addModule(url); S.recModule=true; }
-    const node=new AudioWorkletNode(ctx,'pc-rec'); node.port.onmessage=e=>onRecChunk(e.data.t,e.data.d);
-    src.connect(node); node.connect(sink); S.recNode=node;
-  }catch(err){
-    const sp=ctx.createScriptProcessor(2048,1,1);
-    sp.onaudioprocess=e=>{ const d=e.inputBuffer.getChannelData(0); onRecChunk(e.playbackTime-d.length/ctx.sampleRate,d.slice()); };
-    src.connect(sp); sp.connect(sink); S.recNode=sp;
-  }
-}
 function onRecChunk(t,d){
   const sr=S.ctx.sampleRate, t1=t+d.length/sr;
   if(S.cal&&t1>=S.cal.from&&t<=S.cal.to) S.cal.chunks.push({t,d:d.slice()});
@@ -3271,90 +3219,6 @@ function saveTake(k){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
   setStatus('Saved '+name+' to your downloads.');
 }
-// ===== microphone =====
-async function startMic(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ setStatus('This browser cannot use the microphone here. Open the page from an https:// address in Chrome, Safari or Ecosia.',true); return false; }
-  try{
-    const ac={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
-    let stream=null;
-    if(S.micId){ try{ stream=await navigator.mediaDevices.getUserMedia({audio:{...ac,deviceId:{exact:S.micId}}}); }catch(e){ if(e&&e.name==='NotAllowedError') throw e; S.micId=null; try{localStorage.removeItem('pc-mic')}catch(x){} } }
-    if(!stream) stream=await navigator.mediaDevices.getUserMedia({audio:ac});
-    // a remembered "Default" or headset microphone means call mode while Bluetooth headphones are connected: forget it
-    if(S.micId){ try{ const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId), d=devs.find(x=>x.deviceId===S.micId);
-      if(devs.some(x=>isBtMic(x.label))&&(S.micId==='default'||S.micId==='communications'||(d&&isBtMic(d.label)))){ S.micId=null; try{localStorage.removeItem('pc-mic')}catch(x){} } }catch(e){} }
-    // first use / no choice made: avoid the Bluetooth headset's microphone (it forces call mode), use the phone's own
-    let switched=null;
-    if(!S.micId){ const alt=await phoneMicFor(stream); if(alt){ try{ const s2=await navigator.mediaDevices.getUserMedia({audio:{...ac,deviceId:{exact:alt.deviceId}}}); stream.getTracks().forEach(t=>t.stop()); stream=s2; switched=alt.label; }catch(e){} } }
-    const ctx=ensureCtx(); const src=ctx.createMediaStreamSource(stream);
-    const an=ctx.createAnalyser(); an.fftSize=2048; an.smoothingTimeConstant=0; src.connect(an);
-    S.mic={stream,an,src}; S.micBuf=new Float32Array(an.fftSize);
-    await attachRecorder(src);
-    $('#micDot').classList.add('live'); paintMic();
-    listMics(stream);
-    if(switched) setStatus('Singing into the phone’s microphone ('+switched+'), so Bluetooth headphones keep full sound and normal volume. You can change it in Settings.');
-    return true;
-  }catch(err){ setStatus('The microphone was not allowed. Allow it in the browser’s site settings, then try again.',true); return false; }
-}
-listMics(null);
-try{ navigator.mediaDevices&&navigator.mediaDevices.addEventListener('devicechange',()=>listMics(S.mic?S.mic.stream:null)); }catch(e){}
-async function phoneMicFor(stream){
-  try{
-    const tr=stream.getAudioTracks()[0], st=tr.getSettings(), devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
-    const cur=devs.find(d=>d.deviceId===st.deviceId), curLabel=(cur&&cur.label)||tr.label||'';
-    const generic=!cur||st.deviceId==='default'||st.deviceId==='communications'||/^default$/i.test(curLabel);
-    if(!(isBtMic(curLabel)||(generic&&devs.some(d=>isBtMic(d.label))))) return null;
-    const cand=devs.filter(d=>d.label&&!isBtMic(d.label)&&d.deviceId!=='default'&&d.deviceId!=='communications');
-    return cand.find(d=>/speakerphone|built-?in|internal|iphone|ipad|phone|mikrofon|microphone array/i.test(d.label))||cand[0]||null;
-  }catch(e){ return null; }
-}
-function isBtMic(label){ if(/earpiece|speakerphone|built-?in/i.test(label||'')) return false; return /bluetooth|headset|hands-?free|airpods|buds|\bbt\b|jabra|bose|sony wh|sony wf|soundcore|beats/i.test(label||''); }
-async function listMics(stream){
-  try{
-    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId);
-    const sel=$('#micSel'); sel.innerHTML='';
-    if(!devs.length||!devs.some(d=>d.label)){ const o=document.createElement('option'); o.textContent='Turn on the microphone to choose one'; o.value=''; sel.appendChild(o); sel.disabled=true; return; }
-    sel.disabled=false;
-    let cur=stream?stream.getAudioTracks()[0].getSettings().deviceId:(S.micId||'default');
-    // Bluetooth headphones connected: leave out the choices that put them into call mode (Default and the headset's own microphone)
-    const btOn=devs.some(d=>isBtMic(d.label)), bad=d=>isBtMic(d.label)||d.deviceId==='default'||d.deviceId==='communications';
-    if(!stream&&btOn&&(!S.micId||bad(devs.find(d=>d.deviceId===S.micId)||{deviceId:S.micId}))){ const p=devs.find(d=>!bad(d)&&/speakerphone|built-?in|internal|phone/i.test(d.label))||devs.find(d=>!bad(d)); if(p) cur=p.deviceId; }   // what turning the microphone on will pick
-    const show=btOn&&devs.some(d=>!bad(d))?devs.filter(d=>!bad(d)||d.deviceId===cur):devs;
-    const nice=d=>/^speakerphone$/i.test(d.label)?'Phone microphone (Speakerphone)'+(btOn?', best with Bluetooth':''):/^headset earpiece$/i.test(d.label)?'Phone microphone (Earpiece)':d.label;
-    show.forEach((d,i)=>{ const o=document.createElement('option'); o.value=d.deviceId; o.textContent=nice(d)||('Microphone '+(i+1)); if(d.deviceId===cur) o.selected=true; sel.appendChild(o); });
-    if(devs.length===1) sel.title='Only one microphone is available right now. Connect or disconnect a headset and turn the microphone off and on to refresh the list.';
-    const curDev=devs.find(d=>d.deviceId===cur), bt=curDev&&isBtMic(curDev.label);
-    $('#micNote').classList.toggle('warn',!!bt);
-    if(bt&&stream){ const alt=devs.find(d=>!isBtMic(d.label)&&d.deviceId!=='default'&&d.deviceId!=='communications');
-      setStatus('You are using the Bluetooth headset’s microphone. This switches the headset into phone-call mode, so the music gets quiet and the volume can’t be changed. In Settings, choose '+(alt&&alt.label?'“'+alt.label+'”':'the phone’s own microphone')+' instead and keep listening on the headset.',true); }
-  }catch(e){}
-}
-function stopMic(){ if(!S.mic) return; if(S.recNode){ try{S.recNode.disconnect()}catch(e){} S.recNode=null; } S.mic.stream.getTracks().forEach(t=>t.stop()); S.mic.src.disconnect(); S.mic=null; $('#micDot').classList.remove('live'); paintMic(); }
-
-// real-time YIN on the analyser window, decimated to ~16 kHz
-const RT={dec:3,x:null,cm:null};
-function micPitch(ref){
-  const an=S.mic.an, sr=S.ctx.sampleRate; an.getFloatTimeDomainData(S.micBuf);
-  const dec=Math.max(1,Math.round(sr/16000)), fs=sr/dec, n=Math.floor(S.micBuf.length/dec);
-  if(!RT.x||RT.x.length!==n){ RT.x=new Float32Array(n); }
-  let e=0; for(let i=0;i<n;i++){ let s=0; for(let k=0;k<dec;k++) s+=S.micBuf[i*dec+k]; const v=s/dec; RT.x[i]=v; e+=v*v; }
-  const rms=Math.sqrt(e/n); if(rms<0.004) return NaN;
-  const mr=curRange().mic, tauMin=Math.floor(fs/mr[1]), tauMax=Math.ceil(fs/mr[0]), W=n-tauMax-2; if(W<64) return NaN;
-  if(!RT.cm||RT.cm.length<tauMax+2) RT.cm=new Float32Array(tauMax+2);
-  const x=RT.x, cm=RT.cm; let run=0; cm[0]=1;
-  for(let tau=1;tau<=tauMax+1;tau++){ let sum=0; for(let j=0;j<W;j++){ const d=x[j]-x[j+tau]; sum+=d*d; } run+=sum; cm[tau]=run>0?sum*tau/run:1; }
-  let best=-1;
-  for(let tau=tauMin;tau<=tauMax;tau++){ if(cm[tau]<0.15){ while(tau+1<=tauMax&&cm[tau+1]<cm[tau]) tau++; best=tau; break; } }
-  if(best<0) return NaN;
-  // octave check: a low voice on a phone microphone often has a weak fundamental, so the detector can latch onto an overtone
-  // (one or two octaves too high). The voice is just as periodic at 2, 3 or 4 times that period, so among those
-  // the one nearest the expected note (the target, or the note just sung) is taken, only when it is a clear octave-sized move.
-  if(ref!=null&&!isNaN(ref)){ let pick=best, pd=Math.abs(f2m(fs/best)-ref);
-    for(let k=2;k<=4;k++){ const c0=Math.round(best*k); if(c0+3>tauMax) break; let m=c0; for(let d=-3;d<=3;d++){ const q=c0+d; if(cm[q]<cm[m]) m=q; }
-      if(cm[m]<0.3){ const dd=Math.abs(f2m(fs/m)-ref); if(dd<pd-6){ pick=m; pd=dd; } } }
-    best=pick; }
-  let t=best; const a=cm[best-1],b=cm[best],c=cm[best+1],den=a-2*b+c; if(den>0) t=best+0.5*(a-c)/den;
-  return f2m(fs/t);
-}
 // what the voice is expected to be near: the target note, else the note just heard (a fresh start is taken as it comes)
 function micRef(t){ const tg=t!=null?targetAt(t):NaN; if(!isNaN(tg)) return tg; if(S.micLast&&performance.now()-S.micLast.at<1500) return S.micLast.m; return null; }
 // paused with the microphone on: what you are singing right now (You / Off by, a key on the keyboard, a dot at the playhead)
@@ -3377,7 +3241,7 @@ function centsDiff(you,target){
 // how strict the feedback is (Settings → Feedback): pitch window in cents, timing window in seconds, how far the target may be shifted in time to meet you, and what counts as a solid phrase
 const FBL={gentle:{good:75,near:150,tg:0.15,tn:0.3,win:0.15,busy:1.7,solid:0.6},normal:{good:50,near:100,tg:0.08,tn:0.2,win:0.08,busy:1.5,solid:0.75},strict:{good:35,near:70,tg:0.06,tn:0.15,win:0.03,busy:1.2,solid:0.85}};
 S.fbLevel=(()=>{ try{ const v=localStorage.getItem('pc-feedback'); return FBL[v]?v:'normal'; }catch(e){ return 'normal'; } })();
-const FB=()=>FBL[S.fbLevel]||FBL.normal;
+function FB(){ return FBL[S.fbLevel]||FBL.normal; }
 function grade(d,wide){ const a=Math.abs(d)/(wide||1), f=FB(); return a<=f.good?'good':a<=f.near?'near':'off'; }
 // fast, wordy passages: short notes, where the smoothed target line is least exact; judged more loosely
 function busyAt(t){ const O=S.onsets; if(!O||O.length<2) return false; const k=lowerOnset(t+0.001)-1; if(k<0||k+1>=O.length) return false; return O[k+1].t-O[k].t<0.25; }
@@ -3954,51 +3818,6 @@ const pinchMid=()=>{ const v=[...touchPts.values()]; return (v[0].x+v[1].x)/2; }
 // keyboard column: drag to move the note range up or down, pinch to show more or fewer notes, double-tap for the automatic range
 let kb=null, kbLastTap=0, kbSaveTimer=null;
 // playable keyboard: one note at a time, sounds while held
-// key volume follows the guide tone slider (at off, the keys still sound quietly)
-function keyVol(){ const v=+$('#volTone').value; return (v>0?v:0.12)*0.45; }
-// recorded grand piano: Salamander samples every minor third (C, D#, F#, A), pitched to the nearest note
-const GRAND_URL='piano/',   // Salamander Grand Piano samples (CC BY 3.0, Alexander Holm), kept next to the app
-      GRAND_PC={0:'C',3:'Ds',6:'Fs',9:'A'};
-const GRAND_NOTES=(()=>{ const a=[]; for(let m=21;m<=108;m++) if(GRAND_PC[m%12]!==undefined) a.push(m); return a; })();
-S.grand={};
-function grandLoad(m){ if(S.grand[m]) return S.grand[m]; const name=GRAND_PC[m%12]+(Math.floor(m/12)-1)+'.mp3';
-  // kept in the browser's cache storage after the first download, so the piano works offline and costs no data later
-  const get=async()=>{ const url=GRAND_URL+name; let cache=null; try{ cache=await caches.open('pc-grand-v1'); const hit=await cache.match(url); if(hit) return hit.arrayBuffer(); }catch(e){}
-    const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status); if(cache){ try{ await cache.put(url,r.clone()); }catch(e){} } return r.arrayBuffer(); };
-  S.grand[m]=get().then(b=>ensureCtx().decodeAudioData(b)).then(buf=>{ S.grand[m+'g']=grandGain(buf); return (S.grand[m+'b']=buf); },e=>{ delete S.grand[m]; throw e; });
-  return S.grand[m]; }
-// loudness of a recorded note: the loudest 50 ms in its first second, scaled so the strike is about as present as the guide voice
-function grandGain(buf){ const x=buf.getChannelData(0), sr=buf.sampleRate, w=Math.round(sr*0.05), end=Math.min(x.length,sr); let best=1e-4;
-  for(let i=0;i+w<=end;i+=Math.round(w/2)){ let e=0; for(let j=i;j<i+w;j++) e+=x[j]*x[j]; best=Math.max(best,Math.sqrt(e/w)); }
-  return Math.min(12,0.2/best); }
-function grandNearest(m){ let best=GRAND_NOTES[0]; for(const n of GRAND_NOTES) if(Math.abs(n-m)<Math.abs(best-m)) best=n; return best; }
-function grandPrefetch(quiet){ const lo=Math.max(21,Math.min(S.view.lo,45)-3), hi=Math.min(108,Math.max(S.view.hi,72)+3); let n=0,ok=0;
-  const list=GRAND_NOTES.filter(m=>m>=lo&&m<=hi); list.forEach(m=>grandLoad(m).then(()=>{ ok++; },()=>{}).finally(()=>{ if(++n===list.length&&!quiet&&(S.keySound==='grand'||S.toneSound==='grand')) setStatus(ok===list.length?'Grand piano ready.':'Some piano notes could not be downloaded; the simple piano fills in.',ok<list.length); })); return Promise.allSettled(list.map(m=>grandLoad(m))); }
-// one sounding note in the chosen sound ('tone', 'piano' or 'grand'), into dest at the given level
-function voiceOn(m,sound,dest,level,when){
-  const c=ensureCtx(); if(c.state==='suspended') c.resume();
-  const t=Math.max(c.currentTime,when||0), f=m2f(m), out=c.createGain(); out.gain.value=level; out.connect(dest);
-  const env=c.createGain(); env.gain.setValueAtTime(0,t); env.connect(out); const oscs=[]; let mul=1;
-  const gs=sound==='grand'?grandNearest(m):null, gbuf=gs!=null?S.grand[gs+'b']:null;
-  if(gs!=null&&!gbuf) grandLoad(gs).catch(()=>{});   // not downloaded yet: the simple piano plays this time
-  if(gbuf){
-    const src=c.createBufferSource(); src.buffer=gbuf; src.playbackRate.value=Math.pow(2,(m-gs)/12); src.connect(env); src.start(t); oscs.push(src);
-    mul=(S.grand[gs+'g']||2.2*0.45)/0.45; out.gain.value=level*mul; env.gain.setValueAtTime(1,t);
-  } else if(sound==='piano'||sound==='grand'){
-    // a few partials with a quick attack and a natural fade, brighter at the start
-    [[1,1],[2,0.45],[3,0.22],[4,0.12],[5,0.06]].forEach(([h,a])=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f*h*(1+0.0004*h*h); g.gain.value=a; o.connect(g).connect(env); o.start(t); oscs.push(o); });
-    env.gain.linearRampToValueAtTime(0.9,t+0.006); env.gain.setTargetAtTime(0.35,t+0.006,0.25); env.gain.setTargetAtTime(0.0001,t+1.2,1.2);
-  } else {
-    const o=c.createOscillator(); o.type='triangle'; o.frequency.value=f; const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800;
-    o.connect(lp).connect(env); o.start(t); oscs.push(o); env.gain.setTargetAtTime(0.8,t,0.01);
-  }
-  return {env,out,oscs,m,mul};
-}
-function voiceOff(v,quick,when){
-  if(!v) return; const t=Math.max(S.ctx.currentTime,when||0);
-  v.env.gain.cancelScheduledValues(t); v.env.gain.setValueAtTime(v.env.gain.value,t); v.env.gain.setTargetAtTime(0,t,quick?0.01:0.06);
-  setTimeout(()=>{ v.oscs.forEach(o=>{ try{o.stop()}catch(e){} o.disconnect(); }); v.env.disconnect(); v.out.disconnect(); },(quick?100:500)+Math.max(0,(t-S.ctx.currentTime)*1000));
-}
 function keyNoteOn(m){ keyNoteOff(true); S.key=voiceOn(m,S.keySound,S.limiter,keyVol()); S.kbNote=m; draw(); }
 // while the Target box is held during playback, the sound follows the target line (a temporary guide tone)
 function keyFollow(m){
@@ -4325,7 +4144,7 @@ $('#kvUse').addEventListener('click',()=>{ S.mkey={...S.kvKey,auto:false}; saveK
 $('#kvAuto').addEventListener('click',()=>{ S.mkey=null; scheduleKeyDetect(true).then(()=>{ if(S.mkey) S.kvKey={tonic:S.mkey.tonic,mode:S.mkey.mode}; renderKeyView(); }); });
 $('#kvPlay').addEventListener('click',kvPlayScale);
 $('#kvPiano').addEventListener('pointerdown',kvTap);
-initPiano({ ensureCtx, voiceOn, voiceOff, keyVol, startMic, stopMic, micPitch, tolerance: () => FB().good });   // later: import these once sound and microphone are modules
+initMic(); initPiano();
 { const pb=$('#kvPedal'); let down=0, was=false;   // quick tap: latch on/off; held down: pedal while held
   pb.addEventListener('pointerdown',e=>{ e.preventDefault(); pb.setPointerCapture(e.pointerId); down=performance.now(); was=S.kvPedal; if(!was) kvSetPedal(true); });
   const end=()=>{ if(!down) return; const held=performance.now()-down>350; down=0; if(was) kvSetPedal(false); else if(held) kvSetPedal(false); };
@@ -5235,7 +5054,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

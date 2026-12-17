@@ -95,6 +95,8 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/state.js` | The app's shared state, used by every module |
 | `js/ui/` | Screens: the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
 | `css/piano.css` | Styles of the full-screen piano |
+| `js/sound.js` | Volumes, decoding, and single notes: tone, simple piano, grand piano |
+| `js/mic.js` | Choosing, starting and stopping the microphone, and the pitch it hears |
 | `js/choices.js` | What a device remembers about its songs: own parts, left-out and deleted songs, names and links of share files |
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
 | `js/share.js` | Share links and downloads from Dropbox |

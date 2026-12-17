@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.0.9 (17/12/2026)
+- **Fixed:** switching the microphone off while the browser still asks for permission did not work: it went on afterwards. Now it stays off.
+- **Fixed:** starting it twice at once (the microphone button, then Play, while the browser asks) opened two microphones, and one stayed on until the app was closed. Now there is only one.
+- Inside: sound is in `js/sound.js`, the microphone in `js/mic.js`; the piano uses them directly. New test `tests/test_sound.py` with pretend microphones, a Bluetooth headset included.
+
 ## 3.0.8 (17/12/2026)
 - **Fixed (members):** when an update only brought a deleted backing back, it replaced the whole song, and edits that were not sent yet were lost without a question. Now only the backing comes back; your edits and your own backings stay.
 - **Fixed (members):** after postponing an update the Update button disappeared, although the text said to tap it again. It stays now, also after a failed update.

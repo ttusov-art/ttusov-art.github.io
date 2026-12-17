@@ -1,11 +1,13 @@
 // Interval practice in the piano: "Guess" (two notes are played, you tap the interval) and "Sing" (one note is played,
 // you sing the other).
-import { S, $ } from '../state.js';
+import { S, $, app } from '../state.js';
+import { ensureCtx, keyVol, voiceOff, voiceOn } from '../sound.js';
+import { micPitch, startMic, stopMic } from '../mic.js';
 import { median, noteName } from '../lib/pitch.js';
 import { scaleSpelling } from '../lib/music.js';
 
-// from the piano, handed over by initIntervals: sound, microphone, marks (repaint the keys), the key and the middle of the voice
-let ensureCtx, voiceOn, voiceOff, keyVol, startMic, stopMic, micPitch, tolerance, marks, key, voiceMid;
+// from the piano, handed over by initIntervals: marks (repaint the keys), the key and the middle of the voice
+let marks, key, voiceMid;
 
 const INTS = [
   [1, 'minor 2nd', 'm2'],
@@ -269,7 +271,7 @@ function intListen() {
   let held = 0,
     last = performance.now();
   const hist = [],
-    tol = Math.max(35, tolerance());
+    tol = Math.max(35, app.FB().good);
   const z = $('#intZone');
   if (z) {
     const w = (tol / 200) * 50;
@@ -334,6 +336,6 @@ function intListen() {
 }
 
 export function initIntervals(piano) {
-  ({ ensureCtx, voiceOn, voiceOff, keyVol, startMic, stopMic, micPitch, tolerance, marks, key, voiceMid } = piano);
+  ({ marks, key, voiceMid } = piano);
   $('#pnoInts').addEventListener('click', () => intOpen());
 }

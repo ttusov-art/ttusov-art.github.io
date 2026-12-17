@@ -1,12 +1,10 @@
 // The full-screen piano ("Bigger keys"): an overview strip to zoom and move the keys, the keys themselves, the sustain
 // pedal and chord mode. The loop pedal and interval practice have their own files; this one opens and closes all three.
 import { S, $ } from '../state.js';
+import { keyVol, voiceOff, voiceOn } from '../sound.js';
 import { chordOf, keyName, scaleSpelling } from '../lib/music.js';
 import { LP, initLoop, loopNoteOff, loopNoteOn, loopStop } from './piano-loop.js';
 import { INT, initIntervals, intOpen, intStop } from './piano-intervals.js';
-
-// sound functions from the app, handed over by initPiano
-let voiceOn, voiceOff, keyVol;
 
 const PNO_LO = 36,
   PNO_W = [0, 2, 4, 5, 7, 9, 11],
@@ -286,10 +284,9 @@ export function pianoBack() {
 }
 
 // called once at the start: connects the buttons
-export function initPiano(app) {
-  ({ voiceOn, voiceOff, keyVol } = app);
-  initLoop({ ...app, marks: pnoMarks, info: pnoInfo });
-  initIntervals({ ...app, marks: pnoMarks, key: pnoKey, voiceMid: pnoVoiceMid });
+export function initPiano() {
+  initLoop({ marks: pnoMarks, info: pnoInfo });
+  initIntervals({ marks: pnoMarks, key: pnoKey, voiceMid: pnoVoiceMid });
   $('#pnoKeys').addEventListener('pointerdown', pnoTap);
   $('#pnoKeys').addEventListener(
     'touchstart',
