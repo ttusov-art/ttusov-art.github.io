@@ -1,11 +1,12 @@
 // The loop: setting, changing and clearing it, and the line that describes it.
+import { offerLoop } from './practice.js';
 import { sheetLoopMark } from './sheet-loop.js';
 import { paintSongLoop } from './playlist.js';
 import { loopRestart } from './player.js';
 import { setStatus } from './messages.js';
 import { draw } from './graph.js';
 import { songTime } from '../time.js';
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
 import { fmtT1 } from '../lib/format.js';
 import { snapT } from '../beat.js';
 // ===== loop =====
@@ -98,7 +99,7 @@ export function isWholeLoop() {
 }
 export function updateLoopUI() {
   sheetLoopMark();
-  app.pracSaveOffer();
+  offerLoop();
   {
     const L = S.loop;
     if (L.a != null && L.b != null && L.b - L.a >= 0.5 && !L.on) {

@@ -2,6 +2,17 @@
 
 Earlier changes are in the git history.
 
+## 3.1.3 (17/12/2026)
+- **Fixed:** a bookmark without a loop jumped back to the loop that was on before when you pressed Play.
+- **Fixed:** opening a bookmark during "Practise bookmarks" left the playthrough running and offered to overwrite a bookmark with the wrong loop. Now it ends the playthrough.
+- **Fixed, Practise bookmarks:** two quick taps on Next could play the wrong song, and Next right at the end of a passage skipped a bookmark.
+- **Faster:** practising slowly in another song prepares only the passage, not the whole song.
+- **Fixed:** the warm-up and songs from a file showed the number of bookmarks of the song before.
+- Esc closes the bookmark menu. In the practice list, the keyboard keeps its place when you tick or change something.
+- If a bookmark cannot be saved (storage full), the app now says so.
+- On phones, the song names in the practice list stand in line on the left.
+- Inside: bookmarks and practice lists are in `js/bookmarks.js` and `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js` and `practice.js`. New test `tests/test_practice.py`.
+
 ## 3.1.2 (17/12/2026)
 - **Fixed, check-up:** a check-up of one section also counted note starts of earlier runs, so "came in late" could be wrong. A passage sung several times is now judged by the last time.
 - **Fixed, check-up:** opening another song during a check-up left it running there, with the wrong sections; a report that was just being made could come up in the next song and be remembered for it.

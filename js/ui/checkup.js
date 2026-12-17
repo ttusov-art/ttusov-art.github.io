@@ -1,6 +1,7 @@
 // The check-up: choose what to sing, sing it through once, and get the report (checkup-report.js).
 // S.check = the one that is running: { a, b, label, full, rec: was REC on before }
-import { S, $, app } from '../state.js';
+import { stopPractice } from './practice.js';
+import { S, $ } from '../state.js';
 import { esc, fmtT } from '../lib/format.js';
 import { startMic } from '../mic.js';
 import { dlg, setStatus } from './messages.js';
@@ -92,7 +93,7 @@ export async function checkupStart(a, b, label, full) {
   if (S.playing) stop();
   checkupEnd();
   if (!(await leaveEditor('the check-up'))) return;
-  if (S.prac) app.pracStop(true);
+  stopPractice(true);
   const song = S.guideBuf; // every opened song has its own
   if (!S.mic) {
     $('#micOn').checked = true;

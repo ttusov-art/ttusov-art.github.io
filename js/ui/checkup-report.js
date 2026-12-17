@@ -1,5 +1,6 @@
 // The report after a check-up (or after any run): the sections to work on, in words, with Listen, Loop and Save as practice
 // list; what was remembered last time; and the colours in the lyrics sheet.
+import { bookmarks, practiceLists, saveBookmarks, savePracticeLists, setCurrentList } from '../bookmarks.js';
 import { S, $, app } from '../state.js';
 import { FB } from '../target.js';
 import { gradeOf, judge } from '../judge.js';
@@ -196,9 +197,9 @@ function savePractice(weak, btn) {
     gap: 2, // seconds between two bookmarks
     items: marks.map(({ id }) => ({ id, rep: null })),
   };
-  app.bmSave([...app.bmGet(), ...marks]);
-  app.prSave([...app.prLists(), list]);
-  app.prSetCur(list.id);
+  saveBookmarks([...bookmarks(), ...marks]);
+  savePracticeLists([...practiceLists(), list]);
+  setCurrentList(list.id);
   btn.disabled = true;
   btn.textContent = '✓ Saved';
   setStatus(

@@ -13,8 +13,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`),
   the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`),
   recording and the delays (`js/ui/takes.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
-  the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`).
-  Next: bookmarks and practice lists, then the warm-up.
+  the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
+  bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`).
+  Next: the warm-up, then the song library and parts, then separating a song.
 
 ## To check by hand
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
@@ -26,8 +27,10 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Moderator, laptop: import one real lyrics PDF and print the sheet (since 3.0.20).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 - Phone: one check-up of a single section, then Listen and Save as practice list (since 3.1.2).
+- Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Practice lists: "Delete list" deletes at once; a toast with Undo would be safer.
 - Lyrics sheet from typed lyrics: section names (a line like `[Chorus]`) as coloured sections and in the Jump menu.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
@@ -41,6 +44,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.3: bookmarks and practice lists are in their own files, with a test; nine bugs fixed.
 - 3.1.2: the check-up and the on-time score are in their own files, with a test; eight bugs fixed.
 - 3.1.1: recording and the delays are in their own files, with a test; twelve bugs fixed.
 - Checked on the phone (17/12/2026): the lyrics sheet with typed lyrics (3.1.0).

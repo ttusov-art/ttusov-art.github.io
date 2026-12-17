@@ -87,7 +87,7 @@ html:has(.key-view:not([hidden])),html:has(.sheet-view:not([hidden])),html:has(.
 .pr-list{border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin:6px 0}   /* no inner scrolling: the whole window scrolls as one */
 #dlgBtns{position:sticky;bottom:-16px;background:var(--surface);padding-bottom:12px;margin-bottom:-12px;z-index:1}
 .pr-song{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0} .pr-song+.pr-song{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)} .pr-song .pr-selall,.pr-all button{padding:2px 10px;font-size:12px;font-weight:600}
-.pr-fold{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 2px;font:inherit;font-weight:600;color:var(--fg);text-align:left;cursor:pointer} .pr-fold .pr-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pr-cnt{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap} .pr-arrow{color:var(--muted);width:1em} .pr-resume{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin:0 0 8px;border-radius:10px;background:var(--accent-soft)} .pr-resume span{flex:1 1 180px}
+.pr-fold{justify-content:flex-start;flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 2px;font:inherit;font-weight:600;color:var(--fg);text-align:left;cursor:pointer} .pr-fold .pr-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pr-cnt{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap} .pr-arrow{color:var(--muted);width:1em} .pr-resume{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin:0 0 8px;border-radius:10px;background:var(--accent-soft)} .pr-resume span{flex:1 1 180px}
 .pr-all{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:4px}
 .pr-song{font-weight:600;font-size:13px;color:var(--muted);margin:8px 0 2px} .pr-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .pr-item label{flex:1;min-width:0;display:flex;gap:8px;align-items:center;cursor:pointer} .pr-item label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pr-item .pr-len{color:var(--muted);font-size:12px;font-family:var(--font-mono)}
@@ -1136,7 +1136,7 @@ import { ownerParts, isOwnerPart, forgetSong, restoreBacks, shareNames, shareFil
 import { f32buf, backupLibrary, restoreLibrary } from './js/ui/share-file.js';
 import { showLinkBox, mbTxt, addFromLink, chooseSongHintOff, paintSkipList, fetchLinks, initLinks } from './js/ui/share-links.js';
 import { checkShared, initUpdates } from './js/ui/updates.js';
-import { canReport, repSpot, reportSpot } from './js/ui/reports.js';
+import { canReport, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, decode, keyVol, GRAND_NOTES, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
@@ -1145,9 +1145,9 @@ import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, close
 import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop } from './js/ui/note-editor.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
 import { RANGES } from './js/lib/ranges.js';
-import { lyricIndexAt, nextTimedAfter, renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
+import { renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
-import { initSheet, closeSheet, renderSheetBtns, songSections } from './js/ui/sheet.js';
+import { initSheet, closeSheet, renderSheetBtns } from './js/ui/sheet.js';
 import { initTakes, renderTakes } from './js/ui/takes.js';
 import { initDelays } from './js/ui/delays.js';
 import { initCalibration, closeCalibration } from './js/ui/calibration.js';
@@ -1155,10 +1155,14 @@ import { startLiveVoice } from './js/ui/live-voice.js';
 import { newOnsets } from './js/timing.js';
 import { initCheckup, checkupStart, checkupEnd } from './js/ui/checkup.js';
 import { checkReport } from './js/ui/checkup-report.js';
+import { bookmarks, bookmarksOfPart } from './js/bookmarks.js';
+import { initBookmarks, bookmarkRow, paintRibbon } from './js/ui/bookmarks.js';
+import { initJumpMenu, closeJumpMenu } from './js/ui/jump-menu.js';
+import { initPractice, startPractice, stopPractice } from './js/ui/practice.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { noteName, m2f, yinTrack, contourOf } from './js/lib/pitch.js';
-import { curT, beatP, hasBars, stepGrid } from './js/beat.js';
+import { beatP, hasBars, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
 import { targetAt, FBL } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
@@ -1166,8 +1170,8 @@ import { initGraphTouch } from './js/ui/graph-touch.js';
 import { keyNoteOn, keyNoteOff, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
 import { stop, play, seek, targetNoteNear, resetRun, updateTime, initPlayer } from './js/ui/player.js';
-import { initSpeed, keepRate, spdOpen, prepareTempo } from './js/ui/speed.js';
-import { loopActive, initLoop, loopStart, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
+import { initSpeed, spdOpen, prepareTempo } from './js/ui/speed.js';
+import { initLoop, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
 import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
 import { initMetronome } from './js/ui/metronome.js';
 import { stopTone, startTone } from './js/ui/guide-tone.js';
@@ -1175,19 +1179,19 @@ import { initMedia, screenOn } from './js/ui/media.js';
 import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { readZip } from './js/lib/zip.js';
-import { pct, fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
+import { pct, fmtT, fmtT1, fmtMB, fmtLeft, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
-import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
+import { sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUrlFor } from './js/share.js';
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,bmAdd,bmGet,bmSave,closeSecMenu,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,pracStop,prLists,prSave,prSetCur,rangeKey,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,rangeKey,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.3';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1214,6 +1218,7 @@ async function pitchLineOf(buf,onProg,rk){
 }
 function songReady(name,label){
   checkupEnd();   // it was for the song before
+  paintRibbon();
   renderSheetBtns(); closeSheet(); forgetPdf(); if(typeof repHide==='function') repHide();
   S.lyrTextHist=[]; S.edSnap=null; S.needTiming=false; S.gateBase=null; S.gateLoud=null; { const gi=$('#gateIn'); if(gi){ gi.value='100'; $('#gateV').textContent=gateLabel(100); } } $('#lyrCheckNote').hidden=true; S.setup=S.openRec&&S.openRec.setup?{...S.openRec.setup}:null; setTimeout(paintSetup,0); S.mkey=S.pendingKey||null; S.pendingKey=null; S.mkeyTok++; renderKeyBtn(); refreshCurBase(S.openRec); S.openRec=null;
   setTimeout(()=>{ S.beatJob=scheduleBeatDetect(false); },50); setTimeout(()=>{ S.keyJob=scheduleKeyDetect(false); },400);
@@ -1241,7 +1246,7 @@ async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing
       setTarget(pl.tt,pl.mm);
     }
     normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.mkey=null; S.mkeyTok++; renderKeyBtn(); S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
-    checkupEnd(); renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
+    checkupEnd(); paintRibbon(); renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
     $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' '); renderTakes();
     $('#guideName').textContent=file.name;
     updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); updateTime();
@@ -1474,7 +1479,7 @@ function songLoading(on,name){ const ov=$('#laneLoading'), gp=$('#guidePick'); o
   const tn=[...gp.childNodes].find(n=>n.nodeType===3); if(tn) tn.textContent=on?'Loading… ':'Choose song'; gp.disabled=on; }
 async function openLibSong(id,auto){ if(reviewBlocks()) return false;
   if(!(auto&&S.cur&&S.cur.libId===id)&&!(await leaveEditor('changing songs'))) return false;   // auto with the same song: only loaded again after an update
-  chooseSongHintOff(); if(S.prac&&!S.prac.busy) pracStop(true);   // you chose another song: the practice playthrough ends
+  chooseSongHintOff(); if(S.prac&&!S.prac.busy) stopPractice(true);   // you chose another song: the practice playthrough ends
   const mi=metaNow()&&metaNow().find(x=>x.id===id); songLoading(true,mi&&mi.name);
   try{ return await openLibSongInner(id,auto); } finally{ songLoading(false); }
 }
@@ -1490,7 +1495,7 @@ async function openLibSongInner(id,auto){
     S.guideBuf=buf; S.backBuf=null; S.curBackBlob=null; $('#backName').textContent='None loaded.'; $('#backClear').hidden=true;
     S.curBacks=backsOf(s).slice(); S.curBackSel=S.curBacks.length?Math.max(0,Math.min(S.curBacks.length-1,s.backSel==null?0:s.backSel)):-1;
     if(S.curBackSel>=0){ const bk=S.curBacks[S.curBackSel]; try{ setStatus('Opening the backing track…'); S.backBuf=await decode(await bk.blob.arrayBuffer()); S.curBackBlob=bk.blob; $('#backName').textContent=bk.name+' (from library)'; $('#backClear').hidden=false; }catch(e){ S.backBuf=null; } }
-    S.cur={libId:id,fromFile:false}; S.curUid=s.uid||''; setTimeout(paintBmBtn,0); S.curPart=partOf(s); RT.cm=null; S.sheet=s.sheet||null; S.beat=s.beat?{...s.beat}:null; S.pendingKey=s.musicKey?{...s.musicKey}:null; S.beatTok++; renderBackPick(); $('#addLib').hidden=true; S.lyrics=Array.isArray(s.lyrics)?s.lyrics.map(l=>({t:l.t,text:l.text})):[];
+    S.cur={libId:id,fromFile:false}; S.curUid=s.uid||''; S.curPart=partOf(s); RT.cm=null; S.sheet=s.sheet||null; S.beat=s.beat?{...s.beat}:null; S.pendingKey=s.musicKey?{...s.musicKey}:null; S.beatTok++; renderBackPick(); $('#addLib').hidden=true; S.lyrics=Array.isArray(s.lyrics)?s.lyrics.map(l=>({t:l.t,text:l.text})):[];
     setTarget(tt,mm,s.contourOrig); if(s.view&&s.view.hi>s.view.lo){ S.view={lo:s.view.lo,hi:s.view.hi}; S.viewManual=true; } S.openRec=s; songReady(s.name,s.name+' (vocals, from library)');
     setStatus((auto?'Opened your last song, '+s.name+'. ':'')+(S.backBuf?'Ready with vocals and backing. Press Play.':'Ready. The vocals are the guide. Load a backing track and it will be kept with this song.'));
     try{ localStorage.setItem('pc-last',String(id)); }catch(e){}
@@ -1618,7 +1623,7 @@ function setEditMode(on){
   if(!on) S.sel=null; updateSelInfo(); draw(); S.lyrBarKey=null; updateLyricBar(songTime()); edLaneClass();
 }
 // bookmarks are hidden while an editor is open
-function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classList.toggle('editing',on); if(on&&!$('#secMenu').hidden) closeSecMenu(); }
+function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classList.toggle('editing',on); if(on&&!$('#secMenu').hidden) closeJumpMenu(); }
 
 startLiveVoice(); initCheckup();
 // ===== controls =====
@@ -1733,7 +1738,7 @@ initMedia();
     if(vis('dlgView')){ $('#dlgView')._done&&$('#dlgView')._done(null); return true; }
     if(vis('keyView')){ closeKeyView(); return true; }
     if(vis('guideMenu')){ closeGuideMenu(); return true; }
-    if(vis('secMenu')){ closeSecMenu(); return true; }
+    if(vis('secMenu')){ closeJumpMenu(); return true; }
     if(vis('sheetView')){ $('#sheetClose').click(); return true; }
     if(vis('spdPop')){ spdOpen(false); return true; }
     if(reviewBlocks()) return true;   // Back never throws decisions away
@@ -1962,7 +1967,7 @@ async function meLoad(f){ const t=$('#meText'); let j;
   const r=await dlg({title:'Load your things?',html:'<p class="kv-sub">From '+new Date(j.created).toLocaleDateString()+': '+n+' bookmark'+(n===1?'':'s')+', your settings, analysis history and song links. Settings on this phone are replaced; bookmarks are added. The app reloads afterwards.</p>',
     buttons:[{label:'Load',value:'go',primary:true},{label:'Cancel',value:null}]}); if(r.value!=='go') return;
   for(const k in j.ls){ if(!k.startsWith('pc-')||ME_SKIP.test(k)) continue;
-    if(k==='pc-bookmarks'){ const have=bmGet(), ids=new Set(have.map(b=>b.id)); let add=[]; try{ add=JSON.parse(j.ls[k])||[]; }catch(e){} add.forEach(b=>{ if(b&&b.id&&!ids.has(b.id)) have.push(b); }); try{ localStorage.setItem(k,JSON.stringify(have)); }catch(e){} continue; }
+    if(k==='pc-bookmarks'){ const have=bookmarks(), ids=new Set(have.map(b=>b.id)); let add=[]; try{ add=JSON.parse(j.ls[k])||[]; }catch(e){} add.forEach(b=>{ if(b&&b.id&&!ids.has(b.id)) have.push(b); }); try{ localStorage.setItem(k,JSON.stringify(have)); }catch(e){} continue; }
     try{ localStorage.setItem(k,j.ls[k]); }catch(e){} }
   t.textContent='Loaded. Reloading…'; setTimeout(()=>location.reload(),700); }
 $('#meSave').addEventListener('click',meSave);
@@ -2005,13 +2010,12 @@ async function openGuideMenu(keepBm){ if(keepBm!==true) S.bmMenuOpen=false;   //
   if(S.parts.length>1){ const bar=document.createElement('div'); bar.className='pm-parts'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Part');
     S.parts.forEach(n=>{ const c=document.createElement('button'); c.type='button'; c.textContent=n; if(n===S.part){ c.className='on'; c.setAttribute('aria-pressed','true'); } c.addEventListener('click',e=>{ e.stopPropagation(); setPart(n); openGuideMenu(); }); bar.appendChild(c); }); m.appendChild(bar); }
   const item=(html,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); if(cls) b.className=cls; b.innerHTML=html; b.addEventListener('click',()=>{ closeGuideMenu(); fn(); }); m.appendChild(b); return b; };
-  { const lib=await libMeta(), byU={}, byI={}; lib.forEach(x=>{ if(x.uid) byU[x.uid]=x; byI[x.id]=x; });
-    const bms=bmGet().map(bm=>({bm,s:bm.uid?byU[bm.uid]:byI[bm.libId]})).filter(x=>x.s&&partOf(x.s)===S.part).sort((p,q)=>(p.s.name+'').localeCompare(q.s.name+'')||p.bm.a-q.bm.a);   // only the bookmarks of the part you are in
+  { const bms=bookmarksOfPart(await libMeta());   // only the bookmarks of the part you are in
     if(bms.length){ const fold=bms.length>3, open=!fold||S.bmMenuOpen;
       if(fold){ const t=document.createElement('button'); t.type='button'; t.setAttribute('role','menuitem'); t.className='pm-secs'; t.innerHTML='<span class="pm-name">'+(open?'▾ ★ Bookmarks':'▸ ★ Bookmarks')+'</span><span class="pm-meta">'+bms.length+'</span>';
         t.addEventListener('click',e=>{ e.stopPropagation(); S.bmMenuOpen=!open; openGuideMenu(true); }); m.appendChild(t); }
       else { const h=document.createElement('div'); h.className='pm-head'; h.textContent='★ Bookmarks'; m.appendChild(h); }
-      if(open) bms.forEach(({bm,s})=>bmRow(m,bm,s.name+' · '+bm.name,closeGuideMenu,()=>openGuideMenu(true)));
+      if(open) bms.forEach(({bm,s})=>m.appendChild(bookmarkRow(bm,s.name+' · '+bm.name,closeGuideMenu,()=>openGuideMenu(true))));
       const sp=document.createElement('div'); sp.className='pm-sep'; m.appendChild(sp); } }
   if(!songs.length){ const e=document.createElement('div'); e.className='pm-empty'; e.textContent=S.parts.length>1?'No songs in '+S.part+' yet.':'Your library is empty. Add songs from a shared link from your moderator.'; m.appendChild(e); }
   for(const x of songs){ const b=item('<span class="pm-name"></span><span class="pm-meta">'+fmtT(x.dur)+'</span>',S.cur&&S.cur.libId===x.id?'cur':'',()=>openLibSong(x.id)); b.querySelector('.pm-name').textContent=x.name; }
@@ -2088,192 +2092,7 @@ $('#micSel').addEventListener('change',async e=>{ S.micId=e.target.value; try{lo
 initDelays(); initCalibration(); initTakes();
 $('#zoom').addEventListener('input',e=>setWin(+e.target.value,true));
 try{ const w=+localStorage.getItem('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }catch(x){}
-// ----- bookmarks: a passage saved with its loop, tempo and zoom, opened with one tap (Jump menu, or ★ list in Choose song) -----
-function bmGet(){ try{ return JSON.parse(localStorage.getItem('pc-bookmarks')||'[]')||[]; }catch(e){ return []; } }
-function bmSave(l){ try{ localStorage.setItem('pc-bookmarks',JSON.stringify(l)); }catch(e){} setTimeout(paintBmBtn,0); }
-const bmMine=bm=>S.cur&&S.cur.libId!=null&&(bm.uid?bm.uid===(S.curUid||''):bm.libId===S.cur.libId);
-const bmMeta=bm=>fmtT(bm.a)+(bm.b!=null?'–'+fmtT(bm.b):'');
-function bmName(a){ const i=lyricIndexAt(a+0.3); let L=i>=0?S.lyrics[i]:null; if(!L||L.t==null||a-L.t>4){ const j=nextTimedAfter(i); if(j>=0&&S.lyrics[j].t-a<6) L=S.lyrics[j]; }
-  const t=L&&L.text?L.text.trim():''; return t?(t.length>26?t.slice(0,25).trim()+'…':t):'From '+fmtT(a); }
-async function bmAdd(){ if(!S.cur||S.cur.libId==null){ setStatus('Open a song from your library first, then bookmark a passage.',true); return; }
-  const rec=await libGet(S.cur.libId), L=S.loop, loop=loopActive(), a=loop?L.a:Math.max(0,Math.round(curT()*10)/10);
-  const bm={id:newSugId(),uid:rec&&rec.uid||'',libId:S.cur.libId,song:curSongName(),name:bmName(a),a,b:loop?L.b:null,win:S.win,created:Date.now()};
-  if(!loop) bm.pe=phraseEnd(a,S.lyrics,S.dur);
-  // name it first: the proposed name is selected, so typing replaces it and Enter (or Save) keeps it
-  const r=await dlg({title:'New bookmark',html:'<p class="kv-sub">'+esc(bm.song||'')+' · '+esc(bmMeta(bm))+'</p><input id="bmNameIn" type="text" maxlength="40" class="bm-in" aria-label="Bookmark name">',
-    buttons:[{label:'Save bookmark',value:'save',primary:true},{label:'Cancel',value:null}],onOpen:bd=>{ const i=bd.querySelector('#bmNameIn'); i.value=bm.name; i.focus(); i.select(); i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#dlgBtns button.primary').click(); } }); }});
-  if(r.value!=='save'){ setStatus('No bookmark made.'); return; }
-  const v=r.body.querySelector('#bmNameIn').value.trim(); if(v) bm.name=v;
-  const l=bmGet(); l.push(bm); bmSave(l); setStatus('★ Bookmarked “'+bm.name+'” ('+bmMeta(bm)+'). Open it from Bookmarks, or from Choose song.'); }
-async function bmOpen(bm){ if(S.playing) stop(); const rate=S.rate||1;
-  if(!bmMine(bm)){ const lib=await libMeta(), x=lib.find(s=>bm.uid?s.uid===bm.uid:s.id===bm.libId); if(!x){ setStatus('The song of this bookmark is not on this phone any more.',true); return; } if(!(await openLibSong(x.id))) return; }
-  setWin(bm.win||S.win,false);
-  if(bm.b!=null){ S.loop.a=bm.a; S.loop.b=bm.b; S.loop.on=true; $('#loopOn').checked=true; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); }
-  S.pos=Math.min(S.dur,bm.a); updateTime(); draw();
-  await keepRate(rate);
-  setStatus('★ '+bm.name+' ('+bmMeta(bm)+'). Press Play.'); window.scrollTo({top:0,behavior:'smooth'}); }
-async function bmEdit(bm,again){ const r=await dlg({title:'Bookmark',html:'<p class="kv-sub">'+esc(bm.song||'')+' · '+esc(bmMeta(bm))+'</p><input id="bmNameIn" type="text" maxlength="40" class="bm-in" aria-label="Bookmark name">',
-    buttons:[{label:'Save name',value:'save',primary:true},{label:'Delete bookmark',value:'del'},{label:'Cancel',value:null}],onOpen:b=>{ const i=b.querySelector('#bmNameIn'); i.value=bm.name; i.focus(); i.select(); i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#dlgBtns button.primary').click(); } }); }});
-  const l=bmGet(), k=l.findIndex(x=>x.id===bm.id); if(k<0) return;
-  if(r.value==='save'){ const v=r.body.querySelector('#bmNameIn').value.trim(); if(v){ l[k].name=v; bmSave(l); } }
-  else if(r.value==='del'){ l.splice(k,1); bmSave(l); setStatus('Bookmark deleted.'); }
-  if(again) again(); }
-// a bookmark row in a menu: tap opens it, ✎ renames or deletes
-function bmRow(m,bm,label,close,reopen){ const row=document.createElement('div'); row.className='pm-bm';
-  const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.innerHTML='<span class="pm-name"></span><span class="pm-meta"></span>'; b.querySelector('.pm-name').textContent='★ '+label; b.querySelector('.pm-meta').textContent=bmMeta(bm);
-  b.addEventListener('click',()=>{ close(); bmOpen(bm); });
-  const e=document.createElement('button'); e.type='button'; e.className='pm-bm-ed'; e.textContent='✎'; e.title='Rename or delete'; e.setAttribute('aria-label','Rename or delete the bookmark '+bm.name);
-  e.addEventListener('click',ev=>{ ev.stopPropagation(); close(); bmEdit(bm,reopen); });
-  row.append(b,e); m.appendChild(row); }
-// jump menu: bookmarks of this song, then sections from the lyrics sheet, or the lyric lines
-function openSecMenu(){
-  const m=$('#secMenu'); m.innerHTML=''; const list=songSections();
-  if(canReport()){ const rb=document.createElement('button'); rb.type='button'; rb.setAttribute('role','menuitem'); rb.className='pm-rep'; rb.innerHTML='<span class="pm-name">⚑ Something sounds off here…</span><span class="pm-meta"></span>'; rb.querySelector('.pm-meta').textContent=(()=>{ const sp=repSpot(); return fmtT(sp.a)+'–'+fmtT(sp.b); })(); rb.addEventListener('click',()=>{ closeSecMenu(); reportSpot(); }); m.appendChild(rb); }
-  if(S.cur&&S.cur.libId!=null){ const add=document.createElement('button'); add.type='button'; add.setAttribute('role','menuitem'); add.className='pm-bm-add';
-    add.innerHTML='<span class="pm-name">'+(loopActive()?'☆ Bookmark this loop':'☆ Bookmark from here')+'</span><span class="pm-meta">'+(loopActive()?fmtT(S.loop.a)+'–'+fmtT(S.loop.b):fmtT(curT()))+'</span>';
-    add.addEventListener('click',()=>{ closeSecMenu(); bmAdd(); }); m.appendChild(add);
-    if(bmGet().some(b=>{ const x=(metaNow()||[]).find(s=>b.uid?s.uid===b.uid:s.id===b.libId); return x&&partOf(x)===S.part; })){ const pb=document.createElement('button'); pb.type='button'; pb.setAttribute('role','menuitem'); pb.className='pm-bm-add'; pb.innerHTML='<span class="pm-name">▶ Practise bookmarks…</span><span class="pm-meta">'+esc(S.part)+'</span>'; pb.addEventListener('click',()=>{ closeSecMenu(); pracDialog(); }); m.appendChild(pb); }
-    const mine=bmGet().filter(bmMine).sort((x,y)=>x.a-y.a);
-    if(mine.length){ const ps=document.createElement('button'); ps.type='button'; ps.setAttribute('role','menuitem'); ps.className='pm-bm-add'; ps.innerHTML='<span class="pm-name">▶ Practise this song’s bookmarks</span><span class="pm-meta">'+mine.length+'</span>'; ps.addEventListener('click',()=>{ closeSecMenu(); pracThisSong(); }); m.appendChild(ps); }
-    mine.forEach(bm=>bmRow(m,bm,bm.name,closeSecMenu,openSecMenu));
-    if(!mine.length){ const e=document.createElement('div'); e.className='pm-empty'; e.textContent='No bookmarks in this song yet. Loop a passage (and pick a tempo and zoom), then tap Bookmark this loop.'; m.appendChild(e); }
-    if(list.length){ const h=document.createElement('div'); h.className='pm-sep'; m.appendChild(h); }
-    if(list.length&&!S.secOpen){ const t=document.createElement('button'); t.type='button'; t.setAttribute('role','menuitem'); t.className='pm-secs'; t.innerHTML='<span class="pm-name">▸ Sections of the song</span><span class="pm-meta">'+list.length+'</span>';
-      t.addEventListener('click',e=>{ e.stopPropagation(); S.secOpen=true; openSecMenu(); }); m.appendChild(t); paintBmBtn(); return finishSecMenu(m); } }
-  if(!list.length){ const e=document.createElement('div'); e.className='pm-empty'; e.textContent='No sections yet. Add and time lyrics (or import the lyrics PDF) to jump to them here.'; m.appendChild(e); }
-  const now=songTime(); let cur=-1; list.forEach((x,i)=>{ if(x.t<=now+0.05) cur=i; });
-  list.forEach((x,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); if(i===cur) b.className='cur';
-    b.innerHTML='<span class="pm-name"></span><span class="pm-meta">'+fmtT(x.t)+'</span>'; b.querySelector('.pm-name').textContent=x.label;
-    b.addEventListener('click',()=>{ closeSecMenu(); seek(Math.max(0,x.t-(x.sec?0.6:0.3))); setStatus('Jumped to '+x.label+'.'); }); m.appendChild(b); });
-  if(S.secOpen&&list.length&&S.cur&&S.cur.libId!=null){ const t=document.createElement('button'); t.type='button'; t.className='pm-secs'; t.innerHTML='<span class="pm-name">▾ Hide the sections</span>'; t.addEventListener('click',e=>{ e.stopPropagation(); S.secOpen=false; openSecMenu(); }); m.insertBefore(t,m.querySelector('.pm-sep')?m.querySelector('.pm-sep').nextSibling:m.firstChild); }
-  finishSecMenu(m); }
-function finishSecMenu(m){
-  if(m.closest('.lane-bm')){ m.style.left='auto'; m.style.right='0px'; m.hidden=false; $('#secBtn').setAttribute('aria-expanded','true'); const c=m.querySelector('.cur'); if(c) m.scrollTop=Math.max(0,c.offsetTop-m.clientHeight/2+c.offsetHeight/2); return; }
-  m.style.left='0px'; m.hidden=false; $('#secBtn').setAttribute('aria-expanded','true'); const vw=document.documentElement.clientWidth, rr=m.getBoundingClientRect(); if(rr.right>vw-8) m.style.left=Math.round(Math.max(8-rr.left,vw-8-rr.right))+'px';
-  const c=m.querySelector('.cur'); if(c) m.scrollTop=Math.max(0,c.offsetTop-m.clientHeight/2+c.offsetHeight/2);   // scroll the menu only, never the page
-}
-// ===== practise bookmarks: a playthrough of chosen bookmarks (any songs), each looped a set number of times; saved as named lists =====
-// a bookmark without a loop plays its phrase: from the bookmark to where the next lyric line starts
-function phraseEnd(a,lyrics,dur){ const T=(lyrics||[]).filter(l=>l.t!=null).map(l=>l.t).sort((x,y)=>x-y); let k=-1; T.forEach((t,i)=>{ if(t<=a+0.3) k=i; });
-  if(k<0||a-T[k]>4){ const j=T.findIndex(t=>t>a+0.3); if(j>=0&&T[j]-a<6) k=j; }
-  let e=k>=0&&k+1<T.length?T[k+1]:a+15; if(e-a<3) e=k+2<T.length?T[k+2]:a+15; e=Math.min(e,a+40,dur||1e9); return Math.round(Math.max(a+3,e)*10)/10; }
-const prEnd=bm=>bm.b!=null?bm.b:(bm.pe!=null?bm.pe:bm.a+15);
-function prLists(){ try{ const l=JSON.parse(localStorage.getItem('pc-prac-lists')||'[]'); return Array.isArray(l)?l:[]; }catch(e){ return []; } }
-function prSave(l){ try{ localStorage.setItem('pc-prac-lists',JSON.stringify(l)); }catch(e){} }
-function prCurId(){ try{ return localStorage.getItem('pc-prac-cur')||''; }catch(e){ return ''; } }
-function prSetCur(id){ try{ localStorage.setItem('pc-prac-cur',id); }catch(e){} }
-// time of one item: each repeat plays the lead-in plus the passage, at the bookmark's tempo
-const prItemSec=(bm,rep)=>rep*((prEnd(bm)-bm.a)+(S.loop.lead||0))/(S.rate||1);
-function prTotal(items,gap){ let t=0, last=null; items.forEach((x,k)=>{ t+=prItemSec(x.bm,x.rep); if(k>0) t+=gap||0; const song=x.bm.uid||x.bm.libId; if(last!=null&&song!==last) t+=3; last=song; }); return t; }
-function prProgress(){ try{ const p=JSON.parse(localStorage.getItem('pc-prac-progress')||'null'); return p&&Date.now()-p.at<14*864e5?p:null; }catch(e){ return null; } }   // ~3 s to load another song
-async function pracDialog(){ if(S.prac) pracStop(true);
-  const lib=await libMeta(), byU={}, byI={}; lib.forEach(x=>{ if(x.uid) byU[x.uid]=x; byI[x.id]=x; });
-  let all=bmGet().map(bm=>({bm,s:bm.uid?byU[bm.uid]:byI[bm.libId]})).filter(x=>x.s&&partOf(x.s)===S.part);   // bookmarks of the part you are in (lists keep the others for when you switch back)
-  if(!all.length){ setStatus('No bookmarks in '+S.part+' yet. Loop a passage and tap ☆ Bookmark this loop first.',true); return; }
-  // point bookmarks made before this version: find where their phrase ends (reads the lyrics of those songs once)
-  const need=all.filter(x=>x.bm.b==null&&x.bm.pe==null);
-  if(need.length){ const bl=bmGet(); for(const id of [...new Set(need.map(x=>x.s.id))]){ const r=await libGet(id).catch(()=>null); if(!r) continue;
-      need.filter(x=>x.s.id===id).forEach(x=>{ const pe=phraseEnd(x.bm.a,r.lyrics,r.dur); x.bm.pe=pe; const o=bl.find(b=>b.id===x.bm.id); if(o) o.pe=pe; }); } bmSave(bl); }
-  all.sort((p,q)=>(p.s.name+'').localeCompare(q.s.name+'')||p.bm.a-q.bm.a);
-  let lists=prLists(), L=lists.find(x=>x.id===prCurId())||lists[0];
-  if(!L){ L={id:newSugId(),name:'My practice',def:3,items:[]}; lists.push(L); prSave(lists); }
-  prSetCur(L.id);
-  const r=await dlg({title:'Practise bookmarks'+(S.parts.length>1?' · '+S.part:''),html:'<div class="pr-dlg"><div class="pr-top"><select id="prSel" class="sel" aria-label="Practice list"></select><button type="button" id="prRen" aria-label="Rename or delete this list" title="Rename or delete this list">✎</button><button type="button" id="prNew">+ New list</button></div>'
-    +'<div class="pr-top" id="prRenRow" hidden><input id="prName" type="text" maxlength="40" class="bm-in" aria-label="Name of this list"><button type="button" id="prRenOk">Done</button><button type="button" id="prDel" class="link-btn">Delete list</button></div>'
-    +'<div class="pr-resume" id="prResume" hidden><span></span><button type="button" class="primary" id="prResumeGo">Continue</button></div>'
-    +'<div class="pr-top"><span>Repeat each</span><span class="pr-rep"><button type="button" id="prDefDn" aria-label="Fewer repeats">−</button><b id="prDef"></b><button type="button" id="prDefUp" aria-label="More repeats">+</button></span><span class="small">(− / + on a bookmark for more or fewer)</span></div>'
-    +'<div class="pr-top"><span>Pause between</span><select id="prGap" class="sel" style="width:auto" aria-label="Pause between bookmarks"><option value="0">none</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></div>'
-    +'<div class="pr-all"><span class="small">All songs:</span><button type="button" id="prAllOn">Select all</button><button type="button" id="prAllOff">Clear</button></div><div class="pr-list" id="prList"></div><div class="small"><span class="pr-total" id="prTotal"></span></div></div>',
-    buttons:[{label:'▶ Start',value:'go',primary:true},{label:'Close',value:null}],
-    onOpen:(body,done)=>{ const $b=q=>body.querySelector(q);
-      const paintSel=()=>{ $b('#prSel').innerHTML=lists.map(x=>'<option value="'+x.id+'"'+(x.id===L.id?' selected':'')+'>'+esc(x.name)+'</option>').join(''); $b('#prName').value=L.name; $b('#prDel').hidden=lists.length<2; $b('#prGap').value=String(L.gap==null?2:L.gap);
-        const pg=prProgress(), ok=pg&&pg.listId===L.id&&pg.i>0&&pg.i<pg.ids.length; $b('#prResume').hidden=!ok; if(ok) $b('#prResume span').textContent='Last time you stopped at bookmark '+(pg.i+1)+' of '+pg.ids.length+'.'; };
-      const save=()=>{ prSave(lists); prSetCur(L.id); };
-      const items=()=>L.items.map(it=>{ const x=all.find(a=>a.bm.id===it.id); return x?{bm:x.bm,rep:it.rep||L.def}:null; }).filter(Boolean);
-      const openSongs=new Set(all.filter(x=>bmMine(x.bm)).map(x=>x.s.name));   // songs fold; the one you have open starts unfolded
-      const setSel=(list,on)=>{ list.forEach(x=>{ const has=L.items.some(i=>i.id===x.bm.id); if(on&&!has) L.items.push({id:x.bm.id,rep:null}); if(!on&&has) L.items=L.items.filter(i=>i.id!==x.bm.id); }); save(); paint(); };
-      const paint=()=>{ const card=body.closest('.kv-card'), keep=card?card.scrollTop:0;   // repainting must not jump the list back to the top
-        $b('#prDef').textContent=L.def+'×'; const box=$b('#prList'); box.innerHTML=''; let song=null;
-        all.forEach(x=>{ if(x.s.name!==song){ song=x.s.name; const nm=song, mine=all.filter(y=>y.s.name===nm), n=mine.filter(y=>L.items.some(i=>i.id===y.bm.id)).length, allOn=n===mine.length, open=openSongs.has(nm);
-            const h=document.createElement('div'); h.className='pr-song'+(open?' open':''); h.innerHTML='<button type="button" class="pr-fold" aria-expanded="'+open+'"><span class="pr-arrow">'+(open?'▾':'▸')+'</span><span class="pr-nm"></span><span class="pr-cnt"></span></button><button type="button" class="pr-selall"></button>';
-            h.querySelector('.pr-nm').textContent=nm; h.querySelector('.pr-cnt').textContent=n?n+' of '+mine.length:mine.length+' bookmark'+(mine.length>1?'s':'');
-            h.querySelector('.pr-fold').addEventListener('click',()=>{ if(openSongs.has(nm)) openSongs.delete(nm); else openSongs.add(nm); paint(); });
-            const tb=h.querySelector('.pr-selall'); tb.textContent=allOn?'Clear':'Select all'; tb.setAttribute('aria-label',(allOn?'Clear ':'Select all of ')+nm); tb.addEventListener('click',()=>setSel(mine,!allOn)); box.appendChild(h); }
-          if(!openSongs.has(x.s.name)) return;
-          const it=L.items.find(i=>i.id===x.bm.id), row=document.createElement('div'); row.className='pr-item';
-          row.innerHTML='<label><input type="checkbox"'+(it?' checked':'')+'><span></span><span class="pr-len"></span></label><span class="pr-rep"'+(it?'':' hidden')+'><button type="button" aria-label="Fewer repeats">−</button><b></b><button type="button" aria-label="More repeats">+</button></span>';
-          row.querySelector('label span').textContent='★ '+x.bm.name; row.querySelector('.pr-len').textContent=fmtDur((prEnd(x.bm)-x.bm.a)/(S.rate||1))+(x.bm.b==null?' phrase':'');
-          const rb=row.querySelector('.pr-rep b'); if(it){ rb.textContent=(it.rep||L.def)+'×'; rb.classList.toggle('def',!it.rep); }
-          row.querySelector('input').addEventListener('change',e=>{ if(e.target.checked) L.items.push({id:x.bm.id,rep:null}); else L.items=L.items.filter(i=>i.id!==x.bm.id); save(); paint(); });
-          const [dn,up]=row.querySelectorAll('.pr-rep button'); const step=d=>{ const i=L.items.find(i=>i.id===x.bm.id); if(!i) return; i.rep=Math.max(1,Math.min(30,(i.rep||L.def)+d)); if(i.rep===L.def) i.rep=null; save(); paint(); };
-          dn.addEventListener('click',()=>step(-1)); up.addEventListener('click',()=>step(1));
-          box.appendChild(row); });
-        const its=items(); $b('#prTotal').textContent=its.length?its.length+' bookmark'+(its.length>1?'s':'')+', '+its.reduce((a,x)=>a+x.rep,0)+' loops · about '+fmtDur(prTotal(its,L.gap==null?2:L.gap))+(S.loop.lead?' (with '+S.loop.lead+' s lead-in)':''):'Tick the bookmarks you want to practise.';
-        const go=body.parentElement.querySelector('#dlgBtns button.primary'); if(go) go.disabled=!its.length; if(card) card.scrollTop=keep; };
-      $b('#prAllOn').addEventListener('click',()=>setSel(all,true)); $b('#prAllOff').addEventListener('click',()=>setSel(all,false));
-      $b('#prSel').addEventListener('change',e=>{ L=lists.find(x=>x.id===e.target.value)||L; save(); paintSel(); paint(); });
-      const renOpen=on=>{ $b('#prRenRow').hidden=!on; if(on){ $b('#prName').focus(); $b('#prName').select(); } };
-      $b('#prRen').addEventListener('click',()=>renOpen($b('#prRenRow').hidden));
-      $b('#prRenOk').addEventListener('click',()=>renOpen(false));
-      $b('#prName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); renOpen(false); } });
-      $b('#prGap').addEventListener('change',e=>{ L.gap=+e.target.value; save(); paint(); });
-      $b('#prResumeGo').addEventListener('click',()=>done('resume'));
-      $b('#prNew').addEventListener('click',()=>{ L={id:newSugId(),name:'List '+(lists.length+1),def:L.def,gap:L.gap,items:[]}; lists.push(L); save(); paintSel(); paint(); renOpen(true); });
-      $b('#prName').addEventListener('input',e=>{ L.name=e.target.value.trim()||'Practice list'; save(); const o=$b('#prSel').querySelector('option[value="'+L.id+'"]'); if(o) o.textContent=L.name; });
-      $b('#prDel').addEventListener('click',()=>{ if(lists.length<2) return; lists=lists.filter(x=>x!==L); L=lists[0]; save(); paintSel(); paint(); renOpen(false); });
-      $b('#prDefDn').addEventListener('click',()=>{ L.def=Math.max(1,L.def-1); save(); paint(); });
-      $b('#prDefUp').addEventListener('click',()=>{ L.def=Math.min(30,L.def+1); save(); paint(); });
-      paintSel(); paint(); }});
-  const gap=L.gap==null?2:L.gap;
-  if(r.value==='resume'){ const pg=prProgress(); if(!pg) return; const its=pg.ids.map((id,k)=>{ const x=all.find(a=>a.bm.id===id); return x?{bm:x.bm,s:x.s,rep:pg.reps[k]||L.def}:null; });
-    const start=its.slice(0,pg.i).filter(Boolean).length, list=its.filter(Boolean); if(list.length) pracStart(list,L.name,{gap,listId:L.id,from:Math.min(start,list.length-1)}); return; }
-  if(r.value!=='go') return;
-  const its=L.items.map(it=>{ const x=all.find(a=>a.bm.id===it.id); return x?{bm:x.bm,s:x.s,rep:it.rep||L.def}:null; }).filter(Boolean);
-  if(its.length) pracStart(its,L.name,{gap,listId:L.id}); }
-async function pracStart(items,name,o){ o=o||{}; if(!(await leaveEditor('practising'))) return; checkupEnd(); S.prac={items,name,i:-1,k:0,t0:Date.now(),busy:false,gap:o.gap||0,listId:o.listId||null}; $('#pracBar').hidden=false; await pracGo(o.from||0); }
-// the open song's bookmarks, in order, straight away (from the bookmark ribbon)
-async function pracThisSong(){ if(!S.cur||S.cur.libId==null) return; const lib=await libMeta(), s=lib.find(x=>x.id===S.cur.libId); if(!s) return;
-  const mine=bmGet().filter(bmMine).sort((x,y)=>x.a-y.a); if(!mine.length) return;
-  mine.forEach(bm=>{ if(bm.b==null&&bm.pe==null) bm.pe=phraseEnd(bm.a,S.lyrics,S.dur); });
-  const L=prLists().find(x=>x.id===prCurId()), def=L?L.def:3, gap=L&&L.gap!=null?L.gap:2;
-  pracStart(mine.map(bm=>({bm,s,rep:def})),s.name,{gap}); }
-async function pracGo(i){ const P=S.prac; if(!P) return; if(i>=P.items.length){ pracStop(false); return; } i=Math.max(0,i);
-  P.i=i; P.k=0; P.busy=true; if(S.playing) stop(); const it=P.items[i], bm=it.bm, rate=S.rate||1;
-  if(P.listId){ try{ localStorage.setItem('pc-prac-progress',JSON.stringify({listId:P.listId,ids:P.items.map(x=>x.bm.id),reps:P.items.map(x=>x.rep),i,at:Date.now()})); }catch(e){} }
-  if(!bmMine(bm)){ pracInfo('Opening '+it.s.name+'…'); if(!(await openLibSong(it.s.id))){ P.busy=false; pracGo(i+1); return; } if(S.prac!==P) return; }
-  if(bm.win) setWin(bm.win,false);
-  await keepRate(rate); if(S.prac!==P) return;
-  S.loop.a=bm.a; S.loop.b=Math.min(S.dur,prEnd(bm)); S.loop.on=true; $('#loopOn').checked=true; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI();
-  S.pos=loopStart(); updateTime(); draw(); P.busy=false; pracInfo(); if(S.prac===P) play(); }
-// called when a loop comes round again: true = the repeats are done and the next bookmark starts
-function pracLoopDone(){ const P=S.prac; if(!P||P.busy) return false; P.k++; if(P.k<P.items[P.i].rep){ pracInfo(); return false; }
-  stop(); const next=P.items[P.i+1];
-  if(next&&P.gap>0){ let left=P.gap; const tick=()=>{ if(S.prac!==P||P.i!==cur) return; if(left<=0){ pracGo(P.i+1); return; } pracInfo('Breathe… next: ★ '+next.bm.name+' in '+left+' s'); left--; P.gapT=setTimeout(tick,1000); }, cur=P.i; tick(); }
-  else setTimeout(()=>pracGo(P.i+1),300);
-  return true; }
-function pracInfo(msg){ const P=S.prac; if(!P) return; const it=P.items[P.i]; if(!it){ return; }
-  const rest=P.items.slice(P.i+1), left=prItemSec(it.bm,Math.max(0,it.rep-P.k))+prTotal(rest,P.gap)+(rest.length?P.gap||0:0);
-  $('#pracInfo').innerHTML=msg?esc(msg):'<b>Practising '+(P.i+1)+' of '+P.items.length+'</b>: '+esc(it.s.name)+' · ★ '+esc(it.bm.name)+' · repeat '+Math.min(P.k+1,it.rep)+' of '+it.rep+' · about '+fmtDur(left)+' left';
-  $('#pracPrev').disabled=P.i===0; $('#pracNext').textContent=P.i===P.items.length-1?'Finish ⏭':'Next ⏭'; }
-function pracStop(quiet){ const P=S.prac; if(!P) return; S.prac=null; clearTimeout(P.gapT); if(S.playing) stop(); $('#pracBar').hidden=true; $('#pracSave').hidden=true;
-  if(P.listId&&P.i>=P.items.length-1&&P.k>=P.items[P.items.length-1].rep-1){ try{ localStorage.removeItem('pc-prac-progress'); }catch(e){} }   // finished: nothing to continue
-  if(!quiet) setStatus(P.i>=P.items.length-1&&P.k>=P.items[P.items.length-1].rep-1?'Practice done: '+P.items.length+' bookmark'+(P.items.length>1?'s':'')+' in '+fmtDur((Date.now()-P.t0)/1000)+'. Well sung!':'Practice stopped.'); }
-$('#pracNext').addEventListener('click',()=>{ const P=S.prac; if(!P) return; clearTimeout(P.gapT); if(P.i>=P.items.length-1){ P.k=P.items[P.i].rep; pracStop(false); } else pracGo(P.i+1); });
-$('#pracPrev').addEventListener('click',()=>{ const P=S.prac; if(P&&P.i>0){ clearTimeout(P.gapT); pracGo(P.i-1); } });
-$('#pracStop').addEventListener('click',()=>pracStop(false));
-// in a practice session: when you stretch or move the loop, offer to keep the new loop in the bookmark for next time
-function pracSaveOffer(){ const P=S.prac, box=$('#pracSave'); if(!box) return; const it=P&&P.items[P.i], L=S.loop;
-  const changed=it&&!P.busy&&L.a!=null&&L.b!=null&&(Math.abs(L.a-it.bm.a)>0.05||Math.abs(L.b-Math.min(S.dur,prEnd(it.bm)))>0.05), key=changed?L.a.toFixed(2)+'-'+L.b.toFixed(2):'';
-  box.hidden=!changed||P.saveNo===key; if(box.hidden) return;
-  $('#pracSaveT').textContent='Loop changed to '+fmtT(L.a)+'–'+fmtT(L.b)+' (was '+fmtT(it.bm.a)+'–'+fmtT(prEnd(it.bm))+'). Keep it for next time?';
-  $('#pracSaveYes').textContent='Save to ★ '+(it.bm.name.length>22?it.bm.name.slice(0,21)+'…':it.bm.name); }
-$('#pracSaveYes').addEventListener('click',()=>{ const P=S.prac, it=P&&P.items[P.i]; if(!it) return; const a=Math.round(S.loop.a*100)/100, b=Math.round(S.loop.b*100)/100;
-  const all=bmGet(), x=all.find(q=>q.id===it.bm.id); if(x){ x.a=a; x.b=b; delete x.pe; bmSave(all); }
-  it.bm.a=a; it.bm.b=b; delete it.bm.pe; pracSaveOffer(); pracInfo(); setStatus('★ '+it.bm.name+' now loops '+fmtT(a)+'–'+fmtT(b)+'.'); });
-$('#pracSaveNo').addEventListener('click',()=>{ const P=S.prac; if(!P) return; P.saveNo=S.loop.a.toFixed(2)+'-'+S.loop.b.toFixed(2); pracSaveOffer(); });
-// the bookmark button: filled when the open song has bookmarks, with their number
-function paintBmBtn(){ const n=bmGet().filter(bmMine).length, b=$('#secBtn'), c=$('#bmCount'); if(!b) return; b.classList.toggle('has-bm',n>0); c.hidden=!n; c.textContent=n; }
-function closeSecMenu(){ S.secOpen=false; $('#secMenu').hidden=true; $('#secBtn').setAttribute('aria-expanded','false'); }
+initBookmarks(); initJumpMenu(); initPractice();
 // your pitch line while playing: on or off (the dot at the playhead stays; singing is always recorded)
 S.showTrail=(()=>{ try{ return localStorage.getItem('pc-trail')==='1'; }catch(e){ return false; } })();   // off until you switch it on: a clean first look
 function setTrail(on){ S.showTrail=on; try{ localStorage.setItem('pc-trail',on?'1':'0'); }catch(e){} paintTrail(); draw(); setStatus(on?'Your pitch line and scores are shown again.':'Pitch line and scores hidden: follow the dot. Your singing is still recorded; turn the line on again to see it.'); }
@@ -2281,8 +2100,6 @@ function paintTrail(){ $('#trailBtn').setAttribute('aria-pressed',String(S.showT
 paintTrail();
 $('#trailBtn').addEventListener('click',e=>{ e.stopPropagation(); setTrail(!S.showTrail); });
 document.addEventListener('keydown',e=>{ if((e.key==='l'||e.key==='L')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&$('#dlgView').hidden){ e.preventDefault(); setTrail(!S.showTrail); } });
-$('#secBtn').addEventListener('click',e=>{ e.stopPropagation(); $('#secMenu').hidden?openSecMenu():closeSecMenu(); });
-document.addEventListener('click',e=>{ if(!$('#secMenu').hidden&&!e.target.closest('#secMenu')&&!e.target.closest('#secBtn')) closeSecMenu(); });
 S.timMarks='gentle'; try{ const v=localStorage.getItem('pc-timmarks'); if(['gentle','detailed','off'].includes(v)) S.timMarks=v; }catch(x){} $('#timMarks').value=S.timMarks;
 $('#timMarks').addEventListener('change',e=>{ S.timMarks=e.target.value; try{localStorage.setItem('pc-timmarks',S.timMarks)}catch(x){} draw(); });
 // default: the recorded grand piano, until someone picks another sound on this device
@@ -2476,7 +2293,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart,checkupStart,checkReport});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart:startPractice,checkupStart,checkReport});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

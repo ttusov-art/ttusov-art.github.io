@@ -1,9 +1,10 @@
 // Slower or faster with the same pitch: making the sound, the speed slider on the graph and the tempo menu.
+import { closeJumpMenu } from './jump-menu.js';
 import { play, stop } from './player.js';
 import { setStatus } from './messages.js';
 import { loopActive, loopStart } from './loop.js';
 import { paintTempo } from './beat-editor.js';
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
 import { wsola, wsolaHQ } from '../lib/stretch.js';
 // ===== tempo (WSOLA time-stretch, keeps pitch) =====
 // one preparation at a time: asking again for the same speed (Play, Space, a bookmark) waits for the one already running
@@ -158,7 +159,7 @@ export function spdOpen(on) {
   p.hidden = !on;
   $('#spdBtn').setAttribute('aria-expanded', String(on));
   if (on) {
-    app.closeSecMenu();
+    closeJumpMenu();
     spdPaint();
   }
 }

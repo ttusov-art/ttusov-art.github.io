@@ -1,4 +1,5 @@
 // Share files and backups (zip): making one, and putting the songs of one into the library.
+import { bookmarks, saveBookmarks } from '../bookmarks.js';
 import { S, $, app } from '../state.js';
 import { stop } from './player.js';
 import { fmtT, fmtMB, esc } from '../lib/format.js';
@@ -120,7 +121,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       }
     }
     if (sharePart) man.order = sortSongs(songs.slice()).map((x) => x.uid);
-    else man.bookmarks = app.bmGet(); // a whole-library backup (for moving to another browser or phone) also keeps your bookmarks; share files never do   // the running order (uids were filled in above)
+    else man.bookmarks = bookmarks(); // a whole-library backup (for moving to another browser or phone) also keeps your bookmarks; share files never do   // the running order (uids were filled in above)
     if (sharePart) {
       try {
         const o = ownerParts();
@@ -224,12 +225,12 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     const man = JSON.parse(await mb.text());
     if (man.app !== 'part-coach') throw new Error('this is not a Part Coach backup file');
     if (!man.part && Array.isArray(man.bookmarks) && man.bookmarks.length) {
-      const l = app.bmGet(),
+      const l = bookmarks(),
         have = new Set(l.map((b) => b.id));
       man.bookmarks.forEach((b) => {
         if (b && b.id && !have.has(b.id)) l.push(b);
       });
-      app.bmSave(l);
+      saveBookmarks(l);
     } // bookmarks from a whole-library backup
     const existing = await libListLight(),
       byUid = {};

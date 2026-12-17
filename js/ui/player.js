@@ -1,4 +1,5 @@
 // Playing: Play, Pause, jumping, the loop going round, and what happens in every frame while a song runs.
+import { practiceLoopDone } from './practice.js';
 import { scoreOnsets } from '../timing.js';
 import { checkPracticeLine } from './checkup-report.js';
 import { checkupFinish } from './checkup.js';
@@ -213,7 +214,7 @@ export function targetNoteNear(t) {
 }
 
 export function loopRestart() {
-  if (S.prac && app.pracLoopDone()) return; // practice: after the set repeats, on to the next bookmark
+  if (practiceLoopDone()) return; // practice: after the set repeats, on to the next bookmark
   endTake();
   const L = S.loop;
   if (S.pass.n >= 20) {

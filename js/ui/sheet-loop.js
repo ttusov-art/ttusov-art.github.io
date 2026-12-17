@@ -1,5 +1,6 @@
 // Phrases in the lyrics sheet: previous and next, holding a line to loop it, the frame around the loop, and the bookmark button.
-import { S, $, app } from '../state.js';
+import { addBookmark } from './bookmarks.js';
+import { S, $ } from '../state.js';
 import { seek } from './player.js';
 import { loopActive, loopStart, updateLoopUI } from './loop.js';
 import { draw } from './graph.js';
@@ -217,7 +218,7 @@ function sheetBookmark() {
       p = P.filter((x) => x.a <= t + 0.05).pop() || P[0];
     if (p) loopPhrase(p);
   }
-  return app.bmAdd();
+  return addBookmark();
 }
 
 export function initSheetLoop() {

@@ -16,6 +16,7 @@ import { decCount, decOf, ownWhat, sugChanges, sugWhat } from '../js/lib/changes
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
+import { phraseEnd, practiceTime } from '../js/bookmarks.js';
 import { newOnsets, scoreOnsets } from '../js/timing.js';
 import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
@@ -442,6 +443,19 @@ await test('check-up: sections, scores and reasons', () => {
   assert.equal(gradeOf(flat.score), 'weak');
   assert.match(flat.why[0], /^a bit flat \(about 80 cents low\)/);
   S.lyrics = [];
+});
+
+await test('bookmarks: where a phrase ends, and how long practising takes', () => {
+  const lines = [1, 6, 7, 30].map((t) => ({ t, text: '' }));
+  assert.equal(phraseEnd(1, lines, 60), 6); // the next line
+  assert.equal(phraseEnd(5.9, lines, 60), 30); // shorter than 3 s: one line more
+  assert.equal(phraseEnd(26, lines, 60), 41); // just before the last line
+  assert.equal(phraseEnd(30, lines, 40), 40); // not past the end of the song
+  assert.equal(phraseEnd(5, [], 60), 20); // no lyrics: 15 s
+  S.rate = 0.5;
+  const bm = (uid, a, b) => ({ bm: { uid, a, b }, rep: 2 });
+  assert.equal(practiceTime([bm('x', 0, 5), bm('x', 5, 10), bm('y', 0, 5)], 2), 60 + 4 + 3); // passages, pauses, one other song
+  S.rate = 1;
 });
 
 console.log(`\nAll ${count} unit tests passed.`);
