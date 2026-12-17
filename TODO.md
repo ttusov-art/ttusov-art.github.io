@@ -11,15 +11,17 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   drawing (`js/ui/graph*.js`, `overview.js`, `colors.js`, `js/target.js`, `js/time.js`),
   touching the graph (`js/ui/graph-touch.js`, `key-column.js`, `flick.js`),
   playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`),
-  the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`).
-  Next: voice recording and the delay measurement, the check-up, bookmarks and practice lists.
+  the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`),
+  recording and the delays (`js/ui/takes.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`).
+  Next: the check-up (with the on-time score), then bookmarks and practice lists.
 
 ## To check by hand
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
-- Phone: the lyrics sheet of a song with lyrics typed by hand (since 3.1.0).
+- Phone: sing a passage, then Voice only, With backing and Like the choir (since 3.1.1).
+- Phone with headphones: Measure delay once, and close it once with Back (since 3.1.1).
 - Moderator, laptop: import one real lyrics PDF and print the sheet (since 3.0.20).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
@@ -37,6 +39,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.1: recording and the delays are in their own files, with a test; twelve bugs fixed.
+- Checked on the phone (17/12/2026): the lyrics sheet with typed lyrics (3.1.0).
 - 3.1.0: the lyrics sheet for lyrics typed by hand (your wish); melody shapes stay in their column; the PDF reader is split into steps.
 - Checked on the phone (17/12/2026): 3.0.20 works.
 - 3.0.20: the lyrics sheet is in its own files, with a test; nine bugs fixed.

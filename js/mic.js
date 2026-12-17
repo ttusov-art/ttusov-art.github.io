@@ -1,4 +1,5 @@
 // The microphone: choosing a good one (not a Bluetooth headset's), starting, stopping, recording, and the pitch it hears.
+import { onRecChunk } from './ui/takes.js';
 import { S, $, app } from './state.js';
 import { f2m } from './lib/pitch.js';
 import { setStatus } from './ui/messages.js';
@@ -19,7 +20,7 @@ async function attachRecorder(src) {
       S.recModule = true;
     }
     const node = new AudioWorkletNode(ctx, 'pc-rec');
-    node.port.onmessage = (e) => app.onRecChunk(e.data.t, e.data.d);
+    node.port.onmessage = (e) => onRecChunk(e.data.t, e.data.d);
     src.connect(node);
     node.connect(sink);
     S.recNode = node;
@@ -27,7 +28,7 @@ async function attachRecorder(src) {
     const sp = ctx.createScriptProcessor(2048, 1, 1);
     sp.onaudioprocess = (e) => {
       const d = e.inputBuffer.getChannelData(0);
-      app.onRecChunk(e.playbackTime - d.length / ctx.sampleRate, d.slice());
+      onRecChunk(e.playbackTime - d.length / ctx.sampleRate, d.slice());
     };
     src.connect(sp);
     sp.connect(sink);

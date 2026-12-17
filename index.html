@@ -1148,23 +1148,27 @@ import { RANGES } from './js/lib/ranges.js';
 import { lyricIndexAt, nextTimedAfter, renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
 import { initSheet, closeSheet, renderSheetBtns, songSections } from './js/ui/sheet.js';
+import { initTakes, reviewTake, renderTakes, ofThisSong, CHOIR } from './js/ui/takes.js';
+import { initDelays } from './js/ui/delays.js';
+import { initCalibration, closeCalibration } from './js/ui/calibration.js';
+import { startLiveVoice } from './js/ui/live-voice.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
 import { curT, beatP, hasBars, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
-import { targetAt, idxAt, FBL, FB, grade, busyAt, tgNear, centsDiff } from './js/target.js';
+import { targetAt, idxAt, FBL, FB, centsDiff } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
 import { initGraphTouch } from './js/ui/graph-touch.js';
 import { keyNoteOn, keyNoteOff, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
-import { stop, setPlayLbl, play, seek, targetNoteNear, resetRun, micRef, updateTime, stopBg, startBg, initPlayer } from './js/ui/player.js';
-import { initSpeed, tempoReady, keepRate, spdOpen, prepareTempo } from './js/ui/speed.js';
+import { stop, play, seek, targetNoteNear, resetRun, updateTime, initPlayer } from './js/ui/player.js';
+import { initSpeed, keepRate, spdOpen, prepareTempo } from './js/ui/speed.js';
 import { loopActive, inLoop, initLoop, loopStart, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
 import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
 import { initMetronome } from './js/ui/metronome.js';
 import { stopTone, startTone } from './js/ui/guide-tone.js';
-import { mediaOn, initMedia, mediaOff, screenOn } from './js/ui/media.js';
+import { initMedia, screenOn } from './js/ui/media.js';
 import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { readZip } from './js/lib/zip.js';
@@ -1176,11 +1180,11 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{beginTake,bgIdle,bgIdleSoon,bgRun,blobExt,bmAdd,bmGet,bmSave,checkPracticeLine,checkupFinish,closeSecMenu,computeOnsets,computeView,curRange,curSongName,edLaneClass,endTake,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,rangeKey,renderLib,savePos,scoreOnsets,setEdFold,setEditMode,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,sheetTraffic,showResult,stopReview});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,bmAdd,bmGet,bmSave,checkPracticeLine,checkupFinish,closeSecMenu,computeOnsets,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,rangeKey,renderLib,savePos,scoreOnsets,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,sheetTraffic,showResult});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1212,7 +1216,7 @@ function songReady(name,label){
   normalize(); S.stretch=null; S.stretchHQ=null; S.rate=1; $('#tempo').value='1'; setTimeout(paintTempo,0);
   $('#songName').textContent=name; $('#guideName').textContent=label||name;
   S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
-  if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop();
+  if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop(); renderTakes();
 }
 async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing songs'))) return;
   stop(); setStatus('Loading '+file.name+'…');
@@ -1234,7 +1238,7 @@ async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing
     }
     normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.mkey=null; S.mkeyTok++; renderKeyBtn(); S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
     renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
-    $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' ');
+    $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' '); renderTakes();
     $('#guideName').textContent=file.name;
     updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); updateTime();
     setStatus(S.backBuf? 'Ready. Press Play and sing along.' : 'Ready. Load the backing track too if you have it, then press Play.');
@@ -1672,268 +1676,7 @@ function timingSummary(){
   return `<br><b>${pct}%</b> of ${s.n} note starts were on time (within ${Math.round(FB().tg*1000)} ms). ${tend}${w}`;
 }
 
-// ===== voice recording =====
-function onRecChunk(t,d){
-  const sr=S.ctx.sampleRate, t1=t+d.length/sr;
-  if(S.cal&&t1>=S.cal.from&&t<=S.cal.to) S.cal.chunks.push({t,d:d.slice()});
-  for(const k of S.pending){
-    const a=Math.max(t,k.ctx0), b=Math.min(t1,k.ctxEnd); if(b<=a) continue;
-    k.chunks.push(d.subarray(Math.round((a-t)*sr),Math.round((b-t)*sr)));
-  }
-}
-function beginTake(){
-  if(!S.mic||!$('#recOn').checked||S.tap) return;
-  S.pending.push({ctx0:S.startAt,ctxEnd:Infinity,pos0:S.pos0,song0:S.pos0-S.delay*S.rate,rate:S.rate,delay:S.delay,chunks:[],stat0:{...S.stat},loop:loopActive()});
-}
-function endTake(){
-  const open=S.pending.filter(k=>k.ctxEnd===Infinity); if(!open.length) return;
-  const now=S.ctx.currentTime, st=loopActive()?S.pass:null;
-  for(const k of open){
-    k.ctxEnd=now;
-    const s=st||{n:S.stat.n-k.stat0.n,hit:S.stat.hit-k.stat0.hit};
-    k.score=s.n>=20?Math.round(100*s.hit/s.n):null;
-    k.song1=k.song0+(now-k.ctx0)*k.rate;
-    k.pts=S.pts.filter(p=>p.t>=k.song0-0.05&&p.t<=k.song1+0.05).map(p=>({...p}));
-  }
-  setTimeout(finishTakes,400);
-}
-function finishTakes(){
-  const done=S.pending.filter(k=>k.ctxEnd!==Infinity); S.pending=S.pending.filter(k=>k.ctxEnd===Infinity);
-  for(const k of done){
-    const n=k.chunks.reduce((a,c)=>a+c.length,0); if(n<S.ctx.sampleRate*1.5) continue;
-    const data=new Float32Array(n); let o=0; for(const c of k.chunks){ data.set(c,o); o+=c.length; }
-    S.takes.push({no:++S.takeNo,pos0:k.pos0,delay:k.delay,delay0:k.delay,song0:k.song0,song1:k.song1,rate:k.rate,score:k.score,pts:k.pts,data,sr:S.ctx.sampleRate,song:$('#songName').textContent});
-  }
-  let total=0; for(let i=S.takes.length-1;i>=0;i--){ total+=S.takes[i].data.length; if(i<S.takes.length-15||total>S.ctx.sampleRate*1500){ S.takes.splice(0,i+1); break; } }
-  renderTakes();
-}
-function renderTakes(){
-  const list=$('#takeList'); $('#takesPanel').hidden=!S.takes.length; $('#takeCount').textContent=S.takes.length?'('+S.takes.length+')':'';
-  list.innerHTML='';
-  [...S.takes].reverse().forEach(k=>{
-    const row=document.createElement('div'); row.className='take'+(S.review&&S.review.take===k?' now':'');
-    const len=k.data.length/k.sr;
-    row.innerHTML=`<div class="take-info"><b>Take ${k.no}</b><span>${fmtT(Math.max(0,k.song0))}–${fmtT(k.song1)} · ${Math.round(len)} s${k.rate!==1?' · tempo '+Math.round(k.rate*100)+'%':''}${k.score!=null?' · '+k.score+'% on pitch':''}</span></div>`;
-    const mk=(label,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.addEventListener('click',fn); row.appendChild(b); };
-    mk('Voice only',()=>reviewTake(k,false));
-    mk('With backing',()=>reviewTake(k,true));
-    mk('Like the choir',()=>reviewTake(k,2));   // you, the part's voice and the backing together
-    mk('Save',()=>saveTake(k));
-    list.appendChild(row);
-  });
-}
-// ===== take alignment =====
-function showAlign(k){
-  S.alignTake=k; $('#alignRow').hidden=false;
-  $('#alignLbl').textContent='Voice timing for take '+k.no;
-  const rel=Math.round((k.delay-k.delay0)*-1000); // positive = later
-  $('#alignR').value=String(Math.max(-300,Math.min(300,rel))); $('#alignV').textContent=(rel>0?'+':'')+rel+' ms';
-}
-function setTakeDelay(k,newDelay){
-  const d=newDelay-k.delay; if(Math.abs(d)<1e-6) return;
-  const shift=-d*k.rate; // song-time shift of the voice
-  k.delay=newDelay; k.song0+=shift; k.song1+=shift;
-  let n=0,hit=0;
-  for(const p of k.pts){ p.t+=shift; if(isNaN(p.m)){ p.c=null; continue; } const tg=tgNear(p.t,p.m); if(isNaN(tg)){ p.c=null; continue; } const c=grade(centsDiff(p.m,tg),busyAt(p.t)?FB().busy:1); p.c=c; n++; if(c==='good') hit++; }
-  k.score=n>=20?Math.round(100*hit/n):null;
-}
-let alignTimer=null;
-function onAlign(){
-  const k=S.alignTake; if(!k) return;
-  const rel=+$('#alignR').value; $('#alignV').textContent=(rel>0?'+':'')+rel+' ms';
-  setTakeDelay(k,k.delay0-rel/1000);
-  draw();
-  clearTimeout(alignTimer);
-  alignTimer=setTimeout(()=>{
-    if(S.review&&S.review.take===k){ const v=S.review.voiceOff+(S.ctx.currentTime-S.review.at), wb=S.review.withBacking; stopReview(); reviewTake(k,wb,Math.max(0,v)); }
-    else renderTakes();
-  },250);
-}
-function useAlignForNew(){
-  const k=S.alignTake; if(!k) return;
-  const ms=Math.max(0,Math.min(600,Math.round(k.delay*1000/10)*10));
-  setDelay(ms); setStatus('Delay compensation set to '+ms+' ms for new recordings and live scoring.');
-}
-function setDelay(ms){ $('#delay').value=String(ms); S.delay=ms/1000; $('#delayV').textContent=ms+' ms'; try{localStorage.setItem('pc-delay',String(ms))}catch(x){} delayHint(); }
-function delayHint(){ const el=document.getElementById('delayHint'); if(!el) return; const d=Math.round((S.delay||0)*1000), p=Math.round((S.pdelay||0)*1000); el.hidden=!(p>=100&&d<p-30); el.textContent='This is lower than your Picture delay ('+p+' ms). With headphones it is usually a bit higher than the Picture delay, so it is probably too low.'; }
-
-// ===== delay measurement: beeps, user claps or sings "ta" on each =====
-// ===== measuring the delays: clap along with a C scale on the piano (eyes closed), then with the lighting keys (no sound) =====
-// sound step: sung notes come out late by the headphone + microphone delay  -> delay compensation
-// picture step: only the microphone delay (the screen is about instant)    -> the difference is the headphone delay = picture delay
-const CAL_STEP=0.75, CAL_COUNT=4;
-function calScale(){ const base=rangeKey(S.curPart||S.part)==='high'?60:48, up=[0,2,4,5,7,9,11,12]; return up.concat(up.slice(0,-1).reverse()).map(x=>base+x); }
-function calPianoSvg(base){ const W=[0,2,4,5,7,9,11,12], names=['C','D','E','F','G','A','B','C'], B=[[1,0],[3,1],[6,3],[8,4],[10,5]], w=40, h=150;
-  let g='<svg class="cal-piano" viewBox="0 0 '+(w*8+2)+' '+(h+2)+'" role="img" aria-label="Piano keys C to C">';
-  W.forEach((st,i)=>{ g+='<rect data-m="'+(base+st)+'" x="'+(1+i*w)+'" y="1" width="'+w+'" height="'+h+'" rx="4" class="cw"/><text x="'+(1+i*w+w/2)+'" y="'+(h-12)+'" text-anchor="middle">'+names[i]+(i===0||i===7?(i===0?Math.floor(base/12)-1:Math.floor(base/12)):'')+'</text>'; });
-  B.forEach(([st,i])=>{ g+='<rect data-m="'+(base+st)+'" x="'+(1+(i+1)*w-13)+'" y="1" width="26" height="'+(h*0.6)+'" rx="3" class="cb"/>'; });
-  return g+'</svg>'; }
-function calNote(m,t,dur,dest){ const c=S.ctx, f=m2f(m), env=c.createGain(); env.gain.setValueAtTime(0,t); env.gain.linearRampToValueAtTime(0.9,t+0.006); env.gain.setTargetAtTime(0.35,t+0.006,0.25); env.gain.setTargetAtTime(0.0001,t+dur,0.08); env.connect(dest);
-  [[1,1],[2,0.45],[3,0.22],[4,0.12]].forEach(([h,a])=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=f*h; g.gain.value=a*0.5; o.connect(g).connect(env); o.start(t); o.stop(t+dur+0.6); }); }
-function calClick(t,dest){ const c=S.ctx, o=c.createOscillator(), g=c.createGain(); o.frequency.value=1200; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.5,t+0.003); g.gain.exponentialRampToValueAtTime(0.001,t+0.06); o.connect(g).connect(dest); o.start(t); o.stop(t+0.08); }
-// claps: sharp onsets in the recorded microphone sound (2 ms steps)
-function calOnsets(cal,sr){
-  if(!cal.chunks.length) return {on:[],level:0};
-  const n=cal.chunks.reduce((a,c)=>a+c.d.length,0), x=new Float32Array(n), t0=cal.chunks[0].t; let o=0; for(const c of cal.chunks){ x.set(c.d,o); o+=c.d.length; }
-  for(let i=n-1;i>0;i--) x[i]-=x[i-1]; x[0]=0;   // high-pass: keeps the sharp clap, drops most of the piano and voice
-  const hop=Math.round(sr*0.002), m=Math.floor(n/hop), env=new Float32Array(m);
-  for(let i=0;i<m;i++){ let e=0; for(let j=0;j<hop;j++){ const v=x[i*hop+j]; e+=v*v; } env[i]=Math.sqrt(e/hop); }
-  const srt=Array.from(env).sort((a,b)=>a-b), floor=srt[Math.floor(m*0.3)]||0, peak=srt[Math.floor(m*0.998)]||0;
-  if(peak<0.004) return {on:[],level:peak};
-  // clap candidates: sharp rises above what came just before (40 ms); compared with the typical clap, not the single loudest
-  // sound, so one very loud clap or a bump of the phone does not hide the others
-  const W=20, cand=[];
-  for(let i=W;i<m-1;i++){ let mn=1e9; for(let j=i-W;j<i;j++) if(env[j]<mn) mn=env[j]; const r=env[i]-mn;
-    if(r>floor*3+0.002&&r>=env[i-1]-mn&&env[i]>=env[i+1]){ const c=cand[cand.length-1]; const t=i*0.002;
-      if(c&&t-c.t<0.18){ if(r>c.r){ c.r=r; c.t=t; c.i=i; } } else cand.push({t,r,i}); } }
-  if(!cand.length) return {on:[],level:peak};
-  const top=cand.map(c=>c.r).sort((a,b)=>b-a).slice(0,15), typ=top[top.length>>1], on=[];
-  for(const c of cand){ if(c.r<typ*0.25) continue; let k=c.i; const half=env[k]*0.3; while(k>0&&env[k-1]>half&&c.i-k<15) k--; on.push(t0+k*0.002); }
-  return {on,level:peak}; }
-// how late were the claps? first the overall lateness (0 to 1.5 s), then each beat near it (following slow drift)
-function calClapAnalyse(det,times){
-  const on=det.on, diag0={hits:times.map(()=>false),level:det.level,lag:null,claps:on.length};
-  if(det.level<0.004) return {ok:false,msg:'The microphone heard almost nothing.',diag:diag0};
-  if(on.length<6) return {ok:false,msg:'Only '+on.length+' claps were heard.',diag:diag0};
-  let best=null; for(let lag=0;lag<=1.5;lag+=0.005){ let sc=0; for(const tk of times){ const t=tk+lag; if(on.some(x=>Math.abs(x-t)<0.07)) sc++; } if(!best||sc>best.sc) best={lag,sc}; }
-  const step=times.length>1?times[1]-times[0]:0.75, first=on.find(x=>x>=times[0]-0.25);
-  if(first!=null){ let pick=best.lag, bd=1e9; for(let j=-2;j<=2;j++){ const L=best.lag+j*step; if(L<-0.1||L>1.6) continue; const d=Math.abs(first-times[0]-L); if(d<bd){ bd=d; pick=L; } } best.lag=pick; }
-  let ctr=first!=null&&Math.abs(first-times[0]-best.lag)<0.35?first-times[0]:best.lag; const offs=[], hits=times.map(()=>false);
-  times.forEach((tk,k)=>{ let bx=null; for(const x of on){ const d=x-tk-ctr; if(Math.abs(d)<=0.12&&(bx==null||Math.abs(d)<Math.abs(bx-tk-ctr))) bx=x; } if(bx!=null){ offs.push(bx-tk); hits[k]=true; ctr=ctr*0.7+(bx-tk)*0.3; } });
-  const diag={hits,level:det.level,lag:Math.round(best.lag*1000),claps:on.length};
-  if(offs.length<8) return {ok:false,msg:'Only '+offs.length+' of the 15 claps were on the beat.',n:offs.length,diag};
-  const srt=offs.slice().sort((a,b)=>a-b), med=srt[srt.length>>1], dev=offs.map(o=>Math.abs(o-med)).sort((a,b)=>a-b)[offs.length>>1];
-  const span=on.filter(x=>x>=times[0]+best.lag-0.3&&x<=times[times.length-1]+best.lag+0.3).length;
-  if(offs.length<0.6*span) return {ok:false,msg:'Many claps were off the beat ('+(span-offs.length)+' extra). Clap once on each note, nothing in between.',n:offs.length,diag};
-  if(dev>0.09) return {ok:false,msg:'The claps were not steady on the beat (they wandered by about '+Math.round(dev*1000)+' ms).',n:offs.length,diag};
-  return {ok:true,ms:Math.round(med*1000),spread:Math.round(dev*1000),n:offs.length}; }
-async function calRun(kind,ui){
-  const ctx=ensureCtx(); if(ctx.state!=='running') await ctx.resume();
-  const notes=calScale(), dest=S.limiter, t0=ctx.currentTime+0.6, start=t0+CAL_COUNT*CAL_STEP, times=notes.map((_,k)=>start+k*CAL_STEP), end=start+notes.length*CAL_STEP+1.5;   // room for slow (Bluetooth) headphones
-  S.cal={chunks:[],from:start-0.5,to:end};
-  if(kind==='sound'){ for(let i=0;i<CAL_COUNT;i++) calClick(t0+i*CAL_STEP,dest); notes.forEach((m,k)=>calNote(m,times[k],CAL_STEP*0.9,dest)); }
-  await new Promise(res=>{ const keys=ui.querySelectorAll('.cal-piano rect'), dots=ui.querySelectorAll('.cal-count i'), bar=ui.querySelector('.cal-prog i');
-    const step=()=>{ if(!S.cal||S.cal.cancel){ res(); return; } const now=ctx.currentTime;
-      dots.forEach((d,i)=>d.classList.toggle('on',now>=t0+i*CAL_STEP&&now<start));
-      if(kind==='picture'){ let k=-1; times.forEach((t,i)=>{ if(now>=t&&now<t+CAL_STEP*0.9) k=i; }); keys.forEach(r=>r.classList.toggle('lit',k>=0&&+r.dataset.m===notes[k])); }
-      bar.style.width=Math.max(0,Math.min(100,(now-t0)/(end-t0)*100))+'%';
-      if(now>=end){ res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
-  const cal=S.cal; S.cal=null; ui.querySelectorAll('.cal-piano rect').forEach(r=>r.classList.remove('lit'));
-  if(!cal||cal.cancel) return null;
-  return calClapAnalyse(calOnsets(cal,ctx.sampleRate),times); }
-const calLevelWord=l=>l<0.01?'very quiet':l<0.03?'quiet':l<0.25?'good':'very loud';
-function calMicCheckHtml(){ return '<div class="cal-mic"><span class="cal-mic-lab">Microphone check: clap a few times</span><div class="cal-meter"><i></i></div><span class="cal-mic-note">–</span></div>'; }
-function calMicCheck(root){ const box=root.querySelector('.cal-mic'); if(!box||!S.mic) return; const bar=box.querySelector('.cal-meter i'), note=box.querySelector('.cal-mic-note'), buf=new Float32Array(S.mic.an.fftSize); let peak=0;
-  const loop=()=>{ if(!box.isConnected||!S.mic) return; S.mic.an.getFloatTimeDomainData(buf); let e=0; for(let i=0;i<buf.length;i++) e+=buf[i]*buf[i]; const rms=Math.sqrt(e/buf.length); peak=Math.max(rms,peak*0.96);
-    bar.style.width=Math.min(100,Math.sqrt(peak/0.3)*100)+'%'; bar.className=peak<0.01?'q':peak<0.03?'m':''; note.textContent=peak<0.004?'–':peak<0.01?'too quiet':peak<0.03?'quiet':'heard ✓'; requestAnimationFrame(loop); };
-  requestAnimationFrame(loop); }
-function calDiagHtml(r,notes){ const d=r&&r.diag; if(!d) return '';
-  return '<div class="cal-diag"><div class="cal-hits">'+notes.map((m,k)=>'<span class="'+(d.hits[k]?'ok':'')+'">'+(k+1)+'</span>').join('')+'</div><span class="small">Green: beats with a clap on time. Claps heard: '+d.claps+' · loudest: '+calLevelWord(d.level)+(d.lag!=null?' · about '+d.lag+' ms late':'')+'.</span></div>'; }
-async function openCalibration(){
-  if(S.cal||!$('#calView').hidden) return; stop(); if(S.review) stopReview();
-  const notes=calScale(), base=notes[0], v=$('#calView'), body=$('#calBody'), btns=$('#calBtns');
-  const steady=r=>r.spread<=30?'very steady':r.spread<=60?'steady':'a bit uneven, try again for a better value';
-  // one screen of the popup; resolves with the value of the button pressed
-  const show=(title,html,buttons,piano,mic)=>{ $('#calTitle').textContent=title; body.innerHTML=html+(piano?calPianoSvg(base)+'<div class="cal-count" aria-hidden="true">'+'<i></i>'.repeat(CAL_COUNT)+'</div><div class="cal-prog"><i></i></div>':''); btns.innerHTML=''; if(mic||body.querySelector('.cal-mic')) calMicCheck(body);
-    return new Promise(r=>buttons.forEach(b=>{ const e=document.createElement('button'); e.type='button'; e.textContent=b.label; if(b.primary) e.className='primary'; e.addEventListener('click',()=>r(b.value)); btns.appendChild(e); })); };
-  const close=()=>{ if(S.cal) S.cal.cancel=true; v.hidden=true; document.body.style.overflow=''; };
-  // a measuring step: the screen shows a Cancel button while the scale runs
-  const run=async(kind,title,sub)=>{ const cancel=show(title,'<p class="kv-sub">'+sub+'</p>',[{label:'Cancel',value:'x'}],true);
-    const r=await Promise.race([calRun(kind,body),cancel.then(()=>{ if(S.cal) S.cal.cancel=true; return 'x'; })]); return r; };
-  v.hidden=false; document.body.style.overflow='hidden';
-  if(!S.mic){ const ok=await startMic(); if(ok){ $('#micOn').checked=true; paintMic(); } }
-  const scaleTxt='C'+(Math.floor(base/12)-1)+' up to C'+Math.floor(base/12)+' and back down';
-  if(await show('Measure delay','<p class="kv-sub">Two short steps of about 15 seconds. You clap along with a C major scale ('+scaleTxt+'): first with the sound, then with the picture. This sets both the delay compensation and the picture delay. Use the headphones you practise with, and clap sharply, near the phone.</p>'+calMicCheckHtml(),[{label:'Start measuring',value:'go',primary:true},{label:'Cancel',value:null}],true,true)!=='go'){ close(); return; }
-  if(!S.mic){ const ok=await startMic(); if(!ok){ await show('Measure delay','<p class="kv-sub">The microphone is needed for this. Allow it and try again.</p>',[{label:'Close',value:null}]); close(); return; } $('#micOn').checked=true; paintMic(); }
-  let A=null, V=null, todo='both';
-  const step1=async()=>{ for(;;){
-      if(await show('Step 1 of 2: follow the sound','<p class="kv-sub"><b>Close your eyes and follow only the sound.</b> Listen to the 4 clicks without clapping, then the piano plays the scale up and back down: clap exactly on each note you hear.</p>',[{label:'OK, start',value:'go',primary:true},{label:'Cancel',value:null}],true)!=='go') return false;
-      if(S.muteAll) setMuteAll(false);
-      const r=await run('sound','Step 1: listening…','Eyes closed: clap on each piano note.'); if(r==='x'||r==null) return false;
-      if(r.ok){ A=r; return true; }
-      if(await show('Step 1 did not work','<p class="kv-sub">'+esc(r.msg)+' Clap sharply, right on each note you hear.</p>'+calDiagHtml(r,notes)+calMicCheckHtml(),[{label:'Redo step 1',value:'again',primary:true},{label:'Cancel',value:null}])!=='again') return false; } };
-  const step2=async()=>{ for(;;){
-      if(await show('Step 2 of 2: follow the picture','<p class="kv-sub"><b>Watch the keys and follow only the picture.</b> Put the phone down where you can see it, so both hands are free. There is no sound now. Watch the 4 dots without clapping, then the keys light up one by one, up and back down: clap the moment each key lights up, all the way down to the last C.</p>',[{label:'OK, start',value:'go',primary:true},{label:'Cancel',value:null}],true)!=='go') return false;
-      const r=await run('picture','Step 2: watching…','Clap the moment each key lights up.'); if(r==='x'||r==null) return false;
-      if(r.ok){ V=r; return true; }
-      if(await show('Step 2 did not work','<p class="kv-sub">'+esc(r.msg)+' Clap as each key lights up, and keep going all the way down.</p>'+calDiagHtml(r,notes)+calMicCheckHtml(),[{label:'Redo step 2',value:'again',primary:true},{label:'Cancel',value:null}])!=='again') return false; } };
-  for(;;){
-    if((todo==='both'||todo==='1')&&!(await step1())){ close(); return; }
-    if((todo==='both'||todo==='2')&&!(await step2())){ close(); return; }
-    // results
-    const dc=Math.max(0,Math.min(1500,Math.round(A.ms/10)*10)), pd=Math.max(0,Math.min(600,dc,Math.round((A.ms-V.ms)/10)*10)), ahead=V.ms<-60;
-    const r=await show('Results','<div class="cal-res"><div><span>Delay compensation</span><b>'+dc+' ms</b><small>'+A.n+' of 15 claps, '+steady(A)+'</small></div><div><span>Picture delay</span><b>'+pd+' ms</b><small>'+V.n+' of 15 claps, '+steady(V)+'</small></div></div>'+(ahead?'<p class="kv-sub warn">In step 2 you clapped ahead of the keys ('+(-V.ms)+' ms early), so the picture delay may be off. For a better value, redo step 2 and clap only when each key lights up.</p>':'')+'<p class="kv-sub">The measured values replace the current ones (they are not added). Now: delay compensation '+Math.round(S.delay*1000)+' ms, picture delay '+Math.round((S.pdelay||0)*1000)+' ms.</p>',
-      [{label:'Use these',value:'use',primary:true},{label:'Redo step 1',value:'1'},{label:'Redo step 2',value:'2'},{label:'Cancel',value:null}]);
-    if(r==='1'||r==='2'){ todo=r; continue; }
-    if(r==='use'){ setDelay(dc); setPDelay(pd,true); $('#calText').textContent='Measured: delay compensation '+dc+' ms, picture delay '+pd+' ms.'; setStatus('Delays set: delay compensation '+dc+' ms, picture delay '+pd+' ms.'); }
-    close(); return; }
-}
-function takeBuffer(k){
-  if(k.buf) return k.buf;
-  const b=new AudioBuffer({numberOfChannels:1,length:k.data.length,sampleRate:k.sr}); b.copyToChannel(k.data,0);
-  let e=0,c=0; for(let i=0;i<k.data.length;i+=4){ e+=k.data[i]*k.data[i]; c++; } const rms=Math.sqrt(e/Math.max(1,c));
-  k.gain=rms>1e-5?Math.min(20,0.08/rms):1; k.buf=b; return b;
-}
-async function reviewTake(k,withBacking,startVoice=0,until=null){
-  stop(); if(S.review) stopReview();
-  const ctx=ensureCtx(); if(ctx.state!=='running') await ctx.resume();
-  if(withBacking&&k.rate!==S.rate){ S.rate=k.rate; $('#tempo').value=String(k.rate); }
-  if(withBacking&&!tempoReady(true)){ const ok=await prepareTempo({whole:true}); if(!ok) return; }
-  const at=ctx.currentTime+0.08, srcs=[];
-  let voiceOff=Math.max(startVoice,k.song0<0?-k.song0/k.rate:0), song0=k.song0+voiceOff*k.rate;
-  const vg=ctx.createGain(); vg.gain.value=takeBuffer(k)&&k.gain; vg.connect(S.limiter);
-  const vs=ctx.createBufferSource(); vs.buffer=k.buf; vs.connect(vg); vs.start(at,voiceOff); srcs.push(vs,vg);
-  if(withBacking){
-    const st=k.rate!==1?S.stretch:null, buf=st?st.back:S.backBuf, g=S.gBack;
-    const fallback=!buf&&S.guideBuf;
-    const b=buf||(st?st.guide:S.guideBuf);
-    const choirG=v=>{ const n=ctx.createGain(); n.gain.value=v; n.connect(S.limiter); srcs.push(n); return n; }, gvol=+$('#volGuide').value*(S.normGuide||1), bvol=+$('#volBack').value*(S.normBack||1);
-    if(b){ const s=ctx.createBufferSource(); s.buffer=b; const gg=ctx.createGain(); gg.gain.value=fallback?(withBacking===2?1:0.5):1; s.connect(gg).connect(withBacking===2?choirG(fallback?gvol:bvol):fallback?S.gGuide:g); s.start(at,st?song0/k.rate:song0); srcs.push(s,gg); }
-    const gv=st?st.guide:S.guideBuf;   // like the choir: the part's guide voice too (at its volume setting)
-    if(withBacking===2&&!fallback&&gv){ const s=ctx.createBufferSource(); s.buffer=gv; s.connect(choirG(gvol)); s.start(at,st?song0/k.rate:song0); srcs.push(s); }   // heard even if Voice was switched off while you sang
-  }
-  S.review={take:k,at,song0,rate:k.rate,srcs,end:at+(k.buf.duration-voiceOff),withBacking,voiceOff,until};
-  showAlign(k);
-  setPlayLbl('Stop listening'); setStatus('Playing take '+k.no+(withBacking===2?' with the voice and the backing, like singing in the choir.':withBacking?' with the backing.':', your voice only.'));
-  renderTakes(); startBg(); mediaOn(); requestAnimationFrame(reviewTick);
-}
-function reviewTick(){
-  if(!S.review) return;
-  if(document.hidden){ requestAnimationFrame(reviewTick); return; }
-  if(S.ctx.currentTime>=S.review.end||(S.review.until!=null&&songTime()>=S.review.until)){ stopReview(); return; }
-  updateTime(); draw(); requestAnimationFrame(reviewTick);
-}
-function stopReview(){
-  if(!S.review) return; bgIdleSoon();
-  stopBg(); mediaOff();
-  S.pos=Math.min(S.dur,visTime());
-  S.review.srcs.forEach(n=>{ try{n.stop&&n.stop()}catch(e){} n.disconnect(); });
-  S.review=null; setPlayLbl('Play'); setStatus('Stopped.'); renderTakes(); updateTime(); draw();
-}
-function saveTake(k){
-  const n=k.data.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf), g=k.gain||(takeBuffer(k),k.gain);
-  const w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,k.sr,true); v.setUint32(28,k.sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++){ const s=Math.max(-1,Math.min(1,k.data[i]*g)); v.setInt16(44+i*2,s<0?s*32768:s*32767,true); }
-  const name=(k.song||'Part Coach').replace(/[\\/:*?"<>|]/g,'')+' - take '+k.no+'.wav';
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([buf],{type:'audio/wav'})); a.download=name;
-  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
-  setStatus('Saved '+name+' to your downloads.');
-}
-// paused with the microphone on: what you are singing right now (You / Off by, a key on the keyboard, a dot at the playhead)
-S.live=NaN; S.liveShown=null;
-function liveLoop(){ requestAnimationFrame(liveLoop);
-  const on=!S.playing&&!!S.mic&&!S.review&&!S.cal&&!document.hidden&&!!S.micBuf;
-  if(!on){ if(!isNaN(S.live)){ S.live=NaN; S.liveShown=null; if(!S.playing){ $('#rYou').textContent='–'; $('#rCents').textContent='–'; $('#rCents').className=''; draw(); } } return; }
-  const you=micPitch(micRef(null)); S.live=you; if(!isNaN(you)) S.micLast={m:you,at:performance.now()};
-  const key=(isNaN(you)?'x':Math.round(you*20))+'|'+S.pos.toFixed(2)+'|'+S.win; if(key===S.liveShown) return; S.liveShown=key;   // redraw only when it changes (5 cents)
-  const ry=$('#rYou'), rc=$('#rCents'); let tg=targetAt(S.pos); if(isNaN(tg)){ const m=targetNoteNear(S.pos); tg=m==null?NaN:m; }
-  if(isNaN(you)){ ry.textContent='–'; rc.textContent='–'; rc.className=''; }
-  else { ry.textContent=noteName(Math.round(you)); if(!isNaN(tg)){ const d=Math.round(centsDiff(you,tg)); rc.textContent=(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ¢'; rc.className='c-'+grade(d); } else { rc.textContent='–'; rc.className=''; } }
-  draw(); }
-requestAnimationFrame(liveLoop);
-
+startLiveVoice();
 // ===== the sung run and its target notes (a note = the line between two onsets), for the check-up =====
 function anaRange(){ const L=S.loop; if(loopActive()) return {a:L.a,b:L.b,loop:true}; const a=S.runFrom||0, b=S.runTo!=null?S.runTo:S.pos; return {a:Math.min(a,b),b:Math.max(a,b),loop:false}; }
 function anaNotes(a,b){ const T=S.tT,M=S.tM; if(!T||!T.length) return []; const ons=(S.onsets||[]).filter(o=>o.t>=a-0.02&&o.t<b), out=[];
@@ -2018,9 +1761,9 @@ function checkReport(a,b,full){ const box=$('#anaBox'), ph=checkUnits(a,b).map(c
 // quick practice under a report: just the loop passes, as a small line
 function checkPracticeLine(){ const el=$('#ckPractice'); if(!el) return; if(S.passes.length){ el.textContent='Practice loops (on pitch): '+S.passes.slice(-6).join('% · ')+'%'; el.hidden=false; } }
 // your recording of a phrase, with the part's voice and the backing (like the choir)
-function checkListen(x){ const cov=k=>k.song0<=x.a+0.2&&k.song1>=x.a+0.5, k=[...(S.ckTakes||[])].reverse().find(cov)||[...S.takes].reverse().find(cov);   // the check-up's own recording first, not a later practice loop
+function checkListen(x){ const cov=k=>k.song0<=x.a+0.2&&k.song1>=x.a+0.5, k=[...(S.ckTakes||[])].reverse().find(cov)||[...S.takes].reverse().find(k=>ofThisSong(k)&&cov(k));   // the check-up's own recording first, not a later practice loop
   if(!k){ setStatus('No recording of this phrase: keep REC on during the run to listen back.',true); return; }
-  reviewTake(k,2,Math.max(0,(x.a-k.song0)/k.rate-0.6),Math.min(k.song1,x.b+0.4)); }
+  reviewTake(k,CHOIR,Math.max(0,(x.a-k.song0)/k.rate-0.6),Math.min(k.song1,x.b+0.4)); }
 function checkSave(weak,btn){ if(!S.cur||S.cur.libId==null) return; const uid=S.curUid||'', song=curSongName(), bl=bmGet(), ids=[];
   weak.forEach(x=>{ const name=x.text+' '+fmtT(x.a); const bm={id:newSugId(),uid,libId:S.cur.libId,song,name,a:+x.a.toFixed(2),b:+Math.min(S.dur,x.b).toFixed(2),rate:1,win:S.win,created:Date.now()}; bl.push(bm); ids.push(bm.id); });
   bmSave(bl); const lists=prLists(), L={id:newSugId(),name:'Check-up '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+song,def:3,gap:2,items:ids.map(id=>({id,rep:null}))};
@@ -2185,6 +1928,7 @@ initMedia();
   const arm=()=>{ if(armed) return; armed=true; try{ history.pushState({pcGuard:1},''); }catch(e){} };   // after the first tap: browsers only honour this after you have used the page
   ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{once:true,capture:true}));
   const closeTop=()=>{ const vis=id=>{ const e=document.getElementById(id); return e&&!e.hidden; };
+    if(closeCalibration()) return true;
     if(pianoBack()) return true;   // the piano: first its interval panel, then the piano
     if(vis('dlgView')){ $('#dlgView')._done&&$('#dlgView')._done(null); return true; }
     if(vis('keyView')){ closeKeyView(); return true; }
@@ -2446,8 +2190,7 @@ initLoop();
 initPlaylist();
 initPlayer();
 // remembered on this device: microphone on/off and Record my voice (the mic itself starts when you press Play, as before)
-try{ const m=localStorage.getItem('pc-mic-on'), r=localStorage.getItem('pc-rec-on'); if(m!=null) $('#micOn').checked=m==='1'; if(r!=null) $('#recOn').checked=r==='1'; }catch(x){}
-$('#recOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-rec-on',e.target.checked?'1':'0'); }catch(x){} });
+try{ const m=localStorage.getItem('pc-mic-on'); if(m!=null) $('#micOn').checked=m==='1'; }catch(x){}
 // on but not listening yet (it starts with Play): dashed outline, and one tap starts it right away
 function paintMic(){ const on=$('#micOn').checked, wait=on&&!S.mic, l=$('#micLbl'); l.classList.toggle('guide-on',on); l.classList.toggle('mic-wait',wait);
   l.title=wait?'Microphone on: it starts listening when you press Play. Tap to start listening now.':'Sing with microphone: '+(on?'on, listening':'off'); }
@@ -2542,18 +2285,7 @@ $('#volGuide').addEventListener('input',e=>{ $('#volGuideV').textContent=pct(+e.
 $('#volBack').addEventListener('input',e=>{ $('#volBackV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volback',e.target.value)}catch(x){} });
 $('#volTone').addEventListener('input',e=>{ if(S.key) S.key.out.gain.setTargetAtTime(keyVol()*(S.key.mul||1),S.ctx.currentTime,0.02); const v=+e.target.value; $('#volToneV').textContent=v?pct(v):'off'; S.toneMuted=v<=0; try{localStorage.setItem('pc-voltone',String(v))}catch(x){} try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){} paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); });
 $('#micSel').addEventListener('change',async e=>{ S.micId=e.target.value; try{localStorage.setItem('pc-mic',S.micId)}catch(x){} if(!S.mic){ setStatus('Microphone chosen. It is used when you turn the microphone on.'); return; } const was=S.playing; if(was) stop(); stopMic(); const ok=await startMic(); if(!ok) $('#micOn').checked=false; paintMic(); if(was) play(); });
-$('#delay').addEventListener('input',e=>setDelay(+e.target.value));
-$('#calBtn').addEventListener('click',openCalibration);
-$('#resultText').addEventListener('click',e=>{ const b=e.target.closest('.fix-delay'); if(!b) return; const ms=+b.dataset.ms, nv=Math.max(0,Math.min(600,Math.round((S.delay*1000+ms)/10)*10)); setDelay(nv); b.disabled=true; b.textContent='Delay compensation is now '+nv+' ms'; setStatus('Delay compensation set to '+nv+' ms. Sing the passage again to check.'); });
-function setPDelay(ms,save){ ms=Math.max(0,Math.min(600,Math.round(ms/10)*10)); S.pdelay=ms/1000; setTimeout(delayHint,0); $('#pdelay').value=String(ms); $('#pdelayV').textContent=ms+' ms'; $('#pdV').textContent=ms+' ms'; if(save){ try{localStorage.setItem('pc-pdelay',String(ms))}catch(x){} } draw(); }
-$('#pdelay').addEventListener('input',e=>setPDelay(+e.target.value,true));
-$('#pdDown').addEventListener('click',()=>setPDelay(S.pdelay*1000-20,true));
-$('#pdUp').addEventListener('click',()=>setPDelay(S.pdelay*1000+20,true));
-(()=>{ let v=null; try{ const s=localStorage.getItem('pc-pdelay'); if(s!==null) v=+s; }catch(x){}
-  if(v===null){ try{ ensureCtx(); const est=((S.ctx.outputLatency||0)+(S.ctx.baseLatency||0))*1000; v=est>20?est:0; }catch(e){ v=0; } }
-  setPDelay(v,false); })();
-$('#alignR').addEventListener('input',onAlign);
-$('#alignUse').addEventListener('click',useAlignForNew);
+initDelays(); initCalibration(); initTakes();
 $('#zoom').addEventListener('input',e=>setWin(+e.target.value,true));
 try{ const w=+localStorage.getItem('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }catch(x){}
 // ----- bookmarks: a passage saved with its loop, tempo and zoom, opened with one tap (Jump menu, or ★ list in Choose song) -----
@@ -2777,7 +2509,6 @@ $('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.tar
 $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try{ localStorage.setItem('pc-ignoreoct',e.target.checked?'1':'0'); }catch(x){} });
 try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
-try{ const d=localStorage.getItem('pc-delay'); if(d){ $('#delay').value=d; S.delay=+d/1000; $('#delayV').textContent=d+' ms'; } }catch(x){}
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
 initGraphTouch();
 document.addEventListener('visibilitychange',()=>{

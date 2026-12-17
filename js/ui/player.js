@@ -1,4 +1,5 @@
 // Playing: Play, Pause, jumping, the loop going round, and what happens in every frame while a song runs.
+import { beginTake, endTake, stopReview } from './takes.js';
 import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
 import { playNextSong } from './playlist.js';
@@ -47,7 +48,7 @@ export async function play() {
     S.pass = { n: 0, hit: 0, sum: 0 };
   }
   startSources(S.pos);
-  app.beginTake();
+  beginTake();
   startTone();
   S.playing = true;
   S.pts = S.pts.filter((p) => p.t < S.pos - 0.02);
@@ -137,13 +138,13 @@ function startSources(pos) {
 }
 export function stop() {
   if (S.review) {
-    app.stopReview();
+    stopReview();
     return;
   }
   if (!S.playing) return;
   app.bgIdleSoon();
   metCancel();
-  app.endTake();
+  endTake();
   S.pos = Math.min(S.dur, visTime());
   S.playing = false;
   app.savePos();
@@ -209,7 +210,7 @@ export function targetNoteNear(t) {
 
 export function loopRestart() {
   if (S.prac && app.pracLoopDone()) return; // practice: after the set repeats, on to the next bookmark
-  app.endTake();
+  endTake();
   const L = S.loop;
   if (S.pass.n >= 20) {
     S.passes.push(Math.round((100 * S.pass.hit) / S.pass.n));
@@ -227,7 +228,7 @@ export function loopRestart() {
     if (o && o.t >= st - 0.05 && o.t <= L.b + 0.05) S.tim.res.delete(k);
   }
   startSources(st);
-  app.beginTake();
+  beginTake();
   updateLoopUI();
 }
 // play button label, mirrored on the editor's play button
@@ -383,7 +384,7 @@ export function startBg() {
   S.bg = setInterval(() => {
     if (!document.hidden) return;
     if (S.playing) step();
-    else if (S.review && S.ctx.currentTime >= S.review.end) app.stopReview();
+    else if (S.review && S.ctx.currentTime >= S.review.end) stopReview();
   }, 40);
 }
 export function stopBg() {

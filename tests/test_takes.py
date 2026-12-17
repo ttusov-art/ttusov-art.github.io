@@ -1,0 +1,271 @@
+"""Voice recording: takes, listening back, voice timing, saving; the delay settings and the "Measure delay" window.
+
+Run from the repository folder:  python3 tests/test_takes.py   (needs: pip install playwright)
+Made-up songs; the microphone is a pretend one that sings a steady C3 and claps when claps() is called.
+"""
+import functools
+import struct
+import threading
+from http.server import ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+
+from test_beat import SONG
+from test_offline import ROOT, Site, check, failed, ready
+
+FAKE = """(() => {
+  const md = navigator.mediaDevices; window.micWait = 0; window.sing = 130.81;
+  md.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'phone', label: 'Speakerphone' }];
+  md.getUserMedia = async () => {
+    if (window.micWait) await new Promise((r) => setTimeout(r, window.micWait));
+    const c = S.ctx, out = c.createMediaStreamDestination(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = window.sing; g.gain.value = window.sing ? 0.3 : 0; o.connect(g).connect(out); o.start();
+    window.MIC = out; window.VOICE = g;
+    const t = out.stream.getAudioTracks()[0]; t.getSettings = () => ({ deviceId: 'phone' });
+    return out.stream;
+  };
+  // claps into the pretend microphone, `late` seconds after each of the 15 notes of a running measurement
+  window.claps = (late) => { const c = S.ctx, t0 = S.cal.from + 0.5; VOICE.gain.value = 0;
+    for (let k = 0; k < 15; k++) { const b = c.createBuffer(1, 960, 48000), d = b.getChannelData(0); for (let i = 0; i < 960; i++) d[i] = (i % 2 ? 0.8 : -0.8) * Math.exp(-i / 150);
+      const s = c.createBufferSource(); s.buffer = b; s.connect(MIC); s.start(t0 + k * 0.75 + late); CLAPS.push(s); } };
+  window.CLAPS = []; window.noClaps = () => CLAPS.splice(0).forEach((s) => s.stop());
+  // which sounds are started and stopped
+  window.STARTED = []; const st = AudioBufferSourceNode.prototype.start, sp = AudioBufferSourceNode.prototype.stop;
+  AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer.duration > 1.4 && !this.loop) STARTED.push(this); this.on = true; this.addEventListener('ended', () => { this.on = false; }); return st.apply(this, a); };
+  AudioBufferSourceNode.prototype.stop = function (...a) { this.on = false; return sp.apply(this, a); };
+})()"""
+SOUNDING = "STARTED.filter(s => s.on).length"
+
+
+def main():
+    srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        errors = []
+        page = browser.new_context(viewport={"width": 1000, "height": 900}, accept_downloads=True).new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.add_init_script(FAKE)
+        page.goto(f"http://localhost:{srv.server_port}/")
+        ready(page)
+        js, wait = page.evaluate, page.wait_for_timeout
+        js("S.part = 'Tenor'; S.toneSound = 'tone'")
+        for k, name in enumerate(("Morning", "Evening")):
+            js(SONG, [name, 2 * k])
+        ids = js("libList().then(l => Object.fromEntries(l.map(x => [x.name, x.id])))")
+        status = lambda: page.inner_text("#status")
+        takes = lambda: js("S.takes.map(k => ({ no: k.no, a: k.song0, b: k.song1, rate: k.rate, score: k.score, n: k.data.length / k.sr, song: k.song }))")
+        rows = lambda: js("[...document.querySelectorAll('#takeList .take')].map(r => [r.querySelector('b').textContent, r.querySelector('span').textContent, [...r.querySelectorAll('button')].map(b => b.textContent)])")
+        text = lambda sel: js("(s) => $(s).textContent", sel)
+        near = lambda a, b, d: abs(a - b) <= d
+
+        def press(sel):
+            js("(s) => document.querySelector(s).click()", sel)
+
+        def take_btn(row, name):
+            js("([r, n]) => [...document.querySelectorAll('#takeList .take')[r].querySelectorAll('button')].find(b => b.textContent === n).click()", [row, name])
+
+        def open_song(name):
+            js("(id) => openLibSong(id)", ids[name])
+            js("S.beat = { bpm: 120, offset: 0, bar: 0, bpb: 4, auto: false }; S.mkey = { tonic: 0, mode: 'major', auto: false }")
+            wait(150)
+
+        def sing(at, secs):
+            js("(t) => seek(t)", at)
+            press("#play")
+            page.wait_for_function("S.playing")
+            wait(int(secs * 1000))
+            press("#play")
+            wait(600)
+
+        def slide(sel, v):
+            js("([s, v]) => { $(s).value = v; $(s).dispatchEvent(new Event('input')); }", [sel, v])
+
+        open_song("Morning")
+        js("S.delay = 0.08; S.pdelay = 0")
+        # ---------- recording ----------
+        sing(1.0, 0.8)
+        check("under a second and a half: no recording", takes() == [] and js("$('#takesPanel').hidden"), str(takes()))
+        sing(1.0, 2.5)
+        k = (takes() or [{}])[0]
+        check("a take with its place in the song", len(takes()) == 1 and near(k["a"], 0.92, 0.02) and near(k["b"] - k["a"], k["n"], 0.12) and k["n"] > 2.2 and k["song"] == "Morning", str(k))
+        check("its line in the list", rows()[0][0] == "Take 1" and rows()[0][1].startswith("0:00–0:0") and "on pitch" in rows()[0][1] and rows()[0][2] == ["Voice only", "With backing", "Like the choir", "Save"], str(rows()))
+        check("the panel counts", js("$('#takeCount').textContent") == "(1)" and not js("$('#takesPanel').hidden"))
+        check("the recorded sound is there", js("Math.max(...S.takes[0].data.slice(4800, 9600))") > 0.2)
+        press("#recOn")
+        sing(1.0, 2)
+        check("REC off: nothing is recorded", len(takes()) == 1)
+        press("#recOn")
+        js("S.loop.a = 10; S.loop.b = 12; S.loop.on = true; seek(10)")
+        sing(10, 4.6)
+        check("a loop makes one take per round", len(takes()) == 3 and near(takes()[1]["a"], takes()[2]["a"], 0.03), str(takes()))
+        js("S.loop.a = S.loop.b = null; S.loop.on = false")
+
+        # ---------- listening ----------
+        take_btn(2, "Voice only")
+        wait(400)
+        check("Voice only: one sound, the button says Stop listening", js(SOUNDING) == 1 and js("$('#play').getAttribute('aria-label')") == "Stop listening" and "Playing take 1, your voice only" in status(), f"{js(SOUNDING)} {status()}")
+        check("the take is marked, the song time runs", js("document.querySelectorAll('#takeList .take')[2].classList.contains('now')") and near(js("songTime()"), 1.2, 0.4), str(js("songTime()")))
+        press("#play")
+        check("stop", js("S.review") is None and js(SOUNDING) == 0 and js("$('#play').getAttribute('aria-label')") == "Play")
+        take_btn(2, "With backing")
+        wait(200)
+        check("With backing (without one: the guide)", js(SOUNDING) == 2 and "with the backing" in status(), str(js(SOUNDING)))
+        take_btn(1, "Like the choir")
+        wait(200)
+        check("another take takes over", js(SOUNDING) == 2 and js("S.review.take.no") == 2 and "like singing in the choir" in status(), f"{js(SOUNDING)} {status()}")
+        page.wait_for_function("!S.review", timeout=6000)
+        check("at its end it stops by itself", js(SOUNDING) == 0)
+        js("S.backBuf = S.guideBuf")
+        take_btn(2, "Like the choir")
+        wait(200)
+        check("with a backing: voice, part and backing", js(SOUNDING) == 3, str(js(SOUNDING)))
+        press("#play")
+        js("S.backBuf = null")
+
+        # ---------- voice timing ----------
+        take_btn(2, "Voice only")
+        check("voice timing for this take", text("#alignLbl") == "Voice timing for take 1" and not js("$('#alignRow').hidden"))
+        press("#play")
+        was = takes()[0]
+        slide("#alignR", 100)
+        now = takes()[0]
+        check("later by 100 ms", near(now["a"] - was["a"], 0.1, 0.001) and text("#alignV") == "+100 ms" and near(js("S.takes[0].delay"), -0.02, 0.001), str(now))
+        slide("#alignR", -60)
+        check("earlier by 60 ms", near(takes()[0]["a"] - was["a"], -0.06, 0.001) and text("#alignV") == "-60 ms")
+        press("#alignUse")
+        check("used for new recordings", near(js("S.delay"), 0.14, 0.001) and js("localStorage.getItem('pc-delay')") == "140" and text("#delayV") == "140 ms", status())
+        slide("#alignR", 0)
+        check("back where it was, with about the same score", near(takes()[0]["a"], was["a"], 0.001) and near(takes()[0]["score"], was["score"], 2), f"{was} {takes()[0]}")
+
+        # ---------- saving ----------
+        with page.expect_download() as d:
+            take_btn(2, "Save")
+        wav = open(d.value.path(), "rb").read()
+        head = struct.unpack("<4sI4s4sIHHIIHH4sI", wav[:44])
+        check("Save: a mono 16-bit WAV named after song and take", d.value.suggested_filename == "Morning - take 1.wav" and head[0] == b"RIFF" and head[5:7] == (1, 1) and head[10] == 16 and head[12] == len(wav) - 44 and near(head[12] / 2 / head[7], was["n"], 0.01), str(head))
+
+        # ---------- the two delays ----------
+        slide("#pdelay", 200)
+        check("picture delay", near(js("S.pdelay"), 0.2, 0.001) and js("localStorage.getItem('pc-pdelay')") == "200" and text("#pdelayV") == "200 ms")
+        wait(50)
+        check("a warning when the delay compensation is much lower", "lower than your Picture delay (200 ms)" in js("$('#delayHint').textContent") and not js("$('#delayHint').hidden"))
+        slide("#delay", 220)
+        check("gone when it fits", js("$('#delayHint').hidden") and near(js("S.delay"), 0.22, 0.001))
+        press("#pdDown")
+        check("− moves 20 ms", near(js("S.pdelay"), 0.18, 0.001))
+        press("#pdUp")
+        press("#pdUp")
+        check("+ too", near(js("S.pdelay"), 0.22, 0.001))
+
+        # ---------- what you sing while paused ----------
+        js("seek(1.2)")
+        wait(300)
+        check("paused: the note you sing", page.inner_text("#rYou") == "C3" and page.inner_text("#rCents").endswith("¢"), page.inner_text("#rYou"))
+
+        # ---------- bugs found when recording moved to its own files (3.1.1) ----------
+        slide("#delay", 800)
+        js("() => { const b = document.createElement('button'); b.className = 'fix-delay'; b.dataset.ms = 60; $('#resultText').append(b); b.click(); b.remove(); }")
+        check("slow headphones: adding 60 ms to 800 ms makes 860, not 600", near(js("S.delay"), 0.86, 0.001), str(js("S.delay")))
+        slide("#delay", 80)
+        slide("#pdelay", 0)
+        # two takes of a slower run, tapped quickly one after the other: the speed has to be prepared first
+        js("S.takes.forEach(k => { k.rate = 0.8; })")
+        take_btn(2, "With backing")
+        take_btn(1, "With backing")
+        page.wait_for_function("S.review", timeout=20000)
+        wait(400)
+        check("two quick taps: only the last take plays", js(SOUNDING) == 2 and js("S.review.take.no") == 2, f"{js(SOUNDING)}")
+        check("the speed button shows the take's speed", text("#spdV") == "80%" and not js("$('#spdV').hidden"), text("#spdV"))
+        press("#play")
+        wait(100)
+        check("and stops completely", js(SOUNDING) == 0, str(js(SOUNDING)))
+        js("S.takes.forEach(k => { k.rate = 0.7; })")
+        take_btn(2, "With backing")
+        wait(30)
+        open_song("Evening")
+        wait(2500)
+        check("a take that gets ready after you opened another song does not start", js("S.review") is None and js(SOUNDING) == 0, str(js(SOUNDING)))
+        js("S.takes.forEach(k => { k.rate = 1; })")
+        check("recordings of another song: their song is named, and no playing over the wrong backing", "Morning" in rows()[0][1] and rows()[0][2] == ["Save"] and js("$('#alignRow').hidden"), str(rows()[0]))
+        js("seek(1)")
+        press("#play")
+        wait(2200)
+        open_song("Morning")
+        wait(600)
+        check("a take keeps the name of its song when you open the next one right away", takes()[-1]["song"] == "Evening", str(takes()[-1]))
+        check("back in the first song its takes can be played again", rows()[1][2] == ["Voice only", "With backing", "Like the choir", "Save"], str(rows()[:2]))
+        js("S.ctx.resume()")
+
+        # ---------- measuring ----------
+        card = lambda: page.inner_text("#calTitle")
+        btn = lambda n: js("(n) => [...document.querySelectorAll('#calBtns button')].find(b => b.textContent === n).click()", n)
+        press("#calBtn")
+        page.wait_for_function("document.querySelectorAll('#calBtns button').length === 2")
+        wait(200)
+        check("the window opens with a microphone check", card() == "Measure delay" and js("$('.cal-mic-note').textContent") == "heard ✓", js("$('.cal-mic-note').textContent"))
+        btn("Start measuring")
+        wait(50)
+        check("step 1 is explained", card().startswith("Step 1 of 2"))
+        btn("OK, start")
+        page.wait_for_function("S.cal")
+        js("claps(0.35)")
+        js("() => { const a = window.OUT = S.ctx.createAnalyser(); a.fftSize = 32768; S.limiter.connect(a); }")
+        page.wait_for_function("S.ctx.currentTime > S.cal.from + 1")
+        loud = "(() => { const d = new Float32Array(32768); OUT.getFloatTimeDomainData(d); return Math.max(...d); })()"
+        was = js(loud)
+        page.keyboard.press("Space")
+        check("Space does not start the song behind the window", not js("S.playing"))
+        if not js("$('#calView').hidden"):
+            page.keyboard.press("Escape")
+        wait(1100)
+        check("cancelled: the piano stops too", was > 0.02 and js(loud) < 0.001, f"{was} {js(loud)}")
+        check("Esc cancels the measurement", js("$('#calView').hidden"))
+        if not js("$('#calView').hidden"):
+            btn("Cancel")
+            wait(200)
+        js("noClaps()")
+        check("Cancel closes it", js("$('#calView').hidden") and js("S.cal") is None and js("document.body.style.overflow") == "")
+        press("#calBtn")
+        page.wait_for_function("document.querySelectorAll('#calBtns button').length === 2")
+        page.mouse.click(5, 5)
+        page.go_back()
+        wait(200)
+        check("the phone's Back closes it", js("$('#calView').hidden") and js("$('#backToast').hidden"))
+        js("$('#micOn').checked && $('#micOn').click(); window.micWait = 1500")
+        wait(100)
+        press("#calBtn")
+        wait(100)
+        check("waiting for the microphone: says so, with a way out", "Allow the microphone" in page.inner_text("#calBody") and js("[...document.querySelectorAll('#calBtns button')].map(b => b.textContent)") == ["Cancel"], page.inner_text("#calBody")[:80])
+        page.wait_for_function("document.querySelectorAll('#calBtns button').length === 2 && S.mic", timeout=8000)
+        btn("Start measuring")
+        wait(50)
+        btn("OK, start")
+        page.wait_for_function("S.cal")
+        page.wait_for_function("document.querySelector('#calTitle').textContent === 'Step 1 did not work'", timeout=25000)
+        check("no claps: says so and offers another try", "almost nothing" in page.inner_text("#calBody") or "claps were heard" in page.inner_text("#calBody"), page.inner_text("#calBody"))
+        btn("Redo step 1")
+        wait(50)
+        btn("OK, start")
+        page.wait_for_function("S.cal")
+        js("claps(0.35)")
+        page.wait_for_function("document.querySelector('#calTitle').textContent.startsWith('Step 2 of 2')", timeout=25000)
+        wait(50)
+        btn("OK, start")
+        page.wait_for_function("S.cal")
+        js("claps(0.15)")
+        wait(4000)
+        check("step 2 lights the keys", js("document.querySelectorAll('.cal-piano .lit').length") == 1)
+        page.wait_for_function("document.querySelector('#calTitle').textContent === 'Results'", timeout=25000)
+        btn("Use these")
+        wait(100)
+        check("both delays are set from the claps", near(js("S.delay"), 0.35, 0.045) and near(js("S.pdelay"), 0.2, 0.011) and js("$('#calView').hidden"), f"{js('S.delay')} {js('S.pdelay')} {status()}")
+
+        check("no page errors", not errors, "; ".join(errors[:3]))
+        browser.close()
+    print("\nEverything passed." if not failed else f"\nFailed: {', '.join(failed)}")
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

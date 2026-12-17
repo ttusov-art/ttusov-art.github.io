@@ -16,6 +16,8 @@ import { decCount, decOf, ownWhat, sugChanges, sugWhat } from '../js/lib/changes
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
+import { clapDelay, findClaps } from '../js/lib/claps.js';
+import { wavBytes } from '../js/lib/wav.js';
 import { bestColumn, cleanCell, fitRows, isSung, linesInCell, sectionsOf, sectionType, sheetColumns, sheetMap } from '../js/lib/lyric-sheet.js';
 
 let count = 0;
@@ -367,6 +369,31 @@ await test('lyrics sheet: chopped rows are joined, and a rebuild starts from the
   const joined = [{ label: 'Verse', cells: ['Over the hill', 'ah ah'] }, { label: null, cells: ['we sing', null] }];
   assert.deepEqual(fitRows({ cols: ['T', 'B'], rows }, lyrics, 'Tenor'), joined);
   assert.deepEqual(fitRows({ cols: ['T', 'B'], rows: joined, rows0: rows }, lyrics, 'Tenor'), joined);
+});
+
+await test('claps: found in the sound, and how late they were', () => {
+  const sr = 16000,
+    times = Array.from({ length: 15 }, (_, k) => 50.5 + k * 0.75);
+  const record = (claps) => {
+    const x = new Float32Array(sr * 13);
+    for (const t of claps) for (let i = 0; i < 200; i++) x[Math.round((t - 50) * sr) + i] = (i % 2 ? 0.5 : -0.5) * Math.exp(-i / 40);
+    return findClaps([{ t: 50, d: x }], sr);
+  };
+  const late = clapDelay(record(times.map((t) => t + 0.3)), times);
+  assert.ok(late.ok && late.n === 15 && Math.abs(late.ms - 300) <= 4, JSON.stringify(late));
+  const slow = clapDelay(record(times.map((t) => t + 0.9)), times); // more than one beat late
+  assert.ok(slow.ok && Math.abs(slow.ms - 900) <= 4, JSON.stringify(slow));
+  assert.equal(clapDelay(record([]), times).msg, 'The microphone heard almost nothing.');
+  assert.match(clapDelay(record(times.slice(0, 4)), times).msg, /Only 4 claps/);
+  const twice = times.flatMap((t) => [t + 0.3, t + 0.3 + 0.375]);
+  assert.match(clapDelay(record(twice), times).msg, /Many claps were off the beat|of the 15 claps/);
+});
+
+await test('a recording as a WAV file', () => {
+  const v = new DataView(wavBytes(new Float32Array([0, 0.5, -1, 2]), 8000, 0.5));
+  assert.equal(v.byteLength, 52);
+  assert.equal(v.getUint32(24, true), 8000);
+  assert.deepEqual([0, 1, 2, 3].map((i) => v.getInt16(44 + i * 2, true)), [0, 8191, -16384, 32767]);
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

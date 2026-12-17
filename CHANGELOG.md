@@ -2,6 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.1.1 (17/12/2026)
+- **Fixed:** two quick taps on recordings of a slower run started both, and one of them could not be stopped. A recording that was still being prepared could also start in the next song.
+- **Fixed:** recordings of another song played over the backing of the open song. Now the list names their song; open it to listen (Save always works).
+- **Fixed:** a recording got the name of the next song when you opened that one right after singing.
+- **Fixed:** after listening to a slower recording, the speed button still showed the old speed.
+- **Fixed, slow headphones:** with a delay compensation above 600 ms, "Add … ms" and "Use this for new recordings" set it back to 600.
+- **Fixed, Measure delay:** Cancel did not stop the piano; the phone's Back button and Esc did not close the window; Space could start the song behind it; while the browser asked for the microphone the window was empty or old. If the sound was muted, it is muted again afterwards.
+- **Fixed:** a single recording longer than 25 minutes was thrown away; the newest one is always kept now.
+- Inside: recording is in `js/ui/takes.js`, the delays in `delays.js`, Measure delay in `calibration.js`, your voice while paused in `live-voice.js`; calculations in `js/lib/claps.js` and `wav.js`. New test `tests/test_takes.py`.
+
 ## 3.1.0 (17/12/2026)
 - **New:** the lyrics sheet also works with lyrics typed by hand, not only with a PDF (your wish). It shows your part, one row per line, with the same melody shapes, loops, bookmarks and printing.
 - The hint in the sheet says what to do when no line has a time yet.
