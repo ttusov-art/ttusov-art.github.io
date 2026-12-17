@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.0.12 (17/12/2026)
+- Cleanup: the old Analyse feature, which nothing opened any more, and the unused names that `tests/check_code.py` listed are removed. Two texts no longer mention Analyse. The check-up works as before and has a test now.
+
 ## 3.0.11 (17/12/2026)
 - **Changing songs with the editor open** now asks what to do with your edits (keep, cancel, or keep working; members can also suggest them) and closes the editor. Without edits it just closes. The same for bookmarks, the warm-up, opening a file and separating a song.
 - **Fixed:** a practice playthrough or a check-up started while the question about your edits was still open. Now it waits for your answer.

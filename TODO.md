@@ -20,7 +20,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
 - The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
-- Cleanup: the rest of the old Analyse feature (`ANA`, `anaRun`, `anaKey`, `anaHist`, `anaShow`, `#anaBox`): nothing opens it any more, but two texts still mention Analyse. `python3 tests/check_code.py` lists more unused names.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - `fmtT1` shows 0:60.0 for 59.96 s (should be 1:00.0).
 - Dialogs keep the Tab key inside and give the focus back when they close.
@@ -28,6 +27,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.12: the old Analyse code and unused names removed.
 - 3.0.11: changing songs asks about open edits and closes the editor (your wish); checked on the phone (17/12/2026).
 - Edits stay in their own song: checked on the phone (17/12/2026).
 - 3.0.10: the editors are in their own files, with a test; edits can no longer end up in the wrong song.

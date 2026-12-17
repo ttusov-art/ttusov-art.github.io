@@ -384,7 +384,8 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       if (cur && !force && verOf(cur) >= (m.updated || m.created)) {
         // nothing newer in the file, only a backing is missing here: bring that back and leave the rest (your edits) alone
         const own = old.filter((o) => !rec.backs.some((b) => b.name === o.name && b.sep === !!o.sep));
-        const { delBacks, ...mine } = cur;
+        const mine = { ...cur };
+        delete mine.delBacks;
         await libPutRaw({ ...mine, backs: rec.backs.concat(own), backSel: rec.backSel });
         updated++;
         updIds.push(cur.id);

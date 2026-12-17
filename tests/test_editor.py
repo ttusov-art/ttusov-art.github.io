@@ -317,6 +317,14 @@ def main():
             page.evaluate("for (let i = 250; i < 350; i++) S.tM[i] = " + str(orig[0][1]) + "; targetEdited()")
             page.wait_for_timeout(700)
 
+        # ---------- the check-up report (it reads the same line and lyrics) ----------
+        page.evaluate("""() => { S.pts = []; for (let i = 100; i < 900; i += 2) S.pts.push({ t: i / 100, m: S.tM[i] + (i >= 400 ? -0.9 : 0.05) });
+            S.runFrom = 0; S.runTo = 10; checkReport(0, 10, true); }""")
+        report = page.evaluate("$('#anaBox').innerText")
+        check("the check-up names the weak part and why", "0 of 1 section solid" in report and "A bit flat (about 58 cents low)" in report, report[:400])
+        page.evaluate("$('#ckClose').click(); S.pts = []")
+        check("and closes", page.evaluate("$('#result').hidden"))
+
         # ---------- lines placed by themselves ----------
         page.evaluate("S.beat = null; for (let i = 480; i < 560; i++) S.tM[i] = NaN; targetEdited(); S.lyrics = []; lyrChanged()")
         text("one\ntwo")

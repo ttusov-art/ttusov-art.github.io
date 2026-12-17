@@ -482,8 +482,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 table.sheet td.tap.tl-good{box-shadow:inset 4px 0 0 var(--good)} table.sheet td.tap.tl-ok{box-shadow:inset 4px 0 0 var(--near)} table.sheet td.tap.tl-weak{box-shadow:inset 4px 0 0 var(--off)} table.sheet td.tap.tl-good.now{box-shadow:inset 4px 0 0 var(--good),inset 0 0 0 2px var(--accent)} table.sheet td.tap.tl-ok.now{box-shadow:inset 4px 0 0 var(--near),inset 0 0 0 2px var(--accent)} table.sheet td.tap.tl-weak.now{box-shadow:inset 4px 0 0 var(--off),inset 0 0 0 2px var(--accent)}
 .ana-box{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .ana-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.ana-item.on{border-color:#8b5cf6;box-shadow:0 0 0 2px color-mix(in srgb,#8b5cf6 25%,transparent)} .ana-item.good{border-color:var(--accent)}
-.ana-times{gap:10px;flex-wrap:wrap} .ana-prog{color:var(--accent)}
+.ana-item.good{border-color:var(--accent)} .ana-prog{color:var(--accent)}
 @keyframes admFlash{0%{background:color-mix(in srgb,var(--accent) 28%,transparent)}100%{background:color-mix(in srgb,var(--accent) 8%,transparent)}}
 #admSongs .song-row.adm-flash{animation:admFlash 1.2s ease-out forwards;border-radius:8px}
 #admSongs .adm-arrows{display:flex;gap:6px;flex:none;margin-left:auto} #admSongs .song-row{align-items:center} #admSongs .take-info{flex:1 1 140px;min-width:0}
@@ -687,7 +686,7 @@ h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12p
 
   <section class="panel lane">
     <div class="lyr" id="lyrBar" hidden tabindex="-1"><div class="lyr-text"><div class="lyr-next lyr-prev" id="lyrPrev" hidden></div><div class="lyr-now" id="lyrNow"></div><div class="lyr-next" id="lyrNext"></div></div><button id="sheetFold" type="button" hidden></button></div>
-    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for Analyse." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" role="menu" hidden></div></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
+    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for the check-up." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" role="menu" hidden></div></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
     <canvas id="ovw" aria-label="Whole song overview: tap or drag to jump"></canvas>
     <div class="rep-offer" id="repOffer" hidden role="status"></div>
     <div class="prac-bar" id="checkBar" hidden role="status"><span class="small" id="checkInfo"></span><div class="row"><button id="checkFinish" type="button" class="primary">Finish now</button><button id="checkCancel" type="button">Cancel</button></div></div>
@@ -1250,7 +1249,7 @@ Object.assign(app,{FB,beatP,beatsPerBar,bgIdle,bgRun,blobExt,bmGet,bmSave,comput
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.11';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.12';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1363,7 +1362,7 @@ async function play(){ S.dotS=null; S.playYou=null; if(!$('#endTip').hidden) end
   beginTake();
   startTone();
   S.playing=true;
-  S.pts=S.pts.filter(p=>p.t<S.pos-0.02); S.micHist=[]; S.runFrom=S.pos; S.anaMarks=null; if(!S.ckKeep) $('#anaBox')&&($('#anaBox').hidden=true);   // a check-up report stays while you practise its phrases
+  S.pts=S.pts.filter(p=>p.t<S.pos-0.02); S.micHist=[]; S.runFrom=S.pos; if(!S.ckKeep) $('#anaBox')&&($('#anaBox').hidden=true);   // a check-up report stays while you practise its phrases
   if(S.pos<0.5){ S.stat={n:0,hit:0,sum:0}; S.timStat={n:0,good:0,sum:0,list:[]}; }
   S.tim.next=lowerOnset(S.pos-S.delay*S.rate+0.05); for(const k of [...S.tim.res.keys()]) if(k>=S.tim.next) S.tim.res.delete(k);
   S.timPass={n:0,good:0};
@@ -1651,7 +1650,7 @@ function setupMark(k){ if(!S.setup||S.setup[k]) return; const was=setupSteps().f
 function setupActive(){ return !!(S.setup&&!S.setup.hidden&&S.cur&&S.cur.libId!=null&&isOwnerPart(S.curPart||S.part)); }
 const scrollC=el=>{ if(el) setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),150); };
 function openTools(){ setEdFold(true); }
-function setupSteps(){ const st=S.setup||{}, timed=S.lyrics.length>0&&S.lyrics.every(l=>l.t!=null), gb=k=>document.querySelector('#setupSteps [data-sk="'+k+'"]');
+function setupSteps(){ const st=S.setup||{}, timed=S.lyrics.length>0&&S.lyrics.every(l=>l.t!=null);
   return [
     {k:'lyrics',title:'Add the lyrics',done:S.lyrics.length>0,help:'Tap Import from PDF and choose the lyrics PDF: the column for this part is picked and its lines are used straight away (pick another column in the Lyrics editor if it is the wrong one). No PDF? Paste the lines in the Lyrics editor, one per sung phrase, and tap Use these lines.',
       btns:[['Import from PDF',()=>$('#lyrPdf').click()],['Open the Lyrics editor',()=>{ $('#lyrPanel').open=true; $('#lyrPanel').scrollIntoView({block:'start',behavior:'smooth'}); setTimeout(()=>$('#lyrText').focus({preventScroll:true}),400); }]],
@@ -1735,7 +1734,7 @@ async function renderLib(){ setTimeout(paintSkipList,0);
   const songs=sortSongs(all.filter(x=>partOf(x)===S.part)).map(s=>({id:s.id,uid:s.uid,name:s.name,created:s.created,dur:s.dur,nb:s.nb!=null?s.nb:backsOf(s).length}));
   const list=$('#songList'); list.innerHTML=''; $('#libEmpty').hidden=songs.length>0;
   $('#libCount').textContent=' · '+S.part+(songs.length?' ('+songs.length+')':''); renderAdmSongs(songs);
-  for(const [k,s] of songs.entries()){
+  for(const s of songs){
     const row=document.createElement('div'); row.className='song-row';
     const d=new Date(s.created);
     row.innerHTML=`<div class="take-info"><b></b><span>${fmtT(s.dur)} · ${s.nb>1?'vocals + '+s.nb+' backings':s.nb?'vocals + backing':'vocals only'} · added ${d.toLocaleDateString()}${s.uid&&sugStateFor(s.uid)?' · '+sugStateFor(s.uid):''}</span></div>`;
@@ -2929,9 +2928,7 @@ function mediaOff(){
     clearTimeout(S.keepOffT);
     if(S.keep){ if(hsResume()) S.keepOffT=setTimeout(()=>{ try{ if(!S.playing&&!S.review&&S.keep) S.keep.pause(); }catch(e){} },10*60e3); else S.keep.pause(); } }catch(e){}
 }
-// ===== analyse a run: how the notes are started, held and ended (from your sung line against the target) =====
-// note = a target note between two onsets; for each: start (overshoot / dip / scoop, time to settle), the held part
-// (steadiness, sharp/flat), the end (sagging), plus timing from the onset scoring. The most frequent problems become the top 3.
+// ===== the sung run and its target notes (a note = the line between two onsets), for the check-up =====
 function anaRange(){ const L=S.loop; if(loopActive()) return {a:L.a,b:L.b,loop:true}; const a=S.runFrom||0, b=S.runTo!=null?S.runTo:S.pos; return {a:Math.min(a,b),b:Math.max(a,b),loop:false}; }
 function anaNotes(a,b){ const T=S.tT,M=S.tM; if(!T||!T.length) return []; const ons=(S.onsets||[]).filter(o=>o.t>=a-0.02&&o.t<b), out=[];
   ons.forEach((o,k)=>{ let i=idxAt(o.t), j=i; const lim=k+1<ons.length?idxAt(ons[k+1].t):T.length; while(j+1<lim&&!isNaN(M[j+1])&&T[j+1]<=b) j++;
@@ -2941,45 +2938,6 @@ function anaNotes(a,b){ const T=S.tT,M=S.tM; if(!T||!T.length) return []; const 
   out.forEach((n,k)=>{ const p=out[k-1]; n.prev=p&&n.t0-p.t1<0.35?p.tg:null; n.dir=n.prev==null?'entry':n.tg>n.prev+0.3?'up':n.tg<n.prev-0.3?'down':'same'; });
   return out; }
 const anaDev=(m,tg)=>{ let d=m-tg; if(S.ignoreOct) d=((d%12)+18)%12-6; return d; };
-function anaRun(){
-  const R=anaRange(), notes=anaNotes(R.a,R.b), pts=S.pts.filter(p=>p.t>=R.a-0.05&&p.t<=R.b+0.05&&!isNaN(p.m));
-  const F={over:[],dip:[],scoop:[],settle:[],wobble:[],flat:[],sharp:[],sag:[],late:[],early:[]}; let used=0;
-  for(const n of notes){ if(n.glide) continue; let ps=pts.filter(p=>p.t>=n.t0-0.04&&p.t<=n.t1+0.02).map(p=>({t:p.t,d:anaDev(p.m,n.tg)})).filter(x=>Math.abs(x.d)<7);
-    if(n.prev!=null){ const pd=n.prev-n.tg; let k=0; while(k<ps.length&&ps[k].t<n.t0+0.3&&Math.abs(ps[k].d-pd)<0.5) k++; ps=ps.slice(k); }   // still on the previous note (a late start): that is timing, not the start of this note
-    const dur=n.t1-n.t0; if(ps.length<6||dur<0.18) continue; used++;
-    const win=Math.min(0.28,dur*0.45), on=ps.filter(x=>x.t<n.t0+win), at={t:n.t0,m:n.tg};
-    if(on.length>=3){ const hi=Math.max(...on.map(x=>x.d)), lo=Math.min(...on.map(x=>x.d)), first=on.slice(0,3).reduce((a,x)=>a+x.d,0)/3;
-      if(n.dir==='up'&&hi>0.6) F.over.push({...at,v:hi,dir:'up'}); else if(n.dir==='down'&&lo<-0.6) F.dip.push({...at,v:lo,dir:'down'});
-      else if(n.dir==='down'&&hi>0.7) F.over.push({...at,v:hi,dir:'down'}); else if(n.dir==='up'&&lo<-0.7&&first<-0.5) F.scoop.push({...at,v:lo,dir:'up'});
-      else if(n.dir==='entry'||n.dir==='same'){ if(hi>0.7) F.over.push({...at,v:hi,dir:n.dir}); else if(first<-0.6) F.scoop.push({...at,v:first,dir:n.dir}); } }
-    // time to settle: the first 0.1 s within 35 cents
-    let st=null; for(let k=0;k<ps.length;k++){ let ok=true,e=k; while(e<ps.length&&ps[e].t-ps[k].t<0.1){ if(Math.abs(ps[e].d)>0.35){ ok=false; break; } e++; } if(ok&&e<ps.length){ st=ps[k].t-n.t0; break; } }
-    if(dur>0.5&&(st==null||st>0.3)) F.settle.push({...at,v:st==null?dur:st,dir:n.dir});
-    if(dur>=0.7){ const mid=ps.filter(x=>x.t>n.t0+0.3&&x.t<n.t1-0.2), end=ps.filter(x=>x.t>=n.t1-0.25);
-      if(mid.length>=6){ const mean=mid.reduce((a,x)=>a+x.d,0)/mid.length, sd=Math.sqrt(mid.reduce((a,x)=>a+(x.d-mean)**2,0)/mid.length);
-        if(sd>0.25) F.wobble.push({...at,t:n.t0+0.3,v:sd}); if(mean<-0.3) F.flat.push({...at,t:n.t0+0.3,v:mean}); else if(mean>0.3) F.sharp.push({...at,t:n.t0+0.3,v:mean});
-        if(end.length>=3){ const em=end.reduce((a,x)=>a+x.d,0)/end.length; if(em-mean<-0.35) F.sag.push({t:n.t1-0.2,m:n.tg,v:em-mean}); } } } }
-  for(const x of (S.timStat&&S.timStat.list)||[]){ if(x.t<R.a-0.02||x.t>R.b||x.off==null) continue; const m=targetAt(x.t+0.05); if(x.off>0.12) F.late.push({t:x.t,m,v:x.off}); else if(x.off<-0.12) F.early.push({t:x.t,m,v:x.off}); }
-  return {R,F,notes:used}; }
-const ANA={
-  over:{t:'Overshooting at note starts',w:1.2,txt:(l,n)=>'You start '+l.length+' of '+n+' notes above the target and then come down'+anaDirTxt(l)+'.',tip:'Hear the note in your head before you sing it, and start it lighter; aim for the note, not past it.'},
-  dip:{t:'Dipping under notes when going down',w:1.2,txt:(l,n)=>l.length+' downward note'+(l.length>1?'s':'')+' start'+(l.length>1?'':'s')+' below the target before you come up.',tip:'Think of lower notes as staying bright and slightly "high"; keep the breath going as you step down.'},
-  scoop:{t:'Scooping up into notes',w:1,txt:(l,n)=>l.length+' note'+(l.length>1?'s':'')+' start'+(l.length>1?'':'s')+' below and slide up to the target.',tip:'Start right on the pitch: hum the note quietly first, then sing it with a clean, light onset.'},
-  settle:{t:'Slow to settle on the note',w:0.9,txt:(l,n)=>'On '+l.length+' note'+(l.length>1?'s':'')+' it takes more than 0.3 s to find the pitch'+anaDirTxt(l)+'.',tip:'Slow the passage down (Tempo 75%) with Tone on, and land each step cleanly before speeding up.'},
-  wobble:{t:'Unsteady held notes',w:0.8,txt:(l,n)=>l.length+' held note'+(l.length>1?'s':'')+' waver'+(l.length>1?'':'s')+' around the target.',tip:'Keep an even breath flow through the whole note; a long, steady "ah" on one pitch is good practice.'},
-  flat:{t:'Held notes a bit flat',w:0.9,txt:(l,n)=>l.length+' held note'+(l.length>1?'s are':' is')+' on average about '+Math.round(100*Math.abs(l.reduce((a,x)=>a+x.v,0)/l.length))+' cents low.',tip:'Lift the pitch a little in your mind and keep the sound forward and bright.'},
-  sharp:{t:'Held notes a bit sharp',w:0.9,txt:(l,n)=>l.length+' held note'+(l.length>1?'s are':' is')+' on average about '+Math.round(100*Math.abs(l.reduce((a,x)=>a+x.v,0)/l.length))+' cents high.',tip:'Relax the throat and jaw; listen to the guide and let the note settle rather than push.'},
-  sag:{t:'Notes sag at the end',w:1,txt:(l,n)=>l.length+' long note'+(l.length>1?'s go':' goes')+' flat towards the end.',tip:'Support the note all the way to its release: keep the breath going and stop the sound cleanly instead of letting it drop.'},
-  late:{t:'Coming in late',w:0.8,txt:(l,n)=>l.length+' note start'+(l.length>1?'s are':' is')+' late (on average '+Math.round(1000*l.reduce((a,x)=>a+x.v,0)/l.length)+' ms).',tip:'Breathe in time before the note, and turn on Click to feel where the beat is.'},
-  early:{t:'Coming in early',w:0.8,txt:(l,n)=>l.length+' note start'+(l.length>1?'s are':' is')+' early (on average '+Math.round(-1000*l.reduce((a,x)=>a+x.v,0)/l.length)+' ms).',tip:'Wait for the beat: count the rest silently, and use Click to feel it.'}};
-function anaDirTxt(l){ const up=l.filter(x=>x.dir==='up').length, dn=l.filter(x=>x.dir==='down').length; if(up>=2&&up>dn*2) return ', mostly on the way up'; if(dn>=2&&dn>up*2) return ', mostly on the way down'; return ''; }
-function anaKey(R){ return (S.curUid||S.cur&&S.cur.libId||'x')+'@'+(R.loop?R.a.toFixed(1)+'-'+R.b.toFixed(1):Math.round(R.a/2)*2+'-'+Math.round(R.b/2)*2); }
-function anaHist(){ try{ return JSON.parse(localStorage.getItem('pc-analysis')||'{}')||{}; }catch(e){ return {}; } }
-// show a finding on the lane: rings at every place it happened, the chosen one brought into view
-function anaShow(k,j,quiet){ const l=S.anaF&&S.anaF[k]; if(!l||!l.length) return; S.anaMarks={k,pts:l,j};
-  document.querySelectorAll('#anaBox .ana-item').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
-  if(!quiet){ if(S.playing) stop(); S.pos=Math.max(0,l[j].t-S.win*0.25); updateTime(); window.scrollTo({top:0,behavior:'smooth'}); }
-  draw(); }
 // ===== check-up: sing a song (or a section) once, then get the sections to work on, in words =====
 // a phrase = one timed lyric line (or, without lyrics, a stretch of the tune between rests). Each is scored on pitch and timing.
 function checkPhrases(a,b){ const out=[], T=S.tT, M=S.tM; if(!T) return out;
@@ -3268,7 +3226,7 @@ function draw(){
       if(r.g!=='good'){ const lab=r.off===null?'×':(r.off>0?'+':'−')+Math.round(Math.abs(r.off)*1000); g.fillText(lab,x,y-rh*1.4); }
     }
   }
-  const trailOn=S.showTrail||!!S.review;   // switched off: hidden (also when paused) until switched on again; still recorded for Analyse
+  const trailOn=S.showTrail||!!S.review;   // switched off: hidden (also when paused) until switched on again; still recorded for the check-up
   // previous loop pass (faint)
   if(trailOn&&S.ghost.length){
     g.strokeStyle=col('--ghost'); g.lineWidth=3; g.lineCap='round'; let pv=null;
@@ -3289,7 +3247,6 @@ function draw(){
     prev=p;
   }
   drawSug(g,xOf,yOf,w,h,col,LABELW);
-  if(S.anaMarks&&!S.playing){ g.strokeStyle='#8b5cf6'; g.lineWidth=2.5; S.anaMarks.pts.forEach((p,i)=>{ if(p.t<t0-0.5||p.t>t1+0.5||isNaN(p.m)) return; const x=xOf(p.t), y=yOf(p.m); g.globalAlpha=i===S.anaMarks.j?1:0.55; g.beginPath(); g.arc(x,y,i===S.anaMarks.j?13:10,0,Math.PI*2); g.stroke(); }); g.globalAlpha=1; }
   // lyric line starts along the bottom of the lane
   const LY=(S.editMode||S.tap)?{tick:0,box:3,txt:17,top:true}:{tick:h-22,box:h-20,txt:h-6,top:false}; S.lyrTop=LY.top;
   if(S.lyrShow&&S.lyrics.length){
@@ -3349,7 +3306,7 @@ const touchPts=new Map(); let pinch=null;
 const pinchDist=()=>{ const v=[...touchPts.values()]; return Math.max(20,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)); };   // fingers apart in any direction: sideways, up-down or diagonal
 const pinchMid=()=>{ const v=[...touchPts.values()]; return (v[0].x+v[1].x)/2; };
 // keyboard column: drag to move the note range up or down, pinch to show more or fewer notes, double-tap for the automatic range
-let kb=null, kbLastTap=0, kbSaveTimer=null;
+let kb=null, kbSaveTimer=null;
 // playable keyboard: one note at a time, sounds while held
 function keyNoteOn(m){ keyNoteOff(true); S.key=voiceOn(m,S.keySound,S.limiter,keyVol()); S.kbNote=m; draw(); }
 // while the Target box is held during playback, the sound follows the target line (a temporary guide tone)
@@ -4307,7 +4264,7 @@ $('#pracSaveNo').addEventListener('click',()=>{ const P=S.prac; if(!P) return; P
 // the bookmark button: filled when the open song has bookmarks, with their number
 function paintBmBtn(){ const n=bmGet().filter(bmMine).length, b=$('#secBtn'), c=$('#bmCount'); if(!b) return; b.classList.toggle('has-bm',n>0); c.hidden=!n; c.textContent=n; }
 // speed: a quick slider in the graph's corner, 50–100 %, applied when you let go (the slowed sound takes a moment to prepare)
-function spdPaint(){ const b=document.getElementById('spdBtn'); if(!b) return; const r=S.rate||1, pc=Math.round(r*100), bpm=S.beat&&S.beat.bpm>0?S.beat.bpm:null;
+function spdPaint(){ const b=document.getElementById('spdBtn'); if(!b) return; const r=S.rate||1, pc=Math.round(r*100);
   const v=$('#spdV'); v.hidden=pc===100; v.textContent=pc+'%'; b.classList.toggle('slow',pc!==100);
   if(!S.spdDrag){ $('#spdRange').value=String(Math.min(100,Math.max(50,pc))); spdLabel(Math.min(100,pc)); } }
 function spdLabel(pc){ const bpm=S.beat&&S.beat.bpm>0?S.beat.bpm:null; $('#spdLbl').textContent=pc+'%'+(pc===100?' · original':''); $('#spdBpm').textContent=bpm?Math.round(bpm*pc/100)+' BPM':''; }
@@ -4327,7 +4284,7 @@ function spdOpen(on){ const p=$('#spdPop'); if(on==null) on=p.hidden; p.hidden=!
 function closeSecMenu(){ S.secOpen=false; $('#secMenu').hidden=true; $('#secBtn').setAttribute('aria-expanded','false'); }
 // your pitch line while playing: on or off (the dot at the playhead stays; singing is always recorded)
 S.showTrail=(()=>{ try{ return localStorage.getItem('pc-trail')==='1'; }catch(e){ return false; } })();   // off until you switch it on: a clean first look
-function setTrail(on){ S.showTrail=on; try{ localStorage.setItem('pc-trail',on?'1':'0'); }catch(e){} paintTrail(); draw(); setStatus(on?'Your pitch line and scores are shown again.':'Pitch line and scores hidden: follow the dot. Your singing is still recorded; turn the line on again to see it, or use Analyse.'); }
+function setTrail(on){ S.showTrail=on; try{ localStorage.setItem('pc-trail',on?'1':'0'); }catch(e){} paintTrail(); draw(); setStatus(on?'Your pitch line and scores are shown again.':'Pitch line and scores hidden: follow the dot. Your singing is still recorded; turn the line on again to see it.'); }
 function paintTrail(){ $('#trailBtn').setAttribute('aria-pressed',String(S.showTrail)); $('.readout').classList.toggle('no-score',!S.showTrail); }
 paintTrail();
 $('#trailBtn').addEventListener('click',e=>{ e.stopPropagation(); setTrail(!S.showTrail); });
@@ -4549,7 +4506,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart,checkupStart});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart,checkupStart,checkReport});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

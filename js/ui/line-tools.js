@@ -316,8 +316,6 @@ export function edSmooth() {
               }
               prev = k;
             }
-            const before = j - lastI,
-              inside = back > 0 ? back - j : 0;
             if (back > 0) {
               for (let k = j; k < back; k++)
                 if (!isNaN(v[k])) {

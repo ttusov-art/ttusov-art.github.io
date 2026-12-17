@@ -367,7 +367,6 @@ async function shareLibrary() {
 }
 // opened from a shared link: tell the person whether they already have these songs
 async function openSharedLink(url, slug, partName) {
-  const who = partName || 'A part';
   showLinkBox(url, true);
   S.pendingSlug = slug || null;
   $('#linkIntro').textContent =
