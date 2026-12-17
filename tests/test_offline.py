@@ -72,6 +72,7 @@ def static_checks():
     check("every file in APP_FILES exists", not missing, str(missing))
     needed = set(re.findall(r"(?:src|href)=\"([\w./-]+\.(?:js|css|png|svg|webmanifest))\"", html))
     needed |= set(re.findall(r"'((?:lib|fonts|js)/[\w./-]+)'", html))
+    needed |= {f.removeprefix("./") for f in re.findall(r"from '(\./js/[\w./-]+)'", html)}  # the app's modules
     needed |= {"fonts/" + f for css in ("fonts.css", "atkinson.css")
                for f in re.findall(r"url\(['\"]?([\w.-]+)", (ROOT / "fonts" / css).read_text())}
     needed -= {"lib/pdf.min.js", "lib/pdf.worker.min.js", "apple-touch-icon.png"}  # on first use / iPhone install only
@@ -164,6 +165,13 @@ def main():
         broken = ctx2.new_page()
         broken.goto(base)
         check("a page that cannot start shows the banner", broken.locator("#errBanner").is_visible())
+        idx.write_text((ROOT / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
+        (site / "js/lib/pitch.js").unlink()
+        ctx3 = browser.new_context(**p.devices["Pixel 7"])
+        broken = ctx3.new_page()
+        broken.goto(base)
+        broken.wait_for_timeout(500)
+        check("a missing app file shows the banner", broken.locator("#errBanner").is_visible())
         browser.close()
     print("\nAll checks passed." if not failed else f"\n{len(failed)} failed: {failed}")
     raise SystemExit(1 if failed else 0)

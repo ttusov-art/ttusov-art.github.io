@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.0.2 (17/12/2026)
+- **Fixed:** the app looked for new songs on Dropbox every time it came to the front, and every minute while open. Now at most every 5 to 15 minutes, as intended, which saves data and battery.
+- **Fixed:** making a backup or share file without songs now says so, instead of saving an empty file.
+- A missing app file now shows the error banner.
+- Inside: the first five modules moved out of `index.html` into `js/lib/`, with tests. `beats.js`, a copy used for testing, is gone: the app and the tests now use the same file.
+
 ## 3.0.1 (17/12/2026)
 - **Fixed:** the phone's Back button closes the editor first (like Done editing), then the editor buttons, and only then offers to leave the app. It also closes the speed slider, and it never drops an open review.
 

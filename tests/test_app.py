@@ -86,9 +86,6 @@ def main():
         page.goto(base)
         ready(page)
         check("laptop: buttons stay compact", page.locator("#play").bounding_box()["height"] < 44)
-        check("version numbers are compared as numbers", page.evaluate("""[
-            newerVersion('3.0.1', '3.0.0'), newerVersion('3.10.0', '3.9.9'), newerVersion('4.0.0', '3.9.9'),
-            !newerVersion('3.0.0', '3.0.0'), !newerVersion('3.0.0', '3.0.1'), !newerVersion('2026-12-17 a', '3.0.0')].every(Boolean)"""))
 
         is_open = lambda: not page.locator("#dlgView").is_hidden()
         page.keyboard.press("?")
@@ -125,7 +122,7 @@ def main():
             page.wait_for_function("window.result !== 'waiting'")
             return text, page.evaluate("window.result")
 
-        page.evaluate("onMobileData = () => true")
+        page.evaluate("Object.defineProperty(navigator, 'connection', { value: { type: 'cellular' }, configurable: true })")
         text, r = answer("okToDownload(60 * 1048576)", "Download now")
         check("big download: says the size, Download now goes on", r is True and "60 MB" in text, text)
         check("big download: Not now stops", answer("okToDownload(60 * 1048576)", "Not now")[1] is False)

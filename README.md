@@ -91,22 +91,22 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 
 | File or folder | What it is |
 |---|---|
-| `index.html` | The app: page, styles and code in one file |
+| `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
+| `js/lib/` | Calculations that need no page: pitch line, beats, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
-| `tests/` | Automatic checks: `python3 tests/test_offline.py` and `python3 tests/test_app.py` |
+| `tests/` | Automatic checks: `node tests/unit.mjs`, then `python3 tests/test_core.py`, `test_app.py` and `test_offline.py` |
 | `CHANGELOG.md`, `TODO.md` | What changed, and what is planned |
 | `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |
 | `piano/` | Piano recordings for the playable keyboard |
 | `lib/` | Two helper libraries: MP3 encoding (lamejs) and PDF reading (PDF.js) |
 | `voc_ft.part0–4.wasm` | The voice separation model, split into five parts (used by the moderator only) |
-| `beats.js` | Beat detection code, a copy used for testing |
 | `manifest.webmanifest`, icons | Lets the app be added to the home screen |
 | `suggestions-inbox.gs` | The Google Apps Script for the suggestions inbox (not used by the page itself) |
 | `links.json` | Optional short links per part, made by the app |
 
-There is no build step: what is in the repository is exactly what GitHub Pages serves.
+There is no build step: what is in the repository is exactly what GitHub Pages serves. To try it on your own computer, start a small web server in the folder (`python -m http.server`) and open `http://localhost:8000`; opening `index.html` with a double-click does not work, because browsers only load modules from a server.
 
 ---
 

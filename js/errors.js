@@ -16,7 +16,7 @@
   const QUIET = /Failed to fetch|NetworkError|Load failed|AbortError|NotAllowedError|interrupted by/i;
 
   function version() {
-    try { return APP_VERSION; } catch (e) { return 'app did not start'; }
+    return window.pcVersion || 'app did not start';
   }
 
   function report(err, where) {
@@ -76,6 +76,10 @@
     if (e.filename && !e.filename.startsWith(location.origin)) return;   // a browser extension, not us
     report(e.error || e.message, e.filename + ':' + e.lineno);
   });
+  // a file of the app that could not be loaded (these events reach only a listener with "true", the capture phase)
+  window.addEventListener('error', (e) => {
+    if (e.target && e.target.tagName === 'SCRIPT') report('A file of the app could not be loaded', e.target.src || 'js/lib');
+  }, true);
   window.addEventListener('unhandledrejection', (e) => report(e.reason, 'promise'));
 
   window.pcErrors = { count: () => read().length, copy, clear() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ } } };
