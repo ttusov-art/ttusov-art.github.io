@@ -14,7 +14,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   Next: the lyrics sheet, then voice recording and the delay measurement, the check-up, bookmarks and practice lists.
 
 ## To check by hand
-- Phone: the lock screen says "Paused · Tenor" while paused and "Part Coach · Tenor" while playing (since 3.0.17).
+- Phone: the lock screen says "Paused · (song)" while paused and only the song name while playing (since 3.0.18).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).

@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.0.18 (17/12/2026)
+- The lock screen says "Paused" in front of the song name now. Some phones show only the name, so the line below it was never seen.
+
 ## 3.0.17 (17/12/2026)
 - While a song is paused, the lock screen says "Paused" under the song name. The symbol itself may stay on Pause: Chrome on Android chooses it by whether sound is running, and the headset button needs that sound (Settings: "Headset button can resume playback").
 
