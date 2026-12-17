@@ -12,8 +12,11 @@ const SLOW_MS = 4000;            // weak signal: after this long, use the saved 
 const APP_FILES = [
   './',
   'js/errors.js',
+  'js/inbox.js',
+  'js/share.js',
   'js/storage.js',
   'js/lib/beats.js',
+  'js/lib/diff.js',
   'js/lib/fft.js',
   'js/lib/format.js',
   'js/lib/pitch.js',

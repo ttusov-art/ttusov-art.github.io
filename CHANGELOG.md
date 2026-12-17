@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.0.4 (17/12/2026)
+- **Fixed:** a suggestion made while older ones, saved without internet, were just being sent could get lost. Now every suggestion stays until the inbox has it.
+- Inside: share links (`js/share.js`), the suggestions inbox (`js/inbox.js`) and comparing two versions of a song (`js/lib/diff.js`) are now modules. New test `tests/test_sharing.py` plays a moderator, a member and an approver with the real inbox script and a pretend spreadsheet.
+- Cleanup: eight functions nothing used any more are removed.
+
 ## 3.0.3 (17/12/2026)
 - Inside, nothing changes for singers: the song library (`js/storage.js`) and the speed change (`js/lib/stretch.js`, `js/lib/fft.js`) are now modules. New tests for the library in `tests/test_storage.py`.
 - Cleanup: `wsolaTrack` (no longer used) removed; one Fourier transform instead of two.

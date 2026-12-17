@@ -93,10 +93,12 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
-| `js/lib/` | Calculations that need no page: pitch line, beats, speed change, zip files, times and sizes, version numbers |
+| `js/share.js` | Share links and downloads from Dropbox |
+| `js/inbox.js` | Talks to the suggestions inbox and keeps what waits for a connection |
+| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
-| `tests/` | Automatic checks: `node tests/unit.mjs`, then `python3 tests/test_core.py`, `test_storage.py`, `test_app.py` and `test_offline.py` |
+| `tests/` | Automatic checks: `node tests/unit.mjs`, then `python3 tests/test_core.py`, `test_storage.py`, `test_sharing.py`, `test_app.py` and `test_offline.py` |
 | `CHANGELOG.md`, `TODO.md` | What changed, and what is planned |
 | `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |

@@ -4,6 +4,8 @@ import { deflateRawSync } from 'node:zlib';
 import { contourOf, f2m, m2f, median, noteName, yinTrack } from '../js/lib/pitch.js';
 import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
+import { alignLines, diffCount, diffText, hasUnsent, lineDiff, lyricDiff, songDiff, unrle } from '../js/lib/diff.js';
+import { directUrl, slugOf } from '../js/share.js';
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
@@ -83,6 +85,46 @@ await test('the beat finder finds the tempo and a tempo change', async () => {
   assert.ok(Math.abs(grid.bpm - 100) < 0.3, String(grid.bpm));
   assert.equal(grid.changes.length, 1);
   assert.ok(Math.abs(grid.changes[0].bpm - 130) < 0.4 && Math.abs(grid.changes[0].t - 48) < 4, JSON.stringify(grid.changes));
+});
+
+await test('changed notes are found, and putting them in gives the new line', () => {
+  const base = Float32Array.from({ length: 200 }, (_, i) => (i < 20 ? NaN : 60));
+  const now = base.slice();
+  now.fill(62, 50, 70); // a wrong note
+  now.fill(NaN, 150, 160); // a rest
+  const times = base.map((_, i) => i * 0.01);
+  const changes = lineDiff(base, now, times);
+  assert.deepEqual(changes.map((c) => [c.i0, c.i1]), [[50, 69], [150, 159]]);
+  const again = base.slice();
+  changes.forEach((c) => again.set(unrle(c.m), c.i0));
+  assert.deepEqual(again, now);
+  assert.deepEqual(lineDiff(base, base, times), []);
+});
+
+await test('changed lyrics: new time, new words, added and removed lines', () => {
+  const base = [{ t: 1, text: 'a' }, { t: 2, text: 'b' }, { t: 3, text: 'c' }, { t: 4, text: 'd' }];
+  const now = [{ t: 1.5, text: 'a' }, { t: 2, text: 'B' }, { t: 3, text: 'c' }, { t: 4, text: 'd' }, { t: 5, text: 'e' }];
+  assert.deepEqual(lyricDiff(base, now).map((c) => c.k), ['time', 'text', 'add']);
+  assert.deepEqual(lyricDiff(base, base.slice(1)).map((c) => [c.k, c.oldText]), [['del', 'a']]);
+  assert.deepEqual(alignLines(['x', 'y'], ['x', 'y']).map((o) => o.op), ['same', 'same']);
+});
+
+await test('only edits made after the last suggestion count as new', () => {
+  const line = (v) => new Float32Array(100).fill(v);
+  const song = { hop: 0.01, t0: 0, contour: line(61), lyrics: [], base: { contour: line(60), lyrics: [] } };
+  assert.equal(diffCount(songDiff(song)), 1);
+  assert.equal(diffText(songDiff(song)), '1 change to the notes');
+  assert.ok(hasUnsent(song));
+  assert.ok(!hasUnsent({ ...song, sent: { contour: line(61), lyrics: [] } }));
+});
+
+await test('share links', () => {
+  assert.equal(directUrl('https://www.dropbox.com/scl/fi/x/T.zip?rlkey=1&dl=0'), 'https://dl.dropboxusercontent.com/scl/fi/x/T.zip?rlkey=1&dl=1');
+  assert.throws(() => directUrl('https://drive.google.com/file/d/1'), /Google Drive/);
+  assert.throws(() => directUrl('https://www.dropbox.com/scl/fo/x'), /folder/);
+  assert.throws(() => directUrl('hello'), /does not look like a link/);
+  assert.equal(slugOf('Alto 1'), 'alto-1');
+  assert.equal(slugOf('Männer – Baß'), 'manner-ba');
 });
 
 await test('a zip file written by the app can be read back both ways', async () => {

@@ -1246,6 +1246,9 @@ import { wsola, wsolaHQ } from './js/lib/stretch.js';
 import { readZip, zipBlob, openZip } from './js/lib/zip.js';
 import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
+import { toF32, unrle, alignLines, lineDiff, lyricDiff, songDiff, sentRec, diffCount, hashOf, newDiff, hasUnsent, untimedEdits, diffText } from './js/lib/diff.js';
+import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugListUpdate, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
+import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, slugOf, shortUrlFor } from './js/share.js';
 import { libList, libGet, libListLight, newUid, libMeta, metaChanged, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 onListRefreshed(()=>renderLib());
@@ -1253,7 +1256,7 @@ onListRefreshed(()=>renderLib());
 // ===== helpers =====
 const $=s=>document.querySelector(s);
 const setStatus=(t,warn)=>{ const el=$('#status'); el.textContent=t; el.classList.toggle('warn',!!warn); };
-const APP_VERSION='3.0.3';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.4';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1960,7 +1963,7 @@ async function fetchSkipped(uid,btn){ const it=skipGet()[uid]; if(!it) return; c
   if(btn) btn.disabled=true; const out=$('#status'); out.textContent='Downloading '+it.name+'…';
   try{ const rf=await remoteFile(url), only=new Set([uid]);
     if(rf) await restoreLibrary(rf,out,true,false,{only});
-    else { const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },true); if(blob) await restoreLibrary(new File([blob],'shared library.zip'),out,false,false,{only}); } }
+    else { const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },okToDownload); if(blob) await restoreLibrary(new File([blob],'shared library.zip'),out,false,false,{only}); } }
   catch(e){ out.textContent='Could not download '+it.name+': '+((e&&e.message)||'unknown error')+'.'; }
   finally{ if(btn) btn.disabled=false; paintSkipList(); } }
 // ===== parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor) =====
@@ -2201,7 +2204,6 @@ function hasBars(){ return !!S.beat&&(S.beat.bar!=null||(S.beat.changes||[]).som
 function lanePps(){ let cw=S.laneCW; if(!cw){ const c=document.getElementById('lane'); cw=(c&&c.clientWidth)||600; } return cw-LABELW>0?(cw-LABELW)/S.win:50; }   // width remembered by size(), not re-measured many times a frame
 // the smallest beat lines on screen (1 = beats, 2 = eighths, 4 = sixteenths); everything snaps to them
 function visDiv(t){ if(!S.beat) return 1; const P=beatP(t), pps=lanePps(); if(S.altHeld||S.win<=1.0001||pps*P/4>=24) return 4; if(pps*P/2>=12) return 2; return 1; }
-function fineSnap(){ return !!S.beat&&visDiv()===4; }
 function snapDiv(){ return visDiv(); }
 function snapStep(t){ return S.beat&&S.snap?beatP(t)/snapDiv():0; }
 function snapT(t){ if(!S.beat||!S.snap) return t; return gridAt(t,snapDiv()); }
@@ -2556,65 +2558,13 @@ setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
 // ===== suggestions from choir members (Google Apps Script inbox) =====
 // Members' songs from a share link keep their shared version in rec.base = {updated, contour, lyrics}.
 // A suggestion = the member's changes against that base: changed stretches of the pitch line and changed lyric times.
-const toF32=x=>x==null?null:x instanceof Float32Array?x:new Float32Array(x);
-function rle(a){ const out=[]; for(const v of a){ const x=isNaN(v)?null:Math.round(v*100)/100, L=out[out.length-1]; if(L&&L[0]===x) L[1]++; else out.push([x,1]); } return out; }
-function unrle(r){ const a=[]; for(const [v,n] of r) for(let k=0;k<n;k++) a.push(v==null?NaN:v); return Float32Array.from(a); }
-function recTimes(rec,n){ if(rec.tt) return toF32(rec.tt); const t=new Float32Array(n); for(let i=0;i<n;i++) t[i]=i*rec.hop+rec.t0; return t; }
-function lineDiff(base,cur,tt){
-  const n=Math.min(base.length,cur.length); if(n<2) return [];
-  const same=i=>(isNaN(base[i])&&isNaN(cur[i]))||Math.abs(base[i]-cur[i])<0.005, gap=Math.max(1,Math.round(0.3/Math.max(1e-3,(tt[n-1]-tt[0])/(n-1))));
-  const out=[]; let i=0;
-  while(i<n){ if(same(i)){ i++; continue; } let last=i, j=i+1; while(j<n&&j-last<=gap){ if(!same(j)) last=j; j++; }
-    out.push({i0:i,i1:last,t0:+tt[i].toFixed(3),t1:+tt[last].toFixed(3),old:rle(base.subarray(i,last+1)),m:rle(cur.subarray(i,last+1))}); i=last+1; }
-  return out;
-}
-// line alignment of two lists of lyric texts: same lines (longest common run), changed lines in between paired by position, the rest added / removed
-function alignLines(A,B){
-  const n=A.length, m=B.length, L=Array.from({length:n+1},()=>new Uint16Array(m+1));
-  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
-  const ops=[]; let i=0,j=0, ga=[], gb=[];
-  const flush=()=>{ const k=Math.min(ga.length,gb.length); for(let x=0;x<k;x++) ops.push({op:'chg',i:ga[x],j:gb[x]}); ga.slice(k).forEach(a=>ops.push({op:'del',i:a})); gb.slice(k).forEach(b=>ops.push({op:'add',j:b})); ga=[]; gb=[]; };
-  while(i<n||j<m){ if(i<n&&j<m&&A[i]===B[j]){ flush(); ops.push({op:'same',i,j}); i++; j++; } else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])) gb.push(j++); else ga.push(i++); }
-  flush(); return ops;
-}
-// lyric changes against the shared version: k = time (same line, new start), text (line reworded), add (new line), del (line removed)
-function lyricDiff(base,cur){ const out=[]; if(!base||!cur) return out;
-  for(const o of alignLines(base.map(l=>l.text),cur.map(l=>l.text))){
-    if(o.op==='same'){ if(base[o.i].t!==cur[o.j].t) out.push({k:'time',i:o.j,bi:o.i,text:cur[o.j].text,old:base[o.i].t,t:cur[o.j].t}); }
-    else if(o.op==='chg') out.push({k:'text',i:o.j,bi:o.i,oldText:base[o.i].text,text:cur[o.j].text,old:base[o.i].t,t:cur[o.j].t});
-    else if(o.op==='del') out.push({k:'del',bi:o.i,oldText:base[o.i].text,old:base[o.i].t});
-    else out.push({k:'add',i:o.j,text:cur[o.j].text,t:cur[o.j].t,after:o.j>0?cur[o.j-1].text:null}); }
-  return out; }
-// changes of a song against its shared version (live = the open song's current line and lyrics)
-function songDiff(rec,live){ if(!rec||!rec.base) return {notes:[],lyrics:[]};
-  const cur=live?live.contour:toF32(rec.contour), base=toF32(rec.base.contour), tt=live&&live.tt?live.tt:recTimes(rec,cur.length);
-  return {notes:lineDiff(base,cur,tt), lyrics:lyricDiff(rec.base.lyrics||[], live?live.lyrics:(rec.lyrics||[]))}; }
-const diffCount=d=>d.notes.length+d.lyrics.length;
-function hashOf(o){ const s=JSON.stringify(o); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-// what was already suggested is remembered (rec.sent: the song as it was when last sent); only edits made after that count as new
-function sentRec(rec){ return rec&&rec.base&&rec.sent?{...rec,base:{...rec.base,contour:rec.sent.contour,lyrics:rec.sent.lyrics}}:rec; }
-function newDiff(rec,live){ return songDiff(sentRec(rec),live); }
-function hasUnsent(rec,live){ return diffCount(newDiff(rec,live))>0; }
 function liveOf(){ return S.tM?{contour:Float32Array.from(S.tM),tt:S.tT,lyrics:S.lyrics.map(l=>({t:l.t,text:l.text}))}:null; }
-const newSugId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-// where the inbox is: links.json "_suggest" (remembered), or typed in Settings by the moderator
-function sugUrl(){ try{ return (localStorage.getItem('pc-sugurl')||'').trim(); }catch(e){ return ''; } }
-function sugKey(){ try{ return localStorage.getItem('pc-sugkey')||''; }catch(e){ return ''; } }
-function appKey(){ try{ return localStorage.getItem('pc-appkey')||''; }catch(e){ return ''; } }
-// a random tag of this phone, sent with its suggestions: an approver can never decide on suggestions from their own phone
-function devTag(){ try{ let d=localStorage.getItem('pc-dev'); if(!d){ d=newSugId(); localStorage.setItem('pc-dev',d); } return d; }catch(e){ return ''; } }
 // an update arrived for this song: suggestions the moderator had already accepted are now in it
 // accepted after an update already arrived: if that update came after the suggestion and the song now matches it, it is already in
 async function checkAlreadyPublished(l){ const recs=await libListLight();
   for(const x of l){ if(x.pub||!(x.status==='accepted'||x.status==='partly')) continue; const lr=recs.find(y=>y.uid===x.uid); if(!lr||!lr.base) continue; const r=await libGet(lr.id); if(!r||!r.base) continue;
     if(r.base.updated>x.at&&(x.status==='partly'||!diffCount(songDiff(r,null)))) x.pub=true; } }
 function markPublished(uid){ const l=sugList(); let ch=false; l.forEach(x=>{ if(x.uid===uid&&(x.status==='accepted'||x.status==='partly')&&!x.pub){ x.pub=true; ch=true; } }); if(ch) sugListSave(l); }
-function sugList(){ try{ return JSON.parse(localStorage.getItem('pc-sugs')||'[]'); }catch(e){ return []; } }
-function sugListSave(l){ try{ localStorage.setItem('pc-sugs',JSON.stringify(l.slice(0,200))); }catch(e){} }
-function sugQueue(){ try{ return JSON.parse(localStorage.getItem('pc-sugq')||'[]'); }catch(e){ return []; } }
-function sugQueueSave(q){ try{ localStorage.setItem('pc-sugq',JSON.stringify(q)); }catch(e){} }
-async function sugPost(url,body){ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await r.json(); if(!j.ok) throw new Error(j.error||'the inbox said no'); return j; }
-async function sugGet(url,params){ const u=new URL(url); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v)); const r=await fetch(u.href); const j=await r.json(); if(!j.ok) throw new Error(j.error||'the inbox said no'); return j; }
 
 // ----- a small dialog (title, content, buttons) -----
 function dlg({title,html,buttons,onOpen}){ return new Promise(res=>{
@@ -2623,7 +2573,6 @@ function dlg({title,html,buttons,onOpen}){ return new Promise(res=>{
   (buttons||[]).forEach(b=>{ const e=document.createElement('button'); e.type='button'; e.textContent=b.label; if(b.primary) e.className='primary'; e.addEventListener('click',()=>done(b.value)); row.appendChild(e); });
   v.hidden=false; if(onOpen) onOpen(body,done); else { const f=row.querySelector('button.primary')||row.querySelector('button'); if(f) f.focus({preventScroll:true}); } }); }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function diffText(d){ const p=[]; if(d.notes.length) p.push(d.notes.length+' change'+(d.notes.length>1?'s':'')+' to the notes'); if(d.lyrics.length) p.push(d.lyrics.length+' lyric change'+(d.lyrics.length>1?'s':'')); return p.join(' and '); }
 // send one song's edits (queued when offline); returns 'sent', 'queued' or a reason it was not sent
 async function postSuggestion(rec,live){   // anonymous: no name, no note
   const d=newDiff(rec,live); if(!diffCount(d)) return 'none';
@@ -2658,11 +2607,8 @@ async function suggestNow(){
   try{ const st=await postSuggestion(rec,live); if(S.fixReport&&S.fixReport.uid===rec.uid&&appKey()){ const fr=S.fixReport; S.fixReport=null; repHandle({id:fr.id},'fixed'); } setStatus(st==='queued'?'No connection right now: your suggestion is saved and goes out automatically when you are online.':'Thank you! Your edits ('+diffText(d)+') were sent to the moderator.'); return st; }
   catch(e){ setStatus('Could not send the suggestion: '+e.message+'.',true); return null; }
 }
-async function flushSugQueue(){ const q=sugQueue(); if(!q.length) return; const left=[], l=sugList();
-  for(const it of q){ try{ await sugPost(it.url,it.body); const x=l.find(s=>s.id===it.body.id); if(x) x.status='sent'; }catch(e){ if(!/too big|bad|empty/.test(e.message||'')) left.push(it); } }
-  sugQueueSave(left); sugListSave(l); }
-async function pollSugStatus(){ const url=sugUrl(); if(!url) return; await flushSugQueue(); const l=sugList(), open=l.filter(s=>s.status==='sent'||s.status==='checked'); if(!open.length){ paintSuggest(); return; }
-  try{ const j=await sugGet(url,{action:'status',ids:open.map(s=>s.id).join(',')}); let ch=false; const declined=[]; open.forEach(s=>{ const st=j.status[s.id]; if(st&&st!=='new'&&st!==s.status){ s.status=st; ch=true; if(st==='rejected') declined.push(s); } }); if(ch){ await checkAlreadyPublished(l); sugListSave(l); for(const s of declined) await undoDeclined(s); renderLib(); } }catch(e){}
+async function pollSugStatus(){ const url=sugUrl(); if(!url) return; await flushSugQueue(); const open=sugList().filter(s=>s.status==='sent'||s.status==='checked'); if(!open.length){ paintSuggest(); return; }
+  try{ const j=await sugGet(url,{action:'status',ids:open.map(s=>s.id).join(',')}); let ch=false; const declined=[]; open.forEach(s=>{ const st=j.status[s.id]; if(st&&st!=='new'&&st!==s.status){ s.status=st; ch=true; if(st==='rejected') declined.push(s); } }); if(ch){ await checkAlreadyPublished(open); sugListUpdate(open); for(const s of declined) await undoDeclined(s); renderLib(); } }catch(e){}
   paintSuggest(); }
 // the moderator did not use a suggestion: put the member's copy back to the shared version where it still holds what was sent (newer edits stay)
 async function undoDeclined(entry){
@@ -3030,14 +2976,6 @@ function edFill(){
   pushUndo(); for(let i=r.i0;i<=r.i1;i++) S.tM[i]=m;
   targetEdited('Filled '+fmtT1(r.a)+'–'+fmtT1(r.b)+' with '+noteName(m)+'. Use ▲ / ▼ to change the note.');
 }
-function edOneNote(){
-  const r=selRange(); if(!r) return; const v=voicedIn(r);
-  if(!v.length){ setStatus('There is no sung pitch in the selection to turn into a note.',true); return; }
-  let f=-1,l=-1; for(let i=r.i0;i<=r.i1;i++) if(!isNaN(S.tM[i])){ if(f<0) f=i; l=i; }
-  const m=Math.round(median(v)); pushUndo();
-  for(let i=f;i<=l;i++) S.tM[i]=m;
-  targetEdited('Made one note: '+noteName(m)+'. Use ▲ / ▼ if it should be a different note.');
-}
 // Smooth: turn the sung line into flat piano-style notes (selection, or whole song)
 // notes outside the song's key cost a little extra, so a slightly off singer lands on the key's note
 // (a clearly sung accidental still wins); minor keys also accept the raised 6th and 7th
@@ -3063,14 +3001,6 @@ function smoothNotes(runV,fps){
   return out;
 }
 // Align to grid: move every note start, change and end of a smoothed line to the nearest quarter of a beat
-// stretch: the selected stretch of the line is squeezed or stretched to a new start / end
-function warpSel(orig,a0,b0,a1,b1){
-  const T=S.tT, out=Float32Array.from(orig), lo=Math.min(a0,a1), hi=Math.max(b0,b1), n=T.length;
-  const at=t=>{ let i=0,j=n-1; while(j-i>1){ const k=(i+j)>>1; if(T[k]<t) i=k; else j=k; } return Math.abs(T[i]-t)<=Math.abs(T[j]-t)?i:j; };
-  for(let i=at(lo);i<n&&T[i]<=hi;i++){ const t=T[i]; if(t<lo) continue;
-    if(t>=a1&&t<=b1){ const src=a0+(t-a1)*(b0-a0)/Math.max(1e-6,b1-a1); out[i]=orig[at(src)]; } else out[i]=NaN; }   // uncovered after squeezing: rest
-  return out;
-}
 // how much to move a set of note starts so most land on beats and eighths (0 if no clear gain); at most about a quarter beat either way
 function bestLineShift(starts){
   if(starts.length<6||!S.beat) return 0; const P=segAt(starts[0]).P, w=0.03, gs=x=>Math.exp(-0.5*(x/w)*(x/w));
@@ -3280,7 +3210,6 @@ function timingSummary(){
 }
 
 // ===== lyrics =====
-function lyrSorted(){ return S.lyrics; }
 let lyrSaveTimer=null;
 function saveLyrics(){
   if(S.cur.libId==null||S.sug) return; unpubMark(S.curPart,curSongName());   // while reviewing a suggestion, nothing is saved until Finish is confirmed
@@ -3450,7 +3379,6 @@ async function pdfSheet(file){
 function sheetColumns(sheet){
   return sheet.cols.map((name,k)=>({name,lines:sheet.rows.map(r=>r.cells[k]).filter(Boolean).map(t=>t.replace(/\s*[—–-]{2,}\s*$/,'').trim()).filter(t=>t&&!/^\(.*\)$/.test(t)&&!/^\d+\.?$/.test(t))}));
 }
-async function pdfColumns(file){ return sheetColumns(await pdfSheet(file)); }
 // ===== lyrics sheet view =====
 function renderSheetBtns(){ setTimeout(renderLyrSnap,0); const has=!!(S.sheet&&S.sheet.rows&&S.sheet.rows.length); $('#sheetOpen').disabled=!has; $('#sheetOpen2').hidden=!has; $('#sheetOpen3').hidden=!has;
   $('#sheetFold').hidden=true; }
@@ -3731,7 +3659,6 @@ function tapFollow(){ if(!S.tap||S.playing) return; const pos=S.pos+0.001; let j
   const i=Math.min(S.lyrics.length,j+1); if(i===S.tap.i) return;
   S.tap.i=i; $('#lyrSkip').disabled=i>=S.lyrics.length; tapBtns(); S.lyrBarKey=null; updateLyricBar(S.pos); }
 // lines you added (or whose time you cleared) that have no start time: edits can't be suggested until every one is timed
-function untimedEdits(d){ return d&&d.lyrics?d.lyrics.filter(c=>c.k!=='del'&&c.t==null).length:0; }
 function timingTried(){ if(S.needTiming){ S.needTiming=false; $('#lyrCheckNote').hidden=true; paintSuggest(); } }
 // while timing: tap a line in the table to make it the one Place here times (the playhead stays where it is)
 function tapPick(i){ if(!S.tap||i<0||i>=S.lyrics.length) return; S.tap.i=i; $('#lyrSkip').disabled=false; tapBtns(); S.lyrBarKey=null; updateLyricBar(songTime()); setStatus('Next to place: “'+S.lyrics[i].text+'”. Tap Place here at its start.'); }
@@ -4241,7 +4168,6 @@ function metSchedule(now){
   S.met.k=last!=null?last:from;
 }
 function setMetMode(m){ S.met.mode=m; S.met.on=m!=='off'; const b=$('#metBtn'); b.setAttribute('aria-pressed',String(S.met.on)); b.classList.toggle('guide-on',S.met.on); b.innerHTML='Click'+({back:'<span class="met-mode"> 2·4</span>',one:'<span class="met-mode"> 1</span>'}[m]||''); b.title='Click: '+MET_LABEL[m]+' (tap for the next choice)'; metCancel(); try{localStorage.setItem('pc-met',m)}catch(x){} }
-function setMetOn(on){ setMetMode(on?'all':'off'); }
 // the dot at the playhead while singing: smoothed, and held through short gaps, so it glides instead of flickering
 function dotFeed(m){ const now=performance.now(), d=S.dotS;
   if(isNaN(m)){ if(d&&now-d.at>350) S.playYou=null; return; }   // a short unvoiced moment (a consonant, a breath): keep the dot where it was
@@ -4400,22 +4326,6 @@ const ANA={
 function anaDirTxt(l){ const up=l.filter(x=>x.dir==='up').length, dn=l.filter(x=>x.dir==='down').length; if(up>=2&&up>dn*2) return ', mostly on the way up'; if(dn>=2&&dn>up*2) return ', mostly on the way down'; return ''; }
 function anaKey(R){ return (S.curUid||S.cur&&S.cur.libId||'x')+'@'+(R.loop?R.a.toFixed(1)+'-'+R.b.toFixed(1):Math.round(R.a/2)*2+'-'+Math.round(R.b/2)*2); }
 function anaHist(){ try{ return JSON.parse(localStorage.getItem('pc-analysis')||'{}')||{}; }catch(e){ return {}; } }
-function runAnalysis(){
-  const {R,F,notes}=anaRun(), box=$('#anaBox');
-  if(notes<3){ box.innerHTML='<p class="small">Too little singing to analyse. Sing along for at least a few notes (with the microphone on), then tap Analyse again.</p>'; box.hidden=false; return; }
-  const list=Object.keys(F).filter(k=>F[k].length).map(k=>({k,l:F[k],score:F[k].length/notes*ANA[k].w*(F[k].length>=2?1:0.6)})).sort((x,y)=>y.score-x.score).filter(x=>x.score>=0.08).slice(0,3);
-  const key=anaKey(R), H=anaHist(), prev=H[key], counts={}; Object.keys(F).forEach(k=>counts[k]=F[k].length);
-  let html='<p class="small">'+notes+' notes analysed ('+fmtT(R.a)+'–'+fmtT(R.b)+(R.loop?', the loop':'')+').</p>';
-  if(!list.length) html+='<div class="ana-item good"><b>✓ Clean singing</b><span class="small">Note starts, held notes and endings are all close to the target. Try it a little faster, or without the guide voice.</span></div>';
-  list.forEach((x,i)=>{ const A=ANA[x.k], was=prev&&prev.counts?prev.counts[x.k]:null;
-    html+='<div class="ana-item" data-k="'+x.k+'"><b>'+(i+1)+'. '+A.t+'</b><span>'+esc(A.txt(x.l,notes))+'</span><span class="small">Tip: '+esc(A.tip)+'</span>'+
-      (was!=null?'<span class="small ana-prog">'+(was>x.l.length?'↓ Better: ':was<x.l.length?'↑ More than last time: ':'Same as last time: ')+was+' → '+x.l.length+'</span>':'')+
-      '<div class="row ana-times">'+x.l.slice(0,6).map((p,j)=>'<button type="button" class="link-btn" data-k="'+x.k+'" data-j="'+j+'">'+fmtT1(p.t)+'</button>').join('')+'</div></div>'; });
-  if(prev&&prev.counts){ const fixed=Object.keys(prev.counts).filter(k=>prev.counts[k]>=2&&!counts[k]&&!list.some(x=>x.k===k)); if(fixed.length) html+='<p class="small ana-prog">✓ Fixed since last time: '+fixed.map(k=>ANA[k].t.toLowerCase()).join(', ')+'.</p>'; }
-  box.innerHTML=html; box.hidden=false; S.anaF=F;
-  box.querySelectorAll('button[data-j]').forEach(b=>b.addEventListener('click',()=>anaShow(b.dataset.k,+b.dataset.j)));
-  H[key]={at:Date.now(),counts}; const ks=Object.keys(H); if(ks.length>200) ks.sort((a,b)=>H[a].at-H[b].at).slice(0,ks.length-200).forEach(k=>delete H[k]); try{ localStorage.setItem('pc-analysis',JSON.stringify(H)); }catch(e){}
-  if(list.length) anaShow(list[0].k,0,true); }
 // show a finding on the lane: rings at every place it happened, the chosen one brought into view
 function anaShow(k,j,quiet){ const l=S.anaF&&S.anaF[k]; if(!l||!l.length) return; S.anaMarks={k,pts:l,j};
   document.querySelectorAll('#anaBox .ana-item').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
@@ -4457,7 +4367,6 @@ function checkScore(ph){ const P=S.pts.filter(p=>p.t>=ph.a&&p.t<ph.b), tgd=P.fil
     if(worst&&Math.abs(worst.d)>=0.35){ const hi=anaNotes(ph.a,ph.b).every(n=>n.tg<=worst.m+0.01); why.push('most on '+(hi?'the high note ':'the ')+noteName(Math.round(worst.m))+' ('+(worst.d<0?'flat':'sharp')+')'); } else worst=null; }
   if(tim.length>=2&&badF>=0.4) why.push(toff>0?'came in late (about '+Math.round(toff*1000)+' ms)':'came in early (about '+Math.round(-toff*1000)+' ms)');
   return {...ph,score,cover,good,mean,badF,why,worst}; }
-function checkSecOf(t){ let lab=''; for(const x of songSections()) if(x.sec&&x.t<=t+0.05) lab=x.label; return lab; }
 function checkHist(){ try{ return JSON.parse(localStorage.getItem('pc-checkups')||'{}')||{}; }catch(e){ return {}; } }
 const checkKey=()=>S.curUid||(S.cur&&S.cur.libId!=null?'id'+S.cur.libId:'');
 const tlOf=sc=>sc>=FB().solid?'good':sc>=FB().solid-0.2?'ok':'weak';
@@ -5523,7 +5432,7 @@ $('#restFile').addEventListener('change',async e=>{ const f=e.target.files&&e.ta
 $('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part]; const t=$('#restText');
   if(!url){ t.textContent='No Dropbox link is saved for '+S.part+' yet: paste it under Share with your choir, or use Restore from a share file.'; return; }
   if(!(await restoreAsk(S.part+' from Dropbox'))) return;
-  busyShow('Downloading '+S.part+' from Dropbox…'); try{ const du=directUrl(url), rf=await remoteFile(du); if(rf){ restoreDone(await restoreLibrary(rf,t,false,true)); } else { const blob=await fetchBlob(du,(got,total)=>{ t.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },false); if(!blob){ t.textContent='The file could not be downloaded. Download it from Dropbox yourself and use Restore from a share file.'; return; } restoreDone(await restoreLibrary(new File([blob],'share.zip'),t,false,true)); } }
+  busyShow('Downloading '+S.part+' from Dropbox…'); try{ const du=directUrl(url), rf=await remoteFile(du); if(rf){ restoreDone(await restoreLibrary(rf,t,false,true)); } else { const blob=await fetchBlob(du,(got,total)=>{ t.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); }); if(!blob){ t.textContent='The file could not be downloaded. Download it from Dropbox yourself and use Restore from a share file.'; return; } restoreDone(await restoreLibrary(new File([blob],'share.zip'),t,false,true)); } }
   catch(err){ t.textContent='Restore failed: '+((err&&err.message)||'unknown error')+'.'; } finally{ await busyHide(null); } });
 $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
@@ -5594,16 +5503,6 @@ async function moveSong(id,dir){
   const a=m.querySelector('[data-mv="'+id+':'+dir+'"]'); if(a&&!a.disabled) a.focus({preventScroll:true}); else { const o=m.querySelector('[data-mv="'+id+':'+(-dir)+'"]'); if(o) o.focus({preventScroll:true}); }
 }
 // ----- shared library links -----
-function directUrl(u){
-  let x; try{ x=new URL(String(u).trim()); }catch(e){ throw new Error('that does not look like a link'); }
-  const h=x.hostname.toLowerCase();
-  if(/(^|\.)(drive|docs)\.google\.com$/.test(h)||h.endsWith('googleusercontent.com')) throw new Error('Google Drive does not let the app download files. Upload the backup to Dropbox and use that link instead');
-  if(/(^|\.)dropbox\.com$/.test(h)){
-    if(/^\/(scl\/fo|sh)\//.test(x.pathname)) throw new Error('this is a link to a folder. Share the backup file itself');
-    x.hostname='dl.dropboxusercontent.com'; x.searchParams.delete('raw'); x.searchParams.set('dl','1');
-  }
-  return x.href;
-}
 // mobile data: ask before downloading more than 25 MB
 const BIG_DL=25*1048576;
 function onMobileData(){ const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
@@ -5614,16 +5513,6 @@ async function okToDownload(bytes){
   const r=await dlg({title:'Download '+Math.round(bytes/1048576)+' MB now?',html:'<p class="kv-sub">'+(mob?'You are on mobile data.':'If you are on mobile data, this uses that much of your data plan.')+' You can also wait until you are on Wi-Fi.</p>',
     buttons:[{label:'Download now',value:'go',primary:true},{label:'Not now',value:null}]});
   return r.value==='go';
-}
-async function fetchBlob(url,onProg,askBig){
-  let r; try{ r=await fetch(url); }catch(e){ throw new Error('the download was blocked. Check that it is a Dropbox link to the file and that anyone with the link can view it'); }
-  if(!r.ok) throw new Error('the download failed (error '+r.status+'). Check that the link still works');
-  const total=+r.headers.get('content-length')||0;
-  if(askBig&&!(await okToDownload(total))){ try{ r.body&&r.body.cancel(); }catch(e){} return null; }
-  if(!r.body) return await r.blob();
-  const rd=r.body.getReader(), parts=[]; let got=0;
-  for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; onProg(got,total); }
-  return new Blob(parts,{type:'application/zip'});
 }
 // keep the progress / result text under the link box on screen as it changes (phones: it used to sit just below the screen edge)
 new MutationObserver(()=>{ const el=document.getElementById('linkText'); if(!el||document.getElementById('linkBox').hidden||!el.textContent) return;
@@ -5636,25 +5525,7 @@ function showLinkBox(url,shared){
   $('#linkGo').textContent=shared==='update'||shared==='check'?'Update':'Add songs';
   $('#linkBox').scrollIntoView({block:'center',behavior:'smooth'}); if(!url&&!shared) $('#linkIn').focus({preventScroll:true});
 }
-// read a shared zip in pieces (HTTP range requests), so only what is needed is downloaded; null if the server can't do that
-async function remoteFile(url){
-  let size=0;
-  try{ const h=await fetch(url,{method:'HEAD',cache:'no-store'}); if(h.ok) size=+h.headers.get('content-length')||0; }catch(e){}
-  if(!size){ try{ const ac=new AbortController(), r=await fetch(url,{signal:ac.signal,cache:'no-store'}); size=+r.headers.get('content-length')||0; ac.abort(); }catch(e){} }
-  if(!size||size<22) return null;
-  const stats={bytes:0}, cache=[];
-  const get=async(a,b)=>{ const r=await fetch(url,{headers:{Range:'bytes='+a+'-'+(b-1)},cache:'no-store'}); if(r.status!==206){ try{ r.body&&r.body.cancel(); }catch(e){} return null; } const buf=await r.arrayBuffer(); stats.bytes+=buf.byteLength; return buf; };
-  const fromCache=(a,b)=>{ for(const c of cache) if(a>=c.a&&b<=c.b) return c.buf.slice(a-c.a,b-c.a); return null; };
-  // the end of the zip (its table of contents) in one request; also tells us whether partial downloads work
-  try{ const a=Math.max(0,size-66000), buf=await get(a,size); if(!buf) return null; cache.push({a,b:size,buf}); }catch(e){ return null; }
-  const rd=async(a,b)=>{ if(b<=a) return new ArrayBuffer(0); const hit=fromCache(a,b); if(hit) return hit; const buf=await get(a,b); if(!buf) throw new Error('the server stopped allowing partial downloads'); return buf; };
-  const prefetch=async(a,b)=>{ b=Math.min(b,size); if(fromCache(a,b)) return; if(b-a>8e6) return; const buf=await get(a,b); if(buf){ cache.push({a,b,buf}); if(cache.length>6) cache.splice(1,1); } };
-  const mk=(a,b)=>({size:b-a, arrayBuffer:()=>rd(a,b), text:async()=>new TextDecoder().decode(await rd(a,b)), slice:(x,y)=>{ x=Math.max(0,x||0); y=y==null?b-a:Math.min(y,b-a); return mk(a+x,a+Math.max(x,y)); }});
-  const f=mk(0,size); f.name='the shared library'; f.stats=stats; f.prefetch=prefetch; return f;
-}
 const mbTxt=n=>(n/1048576).toFixed(1)+' MB';
-function getShared(){ let v=null; try{ v=JSON.parse(localStorage.getItem('pc-shared')||'null'); }catch(e){} if(!v) return []; return Array.isArray(v)?v:[v]; }
-function setShared(url,part,slug){ const list=getShared().filter(x=>x.url!==url&&!(part&&x.part===part)&&!(slug&&x.slug===slug)); list.push({url,part:part||null,slug:slug||null,saved:Date.now()}); try{ localStorage.setItem('pc-shared',JSON.stringify(list)); }catch(e){} }
 // how many songs in the shared file are new or newer than the ones here; null if it can't be checked cheaply
 async function sharedChanges(url,bg){
   const rf=await remoteFile(directUrl(url)); if(!rf) return null;
@@ -5686,7 +5557,7 @@ async function addFromLink(upd){ if(upd&&typeof upd.url!=='string') upd=null; $(
       ok=await restoreLibrary(rf,out,true);
       if(ok) out.textContent+=' Downloaded '+mbTxt(rf.stats.bytes)+'.';
     } else {
-      const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },true);
+      const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },okToDownload);
       if(!blob){ out.textContent='Download cancelled. Tap again when you are on Wi-Fi, or to download anyway.'; return; }
       ok=await restoreLibrary(new File([blob],'shared library.zip'),out);
     }
@@ -5762,11 +5633,6 @@ async function checkShared(manual){
   else if(failed) setStatus('Could not check '+(failed.sh.part||'a shared link')+': '+failed.e.message+'.',true);
   else setStatus(list.length>1?'All shared parts are up to date.':'Everything is up to date.');
 }
-function shareUrlFor(link){ return location.origin+location.pathname+'?lib='+encodeURIComponent(link.trim()); }
-// short links: ?alto-1 is looked up in links.json next to index.html
-const slugOf=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'songs';
-const appBase=()=>location.origin+location.pathname;
-const shortUrlFor=part=>appBase()+'?'+slugOf(part);
 async function fetchLinks(){ try{ const r=await fetch('links.json',{cache:'no-store'}); if(!r.ok) return null; const j=await r.json(); if(j&&typeof j._suggest==='string'&&/^https:\/\//.test(j._suggest)&&!sugKey()){ try{ localStorage.setItem('pc-sugurl',j._suggest.trim()); }catch(e){} paintMemberTips(); paintReq(); } return j&&typeof j==='object'?j:null; }catch(e){ return null; } }
 function makeLinksJson(){
   const L=shareLinks(), out={}; Object.keys(L).forEach(part=>{ if(L[part]) out[slugOf(part)]={part,url:L[part]}; }); if(sugUrl()) out._suggest=sugUrl();
@@ -6331,7 +6197,9 @@ function restorePos(){ try{ const r=JSON.parse(localStorage.getItem('pc-lastpos'
 // only on a local test server: what the automatic tests in tests/ use (names inside a module are hidden from the page)
 if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTCUTS,play,stop,seek,songTime,prepareTempo,pitchLineOf,openLibSong,libGet,libPut,libList,backsOf,partOf,f32buf,
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
-  libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking});
+  libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
+  targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.
