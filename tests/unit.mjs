@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import { contourOf, f2m, m2f, median, noteName, yinTrack } from '../js/lib/pitch.js';
 import { detectBeatGrid } from '../js/lib/beats.js';
+import { fft } from '../js/lib/fft.js';
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
@@ -40,6 +41,17 @@ await test('notes and frequencies', () => {
   assert.ok(Math.abs(m2f(57) - 220) < 1e-9);
   assert.equal(median([3, 1, 2]), 2);
   assert.equal(median([1, 2, 3, 10]), 2.5);
+});
+
+await test('the Fourier transform finds a frequency and can be undone', () => {
+  const n = 64;
+  const wave = Float64Array.from({ length: n }, (_, i) => Math.cos((2 * Math.PI * 5 * i) / n));
+  const re = wave.slice();
+  const im = new Float64Array(n);
+  fft(re, im);
+  assert.ok(Math.abs(re[5] - n / 2) < 1e-9 && Math.abs(re[6]) < 1e-9);
+  fft(re, im, true);
+  wave.forEach((v, i) => assert.ok(Math.abs(re[i] - v) < 1e-12));
 });
 
 await test('the pitch tracker hears the right notes, and silence as no note', async () => {

@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.0.3 (17/12/2026)
+- Inside, nothing changes for singers: the song library (`js/storage.js`) and the speed change (`js/lib/stretch.js`, `js/lib/fft.js`) are now modules. New tests for the library in `tests/test_storage.py`.
+- Cleanup: `wsolaTrack` (no longer used) removed; one Fourier transform instead of two.
+
 ## 3.0.2 (17/12/2026)
 - **Fixed:** the app looked for new songs on Dropbox every time it came to the front, and every minute while open. Now at most every 5 to 15 minutes, as intended, which saves data and battery.
 - **Fixed:** making a backup or share file without songs now says so, instead of saving an empty file.

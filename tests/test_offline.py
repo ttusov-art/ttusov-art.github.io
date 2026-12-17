@@ -72,7 +72,7 @@ def static_checks():
     check("every file in APP_FILES exists", not missing, str(missing))
     needed = set(re.findall(r"(?:src|href)=\"([\w./-]+\.(?:js|css|png|svg|webmanifest))\"", html))
     needed |= set(re.findall(r"'((?:lib|fonts|js)/[\w./-]+)'", html))
-    needed |= {f.removeprefix("./") for f in re.findall(r"from '(\./js/[\w./-]+)'", html)}  # the app's modules
+    needed |= {f.relative_to(ROOT).as_posix() for f in (ROOT / "js").rglob("*.js")}  # every module
     needed |= {"fonts/" + f for css in ("fonts.css", "atkinson.css")
                for f in re.findall(r"url\(['\"]?([\w.-]+)", (ROOT / "fonts" / css).read_text())}
     needed -= {"lib/pdf.min.js", "lib/pdf.worker.min.js", "apple-touch-icon.png"}  # on first use / iPhone install only

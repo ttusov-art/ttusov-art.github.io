@@ -1,44 +1,7 @@
 // Finding the tempo and the beats of a song, also when the tempo changes. No page access.
+import { fft } from './fft.js';
 
 // detectBeatGrid(x, sr) -> {bpm, offset, conf}; beats at offset + k*60/bpm (seconds)
-export function fftRadix2(re, im) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      let t = re[i];
-      re[i] = re[j];
-      re[j] = t;
-      t = im[i];
-      im[i] = im[j];
-      im[j] = t;
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = (-2 * Math.PI) / len,
-      wr = Math.cos(ang),
-      wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1,
-        ci = 0;
-      for (let k = 0; k < len / 2; k++) {
-        const a = i + k,
-          b = a + len / 2,
-          xr = re[b] * cr - im[b] * ci,
-          xi = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - xr;
-        im[b] = im[a] - xi;
-        re[a] += xr;
-        im[a] += xi;
-        const t = cr * wr - ci * wi;
-        ci = cr * wi + ci * wr;
-        cr = t;
-      }
-    }
-  }
-}
 async function onsetEnvelope(x, sr, onProg) {
   const N = 512,
     hop = 128,
@@ -59,7 +22,7 @@ async function onsetEnvelope(x, sr, onProg) {
       re[i] = x[s + i] * win[i];
       im[i] = 0;
     }
-    fftRadix2(re, im);
+    fft(re, im);
     let flux = 0,
       lf = 0;
     for (let k = 1; k < kMax; k++) {
