@@ -2,7 +2,7 @@
 
 Practise your choir part on your phone: sing along with your part's voice and backing, see the target melody as a pitch line, and watch your own voice drawn on top of it in real time.
 
-Part Coach is a single web page. There is nothing to install from an app store and no account to create. It runs in the browser (Chrome, Safari, Ecosia…), can be added to the home screen, and keeps working offline once the songs are on the phone.
+Part Coach is a single web page. There is nothing to install from an app store and no account to create. It runs in the browser (Chrome, Safari, Ecosia…), can be added to the home screen, and works without internet once it has been opened online and the songs are on the phone.
 
 ---
 
@@ -53,7 +53,12 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 
 | File or folder | What it is |
 |---|---|
-| `index.html` | The whole app: page, styles and code in one file |
+| `index.html` | The app: page, styles and code in one file |
+| `sw.js` | Saves the app's files on the device, so it opens without internet |
+| `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
+| `tests/` | Automatic checks: `python3 tests/test_offline.py` |
+| `CHANGELOG.md`, `TODO.md` | What changed, and what is planned |
+| `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |
 | `piano/` | Piano recordings for the playable keyboard |
 | `lib/` | Two helper libraries: MP3 encoding (lamejs) and PDF reading (PDF.js) |
@@ -76,6 +81,7 @@ There is no build step: what is in the repository is exactly what GitHub Pages s
   - the usage count, only after the member says yes (a random number and the date; removed after 12 months).
 - GitHub Pages (the app) and Dropbox (the songs) see visitors' internet addresses when files are downloaded, like any website. Fonts, piano sounds and libraries are served with the app, so no other sites are contacted.
 - Only on the moderator's phone, when separating a new song, the separation engine (ONNX Runtime) is downloaded from a public code server.
+- If something breaks, the app keeps the last 20 problem details on the device. They are never sent by themselves; you can copy or clear them in **Settings → Privacy**.
 - **Remove all Part Coach data** in Settings deletes everything from a phone.
 
 The same information is in the app under **Settings → Privacy**.

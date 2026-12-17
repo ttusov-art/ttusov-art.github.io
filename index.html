@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1419" media="(prefers-color-scheme: dark)">
+<script src="js/errors.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: sing-along workbench — readout + scrolling pitch lane (target band, your line), transport, setup panels */
@@ -497,6 +498,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .use-axis{display:flex;justify-content:space-between}
 .new-ver.use-note{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:14px;width:min(560px,calc(100% - 24px));box-sizing:border-box;justify-content:flex-end} .new-ver.use-note span{flex:1 1 100%}
 .lane-hint{display:block;font-size:14px;line-height:1.5;color:var(--fg);margin-top:6px} .lane-hint ol,.lane-hint ul{margin:4px 0 10px;padding-left:20px} .lane-hint li{margin:2px 0} .lane-hint p{margin:6px 0} .lane-hint[hidden]{display:none}
+/* something crashed (js/errors.js): above everything, also the loading screen */
+.err-banner{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px}
+.err-banner span{flex:1 1 100%} .err-banner button{min-height:44px}
 .back-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
 .new-ver{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;color:var(--fg)}
 .ana-row{gap:8px;margin-top:10px;align-items:center}
@@ -1054,6 +1058,11 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
           You can ask the moderator to see or delete what was sent from your phone. “Remove all Part Coach data” below deletes everything on this phone.
         </span></details>
       </div>
+      <div class="field">
+        <label>Problem details</label>
+        <span class="small" id="errText"></span>
+        <div class="row" id="errRow"><button id="errCopy" type="button">Copy details</button><button id="errClear" type="button">Clear details</button></div>
+      </div>
       </div>
       <div class="set-group"><h3 class="set-h">Usage count</h3>
       <div class="field">
@@ -1242,7 +1251,7 @@ const BLACK=[1,3,6,8,10];
 const noteName=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
 const fmtT=t=>{ t=Math.max(0,t); const m=Math.floor(t/60), s=Math.floor(t-m*60); return m+':'+(s<10?'0':'')+s; };
 const setStatus=(t,warn)=>{ const el=$('#status'); el.textContent=t; el.classList.toggle('warn',!!warn); };
-const APP_VERSION='2026-11-30 a';
+const APP_VERSION='2026-12-17 a';
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 const S={ctx:null,gGuide:null,gBack:null,guideBuf:null,backBuf:null,dur:0,
@@ -5795,7 +5804,7 @@ async function restoreAsk(what){ const r=await dlg({title:'Restore '+what+'?',ht
   buttons:[{label:'Restore and replace',value:'go',primary:true},{label:'Cancel',value:null}]}); return r.value==='go'; }
 function restoreDone(part){ if(part&&typeof part==='string') unpubClear(part); }
 // ----- members: move bookmarks, settings and links to another phone or browser (a small file; the songs come from the part link) -----
-const ME_SKIP=/^pc-(libmeta2|lastpos|last|hello|mic|delay|pdelay|iosnote|installtip)$/;   // device-specific, or pointing at this phone's song numbers
+const ME_SKIP=/^pc-(libmeta2|lastpos|last|hello|mic|delay|pdelay|iosnote|installtip|errlog)$/;   // device-specific, or pointing at this phone's song numbers
 async function meSave(){ const t=$('#meText');
   if(sugUrl()){ const l=[]; for(const x of (await libListLight()).filter(c=>c.base)){ const c=await libGet(x.id); if(c&&hasUnsent(c,S.cur&&S.cur.libId===c.id?liveOf():null)) l.push(c); }
     if(l.length){ const r=await dlg({title:'Edits not sent yet',html:'<p class="kv-sub">You edited '+esc(l.map(x=>x.name).join(', '))+' but have not sent it as a suggestion. Edits are not in the file and the songs download fresh in the new place, so send them first.</p>',
@@ -6578,6 +6587,18 @@ async function wipeAll(){
   await busyHide(gone===true?'Removed':null);
   if(gone!==true){ await dlg({title:'Almost done',html:'<p class="kv-sub">Settings were removed, but the song library is still in use. Close the app completely and open it again, then tap Remove all Part Coach data once more.</p>',buttons:[{label:'OK',value:null,primary:true}]}); }
   location.replace(location.pathname); }
+// problem details (js/errors.js): kept on this device only, to copy and send when something breaks
+function paintErrors(){
+  const n=window.pcErrors?pcErrors.count():0;
+  $('#errText').textContent=n?'Part Coach noted '+n+(n===1?' problem':' problems')+' on this device. The details are never sent by themselves; copy them if you want to tell the moderator.':'No problems noted. If something breaks, the details are kept here on this device and never sent by themselves.';
+  $('#errRow').hidden=!n;
+}
+$('#errCopy').addEventListener('click',async()=>{ const ok=await pcErrors.copy(); $('#errText').textContent=ok?'Copied. Paste them into a message to the moderator.':'The browser did not allow copying. Tap Copy details again.'; });
+$('#errClear').addEventListener('click',()=>{ pcErrors.clear(); paintErrors(); });
+$('#errText').closest('details').addEventListener('toggle',paintErrors);
+paintErrors();
+// works without internet: sw.js keeps a copy of the app's files on the device (songs are in the library already)
+function startOffline(){ if(navigator.serviceWorker&&!S.wiping) navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // a newer index.html on the server? Checked when the app opens, when it comes back to the front, and every 30 minutes.
 // "reload" also refreshes the browser's stored copy, so Reload really opens the new version.
 const verNum=v=>String(v||'').trim();
@@ -6596,7 +6617,7 @@ async function bootFinish(bt){ const v=$('#bootView'); if(!v) return; const slee
     await new Promise(res=>{ let last=performance.now(), calm=0; const lim=performance.now()+4000;
       const f=now=>{ calm=now-last<60?calm+(now-last):0; last=now; if(calm>=500||now>lim) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
   }catch(e){}
-  v.classList.add('out'); setTimeout(()=>v.remove(),350); S.bootMs=Math.round(performance.now()-t0); setTimeout(checkAppVersion,1500);
+  v.classList.add('out'); setTimeout(()=>v.remove(),350); S.bootMs=Math.round(performance.now()-t0); setTimeout(checkAppVersion,1500); startOffline();
   libMeta().then(m=>{ if(m&&m.length){ keepStorage(); setTimeout(iosNoteMaybe,5000); } }).catch(()=>{}); }
 // where you were in the song: saved when you pause, leave the app or every few seconds while playing; the last song reopens there
 function savePos(){ try{ if(S.wiping) return; if(S.cur&&S.cur.libId!=null&&S.dur) localStorage.setItem('pc-lastpos',JSON.stringify({id:S.cur.libId,pos:+(S.playing?visTime():S.pos).toFixed(2)})); }catch(e){} }
