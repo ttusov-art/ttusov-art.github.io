@@ -30,6 +30,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   a `const` further down does not exist yet at that moment and the app does not start.
 - Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
   from the database after an edit? `await flushEdits()` first.
+- The beat grid is read through `js/beat.js` and changed only in `js/ui/beat-editor.js` (`beatEdited()` saves and repaints).
+  Something the app found by itself (a key) is saved with `libUpdate(id, patch, { quiet: true })`: no edit, no update for members.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`

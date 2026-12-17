@@ -2,6 +2,15 @@
 
 Earlier changes are in the git history.
 
+## 3.0.13 (17/12/2026)
+- **Fixed:** a tempo you tapped or typed while the app was still "finding the beat…" was replaced by the one it found. The same for a key you chose. Now your choice stays.
+- **Fixed:** ◀ ▶ moved the beats but not beat 1, so after a few taps the bar lines jumped to the next beat. Beat 1 moves along now.
+- **Fixed:** a tempo changed just before opening the song again, making the share file or leaving the app could be lost.
+- **Fixed:** a key found at the moment an edit was saved could undo that edit, or get lost itself.
+- **Fixed:** a song opened from a file showed the key of the song before, and kept it when you added it to the library.
+- **Moderator:** a changed tempo or key now counts as "Not published yet", like other edits.
+- Inside: the beat grid is in `js/beat.js`, its buttons in `js/ui/beat-editor.js`, finding the key in `js/lib/key.js`, the key window in `js/ui/key-view.js`. New test `tests/test_beat.py`.
+
 ## 3.0.12 (17/12/2026)
 - Cleanup: the old Analyse feature, which nothing opened any more, and the unused names that `tests/check_code.py` listed are removed. Two texts no longer mention Analyse. The check-up works as before and has a test now.
 

@@ -1,6 +1,7 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
 import { S, $, app } from '../state.js';
+import { curT } from '../beat.js';
 import { isOwnerPart } from '../choices.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { libGet, libMeta } from '../storage.js';
@@ -21,7 +22,7 @@ export function canReport() {
 }
 export function repSpot() {
   if (app.loopActive()) return { a: Math.round(S.loop.a * 10) / 10, b: Math.round(S.loop.b * 10) / 10 };
-  const t = app.curT();
+  const t = curT();
   return { a: Math.max(0, Math.round((t - 4) * 10) / 10), b: Math.min(S.dur, Math.round((t + 2) * 10) / 10) };
 }
 export async function reportSpot() {

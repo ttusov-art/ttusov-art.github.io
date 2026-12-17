@@ -6,10 +6,13 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
   `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`),
   sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`), sound and microphone (`js/sound.js`, `js/mic.js`),
-  the note and lyric editors (`js/ui/edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`).
-  Next: the beat grid and the key (tempo sections, Tap tempo, detection), then drawing.
+  the note and lyric editors (`js/ui/edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`),
+  the beat grid and the key (`js/beat.js`, `js/ui/beat-editor.js`, `js/lib/key.js`, `js/ui/key-view.js`).
+  Next: drawing (the pitch graph and the overview), then the metronome, the lyrics sheet or voice recording.
 
 ## To check by hand
+- Phone: Tap tempo along with a real song, then Beat 1 here and ▶ a few times with Click on (since 3.0.13).
+- Phone: the key window: two fingers, sliding, the pedal (since 3.0.13).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
@@ -17,6 +20,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
 ## Ideas
+- Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
 - The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
@@ -27,6 +31,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.13: the beat grid and the key are in their own files, with a test; six bugs fixed, tempo and key changes count as not published.
 - 3.0.12: the old Analyse code and unused names removed.
 - 3.0.11: changing songs asks about open edits and closes the editor (your wish); checked on the phone (17/12/2026).
 - Edits stay in their own song: checked on the phone (17/12/2026).

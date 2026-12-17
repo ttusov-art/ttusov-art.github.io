@@ -1,5 +1,6 @@
 // Editing the pitch line by hand: the selection, changing notes, Cut, Reset and the loop on a selection.
 import { S, $, app } from '../state.js';
+import { segAt, snapStep, snapT } from '../beat.js';
 import { noteName, median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
 import { setStatus } from './messages.js';
@@ -124,7 +125,7 @@ export function splitAtPlayhead() {
     return;
   }
   if (S.playing) app.stop();
-  const t = app.snapT(S.pos),
+  const t = snapT(S.pos),
     M = S.tM,
     n = M.length,
     i = app.idxAt(t);
@@ -207,8 +208,8 @@ export function edLoop() {
 }
 // with Snap on, a tap selects the one beat under the finger (beat line to the next beat line)
 export function selectBeatAt(t, m, half) {
-  const sg = app.segAt(t),
-    P = app.snapStep(t) || sg.P,
+  const sg = segAt(t),
+    P = snapStep(t) || sg.P,
     a = Math.max(sg.t0, sg.off + Math.floor((t - sg.off) / P + 1e-6) * P);
   S.sel = { a: Math.max(0, a), b: Math.min(a + P, sg.t1), m };
   updateSelInfo();

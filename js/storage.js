@@ -259,12 +259,13 @@ export async function libAddBacking(id, name, blob, sep) {
 }
 // saves to one song run one after another, so two quick saves (say lyrics and pitch line) can't overwrite each other
 let libUpdQ = Promise.resolve();
-export function libUpdate(id, patch) {
+// quiet: true = something the app found by itself, not an edit: the song keeps its "updated" date
+export function libUpdate(id, patch, { quiet = false } = {}) {
   const run = libUpdQ.then(async () => {
     const s = await libGet(id);
     if (!s) return;
     Object.assign(s, patch);
-    await libPut(s);
+    await (quiet ? libPutRaw(s) : libPut(s));
   });
   libUpdQ = run.catch(() => {});
   return run;

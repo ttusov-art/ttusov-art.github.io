@@ -11,6 +11,7 @@ const SLOW_MS = 4000;            // weak signal: after this long, use the saved 
 // later: pdf.min.js and pdf.worker.min.js (1.4 MB) are saved on first use, not here; add them if members need PDF import offline
 const APP_FILES = [
   './',
+  'js/beat.js',
   'js/choices.js',
   'js/errors.js',
   'js/inbox.js',
@@ -24,6 +25,7 @@ const APP_FILES = [
   'js/lib/diff.js',
   'js/lib/fft.js',
   'js/lib/format.js',
+  'js/lib/key.js',
   'js/lib/music.js',
   'js/lib/pitch.js',
   'js/lib/ranges.js',
@@ -32,7 +34,9 @@ const APP_FILES = [
   'js/lib/zip.js',
   'js/ui/approver.js',
   'js/ui/approver-request.js',
+  'js/ui/beat-editor.js',
   'js/ui/edits.js',
+  'js/ui/key-view.js',
   'js/ui/line-tools.js',
   'js/ui/lyric-editor.js',
   'js/ui/messages.js',

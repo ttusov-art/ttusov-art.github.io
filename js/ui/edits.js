@@ -69,7 +69,7 @@ export function edRedo() {
 // with its song: by the time it is written, another song may be open.
 let waiting = null; // { id, patch, timer }
 let writing = Promise.resolve();
-function saveSoon(id, patch) {
+export function saveSoon(id, patch) {
   if (waiting && waiting.id !== id) flushEdits();
   if (waiting) clearTimeout(waiting.timer);
   waiting = { id, patch: { ...(waiting && waiting.patch), ...patch }, timer: setTimeout(flushEdits, 500) };

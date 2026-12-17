@@ -4,6 +4,9 @@ import { deflateRawSync } from 'node:zlib';
 import { contourOf, f2m, m2f, median, noteName, yinTrack } from '../js/lib/pitch.js';
 import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
+import { audioChroma, combineChroma, keyScores, lineChroma } from '../js/lib/key.js';
+import { barPos, beatSegs, beatsIn, gridAt, segAt, stepGrid } from '../js/beat.js';
+import { S } from '../js/state.js';
 import { alignLines, diffCount, diffText, hasUnsent, lineDiff, lyricDiff, songDiff, unrle } from '../js/lib/diff.js';
 import { directUrl, slugOf } from '../js/share.js';
 import { chordOf, keyName, keyShort, relKey, scaleSpelling } from '../js/lib/music.js';
@@ -53,6 +56,44 @@ await test('keys: names and spelling', () => {
     }
 });
 
+await test('the key is found from the notes and from sound', async () => {
+  const tune = [0, 4, 7, 0, 2, 4, 5, 7, 9, 11, 12, 0];
+  for (let up = 0; up < 12; up++) {
+    const best = keyScores(combineChroma(null, lineChroma(tune.map((x) => 48 + up + x))))[0];
+    assert.deepEqual([best.tonic, best.mode], [up, 'major']);
+  }
+  const sr = 11025; // an A minor chord with the E and A again above
+  const x = Float32Array.from({ length: sr * 2 }, (_, i) =>
+    [57, 60, 64, 69].reduce((sum, m) => sum + 0.2 * Math.sin((2 * Math.PI * m2f(m) * i) / sr), 0),
+  );
+  const best = keyScores(combineChroma(await audioChroma(x, sr), lineChroma([])))[0];
+  assert.deepEqual([best.tonic, best.mode], [9, 'minor']);
+});
+
+await test('the beat grid: sections, nearest line, bars', () => {
+  S.beat = { bpm: 120, offset: 0.1, bar: 0.6, bpb: 3, changes: [{ t: 3.3, bpm: 60, bar: null }] };
+  S.dur = 10;
+  assert.deepEqual([segAt(3.2).i, segAt(3.3).i, beatSegs().length], [0, 1, 2]);
+  assert.ok(Math.abs(gridAt(1.3, 1) - 1.1) < 1e-9);
+  assert.ok(Math.abs(gridAt(1.3, 2) - 1.35) < 1e-9);
+  const beats = [];
+  beatsIn(0, 5, 1, (t, k, s) => beats.push([+t.toFixed(2), barPos(k, s)]));
+  assert.deepEqual(beats, [
+    [0.1, 2],
+    [0.6, 0],
+    [1.1, 1],
+    [1.6, 2],
+    [2.1, 0],
+    [2.6, 1],
+    [3.1, 2],
+    [3.3, 0],
+    [4.3, 1],
+  ]);
+  assert.ok(Math.abs(stepGrid(3.3, 1, true) - 4.3) < 1e-9);
+  S.beat = null;
+  assert.equal(stepGrid(2.1, 1), 2.25);
+});
+
 await test('chord mode: the triad of the key on each note', () => {
   const c = { tonic: 0, mode: 'major' };
   assert.deepEqual(chordOf(60, c), [60, 64, 67]); // C E G
@@ -78,7 +119,10 @@ await test('the changes of a suggestion: order, words and decisions', () => {
     'Remove lyric line: “gone”',
     'New lyric line: “new” at the start',
   ]);
-  assert.deepEqual(ch.map((c) => decOf(it, c)), ['acc', 'acc', 'rej', 'rej']);
+  assert.deepEqual(
+    ch.map((c) => decOf(it, c)),
+    ['acc', 'acc', 'rej', 'rej'],
+  );
   assert.deepEqual(decCount(it), { acc: 2, all: 4 });
   assert.equal(ownWhat(ch[2]), 'You added the lyric line “gone” at 0:05.0');
 });
@@ -136,7 +180,10 @@ await test('the beat finder finds the tempo and a tempo change', async () => {
   const grid = await detectBeatGrid(x, sr);
   assert.ok(Math.abs(grid.bpm - 100) < 0.3, String(grid.bpm));
   assert.equal(grid.changes.length, 1);
-  assert.ok(Math.abs(grid.changes[0].bpm - 130) < 0.4 && Math.abs(grid.changes[0].t - 48) < 4, JSON.stringify(grid.changes));
+  assert.ok(
+    Math.abs(grid.changes[0].bpm - 130) < 0.4 && Math.abs(grid.changes[0].t - 48) < 4,
+    JSON.stringify(grid.changes),
+  );
 });
 
 await test('changed notes are found, and putting them in gives the new line', () => {
@@ -146,7 +193,13 @@ await test('changed notes are found, and putting them in gives the new line', ()
   now.fill(NaN, 150, 160); // a rest
   const times = base.map((_, i) => i * 0.01);
   const changes = lineDiff(base, now, times);
-  assert.deepEqual(changes.map((c) => [c.i0, c.i1]), [[50, 69], [150, 159]]);
+  assert.deepEqual(
+    changes.map((c) => [c.i0, c.i1]),
+    [
+      [50, 69],
+      [150, 159],
+    ],
+  );
   const again = base.slice();
   changes.forEach((c) => again.set(unrle(c.m), c.i0));
   assert.deepEqual(again, now);
@@ -154,11 +207,31 @@ await test('changed notes are found, and putting them in gives the new line', ()
 });
 
 await test('changed lyrics: new time, new words, added and removed lines', () => {
-  const base = [{ t: 1, text: 'a' }, { t: 2, text: 'b' }, { t: 3, text: 'c' }, { t: 4, text: 'd' }];
-  const now = [{ t: 1.5, text: 'a' }, { t: 2, text: 'B' }, { t: 3, text: 'c' }, { t: 4, text: 'd' }, { t: 5, text: 'e' }];
-  assert.deepEqual(lyricDiff(base, now).map((c) => c.k), ['time', 'text', 'add']);
-  assert.deepEqual(lyricDiff(base, base.slice(1)).map((c) => [c.k, c.oldText]), [['del', 'a']]);
-  assert.deepEqual(alignLines(['x', 'y'], ['x', 'y']).map((o) => o.op), ['same', 'same']);
+  const base = [
+    { t: 1, text: 'a' },
+    { t: 2, text: 'b' },
+    { t: 3, text: 'c' },
+    { t: 4, text: 'd' },
+  ];
+  const now = [
+    { t: 1.5, text: 'a' },
+    { t: 2, text: 'B' },
+    { t: 3, text: 'c' },
+    { t: 4, text: 'd' },
+    { t: 5, text: 'e' },
+  ];
+  assert.deepEqual(
+    lyricDiff(base, now).map((c) => c.k),
+    ['time', 'text', 'add'],
+  );
+  assert.deepEqual(
+    lyricDiff(base, base.slice(1)).map((c) => [c.k, c.oldText]),
+    [['del', 'a']],
+  );
+  assert.deepEqual(
+    alignLines(['x', 'y'], ['x', 'y']).map((o) => o.op),
+    ['same', 'same'],
+  );
 });
 
 await test('only edits made after the last suggestion count as new', () => {
@@ -171,7 +244,10 @@ await test('only edits made after the last suggestion count as new', () => {
 });
 
 await test('share links', () => {
-  assert.equal(directUrl('https://www.dropbox.com/scl/fi/x/T.zip?rlkey=1&dl=0'), 'https://dl.dropboxusercontent.com/scl/fi/x/T.zip?rlkey=1&dl=1');
+  assert.equal(
+    directUrl('https://www.dropbox.com/scl/fi/x/T.zip?rlkey=1&dl=0'),
+    'https://dl.dropboxusercontent.com/scl/fi/x/T.zip?rlkey=1&dl=1',
+  );
   assert.throws(() => directUrl('https://drive.google.com/file/d/1'), /Google Drive/);
   assert.throws(() => directUrl('https://www.dropbox.com/scl/fo/x'), /folder/);
   assert.throws(() => directUrl('hello'), /does not look like a link/);

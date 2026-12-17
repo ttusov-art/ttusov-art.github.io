@@ -1,6 +1,7 @@
 // Tools for the whole pitch line or the selection: Smooth, Align to grid, moving it in time, Sensitivity, and finding the
 // line again.
 import { S, app } from '../state.js';
+import { beatP, curT, gridAt, segAt, snapT } from '../beat.js';
 import { median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
 import { keyName } from '../lib/music.js';
@@ -79,14 +80,14 @@ function smoothNotes(runV, fps) {
 // how much to move a set of note starts so most land on beats and eighths (0 if no clear gain); at most about a quarter beat either way
 function bestLineShift(starts) {
   if (starts.length < 6 || !S.beat) return 0;
-  const P = app.segAt(starts[0]).P,
+  const P = segAt(starts[0]).P,
     w = 0.03,
     gs = (x) => Math.exp(-0.5 * (x / w) * (x / w));
   const score = (d) => {
     let s = 0;
     for (const t of starts) {
       const x = t + d,
-        sg = app.segAt(x),
+        sg = segAt(x),
         u = (x - sg.off) / sg.P;
       const db = Math.abs(u - Math.round(u)) * sg.P,
         de = (Math.abs(2 * u - Math.round(2 * u)) * sg.P) / 2,
@@ -117,7 +118,7 @@ export function edShiftLine(dir) {
     i0 = r ? r.i0 : 0,
     i1 = r ? r.i1 : n - 1,
     dt = (T[n - 1] - T[0]) / Math.max(1, n - 1);
-  const d = dir * (S.beat ? app.beatP(r ? r.a : app.curT()) / 4 : 0.05),
+  const d = dir * (S.beat ? beatP(r ? r.a : curT()) / 4 : 0.05),
     k = Math.round(d / dt);
   if (!k) return;
   pushUndo();
@@ -162,7 +163,7 @@ export function edAlign() {
     i1 = r ? r.i1 : T.length - 1;
   if (i1 - i0 < 2) return;
   const dt = Math.max(0.002, (T[i1] - T[i0]) / (i1 - i0)),
-    snap = (t) => app.gridAt(t, 4);
+    snap = (t) => gridAt(t, 4);
   const ta = r ? r.a : -1e9,
     tb = r ? r.b : 1e9;
   let voiced = 0,
@@ -194,7 +195,7 @@ export function edAlign() {
   // first find how far the line is consistently early or late (per tempo section) and move it by that, so notes snap to the right side
   const groups = new Map();
   for (const g of segs) {
-    const k = app.segAt(g.a).i;
+    const k = segAt(g.a).i;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(g);
   }
@@ -216,7 +217,7 @@ export function edAlign() {
       b = Math.max(ta, Math.min(tb, snap(g.b)));
     const P = fin[fin.length - 1];
     if (P && a < P.b) a = P.b;
-    if (b - a < app.beatP(g.a) / 8) {
+    if (b - a < beatP(g.a) / 8) {
       if (P && Math.abs(g.a - P.b) < dt * 2) P.b = Math.max(P.b, b);
       continue;
     }
@@ -376,7 +377,7 @@ export function edSmooth() {
     }
     // snap note starts, changes and ends to the beat grid
     let B = [segs[0].a, ...segs.map((g) => g.b)];
-    if (snapping) B = B.map((t) => Math.max(ta, Math.min(tb, app.snapT(t))));
+    if (snapping) B = B.map((t) => Math.max(ta, Math.min(tb, snapT(t))));
     let fin = [];
     segs.forEach((g, j) => {
       if (B[j + 1] - B[j] > 1e-6) {
@@ -388,7 +389,7 @@ export function edSmooth() {
     if (!fin.length) {
       const m = segs.reduce((x, y) => (y.b - y.a > x.b - x.a ? y : x)).m,
         a = snapping ? B[0] : segs[0].a;
-      fin = [{ m, a, b: Math.max(a + dt, snapping ? a + app.beatP() / 2 : segs[segs.length - 1].b) }];
+      fin = [{ m, a, b: Math.max(a + dt, snapping ? a + beatP() / 2 : segs[segs.length - 1].b) }];
     }
     for (let i = run.s; i <= run.e; i++) out[i] = NaN;
     let j0 = run.s;

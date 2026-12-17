@@ -1231,10 +1231,10 @@ import { RANGES } from './js/lib/ranges.js';
 import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, lyrT, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide, repCheckTime } from './js/ui/repeats.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
-import { SCALE_STEPS, keyName, keyShort, relKey, scaleSpelling } from './js/lib/music.js';
 import { BLACK, noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
-import { detectBeatGrid } from './js/lib/beats.js';
-import { fft } from './js/lib/fft.js';
+import { LABELW, beatSegs, segAt, curT, beatP, beatsIn, hasBars, visDiv, snapStep, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
+import { paintTempo, renderBeatInfo, beatSegCheck, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
+import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { wsola, wsolaHQ } from './js/lib/stretch.js';
 import { readZip } from './js/lib/zip.js';
 import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
@@ -1245,11 +1245,11 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{FB,beatP,beatsPerBar,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,curT,draw,edLaneClass,ensurePart,gridAt,idxAt,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,segAt,setEdFold,setEditMode,setTarget,setWin,setupActive,setupMark,setupPulse,setupSave,setupSteps,snapDiv,snapStep,snapT,songTime,stop,updateLoopUI,updateTime});
+Object.assign(app,{FB,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,draw,edLaneClass,ensurePart,idxAt,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setWin,setupActive,setupMark,setupPulse,setupSave,setupSteps,songTime,spdPaint,stop,updateLoopUI,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.12';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.13';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1301,7 +1301,7 @@ async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing
       const pl=await pitchLineOf(buf,p=>setStatus('Finding the pitch line… '+Math.round(p*100)+'%'),rangeKey(S.part));
       setTarget(pl.tt,pl.mm);
     }
-    normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
+    normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.mkey=null; S.mkeyTok++; renderKeyBtn(); S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
     $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' ');
     $('#guideName').textContent=file.name;
     updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); updateTime();
@@ -1641,10 +1641,6 @@ async function showStorage(){
 // ----- set-up guide for a newly separated song (moderator): lyrics → smooth → align → tempo & beat 1 → time lyrics → clean up -----
 S.setup=null;
 function setupSave(){ if(S.cur&&S.cur.libId!=null&&S.setup) libUpdate(S.cur.libId,{setup:{...S.setup}}).catch(()=>{}); }
-// a visible "done" on the Beat 1 buttons (the one in the beat row and the one in the set-up guide)
-function beatOneConfirm(t){ const txt='✓ Beat 1 set at '+fmtT1(t); S.beatOneMsg=txt;
-  document.querySelectorAll('#bOne,[data-beat1]').forEach(b=>{ const old=b.dataset.lbl||b.textContent; b.dataset.lbl=old; b.textContent=txt; b.classList.add('confirmed'); clearTimeout(b._t); b._t=setTimeout(()=>{ b.textContent=b.dataset.lbl; b.classList.remove('confirmed'); },2500); });
-  try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} }
 function setupMark(k){ if(!S.setup||S.setup[k]) return; const was=setupSteps().findIndex(x=>!x.done); S.setup[k]=true; setupSave(); paintSetup();
   const st=setupSteps(); if(was>=0&&st[was].k===k&&st[was].done) setTimeout(setupGo,350); }   // the step just finished: go on to the next one
 function setupActive(){ return !!(S.setup&&!S.setup.hidden&&S.cur&&S.cur.libId!=null&&isOwnerPart(S.curPart||S.part)); }
@@ -1909,212 +1905,6 @@ async function separateSong(file){
   }
 }
 function cancelSeparation(){ S.sep.token++; if(S.sep.worker){ S.sep.worker.terminate(); S.sep.worker=null; } sepUI('Cancelled.',null); $('#sepCancel').hidden=true; $('#sepFile').disabled=false; }
-
-// ===== beat grid (steady tempo, detected from the backing) =====
-// Beat grid detection for a steady-tempo song. Pure functions, shared by the app and tests.
-// ===== beat grid with tempo sections =====
-// S.beat = first section {bpm, offset, bar, bpb, …}; S.beat.changes = [{t, bpm, bar}]: from time t (a beat) a new tempo
-function beatSegs(){
-  if(!S.beat) return [];
-  const all=[{ref:S.beat,t0:-1e9,off:S.beat.offset}].concat((S.beat.changes||[]).slice().sort((a,b)=>a.t-b.t).map(c=>({ref:c,t0:c.t,off:c.t})));
-  all.forEach((s,i)=>{ s.i=i; s.P=60/s.ref.bpm; s.t1=i+1<all.length?all[i+1].t0:1e9; s.cut=s.t1-0.35*s.P; }); return all;   // grid points in (cut, t1) are dropped: no sliver of a beat just before a tempo change
-}
-function segAt(t){ const a=beatSegs(); let r=a[0]; for(const s of a) if(t>=s.t0-1e-6) r=s; return r; }
-function curT(){ return S.playing?songTime():S.pos; }
-function beatP(t){ return S.beat?segAt(t==null?curT():t).P:0; }
-function gridAt(t,div){ const s=segAt(t), st=s.P/div; let r=Math.max(s.t0,s.off+Math.round((t-s.off)/st)*st); if(r>s.cut){ let q=r; while(q>s.cut) q-=st; q=Math.max(s.t0,q); r=t-q<s.t1-t?q:s.t1; } return Math.min(s.t1,r); } // nearest grid point (beat / div)
-function beatsIn(a,b,div,fn){ // every grid point (beat / div) from a to b: fn(t, k, seg), k counted from the section's anchor
-  for(const s of beatSegs()){ const lo=Math.max(a,s.t0), hi=Math.min(b,s.t1); if(lo>hi) continue; const st=s.P/div;
-    for(let k=Math.ceil((lo-s.off)/st-1e-6);;k++){ const t=s.off+k*st; if(t>hi+1e-6||t>s.cut) break; fn(t,k,s); } }
-}
-function hasBars(){ return !!S.beat&&(S.beat.bar!=null||(S.beat.changes||[]).some(c=>c.bar!=null)); }
-// snap step: the smallest beat line on screen (see visDiv)
-function lanePps(){ let cw=S.laneCW; if(!cw){ const c=document.getElementById('lane'); cw=(c&&c.clientWidth)||600; } return cw-LABELW>0?(cw-LABELW)/S.win:50; }   // width remembered by size(), not re-measured many times a frame
-// the smallest beat lines on screen (1 = beats, 2 = eighths, 4 = sixteenths); everything snaps to them
-function visDiv(t){ if(!S.beat) return 1; const P=beatP(t), pps=lanePps(); if(S.altHeld||S.win<=1.0001||pps*P/4>=24) return 4; if(pps*P/2>=12) return 2; return 1; }
-function snapDiv(){ return visDiv(); }
-function snapStep(t){ return S.beat&&S.snap?beatP(t)/snapDiv():0; }
-function snapT(t){ if(!S.beat||!S.snap) return t; return gridAt(t,snapDiv()); }
-let beatSaveTimer=null;
-function saveBeat(){ if(S.cur.libId==null) return; clearTimeout(beatSaveTimer); const id=S.cur.libId, b=S.beat?{...S.beat,changes:(S.beat.changes||[]).map(c=>({...c}))}:null; if(b&&!b.changes.length) delete b.changes; beatSaveTimer=setTimeout(()=>{ libUpdate(id,{beat:b}).catch(()=>{}); },400); }
-function tempoSummary(){ const a=beatSegs(); if(a.length<2) return ''; return a.map((s,i)=>(i?'from '+fmtT(s.t0)+' ':'')+(Math.round(s.ref.bpm*10)/10)+' BPM').join(', '); }
-S.segShown=-1; S.ncShown=-1;
-// the tempo picker in beats per minute (from the song's beat grid); without a beat grid it shows percent
-const TEMPO_RATES=[0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1,1.05,1.1,1.15,1.2];
-function paintTempo(){ const sel=$('#tempo'); if(!sel) return; spdPaint(); const bpm=S.beat&&S.beat.bpm>0?S.beat.bpm:null, cur=S.rate||1, key=(bpm||0)+'|'+cur; if(sel._key===key) return; sel._key=key;
-  const rates=TEMPO_RATES.includes(cur)?TEMPO_RATES:TEMPO_RATES.concat([cur]).sort((a,b)=>a-b);
-  sel.innerHTML=rates.map(r=>'<option value="'+r+'"'+(r===cur?' selected':'')+' data-s="'+(bpm?Math.round(bpm*r)+' BPM':'Tempo '+Math.round(r*100)+'%')+'" data-l="'+(bpm?Math.round(bpm*r)+' BPM'+(r===1?' · original':''):Math.round(r*100)+'%'+(r===1?' · original':''))+'">'+(bpm?Math.round(bpm*r)+' BPM':'Tempo '+Math.round(r*100)+'%')+'</option>').join('');
-  sel.title=bpm?'Tempo: the song is '+Math.round(bpm)+' BPM; pick a slower or faster tempo (the pitch stays the same)':'Tempo: slower or faster (the pitch stays the same)'; }
-function renderBeatInfo(msg){ setTimeout(paintTempo,0);
-  if(typeof renderLyrSnap==='function'&&document.getElementById('lyrList')) renderLyrics(false);
-  const inp=$('#bpmIn'), has=!!S.beat, s=has?segAt(curT()):null; S.segShown=s?s.i:-1;
-  ['bShiftL','bShiftR','bHalf','bDouble','bOne','bBpb','bTempo'].forEach(id=>$('#'+id).disabled=!has); $('#bBpb').value=String(beatsPerBar());
-  const nc=has?nearChange(curT()):null; S.ncShown=nc?nc.i:-1; $('#bTempoMove').hidden=$('#bTempoDel').hidden=!nc;
-  if(has&&document.activeElement!==inp) inp.value=s.ref.bpm.toFixed(1); if(!has) inp.value='';
-  const sum=tempoSummary();
-  $('#beatInfo').textContent=msg||(has?(sum?sum+(S.beat.auto?' (found from the '+(S.beat.from||'backing')+')':'')+'. The tempo box shows the section at the playhead.':S.beat.auto?'found from the '+(S.beat.from||'backing'):'adjusted by you'):'no beat grid yet');
-}
-function beatSegCheck(){ if(S.beat&&S.beat.changes&&S.beat.changes.length){ const t=curT(), n=nearChange(t); if(segAt(t).i!==S.segShown||(n?n.i:-1)!==S.ncShown) renderBeatInfo(); } else if(S.ncShown>=0) renderBeatInfo(); }
-async function scheduleBeatDetect(force){
-  if(S.beat&&!force){ renderBeatInfo(); draw(); return; }
-  const src=S.backBuf||S.guideBuf; if(!src){ renderBeatInfo(); return; }
-  const tok=++S.beatTok; renderBeatInfo('finding the beat…');
-  try{
-    const len=Math.ceil(src.duration*11025), oc=new OfflineAudioContext(1,len,11025); const s=oc.createBufferSource(); s.buffer=src; s.connect(oc.destination); s.start();
-    const x=(await oc.startRendering()).getChannelData(0);
-    const r=await detectBeatGrid(x,11025,p=>{ if(tok===S.beatTok) renderBeatInfo('finding the beat… '+Math.round(p*100)+'%'); });
-    if(tok!==S.beatTok) return;
-    if(!r){ S.beat=null; renderBeatInfo('song too short to find a beat'); return; }
-    S.beat={bpm:Math.round(r.bpm*100)/100,offset:r.offset,auto:true,from:S.backBuf?'backing':'guide voice'};
-    if(r.changes&&r.changes.length){ S.beat.changes=r.changes.map(c=>({t:c.t,bpm:Math.round(c.bpm*100)/100,bar:null}));
-      setStatus('The tempo changes in this song: '+tempoSummary()+'. Check the start of each new tempo (the marked line) and move it with “Move tempo change here” if needed.'); }
-    saveBeat(); renderBeatInfo(); draw();
-  }catch(e){ if(tok===S.beatTok) renderBeatInfo('could not find a beat'); }
-}
-// tap tempo: tap along with the beat while the song plays; the grid of the tempo section you tap in follows the taps (least-squares fit)
-S.tapT=null;
-function tapTempo(){
-  if(S.review) return;
-  if(!S.playing){ play(); S.tapT={times:[],last:0}; setStatus('Tap along with the beat (at least 4 taps). Start on beat 1 if you can.'); return; }
-  const now=performance.now(), t=songTime()-((S.ctx&&S.ctx.outputLatency)||0)*S.rate;
-  if(!S.tapT||now-S.tapT.last>2500) S.tapT={times:[],last:0};
-  S.tapT.times.push(t); S.tapT.last=now; const T=S.tapT.times, n=T.length;
-  $('#bTap').textContent='Tap ('+n+')'; clearTimeout(S.tapT.timer); S.tapT.timer=setTimeout(()=>{ $('#bTap').textContent='Tap tempo'; },2600);
-  if(n<4){ setStatus('Keep tapping… '+n+' of at least 4.'); return; }
-  // fit t = a + i·P over the taps (drop the first tap if it is far off the rest)
-  let xs=T.map((_,i)=>i), ys=T.slice();
-  const fit=(xs,ys)=>{ const m=xs.length, mx=xs.reduce((a,b)=>a+b)/m, my=ys.reduce((a,b)=>a+b)/m; let sxy=0,sxx=0; for(let i=0;i<m;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)**2; } const P=sxy/sxx; return {P,a:my-P*mx}; };
-  let f=fit(xs,ys); if(n>=5&&Math.abs(ys[0]-(f.a))>f.P*0.25){ xs=xs.slice(1); ys=ys.slice(1); f=fit(xs,ys); }
-  const bpm=60/f.P; if(!(bpm>=30&&bpm<=240)){ setStatus('That tempo is out of range; tap again on every beat.',true); return; }
-  const first=f.a, off=((first%f.P)+f.P)%f.P, firstTap=S.tapT.times.length===4;
-  if(!S.beat){ S.beat={bpm,offset:off,auto:false,bar:first}; }
-  else { const s=segAt(T[0]);
-    if(s.i===0){ S.beat.bpm=bpm; S.beat.offset=off; if(firstTap||S.beat.bar==null) S.beat.bar=first; }
-    else { const c=s.ref, k=Math.round((c.t-first)/f.P); let nt=first+k*f.P; const lo=s.i>1?beatSegs()[s.i-1].t0+1:1, hi=s.t1-1; if(nt<lo) nt+=f.P*Math.ceil((lo-nt)/f.P); if(nt<hi) c.t=nt; c.bpm=bpm; if(firstTap||c.bar==null) c.bar=first; } }
-  beatEdited(); setStatus('Tap tempo: '+bpm.toFixed(1)+' BPM from '+n+' taps. Keep tapping to refine it. Your first tap counts as beat 1 (change it with Beat 1 here).');
-}
-function markBeatOne(){ if(!S.beat){ setStatus('This song has no beat grid yet: Detect it or use Tap tempo first.',true); return; } const t=curT(), s=segAt(t), k=Math.round((t-s.off)/s.P); s.ref.bar=s.off+k*s.P; S.beat.bpb=beatsPerBar(); beatEdited(); beatOneConfirm(s.ref.bar); setStatus('Beat 1 set at '+fmtT1(s.ref.bar)+'. Bars of '+beatsPerBar()+' beats run from here'+(S.beat.changes&&S.beat.changes.length?' through this tempo section.':' through the song.')); }
-function beatEdited(){ if(!S.beat) return; S.beat.auto=false; saveBeat(); renderBeatInfo(); draw(); paintSetup(); }
-function setBpm(bpm){
-  if(!S.beat||!(bpm>=30&&bpm<=240)) return;
-  const now=curT(), s=segAt(now);
-  if(s.i>0){ s.ref.bpm=bpm; beatEdited(); return; }   // a later section keeps its first beat where it is
-  const P=s.P, k=Math.round((now-S.beat.offset)/P), anchor=S.beat.offset+k*P, P2=60/bpm; // keep the beat nearest the playhead in place
-  S.beat.bpm=bpm; S.beat.offset=((anchor%P2)+P2)%P2; beatEdited();
-}
-function shiftGrid(d){ if(!S.beat) return; const s=segAt(curT());
-  if(s.i===0){ const P=s.P; S.beat.offset=((S.beat.offset+d)%P+P)%P; }
-  else { const a=beatSegs(), lo=a[s.i-1].t0+1, nt=s.ref.t+d; if(nt>lo&&nt<s.t1-1){ s.ref.t=nt; if(s.ref.bar!=null) s.ref.bar+=d; } }
-  beatEdited(); }
-// tempo changes: start a new tempo at the playhead (on the nearest beat), move a section's start, or remove it
-function addTempoChange(){
-  if(!S.beat){ setStatus('Find the beat first (Detect or Tap tempo).',true); return; }
-  const t=gridAt(curT(),1), s=segAt(t), a=beatSegs();
-  if(t<2||t>S.dur-2||a.some(x=>x.i>0&&Math.abs(x.t0-t)<2)){ setStatus('Put the playhead where the new tempo starts (not right at the start, the end or another tempo change).',true); return; }
-  (S.beat.changes=S.beat.changes||[]).push({t,bpm:Math.round(s.ref.bpm*100)/100,bar:null}); S.beat.changes.sort((x,y)=>x.t-y.t);
-  beatEdited(); setStatus('New tempo from '+fmtT1(t)+'. Now set it: play from here and use Tap tempo, or type the BPM. The grid before '+fmtT1(t)+' stays as it is.');
-}
-function nearChange(t){ let b=null; for(const s of beatSegs()) if(s.i&&Math.abs(s.t0-t)<60&&(!b||Math.abs(s.t0-t)<Math.abs(b.t0-t))) b=s; return b; } // the tempo change nearest the playhead (within a minute)
-function moveTempoChange(){ if(!S.beat) return; const now=curT(), s=nearChange(now); if(!s) return;
-  const a=beatSegs(); let nt=s.ref.t+Math.round((now-s.ref.t)/s.P)*s.P; const lo=a[s.i-1].t0+2, hi=s.t1-2;
-  if(nt<=lo||nt>=hi){ setStatus('That is too close to another tempo change.',true); return; }
-  if(s.ref.bar!=null) s.ref.bar+=nt-s.ref.t; s.ref.t=nt; beatEdited(); setStatus(Math.round(s.ref.bpm)+' BPM now starts at '+fmtT1(nt)+'.'); }
-function removeTempoChange(){ if(!S.beat) return; const s=nearChange(curT()); if(!s) return; S.beat.changes=S.beat.changes.filter(c=>c!==s.ref); beatEdited(); setStatus('Tempo change removed. The tempo before it now runs on.'); }
-
-// ===== musical key: chroma of the backing + notes of the pitch line, matched to major / minor key profiles (Krumhansl–Kessler) =====
-const KK_MAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], KK_MIN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
-async function audioChroma(x,sr){ // 12 pitch classes, each frame weighted equally (loud parts don't dominate)
-  const N=4096, hop=2048, re=new Float64Array(N), im=new Float64Array(N), win=new Float64Array(N), out=new Float64Array(12);
-  for(let i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
-  const k0=Math.ceil(55/sr*N), k1=Math.min(N/2-1,Math.floor(2000/sr*N)), pcOf=new Int8Array(k1+1);
-  for(let k=k0;k<=k1;k++){ const midi=69+12*Math.log2(k*sr/N/440); pcOf[k]=((Math.round(midi)%12)+12)%12; }
-  const c=new Float64Array(12);
-  for(let s=0,f=0;s+N<=x.length;s+=hop,f++){
-    let e=0; for(let i=0;i<N;i++){ re[i]=x[s+i]*win[i]; im[i]=0; e+=x[s+i]*x[s+i]; } if(e<N*1e-6) continue;   // skip silence
-    fft(re,im); c.fill(0); let tot=0;
-    for(let k=k0;k<=k1;k++){ const m=Math.hypot(re[k],im[k]); c[pcOf[k]]+=m; tot+=m; }
-    if(tot>0) for(let p=0;p<12;p++) out[p]+=c[p]/tot;
-    if(f%200===0) await new Promise(r=>setTimeout(r,0));
-  }
-  return out;
-}
-function lineChroma(M){ const c=new Float64Array(12); if(M) for(const m of M) if(!isNaN(m)) c[((Math.round(m)%12)+12)%12]++; return c; }
-function keyScores(c){ // correlation with the 24 key profiles, best first
-  const corr=(a,b)=>{ const ma=a.reduce((x,y)=>x+y)/12, mb=b.reduce((x,y)=>x+y)/12; let n=0,da=0,db=0; for(let i=0;i<12;i++){ n+=(a[i]-ma)*(b[i]-mb); da+=(a[i]-ma)**2; db+=(b[i]-mb)**2; } return da&&db?n/Math.sqrt(da*db):0; };
-  const r=[]; for(let t=0;t<12;t++) for(const [mode,P] of [['major',KK_MAJ],['minor',KK_MIN]]){ const rot=P.map((_,i)=>P[((i-t)%12+12)%12]); r.push({tonic:t,mode,r:corr(c,rot)}); }
-  return r.sort((a,b)=>b.r-a.r);
-}
-function combineChroma(back,line){ const nb=back?back.reduce((x,y)=>x+y):0, nl=line.reduce((x,y)=>x+y); const c=new Float64Array(12);
-  for(let i=0;i<12;i++) c[i]=(nb?back[i]/nb:0)+(nl?(nb?0.6:1)*line[i]/nl:0); return c; }
-S.mkey=null; S.mkeyTok=0;
-function renderKeyBtn(msg){ const rk=$('#rKey'); if(rk){ rk.textContent=S.mkey?keyShort(S.mkey):msg==='finding…'?'…':'–'; $('#rKeyBox').title=S.mkey?'Key: '+keyName(S.mkey)+'. Press to see its notes on a piano.':'The key of the song'; }
-  const b=$('#edKey'); if(!b) return; b.textContent='Key: '+(msg||(S.mkey?keyName(S.mkey):'–')); b.disabled=!S.mkey&&!msg; }
-async function scheduleKeyDetect(force){
-  if(S.mkey&&!force){ renderKeyBtn(); return; }
-  if(!S.tM&&!S.backBuf) return; const tok=++S.mkeyTok; renderKeyBtn('finding…');
-  try{
-    let back=null;
-    if(S.backBuf){ const src=S.backBuf, oc=new OfflineAudioContext(1,Math.ceil(src.duration*11025),11025), s=oc.createBufferSource(); s.buffer=src; s.connect(oc.destination); s.start();
-      back=await audioChroma((await oc.startRendering()).getChannelData(0),11025); }
-    if(tok!==S.mkeyTok) return;
-    const best=keyScores(combineChroma(back,lineChroma(S.tM)))[0];
-    if(!best||best.r<0.3){ S.mkey=null; renderKeyBtn('?'); return; }
-    S.mkey={tonic:best.tonic,mode:best.mode,auto:true,from:back?'the backing and your part':'your part'}; saveKey(); renderKeyBtn(); if(!$('#keyView').hidden) renderKeyView();
-  }catch(e){ if(tok===S.mkeyTok) renderKeyBtn('?'); }
-}
-async function saveKey(){ if(!S.cur||S.cur.libId==null) return; const k=S.mkey?{...S.mkey}:null;
-  try{ if(k&&k.auto){ const s=await libGet(S.cur.libId); if(s){ s.musicKey=k; await libPutRaw(s); } }   // a found key is not an edit: no update for members
-       else await libUpdate(S.cur.libId,{musicKey:k}); }catch(e){} }
-// ----- key view: two octaves with the notes of the key named, the home note marked -----
-S.kvKey=null;
-function openKeyView(){ if(!S.mkey) return; S.kvKey={tonic:S.mkey.tonic,mode:S.mkey.mode}; $('#keyView').hidden=false; renderKeyView(); $('#kvClose').focus({preventScroll:true}); }
-function closeKeyView(){ S.kvFingers.forEach(f=>{ if(f.v) voiceOff(f.v,true); }); S.kvFingers.clear(); kvSetPedal(false);  $('#keyView').hidden=true; kvStop(); }
-function renderKeyView(){
-  const k=S.kvKey||S.mkey; if(!k) return; const sp=scaleSpelling(k), r=relKey(k), same=S.mkey&&S.mkey.tonic===k.tonic&&S.mkey.mode===k.mode;
-  $('#kvName').textContent=keyName(k);
-  $('#kvRel').textContent='Same notes as '+keyName(r)+'. Scale: '+SCALE_STEPS[k.mode].map(st=>sp[(k.tonic+st)%12]).join(' ');
-  $('#kvFrom').textContent=same?(S.mkey.auto?'Found from '+(S.mkey.from||'the song')+'. Pick another key below if it sounds wrong.':'Set by you for this song.'):'This song: '+(S.mkey?keyName(S.mkey):'–')+'. Showing '+keyName(k)+' to compare.';
-  $('#kvSel').value=k.tonic+':'+k.mode; $('#kvUse').hidden=same; $('#kvAuto').hidden=!(same&&S.mkey&&!S.mkey.auto);
-  // piano: C to C over two octaves (15 white keys)
-  const W=15, ww=40, wh=150, bw=24, bh=92, svg=[];
-  const white=[0,2,4,5,7,9,11];
-  svg.push('<svg viewBox="0 0 '+(W*ww+2)+' '+(wh+2)+'" role="img" aria-label="Piano keys of '+keyName(k)+'" class="kv-svg">');
-  const lab=(pc,x,y,cls)=>sp[pc]!=null?'<text x="'+x+'" y="'+y+'" class="'+cls+'">'+sp[pc]+'</text>':'';
-  for(let i=0;i<W;i++){ const oct=Math.floor(i/7), pc=white[i%7], m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+i*ww;
-    svg.push('<rect data-m="'+m+'" x="'+x+'" y="1" width="'+ww+'" height="'+wh+'" rx="4" class="kv-w'+(home?' home':inK?' in':'')+'"/>'+lab(pc,x+ww/2,wh-14,'kv-tw'+(home?' home':''))); }
-  for(let i=0;i<W-1;i++){ const oct=Math.floor(i/7), wp=white[i%7]; if(wp===4||wp===11) continue; const pc=wp+1, m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+(i+1)*ww-bw/2;
-    svg.push('<rect data-m="'+m+'" x="'+x+'" y="1" width="'+bw+'" height="'+bh+'" rx="3" class="kv-b'+(home?' home':inK?' in':'')+'"/>'+lab(pc,x+bw/2,bh-12,'kv-tb'+(home?' home':''))); }
-  svg.push('</svg>'); $('#kvPiano').innerHTML=svg.join('');
-}
-// play the scale up and down in the middle of the voice range (the piano sound chosen for the keys); tapping a key plays it
-S.kvVoices=[]; S.kvTimer=null; S.kvPlaying=false;
-const kvShift=()=>12*Math.round(((S.view.lo+S.view.hi)/2-72)/12);   // the drawn C4–C6 moved to the voice range
-function kvStop(){ clearTimeout(S.kvTimer); S.kvPlaying=false; S.kvVoices.forEach(v=>voiceOff(v,true)); S.kvVoices=[]; $('#kvPlay').textContent='▶ Play the scale'; kvMark(null); }
-function kvPlayScale(){
-  if(S.kvPlaying){ kvStop(); return; }
-  const k=S.kvKey||S.mkey; if(!k) return; const d0=60+k.tonic, up=SCALE_STEPS[k.mode].map(s=>d0+s).concat([d0+12]), seq=up.concat(up.slice(0,-1).reverse());
-  let i=0; S.kvPlaying=true; $('#kvPlay').textContent='■ Stop';
-  const next=()=>{ S.kvVoices.forEach(v=>voiceOff(v)); S.kvVoices=[]; if(i>=seq.length){ kvStop(); return; }
-    S.kvVoices.push(voiceOn(seq[i]+kvShift(),S.keySound,S.limiter,keyVol())); kvMark(seq[i]); i++; S.kvTimer=setTimeout(next,i===up.length?700:420); };
-  next();
-}
-function kvMark(m){ $('#kvPiano').querySelectorAll('rect.on').forEach(r=>r.classList.remove('on')); if(m==null) return; const r=$('#kvPiano').querySelector('rect[data-m="'+m+'"]'); if(r) r.classList.add('on'); }
-// tap a key to hear it; slide the finger (or mouse) over the keys and the sound follows from key to key
-// every finger plays its own key (chords: press several keys at once); sliding a finger moves its own note from key to key
-S.kvFingers=new Map(); S.kvSus=[]; S.kvPedal=false;
-// sustain pedal: with the pedal down a released key keeps ringing (the piano's own decay) until the pedal comes up;
-// playing the same key again restarts it. Tap the Pedal button to latch it, or hold it while you play.
-function kvRelease(v,m,slide){ if(S.kvPedal){ S.kvSus.push({v,m}); if(S.kvSus.length>24) voiceOff(S.kvSus.shift().v); } else voiceOff(v,slide); }
-function kvSusCut(m){ S.kvSus=S.kvSus.filter(x=>{ if(x.m===m){ voiceOff(x.v,true); return false; } return true; }); }
-function kvSetPedal(on){ S.kvPedal=on; const b=$('#kvPedal'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); if(!on){ S.kvSus.forEach(x=>voiceOff(x.v)); S.kvSus=[]; } }
-function kvMarks(){ const on=new Set([...S.kvFingers.values()].map(f=>f.m)); $('#kvPiano').querySelectorAll('rect[data-m]').forEach(r=>r.classList.toggle('on',on.has(+r.dataset.m))); }
-function kvTap(e){ const r0=e.target.closest('rect[data-m]'); if(!r0) return; e.preventDefault(); if(S.kvPlaying) kvStop();
-  const id=e.pointerId, f={m:null,v:null}; S.kvFingers.set(id,f);
-  const sound=m=>{ if(m===f.m) return; if(f.v) kvRelease(f.v,f.m,true); kvSusCut(m); f.v=voiceOn(m+kvShift(),S.keySound,S.limiter,keyVol()); f.m=m; kvMarks(); };
-  sound(+r0.dataset.m);
-  const move=ev=>{ if(ev.pointerId!==id) return; const el=document.elementFromPoint(ev.clientX,ev.clientY), r=el&&el.closest&&el.closest('#kvPiano rect[data-m]'); if(r) sound(+r.dataset.m); };
-  const up=ev=>{ if(ev.pointerId!==id) return; if(f.v) kvRelease(f.v,f.m); S.kvFingers.delete(id); kvMarks(); window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); };
-  window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); }
 
 // the "choir parts" feature was tried and taken out again (2026-11-10): once per phone, remove its stored tracks and settings
 setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
@@ -2787,10 +2577,6 @@ function tick(){ beatSegCheck();
   if(!document.hidden) step();
   if(S.playing) requestAnimationFrame(tick);
 }
-// ===== bars: which beat is "1" (beat.bar = time of a first beat, beat.bpb = beats per bar) =====
-function beatsPerBar(){ return S.beat&&[2,3,4,6].includes(S.beat.bpb)?S.beat.bpb:4; }
-function barPos(k,s){ // position in the bar (0 = beat 1) of beat k of tempo section s (beat k is at s.off + k·P)
-  s=s||beatSegs()[0]; const n=beatsPerBar(), one=s.ref.bar!=null?Math.round((s.ref.bar-s.off)/s.P):0; return (((k-one)%n)+n)%n; }
 // ===== metronome: clicks on the beat grid, scheduled slightly ahead =====
 // modes: all beats (beat 1 accented) → backbeat (2 and 4) → beat 1 only → off
 const MET_MODES=['off','all','back','one'], MET_LABEL={off:'off',all:'all beats',back:'2 & 4',one:'beat 1'};
@@ -3073,7 +2859,7 @@ function showResult(){
 }
 
 // ===== drawing =====
-const canvas=$('#lane'), g=canvas.getContext('2d'); const LABELW=44;
+const canvas=$('#lane'), g=canvas.getContext('2d');
 function laneH(){ return Math.max(260,Math.min(window.innerHeight*0.5,460)); }
 const laneDpr=()=>Math.min(2,window.devicePixelRatio||1);   // the pitch graph is drawn at most 2× sharp: on very sharp phone screens the extra pixels cost a lot of drawing time and are not visible
 function size(){ const dpr=laneDpr(), w=canvas.clientWidth||canvas.parentElement.clientWidth, h=laneH(); S.laneCW=canvas.clientWidth||0; canvas.style.height=h+'px'; canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }
@@ -3467,20 +3253,7 @@ function edFoldIntoView(){ requestAnimationFrame(()=>{ const els=['#edFold','#pi
   const bottom=Math.max(...els.map(e=>e.getBoundingClientRect().bottom)), laneTop=$('.lane-wrap').getBoundingClientRect().top, over=Math.min(bottom-window.innerHeight+12,laneTop-8); if(over>0) window.scrollBy({top:over,behavior:'smooth'}); }); }   // never past the top of the graph   // closing the pencil also ends editing
 $('#edClearSel').addEventListener('click',()=>{ S.sel=null; updateSelInfo(); draw(); });
 $('#edTimeBtn').addEventListener('click',()=>{ if(S.tap){ if(S.editMode) stopTap(); else closeEditor(false); return; } startTap(); });
-$('#bpmIn').addEventListener('change',e=>{ const v=+e.target.value; if(!S.beat&&v>=30&&v<=240){ S.beat={bpm:v,offset:0,auto:false}; beatEdited(); } else setBpm(v); });
-$('#bShiftL').addEventListener('click',()=>shiftGrid(-0.02));
-$('#bShiftR').addEventListener('click',()=>shiftGrid(0.02));
-$('#bTempo').addEventListener('click',addTempoChange);
-$('#bTempoMove').addEventListener('click',moveTempoChange);
-$('#bTempoDel').addEventListener('click',removeTempoChange);
-$('#bOne').addEventListener('click',markBeatOne);
-$('#bTap').addEventListener('pointerdown',e=>{ e.preventDefault(); tapTempo(); });
-$('#bTap').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); tapTempo(); } });
-$('#bTap').addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
-$('#bBpb').addEventListener('change',e=>{ if(!S.beat) return; S.beat.bpb=+e.target.value; beatEdited(); setStatus('Bars of '+S.beat.bpb+' beats.'); });
-$('#bHalf').addEventListener('click',()=>{ if(S.beat) setBpm(segAt(curT()).ref.bpm/2); });
-$('#bDouble').addEventListener('click',()=>{ if(S.beat) setBpm(segAt(curT()).ref.bpm*2); });
-$('#bDetect').addEventListener('click',()=>{ S.beat=null; scheduleBeatDetect(true); });
+initBeatEditor();
 function setSnap(on){ S.snap=on; $('#snapOn').checked=on; try{localStorage.setItem('pc-snap',on?'1':'0')}catch(x){} renderLyrics(false); }
 $('#snapOn').addEventListener('change',e=>setSnap(e.target.checked));
 $('#lyrSnapOn').addEventListener('change',e=>setSnap(e.target.checked));
@@ -3589,26 +3362,7 @@ window.addEventListener('online',()=>pollSugStatus());
 BOOT.push((getShared().length&&!sugKey()?fetchLinks():Promise.resolve()).then(()=>{ usageHello(); usageNote(); return Promise.allSettled([pollSugStatus(),sugFetchInbox(false),apFetch(false),reqPoll(),reqFetch(),usageFetch()]); }).catch(()=>{}));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('hello',usageHello); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-(S.sugCheckAt||0)>5*60e3) bgRun('inbox',()=>{ S.sugCheckAt=Date.now(); pollSugStatus(); sugFetchInbox(false); apFetch(false); reqPoll(); reqFetch(); }); });
-$('#rKeyBox').addEventListener('click',openKeyView);
-$('#rKeyBox').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openKeyView(); } });
-$('#kvClose').addEventListener('click',closeKeyView);
-$('#keyView').addEventListener('click',e=>{ if(e.target.id==='keyView') closeKeyView(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#keyView').hidden&&$('#pnoView').hidden){ e.stopPropagation(); closeKeyView(); } },true);
-{ const sel=$('#kvSel'); for(const mode of ['major','minor']) for(let t=0;t<12;t++){ const o=document.createElement('option'); o.value=t+':'+mode; o.textContent=keyName({tonic:t,mode}); sel.appendChild(o); } }
-$('#kvSel').addEventListener('change',e=>{ const [t,mode]=e.target.value.split(':'); S.kvKey={tonic:+t,mode}; kvStop(); renderKeyView(); });
-$('#kvUse').addEventListener('click',()=>{ S.mkey={...S.kvKey,auto:false}; saveKey(); renderKeyBtn(); renderKeyView(); setStatus('Key set to '+keyName(S.mkey)+' for this song.'); });
-$('#kvAuto').addEventListener('click',()=>{ S.mkey=null; scheduleKeyDetect(true).then(()=>{ if(S.mkey) S.kvKey={tonic:S.mkey.tonic,mode:S.mkey.mode}; renderKeyView(); }); });
-$('#kvPlay').addEventListener('click',kvPlayScale);
-$('#kvPiano').addEventListener('pointerdown',kvTap);
-initMic(); initPiano(); initEdits();
-{ const pb=$('#kvPedal'); let down=0, was=false;   // quick tap: latch on/off; held down: pedal while held
-  pb.addEventListener('pointerdown',e=>{ e.preventDefault(); pb.setPointerCapture(e.pointerId); down=performance.now(); was=S.kvPedal; if(!was) kvSetPedal(true); });
-  const end=()=>{ if(!down) return; const held=performance.now()-down>350; down=0; if(was) kvSetPedal(false); else if(held) kvSetPedal(false); };
-  pb.addEventListener('pointerup',end); pb.addEventListener('pointercancel',end);
-  pb.addEventListener('contextmenu',e=>e.preventDefault()); pb.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});   // no text selection, menu or buzz on a long press
-  pb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); kvSetPedal(!S.kvPedal); } }); }
-$('#kvBig').addEventListener('click',()=>pnoOpen());
-$('#kvPiano').addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
+initKeyView(); initMic(); initPiano(); initEdits();
 $('#edShR').addEventListener('click',()=>edShiftLine(1));
 $('#edUp').addEventListener('click',()=>edShift(1));
 $('#edDown').addEventListener('click',()=>edShift(-1));
@@ -3619,15 +3373,6 @@ $('#edLoop').addEventListener('click',edLoop);
 $('#edUndo').addEventListener('click',edUndo);
 $('#edReset').addEventListener('click',e=>edReset(e.currentTarget));
 $('#edPlay').addEventListener('click',()=>(S.playing||S.review)?stop():play());
-// next / previous half-beat line from t (dir 0: nearest); without a beat grid, steps of 0.25 s
-function stepGrid(t,dir,full){
-  const clamp=x=>Math.max(0,Math.min(S.dur,x));
-  if(!(S.beat&&S.snap)){ const st=full?1:0.25, k=t/st; return clamp((dir>0?Math.floor(k+1e-6)+1:dir<0?Math.ceil(k-1e-6)-1:Math.round(k))*st); }
-  const div=full?1:snapDiv(); if(!dir) return clamp(gridAt(t,div));
-  const s=segAt(dir<0?t-1e-4:t), st=s.P/div, k=(t-s.off)/st;   // a tempo change is itself a grid line
-  if(dir>0){ const r=s.off+(Math.floor(k+1e-6)+1)*st; return clamp(r>s.cut?s.t1:r); }
-  let r=s.off+(Math.ceil(k-1e-6)-1)*st; while(r>s.cut) r-=st; return clamp(Math.max(s.t0,r));
-}
 // Alt held: quarter-beat snapping at any zoom
 function setAlt(v){ if(S.altHeld!==v){ S.altHeld=v; if(S.editMode||S.tap) draw(); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Alt'){ setAlt(true); if(S.editMode||S.tap) e.preventDefault(); } });

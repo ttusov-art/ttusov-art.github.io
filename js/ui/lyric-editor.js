@@ -1,5 +1,6 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
 import { S, $, app } from '../state.js';
+import { beatP, beatsPerBar, curT, gridAt, segAt, snapDiv, snapStep } from '../beat.js';
 import { alignLines } from '../lib/diff.js';
 import { fmtT1 } from '../lib/format.js';
 import { isOwnerPart } from '../choices.js';
@@ -68,13 +69,13 @@ export function lyrSnapping() {
   return !!S.beat;
 } // lyric lines always snap to the beat grid
 function lyrStep() {
-  return lyrSnapping() ? app.snapStep() || app.beatP() / 2 : 0.2;
+  return lyrSnapping() ? snapStep() || beatP() / 2 : 0.2;
 }
 export function lyrT(t) {
   if (lyrSnapping()) {
-    const d = app.snapDiv();
-    t = app.gridAt(t, d);
-    if (t < 0) t += app.beatP(t) / d;
+    const d = snapDiv();
+    t = gridAt(t, d);
+    if (t < 0) t += beatP(t) / d;
   }
   return Math.max(0, Math.round(t * 100) / 100);
 }
@@ -105,7 +106,7 @@ export function lyricToPlayhead() {
   }
   // while playing, you hear the line, aim and click: allow a fixed ¼ s for that
   const playing = S.playing && !S.review,
-    now = playing ? app.songTime() - ((S.pdelay || 0) + LYR_LAG) * S.rate : app.curT(),
+    now = playing ? app.songTime() - ((S.pdelay || 0) + LYR_LAG) * S.rate : curT(),
     i = S.lyrics.findIndex((l) => l.t != null && l.t > now + 0.02);
   if (i < 0) {
     setStatus('There is no timed lyric after the playhead.', true);
@@ -511,7 +512,7 @@ function lineGap(cur, nxt, j) {
 function lyrLongRest(cur, nxt, j) {
   const rest = nxt.t - lineGap(cur, nxt, j);
   if (!S.beat) return rest > 4;
-  const bar = app.segAt(nxt.t).P * app.beatsPerBar();
+  const bar = segAt(nxt.t).P * beatsPerBar();
   return rest > 2 * bar + 0.05;
 }
 export function updateLyricBar(now) {
@@ -553,7 +554,7 @@ export function updateLyricBar(now) {
       nxt &&
       nxt.t > now &&
       now > lineGap(cur, nxt, j) + 0.05 &&
-      nxt.t - lineGap(cur, nxt, j) > Math.max(0.8, S.beat ? app.beatP(nxt.t) : 0)
+      nxt.t - lineGap(cur, nxt, j) > Math.max(0.8, S.beat ? beatP(nxt.t) : 0)
     ) {
       // the phrase is sung (its pitch line ended): the line goes, the coming line waits
       const long = lyrLongRest(cur, nxt, j);
