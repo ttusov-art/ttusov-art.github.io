@@ -42,6 +42,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   yourself: two loops do everything twice (3.0.16). The screen lock is only in `media.js` (`screenOn()`, `screenOff()`).
 - Lyrics sheet: `openSheet()` in `js/ui/sheet.js` draws the whole table again; never keep a cell (`td`) across it. Something that takes long
   (a PDF) remembers `S.guideBuf` first and is dropped when another song is open afterwards (3.0.20).
+- The target line changed: call `newOnsets()` (`js/timing.js`), else the note starts are the old ones (`targetEdited()` does it).
+- Check-up: `S.check` = the one that is running; whatever changes the song or starts something else calls `checkupEnd()`.
 - Recordings (`js/ui/takes.js`) belong to one song: `ofThisSong(take)` before playing or scoring one. `S.review` = listening to one now.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
@@ -49,7 +51,7 @@ each file is for: `README.md`. Open work: `TODO.md`.
   (`js/ui/edits.js`); both can say no.
 
 ## Before every push
-1. `python3 tests/all.py` (about 14 minutes, everything must pass).
+1. `python3 tests/all.py` (about 15 minutes, everything must pass).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).

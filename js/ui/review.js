@@ -1,6 +1,7 @@
 // Reviewing changes one by one: the bar under the graph and the violet notes on it. Used for a member's suggestion
 // (moderator), for approving (mode "approve") and for "your own edits" (mode "own"). S.sug is the open review.
 // While it is open nothing is saved; Finish saves, Cancel puts the song back as it was.
+import { newOnsets } from '../timing.js';
 import { S, $, app } from '../state.js';
 import { stop, play, seek, updateTime } from './player.js';
 import { idxAt } from '../target.js';
@@ -373,8 +374,7 @@ export function sugRestore(s) {
   $('#sugBar').hidden = true;
   S.ovwImg = null;
   S.stripTok = (S.stripTok || 0) + 1;
-  S.onsets = app.computeOnsets();
-  S.tim = { next: 0, res: new Map() };
+  newOnsets();
   $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
   renderLyrics(true);
   S.lyrBarKey = null;
@@ -473,8 +473,7 @@ function sugUndo() {
   S.undo.length = Math.min(S.undo.length, h.undo);
   S.ovwImg = null;
   S.stripTok = (S.stripTok || 0) + 1;
-  S.onsets = app.computeOnsets();
-  S.tim = { next: 0, res: new Map() };
+  newOnsets();
   if (lyrDiff) {
     $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
     renderLyrics(true);

@@ -34,7 +34,7 @@ export const S = {
   beatTok: 0,
   onsets: [],
   tim: { next: 0, res: new Map() },
-  timStat: { n: 0, good: 0, sum: 0, list: [] },
+  timStat: { n: 0, good: 0, list: [] },
   timPass: { n: 0, good: 0 },
   tPasses: [],
   takes: [],

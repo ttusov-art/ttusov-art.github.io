@@ -1148,23 +1148,26 @@ import { RANGES } from './js/lib/ranges.js';
 import { lyricIndexAt, nextTimedAfter, renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
 import { initSheet, closeSheet, renderSheetBtns, songSections } from './js/ui/sheet.js';
-import { initTakes, reviewTake, renderTakes, ofThisSong, CHOIR } from './js/ui/takes.js';
+import { initTakes, renderTakes } from './js/ui/takes.js';
 import { initDelays } from './js/ui/delays.js';
 import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
+import { newOnsets } from './js/timing.js';
+import { initCheckup, checkupStart, checkupEnd } from './js/ui/checkup.js';
+import { checkReport } from './js/ui/checkup-report.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
-import { noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
+import { noteName, m2f, yinTrack, contourOf } from './js/lib/pitch.js';
 import { curT, beatP, hasBars, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
-import { targetAt, idxAt, FBL, FB, centsDiff } from './js/target.js';
+import { targetAt, FBL } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
 import { initGraphTouch } from './js/ui/graph-touch.js';
 import { keyNoteOn, keyNoteOff, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
 import { stop, play, seek, targetNoteNear, resetRun, updateTime, initPlayer } from './js/ui/player.js';
 import { initSpeed, keepRate, spdOpen, prepareTempo } from './js/ui/speed.js';
-import { loopActive, inLoop, initLoop, loopStart, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
+import { loopActive, initLoop, loopStart, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
 import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
 import { initMetronome } from './js/ui/metronome.js';
 import { stopTone, startTone } from './js/ui/guide-tone.js';
@@ -1180,16 +1183,16 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,bmAdd,bmGet,bmSave,checkPracticeLine,checkupFinish,closeSecMenu,computeOnsets,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,rangeKey,renderLib,savePos,scoreOnsets,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,sheetTraffic,showResult});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,bmAdd,bmGet,bmSave,closeSecMenu,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,pracStop,prLists,prSave,prSetCur,rangeKey,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 // ===== guide loading =====
-function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; S.onsets=computeOnsets(); S.tim={next:0,res:new Map()}; S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.redo=[]; paintRedo(); S.sel=null; updateSelInfo(); S.viewManual=false; computeView(); }
+function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; newOnsets(); S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.redo=[]; paintRedo(); S.sel=null; updateSelInfo(); S.viewManual=false; computeView(); }
 // voice ranges: where the pitch tracker looks for notes (file analysis and live microphone)
 function partRanges(){ try{ return JSON.parse(localStorage.getItem('pc-partrange')||'{}')||{}; }catch(e){ return {}; } }
 function defaultRange(part){ return /sopran|alt|mezzo|high|treble/i.test(part||'')?'high':'low'; }
@@ -1210,6 +1213,7 @@ async function pitchLineOf(buf,onProg,rk){
   return {tt,mm,hop:tr.hop,t0:tr.t0};
 }
 function songReady(name,label){
+  checkupEnd();   // it was for the song before
   renderSheetBtns(); closeSheet(); forgetPdf(); if(typeof repHide==='function') repHide();
   S.lyrTextHist=[]; S.edSnap=null; S.needTiming=false; S.gateBase=null; S.gateLoud=null; { const gi=$('#gateIn'); if(gi){ gi.value='100'; $('#gateV').textContent=gateLabel(100); } } $('#lyrCheckNote').hidden=true; S.setup=S.openRec&&S.openRec.setup?{...S.openRec.setup}:null; setTimeout(paintSetup,0); S.mkey=S.pendingKey||null; S.pendingKey=null; S.mkeyTok++; renderKeyBtn(); refreshCurBase(S.openRec); S.openRec=null;
   setTimeout(()=>{ S.beatJob=scheduleBeatDetect(false); },50); setTimeout(()=>{ S.keyJob=scheduleKeyDetect(false); },400);
@@ -1237,7 +1241,7 @@ async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing
       setTarget(pl.tt,pl.mm);
     }
     normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.mkey=null; S.mkeyTok++; renderKeyBtn(); S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
-    renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
+    checkupEnd(); renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
     $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' '); renderTakes();
     $('#guideName').textContent=file.name;
     updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); updateTime();
@@ -1616,211 +1620,7 @@ function setEditMode(on){
 // bookmarks are hidden while an editor is open
 function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classList.toggle('editing',on); if(on&&!$('#secMenu').hidden) closeSecMenu(); }
 
-// ===== timing: note starts from the target line, scored against your pitch line =====
-function computeOnsets(){
-  const T=S.tT,M=S.tM,out=[]; if(!T||!T.length) return out;
-  const n=T.length, sm=new Float32Array(n).fill(NaN);
-  for(let i=0;i<n;i++){ if(isNaN(M[i])) continue; const w=[]; for(let k=i-2;k<=i+2;k++) if(k>=0&&k<n&&!isNaN(M[k])) w.push(M[k]); sm[i]=median(w); }
-  let ref=null,lastV=-1e9,dev=-1;
-  for(let i=0;i<n;i++){
-    const v=sm[i]; if(isNaN(v)) continue; const t=T[i];
-    if(ref===null||t-lastV>0.12||(t-lastV>=0.035&&Math.abs(v-ref)<0.6)){ out.push({t,i,kind:'entry'}); ref=v; dev=-1; }
-    else if(Math.abs(v-ref)>0.6){ if(dev<0) dev=i; if(t-T[dev]>=0.07){ out.push({t:T[dev],i:dev,kind:'change'}); const w=[]; for(let k=dev;k<=i;k++) if(!isNaN(sm[k])) w.push(sm[k]); ref=median(w); dev=-1; } }
-    else { dev=-1; ref=0.9*ref+0.1*v; }
-    lastV=t;
-  }
-  // note of each onset, drop glides, too-short notes and near-duplicates
-  const res=[];
-  for(let k=0;k<out.length;k++){
-    const o=out[k], tEnd=k+1<out.length?out[k+1].t:o.t+1, w=[];
-    for(let i=o.i;i<n&&T[i]<Math.min(o.t+0.18,tEnd);i++) if(!isNaN(sm[i])) w.push(sm[i]);
-    let voicedDur=0; for(let i=o.i;i<n&&T[i]<tEnd;i++) if(!isNaN(sm[i])) voicedDur+=(i+1<n?T[i+1]-T[i]:0.01);
-    if(w.length<3||voicedDur<0.1) continue;
-    const m=Math.round(median(w)), prev=res.length?res[res.length-1]:null;
-    if(o.kind==='change'&&prev&&prev.m===m) continue;
-    if(prev&&o.t-prev.t<0.1) continue;
-    res.push({t:o.t,m,kind:o.kind});
-  }
-  return res;
-}
-function lowerPt(t){ const P=S.pts; let a=0,b=P.length; while(a<b){ const c=(a+b)>>1; if(P[c].t<t) a=c+1; else b=c; } return a; }
-function evalOnset(o){
-  const P=S.pts; let i=lowerPt(o.t-0.3), runStart=null, first=null, attempted=false;
-  for(;i<P.length&&P[i].t<=o.t+0.8;i++){
-    const p=P[i]; if(isNaN(p.m)){ runStart=null; continue; } attempted=true;
-    if(p.t>o.t+0.5||first!==null) continue;
-    if(Math.abs(centsDiff(p.m,o.m))<=Math.max(75,FB().good)){ if(runStart===null) runStart=p.t; if(p.t-runStart>=0.05) first=runStart; } else runStart=null;
-  }
-  if(first!==null){ const off=first-o.t, a=Math.abs(off), f=FB(); return {off,g:a<=f.tg?'good':a<=f.tn?'near':'off'}; }
-  return attempted?{off:null,g:'off'}:null;
-}
-function scoreOnsets(tSung){
-  while(S.tim.next<S.onsets.length&&S.onsets[S.tim.next].t+0.55<tSung){
-    const k=S.tim.next++, o=S.onsets[k], r=evalOnset(o); if(!r) continue;
-    S.tim.res.set(k,r);
-    S.timStat.n++; if(r.g==='good') S.timStat.good++; if(r.off!==null) S.timStat.sum+=r.off; S.timStat.list.push({t:o.t,off:r.off});
-    if(loopActive()&&inLoop(o.t)){ S.timPass.n++; if(r.g==='good') S.timPass.good++; }
-  }
-}
-function timingSummary(){
-  const s=S.timStat; if(s.n<3) return '';
-  const pct=Math.round(100*s.good/s.n), hits=s.list.filter(x=>x.off!==null), avg=hits.length?Math.round(1000*hits.reduce((a,x)=>a+x.off,0)/hits.length):0;
-  const tend=Math.abs(avg)<=25?'On average you came in right on time.':avg>0?`On average you came in ${avg} ms late.`:`On average you came in ${-avg} ms early.`;
-  const worst=[...s.list].sort((a,b)=>(b.off===null?9:Math.abs(b.off))-(a.off===null?9:Math.abs(a.off))).filter(x=>x.off===null||Math.abs(x.off)>0.2).slice(0,3);
-  const w=worst.length?' Check: '+worst.map(x=>fmtT(x.t)+' ('+(x.off===null?'missed':(x.off>0?Math.round(x.off*1000)+' ms late':Math.round(-x.off*1000)+' ms early'))+')').join(', ')+'.':'';
-  let fix='';
-  if(hits.length>=8){ const offs=hits.map(x=>x.off).sort((a,b)=>a-b), med=offs[offs.length>>1], mad=median(offs.map(v=>Math.abs(v-med)));
-    const ms=Math.round(med/S.rate*100)*10;
-    if(Math.abs(ms)>=60&&mad<=0.15){ fix=`<br><span class="small">Your note starts were ${ms>0?'late':'early'} by a similar amount almost everywhere, which usually means the delay setting is off rather than your singing.</span> <button type="button" class="fix-delay" data-ms="${ms}">${ms>0?'Add':'Remove'} ${Math.abs(ms)} ms ${ms>0?'to':'from'} Delay compensation</button>`; } }
-  S.delayFixHtml=fix;   // shown on its own, outside the numbers
-  return `<br><b>${pct}%</b> of ${s.n} note starts were on time (within ${Math.round(FB().tg*1000)} ms). ${tend}${w}`;
-}
-
-startLiveVoice();
-// ===== the sung run and its target notes (a note = the line between two onsets), for the check-up =====
-function anaRange(){ const L=S.loop; if(loopActive()) return {a:L.a,b:L.b,loop:true}; const a=S.runFrom||0, b=S.runTo!=null?S.runTo:S.pos; return {a:Math.min(a,b),b:Math.max(a,b),loop:false}; }
-function anaNotes(a,b){ const T=S.tT,M=S.tM; if(!T||!T.length) return []; const ons=(S.onsets||[]).filter(o=>o.t>=a-0.02&&o.t<b), out=[];
-  ons.forEach((o,k)=>{ let i=idxAt(o.t), j=i; const lim=k+1<ons.length?idxAt(ons[k+1].t):T.length; while(j+1<lim&&!isNaN(M[j+1])&&T[j+1]<=b) j++;
-    const v=[]; for(let q=i;q<=j;q++) if(!isNaN(M[q])) v.push(M[q]); if(v.length<8) return; v.sort((x,y)=>x-y);
-    const tg=v[v.length>>1], spread=v[Math.floor(v.length*0.9)]-v[Math.floor(v.length*0.1)];
-    out.push({t0:T[i],t1:T[j],tg,glide:spread>0.6,kind:o.kind}); });
-  out.forEach((n,k)=>{ const p=out[k-1]; n.prev=p&&n.t0-p.t1<0.35?p.tg:null; n.dir=n.prev==null?'entry':n.tg>n.prev+0.3?'up':n.tg<n.prev-0.3?'down':'same'; });
-  return out; }
-const anaDev=(m,tg)=>{ let d=m-tg; if(S.ignoreOct) d=((d%12)+18)%12-6; return d; };
-// ===== check-up: sing a song (or a section) once, then get the sections to work on, in words =====
-// a phrase = one timed lyric line (or, without lyrics, a stretch of the tune between rests). Each is scored on pitch and timing.
-function checkPhrases(a,b){ const out=[], T=S.tT, M=S.tM; if(!T) return out;
-  const voiced=(pa,pb)=>{ let n=0; for(let i=idxAt(pa);i<T.length&&T[i]<pb;i++) if(!isNaN(M[i])) n++; return n*((T[1]-T[0])||0.01); };
-  const L=S.lyrics.filter(l=>l.t!=null).sort((x,y)=>x.t-y.t);
-  if(L.length){ L.forEach((l,i)=>{ const pa=l.t, pb=Math.min(i+1<L.length?L[i+1].t:S.dur,b); if(pa<a-0.2||pa>=b) return; if(voiced(pa,pb)>=0.8) out.push({a:pa,b:pb,text:l.text}); }); return out; }
-  let st=null, gap=0; const step=(T[1]-T[0])||0.01;   // no lyrics: stretches of the tune between rests of 0.4 s or more, at least 3 s long
-  for(let i=idxAt(a);i<T.length&&T[i]<b;i++){ const v=!isNaN(M[i]); if(v){ if(st==null) st=T[i]; gap=0; } else if(st!=null){ gap+=step; if(gap>=0.4&&T[i]-st>=3){ out.push({a:st,b:T[i],text:'From '+fmtT(st)}); st=null; } } }
-  if(st!=null&&b-st>=1) out.push({a:st,b,text:'From '+fmtT(st)}); return out; }
-// what the check-up judges: the song's sections (Verse, Chorus… from the lyrics sheet), steadier than single lines and a wider
-// focus; a song without sections is cut into groups of lines of about 15 s or more. Each unit also knows its hardest line.
-function checkUnits(a,b){ const lines=checkPhrases(a,b); if(!lines.length) return [];
-  const secs=songSections().filter(x=>x.sec), out=[];
-  if(secs.length){ secs.forEach((x,i)=>{ const sa=Math.max(a,x.t), sb=Math.min(b,i+1<secs.length?secs[i+1].t:S.dur); if(sb-sa<1) return;
-      const ls=lines.filter(l=>l.a>=sa-0.2&&l.a<sb-0.2); if(!ls.length) return; out.push({a:ls[0].a,b:sb,text:x.label,lines:ls}); });
-    const first=out.length?out[0].a:b, pre=lines.filter(l=>l.a<first-0.2&&l.a<secs[0].t-0.2);   // lines before the first section label
-    if(pre.length) out.unshift({a:pre[0].a,b:Math.min(first,secs[0].t),text:'Start',lines:pre});
-    return out; }
-  let cur=null; lines.forEach(l=>{ if(!cur||cur.b-cur.a>=15){ cur={a:l.a,b:l.b,text:'From '+fmtT(l.a),lines:[l]}; out.push(cur); } else { cur.b=l.b; cur.lines.push(l); } });
-  const last=out[out.length-1]; if(out.length>1&&last.b-last.a<6){ const pv=out[out.length-2]; pv.b=last.b; pv.lines.push(...last.lines); out.pop(); }   // no short leftover at the end
-  return out; }
-function checkUnitScore(u){ const x=checkScore(u), L=u.lines.length>1?u.lines.map(checkScore).filter(l=>l.cover>=0.15):[];
-  const hard=L.length?L.reduce((m,l)=>l.score<m.score?l:m):null; x.hard=hard&&hard.score<FB().solid&&hard.score<x.score-0.05?hard:null; return x; }
-function checkScore(ph){ const P=S.pts.filter(p=>p.t>=ph.a&&p.t<ph.b), tgd=P.filter(p=>!isNaN(targetAt(p.t))), sung=tgd.filter(p=>!isNaN(p.m));
-  const cover=tgd.length?sung.length/tgd.length:0, good=sung.length?sung.filter(p=>p.c==='good').length/sung.length:0;
-  const devs=sung.map(p=>anaDev(p.m,targetAt(p.t))*100).filter(d=>Math.abs(d)<400), mean=devs.length?devs.reduce((x,y)=>x+y,0)/devs.length:0;
-  const tim=((S.timStat&&S.timStat.list)||[]).filter(x=>x.t>=ph.a&&x.t<ph.b&&x.off!=null), bad=tim.filter(x=>Math.abs(x.off)>FB().tg*1.5), toff=tim.length?tim.reduce((x,y)=>x+y.off,0)/tim.length:0, badF=tim.length?bad.length/tim.length:0;
-  const score=cover<0.3?cover*0.5:0.75*good*Math.min(1,cover/0.7)+0.25*(1-badF);   // good = share of your singing graded good (with the Feedback setting's window)
-  // in words: the main reason, and the note it shows most on
-  const why=[]; let worst=null;
-  if(cover<0.5) why.push(cover<0.15?'you were silent here':'you lost the line here (much of it not heard)');
-  else if(good<FB().solid-0.05){ if(Math.abs(mean)>=Math.max(25,FB().good*0.5)) why.push((mean<0?'a bit flat':'a bit sharp')+' (about '+Math.round(Math.abs(mean))+' cents '+(mean<0?'low':'high')+')'); else why.push('some notes wandered off the pitch');
-    for(const n of anaNotes(ph.a,ph.b)){ const q=sung.filter(p=>p.t>=n.t0&&p.t<=n.t1).map(p=>anaDev(p.m,n.tg)); if(q.length<5) continue; const md=q.reduce((x,y)=>x+y,0)/q.length; if(!worst||Math.abs(md)>Math.abs(worst.d)) worst={d:md,m:n.tg,t:n.t0}; }
-    if(worst&&Math.abs(worst.d)>=0.35){ const hi=anaNotes(ph.a,ph.b).every(n=>n.tg<=worst.m+0.01); why.push('most on '+(hi?'the high note ':'the ')+noteName(Math.round(worst.m))+' ('+(worst.d<0?'flat':'sharp')+')'); } else worst=null; }
-  if(tim.length>=2&&badF>=0.4) why.push(toff>0?'came in late (about '+Math.round(toff*1000)+' ms)':'came in early (about '+Math.round(-toff*1000)+' ms)');
-  return {...ph,score,cover,good,mean,badF,why,worst}; }
-function checkHist(){ try{ return JSON.parse(localStorage.getItem('pc-checkups')||'{}')||{}; }catch(e){ return {}; } }
-const checkKey=()=>S.curUid||(S.cur&&S.cur.libId!=null?'id'+S.cur.libId:'');
-const tlOf=sc=>sc>=FB().solid?'good':sc>=FB().solid-0.2?'ok':'weak';
-// the report: overall in one line, then the sections to work on with Listen / Loop, and Save as practice list
-function checkReport(a,b,full){ const box=$('#anaBox'), ph=checkUnits(a,b).map(checkUnitScore);
-  const heard=ph.filter(x=>x.cover>=0.15);
-  if(!heard.length||(heard.length<2&&heard[0].b-heard[0].a<8)){ box.innerHTML='<p class="small">Too little singing to judge. Sing along with the microphone on (at least a few lines), then try again.</p>'; box.hidden=false; $('#result').hidden=false; return; }
-  const SOL=FB().solid, solid=heard.filter(x=>x.score>=SOL).length, pct=Math.round(100*solid/heard.length), weak=heard.filter(x=>x.score<SOL).sort((x,y)=>x.score-y.score).slice(0,3);
-  const key=checkKey(), H=checkHist(), list=H[key]||[], prev=[...list].reverse().find(r=>r.a<b&&r.b>a);
-  const was=t=>prev&&(prev.ph.find(x=>Math.abs(x.t-t)<0.3)||null);
-  const mood=pct>=85?'Great run':pct>=65?'Good run':pct>=45?'Getting there':'A tough one', unheard=ph.length-heard.length;
-  let html='<div class="ck-head"><div class="ck-top"><b>'+mood+': '+solid+' of '+heard.length+' section'+(heard.length>1?'s':'')+' solid.</b><button type="button" class="link-btn" id="ckClose">Close</button></div>'+(unheard?'<span class="small">'+unheard+' section'+(unheard>1?'s':'')+' not heard (not sung, or too quiet) '+(unheard>1?'are':'is')+' left out.</span>':'')+(prev?'<span class="small ana-prog">Last check-up ('+new Date(prev.at).toLocaleDateString()+'): '+Math.round(100*prev.solid/Math.max(1,prev.total))+'% → now '+pct+'%'+(pct>Math.round(100*prev.solid/Math.max(1,prev.total))?' ✓':'')+'</span>':'')+'</div>';
-  const better=prev?heard.filter(x=>{ const w=was(x.a); return w&&w.s<SOL&&x.score>=SOL; }).slice(0,3):[];
-  if(better.length) html+='<p class="small ana-prog">✓ Better than last time: '+better.map(x=>'“'+esc(x.text.length>28?x.text.slice(0,26)+'…':x.text)+'”').join(', ')+'.</p>';
-  if(!weak.length) html+='<div class="ana-item good"><b>✓ Every section was solid</b><span class="small">Try it without the guide voice (Voice off), or a little faster.</span></div>';
-  else html+='<p class="small">Work on '+(weak.length>1?'these '+weak.length:'this one')+':</p>';
-  weak.forEach((x,i)=>{ const w=was(x.a), h=x.hard, q=t=>'“'+esc(t.length>34?t.slice(0,32)+'…':t)+'”';
-    html+='<div class="ana-item ck-item tl-'+tlOf(x.score)+'"><b>'+(i+1)+'. '+esc(x.text)+' <span class="small">'+fmtT(x.a)+'–'+fmtT(x.b)+'</span></b>'+
-      '<span>'+esc(x.why.length?x.why.join('; ').replace(/^./,c=>c.toUpperCase())+'.':'A little unsure overall.')+'</span>'+(h?'<span class="small">Hardest line: '+q(h.text)+' ('+fmtT(h.a)+')</span>':'')+(w&&w.s<SOL?'<span class="small">Also weak last time.</span>':'')+
-      '<div class="row"><button type="button" data-ck-l="'+i+'">▶ Listen</button><button type="button" data-ck-o="'+i+'">Loop it</button>'+(h?'<button type="button" data-ck-h="'+i+'">Loop the hardest line</button>':'')+'</div></div>'; });
-  if(weak.length) html+='<div class="row"><button type="button" class="primary" id="ckSave">Save as practice list</button><span class="small">Bookmarks for these sections, ready in Practise bookmarks.</span></div>';
-  if(weak.length) html+='<p class="small">Loop a section and practise it: this report stays here (quick practice runs don’t replace it) until you close it or do a new check-up.</p><p class="small ana-prog" id="ckPractice" hidden></p>';
-  html+='<button type="button" class="link-btn" id="ckNums" aria-expanded="false">Show the numbers</button><div id="ckNumsBox"></div>';
-  box.innerHTML=html; box.hidden=false; $('#result').hidden=false; $('#resultText').hidden=true; $('#result h2').textContent=full?'Check-up':'Last run';   // the words first; the numbers on request
-  box.querySelector('#ckNums').addEventListener('click',e=>{ const rt=$('#resultText'); box.querySelector('#ckNumsBox').appendChild(rt); { const ar=rt.querySelector('.ana-row'); if(ar) ar.hidden=true; const nb=rt.querySelector('#rNumsBtn'); if(nb) nb.hidden=true; const nn=rt.querySelector('#rNums'); if(nn) nn.hidden=false; } rt.hidden=!rt.hidden; e.target.textContent=rt.hidden?'Show the numbers':'Hide the numbers'; e.target.setAttribute('aria-expanded',String(!rt.hidden)); });   // opens right under the link
-  const ckLoop=x=>{ if(S.playing) stop(); S.loop.a=x.a; S.loop.b=Math.min(S.dur,x.b); S.loop.on=true; $('#loopOn').checked=true; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); seek(loopStart()); setStatus('Looping '+fmtT(x.a)+'–'+fmtT(x.b)+'. Press Play.'); window.scrollTo({top:0,behavior:'smooth'}); };
-  box.querySelectorAll('[data-ck-h]').forEach(bt=>bt.addEventListener('click',()=>ckLoop(weak[+bt.dataset.ckH].hard)));
-  box.querySelectorAll('[data-ck-o]').forEach(bt=>bt.addEventListener('click',()=>{ const x=weak[+bt.dataset.ckO]; if(S.playing) stop(); S.loop.a=x.a; S.loop.b=Math.min(S.dur,x.b); S.loop.on=true; $('#loopOn').checked=true; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); seek(loopStart()); setStatus('Looping '+x.text+' ('+fmtT(x.a)+'–'+fmtT(x.b)+'). Press Play.'); window.scrollTo({top:0,behavior:'smooth'}); }));
-  box.querySelectorAll('[data-ck-l]').forEach(bt=>bt.addEventListener('click',()=>checkListen(weak[+bt.dataset.ckL])));
-  S.ckKeep=true; S.ckTakes=S.takes.slice();   // keep the report (and the recordings it refers to) while you practise
-  box.querySelector('#ckClose').addEventListener('click',()=>{ S.ckKeep=false; $('#result').hidden=true; setStatus('Report closed.'); });
-  const sv=box.querySelector('#ckSave'); if(sv) sv.addEventListener('click',()=>checkSave(weak,sv));
-  // remember this check-up (for "compared with last time" and the coloured lyrics)
-  if(key){ list.push({at:Date.now(),a,b,solid,total:heard.length,full:!!full,ph:heard.map(x=>({t:+x.a.toFixed(2),e:+x.b.toFixed(2),s:+x.score.toFixed(2)}))}); H[key]=list.slice(-6); try{ localStorage.setItem('pc-checkups',JSON.stringify(H)); }catch(e){} }
-  setTimeout(()=>$('#result').scrollIntoView({behavior:'smooth',block:'start'}),100); }
-// quick practice under a report: just the loop passes, as a small line
-function checkPracticeLine(){ const el=$('#ckPractice'); if(!el) return; if(S.passes.length){ el.textContent='Practice loops (on pitch): '+S.passes.slice(-6).join('% · ')+'%'; el.hidden=false; } }
-// your recording of a phrase, with the part's voice and the backing (like the choir)
-function checkListen(x){ const cov=k=>k.song0<=x.a+0.2&&k.song1>=x.a+0.5, k=[...(S.ckTakes||[])].reverse().find(cov)||[...S.takes].reverse().find(k=>ofThisSong(k)&&cov(k));   // the check-up's own recording first, not a later practice loop
-  if(!k){ setStatus('No recording of this phrase: keep REC on during the run to listen back.',true); return; }
-  reviewTake(k,CHOIR,Math.max(0,(x.a-k.song0)/k.rate-0.6),Math.min(k.song1,x.b+0.4)); }
-function checkSave(weak,btn){ if(!S.cur||S.cur.libId==null) return; const uid=S.curUid||'', song=curSongName(), bl=bmGet(), ids=[];
-  weak.forEach(x=>{ const name=x.text+' '+fmtT(x.a); const bm={id:newSugId(),uid,libId:S.cur.libId,song,name,a:+x.a.toFixed(2),b:+Math.min(S.dur,x.b).toFixed(2),rate:1,win:S.win,created:Date.now()}; bl.push(bm); ids.push(bm.id); });
-  bmSave(bl); const lists=prLists(), L={id:newSugId(),name:'Check-up '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+song,def:3,gap:2,items:ids.map(id=>({id,rep:null}))};
-  lists.push(L); prSave(lists); prSetCur(L.id); btn.disabled=true; btn.textContent='✓ Saved';
-  setStatus('Saved '+ids.length+' bookmarks and the practice list “'+L.name+'”. Open it from the bookmark ribbon: ▶ Practise bookmarks.'); }
-// the lyrics sheet: each line of your part coloured by the last check-up (green solid, yellow nearly, red to work on)
-function sheetTraffic(){ const list=checkHist()[checkKey()]||[], last=list[list.length-1];
-  document.querySelectorAll('#sheetTable td.tap').forEach(td=>{ td.classList.remove('tl-good','tl-ok','tl-weak'); if(!last) return; const a=+td.dataset.a, b=+td.dataset.b;
-    const hits=last.ph.filter(x=>x.t<Math.max(b,a+0.5)-0.05&&(x.e!=null?x.e:x.t+0.5)>a+0.05); if(!hits.length) return; td.classList.add('tl-'+tlOf(Math.min(...hits.map(x=>x.s)))); }); }
-async function checkupDialog(){ if(!S.cur||S.cur.libId==null||!S.tT){ setStatus('Open a song from your library first.',true); return; }
-  const secs=songSections().filter(x=>x.sec), opts=secs.map((x,i)=>{ const end=i+1<secs.length?secs[i+1].t:S.dur; return {a:x.t,b:end,label:x.label}; });
-  // sections: tap to choose; tapping another one takes in everything in between, so the choice is always one stretch
-  let lo=0, hi=opts.length-1;
-  const r=await dlg({title:'Check-up',html:'<p class="kv-sub">Sing it through once, like in rehearsal. Afterwards you get the sections to work on, in words, ready to loop or save as a practice list. The microphone and REC are switched on for the run.</p>'+
-      (opts.length?'<div class="ck-secs-top"><b>What to sing</b><button type="button" class="link-btn" id="ckAll">Whole song</button></div><div class="ck-secs" id="ckSecs"></div><p class="small" id="ckSum"></p>':'<p class="kv-sub">The whole song ('+fmtT(S.dur)+').</p>'),
-    buttons:[{label:'▶ Start',value:'go',primary:true},{label:'Cancel',value:null}],
-    onOpen:body=>{ if(!opts.length) return; const box=body.querySelector('#ckSecs');
-      const paint=()=>{ box.innerHTML=opts.map((o,i)=>'<button type="button" class="ck-sec'+(i>=lo&&i<=hi?' on':'')+'" data-i="'+i+'" aria-pressed="'+(i>=lo&&i<=hi)+'"><span>'+esc(o.label)+'</span><span class="small">'+fmtT(o.a)+'</span></button>').join('');
-        const n=hi-lo+1; body.querySelector('#ckSum').textContent=(n===opts.length?'The whole song':n+' section'+(n>1?'s':''))+': '+fmtT(lo===0?0:opts[lo].a)+'–'+fmtT(hi===opts.length-1?S.dur:opts[hi].b)+'. Tap a section to choose it; tap another to take in everything in between.';
-        box.querySelectorAll('.ck-sec').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.i;
-          if(lo===0&&hi===opts.length-1&&opts.length>1){ lo=hi=i; }   // from the whole song: start a new choice
-          else if(i<lo) lo=i; else if(i>hi) hi=i;
-          else if(i===lo&&i===hi){ lo=0; hi=opts.length-1; }   // the only one: back to the whole song
-          else if(i===lo) lo++; else if(i===hi) hi--; else { lo=hi=i; }
-          paint(); })); };
-      body.querySelector('#ckAll').addEventListener('click',()=>{ lo=0; hi=opts.length-1; paint(); }); paint(); }});
-  if(r.value!=='go') return;
-  const whole=!opts.length||(lo===0&&hi===opts.length-1), a=whole?0:opts[lo].a, b=whole?S.dur:opts[hi].b, label=whole?'Whole song':lo===hi?opts[lo].label:opts[lo].label+' → '+opts[hi].label;
-  checkupStart(a,b,label,whole); }
-async function checkupStart(a,b,label,full){ if(S.playing) stop(); if(!(await leaveEditor('the check-up'))) return; if(S.prac) pracStop(true);
-  if(!S.mic){ $('#micOn').checked=true; $('#micOn').dispatchEvent(new Event('change')); for(let i=0;i<30&&!S.mic;i++) await new Promise(r=>setTimeout(r,200)); if(!S.mic){ setStatus('The check-up needs the microphone: allow it and try again.',true); return; } }
-  S.ckKeep=false; S.check={a,b,label,full,rec:$('#recOn').checked}; $('#recOn').checked=true;
-  S.loop.a=S.loop.b=null; S.loop.on=false; $('#loopOn').checked=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); $('#anaBox').hidden=true;   // a whole run, no loop
-  $('#checkInfo').innerHTML='<b>Check-up</b>: '+esc(label)+' · sing it through, it ends by itself at '+fmtT(b)+'. Pause and Play work as usual.'; $('#checkBar').hidden=false;
-  S.pos=Math.max(0,a-1.5); updateTime(); play(); }
-function checkupEnd(){ const c=S.check; if(!c) return null; S.check=null; $('#checkBar').hidden=true; $('#recOn').checked=c.rec; return c; }
-function checkupFinish(){ const c=checkupEnd(); if(!c) return; setStatus('Check-up done: here are the sections to work on.'); setTimeout(()=>checkReport(c.a,Math.min(c.b,Math.max(c.a+1,S.pos)),c.full),600); }
-$('#checkBtn').addEventListener('click',checkupDialog);
-$('#checkFinish').addEventListener('click',()=>{ if(S.playing) stop(); checkupFinish(); });
-$('#checkCancel').addEventListener('click',()=>{ if(S.playing) stop(); checkupEnd(); setStatus('Check-up cancelled.'); });
-function showResult(){
-  { const rt=$('#resultText'), h=$('#result h2'); if(rt.previousElementSibling!==h) h.after(rt); rt.hidden=false; h.textContent='Last run'; }   // the numbers back in their usual place
-  if(S.stat.n<30){ $('#result').hidden=true; return; }
-  const pct=Math.round(100*S.stat.hit/S.stat.n), avg=Math.round(S.stat.sum/S.stat.n), secs=Math.round(S.stat.n/60);
-  const tend=Math.abs(avg)<10?'Your average was right on the target.':avg>0?`On average you were ${avg} cents sharp (too high).`:`On average you were ${-avg} cents flat (too low).`;
-  S.delayFixHtml='';
-  let nums=`<b>${pct}%</b> of the compared time was within ${FB().good} cents of the target. ${tend} <span class="small">(${secs} s of singing compared${S.ignoreOct?', octave ignored':''})</span>`+timingSummary();
-  if(S.passes.length) nums+='<br>Loop passes (pitch): '+S.passes.join('% · ')+'%.';
-  // the words first: the phrase report button and (when it applies) the delay advice; the numbers behind a link, opening right under it
-  $('#resultText').innerHTML='<div class="row ana-row"><button id="anaBtn" type="button" class="primary">Which sections to work on?</button><span class="small">Your weakest sections in this run, in words, ready to loop or save.</span></div>'+
-    (S.delayFixHtml?'<div class="delay-fix">'+S.delayFixHtml.replace(/^<br>/,'')+'</div>':'')+
-    '<button type="button" class="link-btn" id="rNumsBtn" aria-expanded="false">Show the numbers</button><div id="rNums" hidden>'+nums+'</div>';
-  $('#rNumsBtn').addEventListener('click',e=>{ const n=$('#rNums'); n.hidden=!n.hidden; e.target.textContent=n.hidden?'Show the numbers':'Hide the numbers'; e.target.setAttribute('aria-expanded',String(!n.hidden)); });
-  $('#anaBtn').addEventListener('click',()=>{ const R=anaRange(); checkReport(R.a,R.b,false); }); $('#anaBox').hidden=true;
-  $('#result').hidden=false;
-}
-
+startLiveVoice(); initCheckup();
 // ===== controls =====
 initSpeed();
 async function addCurrentToLib(btn){
@@ -2430,7 +2230,7 @@ async function pracDialog(){ if(S.prac) pracStop(true);
   if(r.value!=='go') return;
   const its=L.items.map(it=>{ const x=all.find(a=>a.bm.id===it.id); return x?{bm:x.bm,s:x.s,rep:it.rep||L.def}:null; }).filter(Boolean);
   if(its.length) pracStart(its,L.name,{gap,listId:L.id}); }
-async function pracStart(items,name,o){ o=o||{}; if(!(await leaveEditor('practising'))) return; S.prac={items,name,i:-1,k:0,t0:Date.now(),busy:false,gap:o.gap||0,listId:o.listId||null}; $('#pracBar').hidden=false; await pracGo(o.from||0); }
+async function pracStart(items,name,o){ o=o||{}; if(!(await leaveEditor('practising'))) return; checkupEnd(); S.prac={items,name,i:-1,k:0,t0:Date.now(),busy:false,gap:o.gap||0,listId:o.listId||null}; $('#pracBar').hidden=false; await pracGo(o.from||0); }
 // the open song's bookmarks, in order, straight away (from the bookmark ribbon)
 async function pracThisSong(){ if(!S.cur||S.cur.libId==null) return; const lib=await libMeta(), s=lib.find(x=>x.id===S.cur.libId); if(!s) return;
   const mine=bmGet().filter(bmMine).sort((x,y)=>x.a-y.a); if(!mine.length) return;

@@ -1,5 +1,6 @@
 // What the note and the lyric editor share: undo and redo, saving after an edit, and keeping or cancelling the edits when
 // an editor closes.
+import { newOnsets } from '../timing.js';
 import { forgetShapes } from './sheet-shapes.js';
 import { S, $, app } from '../state.js';
 import { draw } from './graph.js';
@@ -126,8 +127,7 @@ export function targetEdited(msg) {
       $('#gateV').textContent = gateLabel(100);
     }
   } // another edit: the slider starts again from the line as it is now
-  S.onsets = app.computeOnsets();
-  S.tim = { next: 0, res: new Map() };
+  newOnsets();
   computeViewKeep();
   updateSelInfo();
   draw();

@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.1.2 (17/12/2026)
+- **Fixed, check-up:** a check-up of one section also counted note starts of earlier runs, so "came in late" could be wrong. A passage sung several times is now judged by the last time.
+- **Fixed, check-up:** opening another song during a check-up left it running there, with the wrong sections; a report that was just being made could come up in the next song and be remembered for it.
+- **Fixed, check-up:** it gave up when you needed more than 6 seconds to allow the microphone. If you open another song meanwhile, it does not start there.
+- **Fixed, check-up:** started again while one was running, REC stayed on afterwards. Practising bookmarks ends a running check-up now.
+- **Fixed:** a new report could fail while "Show the numbers" of the last one was open.
+- Inside: the check-up is in `js/ui/checkup.js` and `checkup-report.js`, the result after a run in `last-run.js`, the judging in `js/judge.js` and `js/timing.js`, finding note starts in `js/lib/onsets.js`. New test `tests/test_checkup.py`.
+
 ## 3.1.1 (17/12/2026)
 - **Fixed:** two quick taps on recordings of a slower run started both, and one of them could not be stopped. A recording that was still being prepared could also start in the next song.
 - **Fixed:** recordings of another song played over the backing of the open song. Now the list names their song; open it to listen (Save always works).

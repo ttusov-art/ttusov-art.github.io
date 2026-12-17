@@ -1,4 +1,8 @@
 // Playing: Play, Pause, jumping, the loop going round, and what happens in every frame while a song runs.
+import { scoreOnsets } from '../timing.js';
+import { checkPracticeLine } from './checkup-report.js';
+import { checkupFinish } from './checkup.js';
+import { showResult } from './last-run.js';
 import { beginTake, endTake, stopReview } from './takes.js';
 import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
@@ -57,7 +61,7 @@ export async function play() {
   if (!S.ckKeep) $('#anaBox') && ($('#anaBox').hidden = true); // a check-up report stays while you practise its phrases
   if (S.pos < 0.5) {
     S.stat = { n: 0, hit: 0, sum: 0 };
-    S.timStat = { n: 0, good: 0, sum: 0, list: [] };
+    S.timStat = { n: 0, good: 0, list: [] };
   }
   S.tim.next = lowerOnset(S.pos - S.delay * S.rate + 0.05);
   for (const k of [...S.tim.res.keys()]) if (k >= S.tim.next) S.tim.res.delete(k);
@@ -161,8 +165,8 @@ export function stop() {
   stopBg();
   mediaOff();
   S.runTo = S.pos;
-  if (S.ckKeep) app.checkPracticeLine();
-  else app.showResult();
+  if (S.ckKeep) checkPracticeLine();
+  else showResult();
   updateTime();
   draw(); // practising from a report: a quick run, the report is not replaced
 }
@@ -183,7 +187,7 @@ export function resetRun(clearPts) {
     S.tim.res = new Map();
   }
   S.stat = { n: 0, hit: 0, sum: 0 };
-  S.timStat = { n: 0, good: 0, sum: 0, list: [] };
+  S.timStat = { n: 0, good: 0, list: [] };
   $('#rScore').textContent = '–';
   $('#rTime').textContent = '–';
   $('#result').hidden = true;
@@ -291,7 +295,7 @@ export function step() {
   const now = songTime();
   if (S.check && now >= S.check.b - 0.05) {
     stop();
-    app.checkupFinish();
+    checkupFinish();
     return;
   } // check-up: the chosen stretch is sung
   if (loopActive() && now >= S.loop.b) {
@@ -348,7 +352,7 @@ export function step() {
       dotFeed(NaN);
       if (tSung >= 0) S.pts.push({ t: tSung, m: NaN, c: null });
     }
-    app.scoreOnsets(tSung);
+    scoreOnsets(tSung, (t) => loopActive() && inLoop(t));
   } else S.playYou = null;
   // readout
   const tgShow = targetAt(now - (S.delay + ANA_LAG) * S.rate);

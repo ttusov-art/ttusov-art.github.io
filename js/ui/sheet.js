@@ -1,6 +1,7 @@
 // The lyrics sheet on the screen: opening and closing it, its table, which columns show, text size and font,
 // following the song, and printing. Melody shapes: sheet-shapes.js; phrases and loops: sheet-loop.js; the PDF: sheet-pdf.js.
-import { S, $, app } from '../state.js';
+import { sheetColours } from './checkup-report.js';
+import { S, $ } from '../state.js';
 import { stop, play } from './player.js';
 import { dlg } from './messages.js';
 import { songTime } from '../time.js';
@@ -123,7 +124,7 @@ export function openSheet() {
   applySheetType();
   $('#sheetView').hidden = false;
   document.body.style.overflow = 'hidden';
-  app.sheetTraffic();
+  sheetColours();
   sheetLoopMark();
   reopenShapes();
   // the rows are new: mark the line at the playhead again, and leave the view where it is

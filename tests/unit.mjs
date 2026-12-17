@@ -16,6 +16,8 @@ import { decCount, decOf, ownWhat, sugChanges, sugWhat } from '../js/lib/changes
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
+import { newOnsets, scoreOnsets } from '../js/timing.js';
+import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
 import { wavBytes } from '../js/lib/wav.js';
 import { bestColumn, cleanCell, fitRows, isSung, linesInCell, sectionsOf, sectionType, sheetColumns, sheetMap } from '../js/lib/lyric-sheet.js';
@@ -394,6 +396,52 @@ await test('a recording as a WAV file', () => {
   assert.equal(v.byteLength, 52);
   assert.equal(v.getUint32(24, true), 8000);
   assert.deepEqual([0, 1, 2, 3].map((i) => v.getInt16(44 + i * 2, true)), [0, 8191, -16384, 32767]);
+});
+
+// a tune: [start, end, note] in seconds, the rest is silence
+function tune(...parts) {
+  S.tT = Float32Array.from({ length: 3000 }, (_, i) => i / 100);
+  S.tM = new Float32Array(3000).fill(NaN);
+  for (const [a, b, m] of parts) S.tM.fill(m, a * 100, b * 100);
+  newOnsets();
+}
+// sings the tune: cents off and seconds late
+function sing(cents, late) {
+  S.timStat = { n: 0, good: 0, list: [] };
+  S.timPass = { n: 0, good: 0 };
+  S.pts = Array.from({ length: 1800 }, (_, i) => {
+    const t = i / 60,
+      m = S.tM[Math.round((t - late) * 100)] + cents / 100;
+    return { t, m, c: isNaN(m) ? null : Math.abs(cents) <= 50 ? 'good' : 'near' };
+  });
+  scoreOnsets(30, () => false);
+}
+
+await test('note starts: entries, changes, the same note again; no glides or very short notes', () => {
+  tune([1, 2, 60], [2, 3, 64], [3.06, 4, 64], [6, 6.05, 55], [8, 9, 55]);
+  assert.deepEqual(S.onsets.map((o) => [Math.round(o.t * 100) / 100, o.m, o.kind]), [[1, 60, 'entry'], [2, 64, 'change'], [3.06, 64, 'entry'], [8, 55, 'entry']]);
+});
+
+await test('how late the note starts were', () => {
+  tune([1, 2, 60], [2, 3, 64], [5, 6, 57]);
+  sing(0, 0.2);
+  assert.deepEqual(S.timStat.list.map((x) => Math.round(x.off * 10) / 10), [0.2, 0.2, 0.2]);
+  assert.equal(S.timStat.good, 0);
+});
+
+await test('check-up: sections, scores and reasons', () => {
+  tune(...Array.from({ length: 28 }, (_, i) => [i + 1, i + 2, 60 + (i % 5)]));
+  S.dur = 30;
+  S.lyrics = [1, 8, 15, 22].map((t, i) => ({ t, text: 'line ' + i }));
+  const secs = [{ sec: true, t: 8, label: 'Verse' }, { sec: true, t: 22, label: 'Chorus' }];
+  sing(0, 0);
+  assert.deepEqual(judge(0, 30, secs).map((x) => [x.text, x.a, x.b, gradeOf(x.score)]), [['Start', 1, 8, 'good'], ['Verse', 8, 22, 'good'], ['Chorus', 22, 30, 'good']]);
+  assert.deepEqual(judge(0, 30, []).map((x) => x.a), [1, 22]); // no sections: groups of about 15 s
+  sing(-80, 0);
+  const [flat] = judge(0, 30, []);
+  assert.equal(gradeOf(flat.score), 'weak');
+  assert.match(flat.why[0], /^a bit flat \(about 80 cents low\)/);
+  S.lyrics = [];
 });
 
 console.log(`\nAll ${count} unit tests passed.`);
