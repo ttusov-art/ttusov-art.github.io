@@ -14,7 +14,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   Next: the lyrics sheet, then voice recording and the delay measurement, the check-up, bookmarks and practice lists.
 
 ## To check by hand
-- Phone: play with the screen locked, then Next, Pause and Play on the lock screen; the headset button; a speed change while playing (since 3.0.16).
+- Phone: the lock screen says "Paused · Tenor" while paused and "Part Coach · Tenor" while playing (since 3.0.17).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
@@ -34,6 +34,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- Checked on the phone (17/12/2026): lock screen buttons, headset button and changing the speed (3.0.16).
 - 3.0.16: playing is in its own files, with a test; six bugs fixed.
 - Checked on the phone (17/12/2026): 3.0.15 works as intended.
 - 3.0.15: touching the graph is in its own files, with a test; four bugs fixed. Changes to one song at the same moment no longer overwrite each other.

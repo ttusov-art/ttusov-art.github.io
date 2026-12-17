@@ -101,12 +101,12 @@ export function mediaOn() {
     }
   } catch (e) {}
 }
-function mediaMeta(title) {
+function mediaMeta(title, paused) {
   try {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: title || $('#songName').textContent,
-      artist: 'Part Coach' + (S.curPart || S.part ? ' · ' + (S.curPart || S.part) : ''),
+      artist: (paused ? 'Paused' : 'Part Coach') + (S.curPart || S.part ? ' · ' + (S.curPart || S.part) : ''),
       artwork: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -165,7 +165,6 @@ async function mediaSkipRun() {
         } // another tap came meanwhile: that song is tried next
         S.skip = null; // refused (a review or an editor is open) or broken: the controls show that it is paused
         mediaOff();
-        mediaMeta();
         return;
       }
       if (rate !== 1) {
@@ -203,6 +202,7 @@ export function mediaOff() {
   try {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.playbackState = 'paused';
+      mediaMeta(null, true); // in words, because the symbol may stay on Pause
       mediaPos();
     }
     clearTimeout(S.keepOffT);

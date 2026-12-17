@@ -178,10 +178,13 @@ def main():
         check("the lock screen shows the song", js("navigator.mediaSession.metadata.title") == "Morning" and js("navigator.mediaSession.playbackState") == "playing")
         js("SPY.media.pause()")
         check("its pause button", not playing() and js("navigator.mediaSession.playbackState") == "paused")
+        line = lambda: js("navigator.mediaSession.metadata.artist")
+        check("paused in words, next to the song name", line() == "Paused · Tenor" and js("navigator.mediaSession.metadata.title") == "Morning", line())
         js("seek(30); SPY.media.seekforward({ seekOffset: 10 })")
         check("its forward button", js("S.pos") == 40)
         js("SPY.media.seekto({ seekTime: 12 }); SPY.media.play()")
         wait(200)
+        check("and playing again: the app's name is back", line() == "Part Coach · Tenor", line())
         check("its play button", playing() and 12 <= js("songTime()") < 13)
         js("SPY.media.nexttrack(); SPY.media.nexttrack()")
         page.wait_for_function("$('#songName').textContent === 'Evening' && S.playing", timeout=10000)
@@ -241,7 +244,8 @@ def main():
         js("S.sug = { changes: [] }; SPY.media.nexttrack()")  # a review is open: no other song may open
         wait(1200)
         js("S.sug = null")
-        check("next on the lock screen during a review: refused, and the controls show Pause is over", js("S.skip === null") and js("navigator.mediaSession.playbackState") == "paused" and song() == "Morning",
+        check("next on the lock screen during a review: refused, and the controls show Pause is over", js("S.skip === null") and js("navigator.mediaSession.playbackState") == "paused" and song() == "Morning"
+              and js("[navigator.mediaSession.metadata.title, navigator.mediaSession.metadata.artist]") == ["Morning", "Paused · Tenor"],
               str([js("!!S.skip"), js("navigator.mediaSession.playbackState")]))
         js("S.skip = null; S.keepMedia = false; stop()")
 

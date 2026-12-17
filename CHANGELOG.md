@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.0.17 (17/12/2026)
+- While a song is paused, the lock screen says "Paused" under the song name. The symbol itself may stay on Pause: Chrome on Android chooses it by whether sound is running, and the headset button needs that sound (Settings: "Headset button can resume playback").
+
 ## 3.0.16 (17/12/2026)
 - **Fixed:** every jump while a song played (arrow keys, a tap on a lyric line) started one more drawing loop and the old ones kept running: after five jumps the phone did everything six times per frame, until Pause. Now it is always once, which saves battery and measures your voice once.
 - **Fixed:** the screen could stay on after a quick Play and Pause, and it could go dark while a song played after you had left the app and come back.
