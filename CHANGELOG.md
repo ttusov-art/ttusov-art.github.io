@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.0.0 (17/12/2026)
+- **Bigger buttons on phones and tablets:** everything can be tapped in an area of at least 44 × 44 px. On the laptop nothing changes.
+- **Keyboard shortcuts:** press `?` (or Settings → Keyboard) for the full list.
+- **Clearer questions** before a big download and before replacing a song: the app's own dialog instead of the browser's box.
+- **Fixed:** with a question open, Space started the song instead of pressing the chosen button.
+- **New version numbers** (MAJOR.MINOR.PATCH). They start at 3.0.0, because older installed versions compare them as text and would not notice a lower number.
+
 ## 2026-12-17 a
 - **Opens without internet**, with your songs, after it has been opened online once. With a very weak signal it opens the saved copy after about 4 seconds.
 - **Says when something breaks:** a banner with Reload and Copy details. The details stay on the device (Settings → Privacy).

@@ -3,20 +3,19 @@
 Gaps against the phone standard (`mobile.md` in app-standards), checked 17/12/2026.
 
 ## Next
-- Buttons at least 44 px high: 21 on the main screen are smaller (Play 40 px, note arrows 26 px).
-- Replace the two browser `confirm()` boxes with the app's own dialog.
-- `?` shows all keyboard shortcuts.
-- Versions as MAJOR.MINOR.PATCH. Trap: installed apps compare versions as text, so the first new number must be 3.0.0 or higher, or phones still on a 2026-… version will not see the update banner.
+- Split `index.html` into modules bit by bit, with tests first.
 
 ## To check by hand
-- Android and iPhone: open once online, then flight mode, close and open again.
+- iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
+- Phone: does the new button size feel right, also in the editor and the piano?
 
 ## Ideas
 - Faster start (about 3 s at first opening; the goal is 1 s).
 - Text sizes in rem, so the browser's text size setting works.
 - Content security policy (needs the inline scripts moved to files).
-- Split `index.html` into modules bit by bit, with tests first.
+- Dialogs keep the Tab key inside and give the focus back when they close.
 - Save the PDF reader for offline use too (marked `later:` in sw.js).
 
 ## Done
+- 3.0.0: bigger buttons, own dialogs, shortcut list, new version numbers.
 - 2026-12-17 a: offline start, error banner, README.

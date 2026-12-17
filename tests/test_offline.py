@@ -132,11 +132,11 @@ def main():
 
         # an update while the app is open, then Reload
         idx = site / "index.html"
-        idx.write_text(re.sub(r"APP_VERSION='[^']+'", "APP_VERSION='2099-01-01 a'", idx.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+        idx.write_text(re.sub(r"APP_VERSION='[^']+'", "APP_VERSION='99.0.0'", idx.read_text(encoding="utf-8"), count=1), encoding="utf-8")
         page.evaluate("S.verCheckAt = 0; checkAppVersion()")
         page.wait_for_selector("#newVer:not([hidden])", timeout=8000)
         page.click("#newVerGo")
-        page.wait_for_function("typeof APP_VERSION !== 'undefined' && APP_VERSION === '2099-01-01 a'", timeout=20000)
+        page.wait_for_function("typeof APP_VERSION !== 'undefined' && APP_VERSION === '99.0.0'", timeout=20000)
         ready(page)
         check("an update arrives with Reload", True)
         check("the song is still there after the update", "Test tune" in page.inner_text("body"))

@@ -571,6 +571,25 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .result h2{font-family:var(--font-display);font-size:18px;margin:0}
 .tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px;max-width:75ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* the version sits under the title, in the gap, so it takes no room from the song name */
+h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12px;line-height:1;white-space:nowrap;vertical-align:baseline;margin:0}
+@media (max-width:380px){header{row-gap:14px}}
+/* keyboard shortcut list */
+.sc-h{font-size:14px;margin:14px 0 6px} .sc-list{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0;font-size:14px;align-items:baseline} .sc-list dd{margin:0}
+.sc-list kbd{font-family:var(--font-mono);font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
+/* fingers need 44 px. Only on touch screens: on the laptop everything stays compact.
+   Where a bigger button would cover the pitch lane or push things apart, only its invisible tap area (::after) grows. */
+@media (pointer:coarse){
+  button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:44px}
+  button,.btn{min-width:44px;justify-content:center}
+  /* later: merge with the .pno-top and .pno-map sizes above when the piano moves to its own file */
+  .mute-btn,.readout .mic-btn,.kb-arrow,.sec-btn,.link-btn{min-width:0;min-height:0}
+  .mute-btn::after,.readout .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after,.pno-top button::after,.pno-map button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .link-btn{position:relative}
+  .kb-arrow{position:absolute} #kbUp::after{top:0;transform:translateX(-50%)} #kbDown::after{top:auto;bottom:0;transform:translateX(-50%)}
+  .pick-wrap.lane-bm{gap:8px}
+  summary,label.check{min-height:44px;padding-top:10px;padding-bottom:10px;box-sizing:border-box} input[type=range]{min-height:44px}
+}
 @media print{
   @page{size:A4;margin:12mm}
   body>*:not(#sheetView){display:none!important}
@@ -1070,6 +1089,12 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
         <span class="small">Off unless you said yes. When on, once a day only a random number for this phone and the date are sent, no names and nothing about your singing. The moderator uses this to see whether the app is worth the effort: if nobody uses it, there is no point in keeping the songs up to date.</span>
       </div>
       </div>
+      <div class="set-group"><h3 class="set-h">Keyboard</h3>
+      <div class="field">
+        <span class="small">On a laptop you can do most things with the keyboard.</span>
+        <div class="row"><button id="keysBtn" type="button" title="Keyboard shortcuts (?)">Show shortcuts</button></div>
+      </div>
+      </div>
       <div class="set-group set-danger"><h3 class="set-h">This device</h3>
       <div class="field">
         <label>Move to another phone or browser</label>
@@ -1251,7 +1276,7 @@ const BLACK=[1,3,6,8,10];
 const noteName=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
 const fmtT=t=>{ t=Math.max(0,t); const m=Math.floor(t/60), s=Math.floor(t-m*60); return m+':'+(s<10?'0':'')+s; };
 const setStatus=(t,warn)=>{ const el=$('#status'); el.textContent=t; el.classList.toggle('warn',!!warn); };
-const APP_VERSION='2026-12-17 a';
+const APP_VERSION='3.0.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 const S={ctx:null,gGuide:null,gBack:null,guideBuf:null,backBuf:null,dur:0,
@@ -2264,7 +2289,9 @@ async function copySongTo(id,part){
   const sameL=(await libListLight()).find(x=>partOf(x)===part&&x.name===src.name), same=sameL?await libGet(sameL.id):null;
   const data={...src}; delete data.id; delete data.uid; delete data.updated; delete data.ord; data.part=part;
   if(same){
-    if(!confirm(part+' already has “'+src.name+'”. Replace its pitch line, lyrics, timing and backings with this one?')) return;
+    const r=await dlg({title:'Replace the song in '+part+'?',html:'<p class="kv-sub">'+esc(part)+' already has “'+esc(src.name)+'”. Its pitch line, lyrics, timing and backings would be replaced by this one. This can\'t be undone.</p>',
+      buttons:[{label:'Replace song',value:'go'},{label:'Keep it',value:null,primary:true}]});
+    if(r.value!=='go') return;
     const rec={...data,id:same.id,uid:same.uid,created:same.created}; if(same.ord!=null) rec.ord=same.ord; await libPut(rec);
     setStatus('“'+src.name+'” in '+part+' now matches this one.');
   } else { data.created=Date.now(); await libPut(data); setStatus('“'+src.name+'” copied to '+part+'.'); }
@@ -5584,7 +5611,7 @@ canvas.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') setAlt(e.
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'&&e.buttons) setAlt(e.altKey); },true);
 // keyboard while practising (laptop): Space play/pause, ←/→ one beat back/forward
 document.addEventListener('keydown',e=>{
-  if(S.editMode||S.tap||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(S.editMode||S.tap||e.ctrlKey||e.metaKey||e.altKey||!$('#dlgView').hidden) return;
   const tg=document.activeElement&&document.activeElement.tagName; if(/INPUT|TEXTAREA|SELECT/.test(tg)) return;
   const k=e.key, sheet=!$('#sheetView').hidden; let done=true;
   if(k===' '||e.code==='Space') (S.playing||S.review)?stop():play();
@@ -5601,7 +5628,7 @@ document.addEventListener('keydown',e=>{ const mod=e.ctrlKey||e.metaKey; if(!mod
   if(!S.editMode&&!S.tap&&!$('#lyrTextUndo').hidden&&$('#lyrPanel').open){ e.preventDefault(); $('#lyrTextUndo').click(); } },true);
 // keyboard in edit mode (laptop): ←/→ pan, Space play/pause, ↑/↓ semitone (Shift: octave), Enter fill, Delete remove, Ctrl+Z undo, Esc clear selection
 document.addEventListener('keydown',e=>{
-  if(!S.editMode||!$('#sheetView').hidden) return;
+  if(!S.editMode||!$('#sheetView').hidden||!$('#dlgView').hidden) return;
   const tg=document.activeElement&&document.activeElement.tagName; if(/INPUT|TEXTAREA|SELECT/.test(tg)) return;
   const k=e.key, mod=e.ctrlKey||e.metaKey; let done=true;
   // lyric timing open too: it keeps ← → (skip/back), Space (place) and Ctrl+Z; every other editing key works as usual
@@ -5628,6 +5655,22 @@ document.addEventListener('keydown',e=>{
   if(done){ e.preventDefault(); e.stopPropagation(); if(tg==='BUTTON') document.activeElement.blur(); }
 },true);
 updateSelInfo();
+// the list behind "?" (keep it the same as "Keyboard shortcuts" in README.md; tests/test_app.py compares them)
+const SHORTCUTS=[
+  ['Practising',[['Space','Play or pause'],['← →','One beat back or forward'],['S','Speed'],['L','Show or hide my pitch line and scores'],['M','Mute or unmute'],['Esc','Close what is open'],['?','This list']]],
+  ['Editing the pitch line',[['← →','Half a beat back or forward'],['Ctrl + ← →','Half a screen back or forward'],['Shift + ← →','Select, half a beat at a time'],['↑ ↓','Up or down a semitone'],['Shift + ↑ ↓','Up or down an octave'],['Enter','Fill'],['Delete','Remove'],['T','Tap tempo'],['Alt (hold)','Finer grid'],['Esc','Clear the selection'],['Ctrl + Z','Undo'],['Ctrl + Y','Redo']]],
+  ['Timing the lyrics',[['Space','Place this line at the playhead'],['→','Skip this line'],['←','Back to the previous line'],['Ctrl + Z','Undo the last timing change']]]
+];
+function openShortcuts(){
+  const html=SHORTCUTS.map(([group,rows])=>'<h3 class="sc-h">'+esc(group)+'</h3><dl class="sc-list">'+rows.map(([key,what])=>'<dt><kbd>'+esc(key)+'</kbd></dt><dd>'+esc(what)+'</dd>').join('')+'</dl>').join('');
+  return dlg({title:'Keyboard shortcuts',html,buttons:[{label:'Close',value:null,primary:true}]});
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='?'||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) return;
+  if(!$('#dlgView').hidden) return;
+  e.preventDefault(); openShortcuts();
+});
+$('#keysBtn').addEventListener('click',openShortcuts);
 $('#lyrPdf').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) importLyricsPdf(f).then(ok=>{ e.target.value=''; $('#lyrPanel').open=true; if(ok&&setupActive()&&S.lyrics.length) setTimeout(setupGo,600); else setTimeout(()=>$('#lyrPanel').scrollIntoView({block:'start',behavior:'smooth'}),100); }); });
 $('#lyrPdfCol').addEventListener('change',()=>pdfUseColumn(true));
 $('#gateDone').addEventListener('click',()=>setupMark('cleanup'));
@@ -5843,9 +5886,9 @@ $('#addLib').addEventListener('click',e=>addCurrentToLib(e.currentTarget));
 $('#sepFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) separateSong(f).finally(()=>e.target.value=''); });
 $('#sepCancel').addEventListener('click',cancelSeparation);
 initParts().then(renderLib);
-if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute.</p>');
+if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute, ? all shortcuts.</p>');
 var LANE_HINT=$('#laneHint').innerHTML;
-$('#appVer').textContent='Part Coach version '+APP_VERSION; $('#verMark').textContent=APP_VERSION.split(' ').pop(); $('#verMark').title='Version '+APP_VERSION;
+$('#appVer').textContent='Part Coach version '+APP_VERSION; $('#verMark').textContent=APP_VERSION; $('#verMark').title='Version '+APP_VERSION;
 $('#loopOn').addEventListener('change',e=>{ S.loop.on=e.target.checked; S.passes=[]; S.tPasses=[]; S.ghost=[]; S.pass={n:0,hit:0,sum:0}; if(S.loop.on&&S.playing){ const t=songTime(); if(t<loopStart()||t>=S.loop.b) loopRestart(); } updateLoopUI(); draw(); });
 $('#lead').addEventListener('change',e=>{ S.loop.lead=+e.target.value; });
 $('#clearLoop').addEventListener('click',()=>{ S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); });
@@ -5921,7 +5964,9 @@ function onMobileData(){ const c=navigator.connection||navigator.mozConnection||
   return matchMedia('(pointer:coarse)').matches?null:false; }  // phone without connection info: unknown
 async function okToDownload(bytes){
   if(bytes<=BIG_DL) return true; const mob=onMobileData(); if(mob===false) return true;
-  return confirm('This download is about '+Math.round(bytes/1048576)+' MB.'+(mob?' You are on mobile data.':' If you are on mobile data, it uses that much of your data plan.')+'\n\nDownload now?');
+  const r=await dlg({title:'Download '+Math.round(bytes/1048576)+' MB now?',html:'<p class="kv-sub">'+(mob?'You are on mobile data.':'If you are on mobile data, this uses that much of your data plan.')+' You can also wait until you are on Wi-Fi.</p>',
+    buttons:[{label:'Download now',value:'go',primary:true},{label:'Not now',value:null}]});
+  return r.value==='go';
 }
 async function fetchBlob(url,onProg,askBig){
   let r; try{ r=await fetch(url); }catch(e){ throw new Error('the download was blocked. Check that it is a Dropbox link to the file and that anyone with the link can view it'); }
@@ -6601,12 +6646,18 @@ paintErrors();
 function startOffline(){ if(navigator.serviceWorker&&!S.wiping) navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 // a newer index.html on the server? Checked when the app opens, when it comes back to the front, and every 30 minutes.
 // "reload" also refreshes the browser's stored copy, so Reload really opens the new version.
-const verNum=v=>String(v||'').trim();
+// is version a newer than b? Compared number by number, so 3.10.0 is newer than 3.9.0
+function newerVersion(a,b){
+  const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number);
+  if([...x,...y].some(Number.isNaN)) return false;   // not a version like 3.0.0
+  for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0);
+  return false;
+}
 async function checkAppVersion(){ if(!/^https?:/.test(location.protocol)) return; if(Date.now()-(S.verCheckAt||0)<60e3) return; S.verCheckAt=Date.now();
   try{ const urls=[...new Set([location.pathname,location.pathname+location.search])]; let txt=null;
     for(const u of urls){ const r=await fetch(u,{cache:'reload'}); if(r.ok&&txt==null) txt=await r.text(); }
-    const m=txt&&txt.match(/const APP_VERSION='([^']+)'/); if(!m) return; const remote=verNum(m[1]);
-    if(remote>verNum(APP_VERSION)&&remote!==S.verDismissed){ S.verRemote=remote; $('#newVerText').textContent='A new version of Part Coach is ready ('+remote.split(' ').pop()+'; you have '+APP_VERSION.split(' ').pop()+').'; $('#newVer').hidden=false; } }catch(e){} }
+    const m=txt&&txt.match(/const APP_VERSION='([^']+)'/); if(!m) return; const remote=m[1].trim();
+    if(newerVersion(remote,APP_VERSION)&&remote!==S.verDismissed){ S.verRemote=remote; $('#newVerText').textContent='A new version of Part Coach is ready ('+remote+'; you have '+APP_VERSION+').'; $('#newVer').hidden=false; } }catch(e){} }
 // loading screen: stays until the song is open, the piano and the update check are done and the page runs smoothly
 async function bootFinish(bt){ const v=$('#bootView'); if(!v) return; const sleep=ms=>new Promise(r=>setTimeout(r,ms)), t0=performance.now();
   try{ if(BOOT.length){ bt(S.toneSound==='grand'||S.keySound==='grand'?'Tuning the piano and checking for updates…':'Checking for updates…');

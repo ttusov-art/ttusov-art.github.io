@@ -26,6 +26,44 @@ Updates: when the moderator publishes new or corrected songs, tap **Update**. Wh
 
 ---
 
+## Keyboard shortcuts
+
+Press `?` in the app for the same list.
+
+| Practising | |
+|---|---|
+| `Space` | Play or pause |
+| `← →` | One beat back or forward |
+| `S` | Speed |
+| `L` | Show or hide my pitch line and scores |
+| `M` | Mute or unmute |
+| `Esc` | Close what is open |
+| `?` | This list |
+
+| Editing the pitch line | |
+|---|---|
+| `← →` | Half a beat back or forward |
+| `Ctrl + ← →` | Half a screen back or forward |
+| `Shift + ← →` | Select, half a beat at a time |
+| `↑ ↓` | Up or down a semitone |
+| `Shift + ↑ ↓` | Up or down an octave |
+| `Enter` | Fill |
+| `Delete` | Remove |
+| `T` | Tap tempo |
+| `Alt (hold)` | Finer grid |
+| `Esc` | Clear the selection |
+| `Ctrl + Z` | Undo |
+| `Ctrl + Y` | Redo |
+
+| Timing the lyrics | |
+|---|---|
+| `Space` | Place this line at the playhead |
+| `→` | Skip this line |
+| `←` | Back to the previous line |
+| `Ctrl + Z` | Undo the last timing change |
+
+---
+
 ## For the moderator
 
 The moderator prepares the songs and shares them. The admin tools are unlocked with the review key from the inbox script (see below).
@@ -56,7 +94,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `index.html` | The app: page, styles and code in one file |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
-| `tests/` | Automatic checks: `python3 tests/test_offline.py` |
+| `tests/` | Automatic checks: `python3 tests/test_offline.py` and `python3 tests/test_app.py` |
 | `CHANGELOG.md`, `TODO.md` | What changed, and what is planned |
 | `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |
