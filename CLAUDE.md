@@ -32,6 +32,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   from the database after an edit? `await flushEdits()` first.
 - The beat grid is read through `js/beat.js` and changed only in `js/ui/beat-editor.js` (`beatEdited()` saves and repaints).
   Something the app found by itself (a key) is saved with `libUpdate(id, patch, { quiet: true })`: no edit, no update for members.
+- Drawing: `draw()` in `js/ui/graph.js` paints the graph and the song map. The still parts are kept as saved pieces
+  (`graph-tiles.js`): changed the target line? `S.stripTok++` and `S.ovwImg = null` (`targetEdited()` does it), or the old picture stays.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`

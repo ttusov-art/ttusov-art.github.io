@@ -2,6 +2,8 @@
 // (moderator), for approving (mode "approve") and for "your own edits" (mode "own"). S.sug is the open review.
 // While it is open nothing is saved; Finish saves, Cancel puts the song back as it was.
 import { S, $, app } from '../state.js';
+import { idxAt } from '../target.js';
+import { draw } from './graph.js';
 import { esc } from '../lib/format.js';
 import { sugChanges, sugT, sugWhat, ownWhat } from '../lib/changes.js';
 import { libUpdate } from '../storage.js';
@@ -62,7 +64,7 @@ export async function startReview(it, libId, mode) {
 }
 function sugStart(c) {
   if (c.type === 'notes') {
-    const j = S.tT.length && Math.abs((S.tT[c.i0] || 0) - c.t0) < 0.05 ? c.i0 : app.idxAt(c.t0);
+    const j = S.tT.length && Math.abs((S.tT[c.i0] || 0) - c.t0) < 0.05 ? c.i0 : idxAt(c.t0);
     return j;
   }
   return -1;
@@ -111,7 +113,7 @@ export function sugGo(k) {
     app.updateTime();
   }
   renderSugBar();
-  app.draw();
+  draw();
 }
 function renderSugBar() {
   const s = S.sug;
@@ -221,7 +223,7 @@ function sugNextOpen() {
   if (j >= 0) sugGo(j);
   else {
     renderSugBar();
-    app.draw();
+    draw();
   }
 }
 async function sugFinish() {
@@ -295,7 +297,7 @@ async function sugFinish() {
         lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })),
       }).catch(() => {});
     }
-    app.draw();
+    draw();
     setStatus(
       acc
         ? 'Saved: ' +
@@ -377,7 +379,7 @@ export function sugRestore(s) {
   S.lyrBarKey = null;
   updateSelInfo();
   paintSuggest();
-  app.draw();
+  draw();
 }
 // lane overlay: the suggested notes in violet, lyric times as violet marks
 export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
@@ -495,7 +497,7 @@ export function reviewDone() {
   app.setEdFold(false);
   S.sel = null;
   updateSelInfo();
-  app.draw();
+  draw();
 }
 export function initReview(end) {
   ends = end;
@@ -525,7 +527,7 @@ export function initReview(end) {
       if (!c.state) sugAccept(c);
     });
     renderSugBar();
-    app.draw();
+    draw();
   });
   $('#sgDone').addEventListener('click', sugFinish);
   $('#sgStop').addEventListener('click', sugCancel);

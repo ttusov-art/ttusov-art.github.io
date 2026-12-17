@@ -1,6 +1,7 @@
 // Tools for the whole pitch line or the selection: Smooth, Align to grid, moving it in time, Sensitivity, and finding the
 // line again.
 import { S, app } from '../state.js';
+import { draw } from './graph.js';
 import { beatP, curT, gridAt, segAt, snapT } from '../beat.js';
 import { median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
@@ -524,7 +525,7 @@ export async function edRefind(btn) {
         hop: pl.hop,
         t0: pl.t0,
       });
-    app.draw();
+    draw();
     setStatus('New pitch line found using ' + RANGES[rk].label.toLowerCase() + '.');
   } catch (e) {
     setStatus('Could not read the pitch line: ' + ((e && e.message) || 'unknown error') + '.', true);

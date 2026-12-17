@@ -1,5 +1,6 @@
 // Repeats: a fix in one line can go to the other lines with the same words and the same melody.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { idxAt } from '../target.js';
 import { fmtT, esc } from '../lib/format.js';
 import { setStatus } from './messages.js';
 import { undoPush, pushUndo, targetEdited, lyrChanged } from './edits.js';
@@ -27,9 +28,9 @@ function repSimilar(ta, tb, len) {
     M = S.tM,
     n = M.length;
   if (!T || !n) return false;
-  const a0 = app.idxAt(ta),
-    a1 = app.idxAt(ta + len),
-    b0 = app.idxAt(tb);
+  const a0 = idxAt(ta),
+    a1 = idxAt(ta + len),
+    b0 = idxAt(tb);
   let best = 9;
   for (let lag = -30; lag <= 30; lag++) {
     let sum = 0,
@@ -106,12 +107,12 @@ export function repCheckNotes() {
   if (!key) return;
   const rel = T[i0] - ln.L.t,
     pad = Math.round(0.5 / (T[1] - T[0] || 0.01)),
-    a0 = Math.max(app.idxAt(ln.L.t), i0 - pad),
-    a1 = Math.min(app.idxAt(ln.end) - 1, i1 + pad),
+    a0 = Math.max(idxAt(ln.L.t), i0 - pad),
+    a1 = Math.min(idxAt(ln.end) - 1, i1 + pad),
     found = [];
   S.lyrics.forEach((R, k) => {
     if (k === ln.i || R.t == null || repNorm(R.text) !== key) return;
-    const g = app.idxAt(R.t + rel) - i0;
+    const g = idxAt(R.t + rel) - i0;
     let best = null;
     for (let lag = -30; lag <= 30; lag++) {
       const off = g + lag;

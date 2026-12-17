@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.0.14 (17/12/2026)
+- **Fixed:** after loading or removing a backing that is longer or shorter than the voice, the song map below the graph kept its old width, so the playhead did not match the melody.
+- **Fixed:** zoomed out, the label of a tempo change ("90 BPM") was sometimes cut off.
+- **Fixed:** in the editor, a tap where a lyric line had just been removed or hidden caused an error.
+- Inside: the pitch graph is in `js/ui/graph.js`, `graph-tiles.js` and `graph-keys.js`, the song map in `js/ui/overview.js`, the colours in `js/ui/colors.js`; which note is the target and how close you are in `js/target.js`, the song time in `js/time.js`. New test `tests/test_graph.py`.
+
 ## 3.0.13 (17/12/2026)
 - **Fixed:** a tempo you tapped or typed while the app was still "finding the beat…" was replaced by the one it found. The same for a key you chose. Now your choice stays.
 - **Fixed:** ◀ ▶ moved the beats but not beat 1, so after a few taps the bar lines jumped to the next beat. Beat 1 moves along now.

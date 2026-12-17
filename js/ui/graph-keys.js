@@ -1,0 +1,121 @@
+// The keys left of the pitch graph, the notes that are lit on them, and the dot of your voice at the playhead.
+import { S } from '../state.js';
+import { BLACK, noteName } from '../lib/pitch.js';
+import { LABELW } from '../beat.js';
+import { songTime } from '../time.js';
+import { targetAt, ANA_LAG, FB, grade, busyAt, tgNear, centsDiff } from '../target.js';
+import { colOf } from './colors.js';
+
+// v: what draw() in graph.js worked out (size, rows, times)
+function keyLabel(c, v, m, on) {
+  const { rh, yOf } = v;
+  const pc = ((m % 12) + 12) % 12,
+    bk = BLACK.includes(pc);
+  if (!(on || rh >= 13 || (!bk && rh >= 8) || pc === 0)) return;
+  c.textAlign = 'right';
+  c.textBaseline = 'middle';
+  c.font = (pc === 0 || on ? '600 ' : '400 ') + Math.min(11, Math.max(9, rh - 3)) + 'px ' + colOf('--font-mono');
+  c.fillStyle =
+    on && !bk
+      ? colOf('--key-hit-ink')
+      : bk
+        ? colOf('--key-black-ink')
+        : pc === 0
+          ? colOf('--key-c-ink')
+          : colOf('--key-ink');
+  c.fillText(noteName(m), LABELW - 6, yOf(m) + 0.5);
+}
+// white keys, dark black keys, a line between neighbouring white keys: drawn once (with the note names) and reused until
+// the view or the colours change
+function drawKeyboard(g, v) {
+  const { lo, hi, h, dpr, rh, yOf } = v;
+
+  const kk = [lo, hi, h, dpr, S.stripTok || 0].join('|');
+  if (!S.kbImg || S.kbImg.key !== kk) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(LABELW * dpr);
+    cv.height = Math.round(h * dpr);
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = colOf('--key-white');
+    c.fillRect(0, 0, LABELW, h);
+    for (let m = lo; m <= hi; m++) {
+      const pc = ((m % 12) + 12) % 12,
+        y = yOf(m);
+      if (BLACK.includes(pc)) {
+        c.fillStyle = colOf('--key-black');
+        c.fillRect(0, y - rh / 2 + 0.5, LABELW - 1, rh - 1);
+      } else if (pc === 0 || pc === 5) {
+        c.fillStyle = colOf('--lane-c');
+        c.fillRect(0, Math.round(y + rh / 2) - 0.5, LABELW, 1);
+      }
+    }
+    c.fillStyle = colOf('--line');
+    c.fillRect(LABELW - 1, 0, 1, h);
+    for (let m = lo; m <= hi; m++) keyLabel(c, v, m, false);
+    S.kbImg = { cv, key: kk };
+  }
+  g.drawImage(S.kbImg.cv, 0, 0, LABELW, h);
+}
+export function drawKeys(g, v) {
+  const { lo, hi, h, rh, yOf, now, headX, xOf } = v;
+  const tgNow = targetAt(now),
+    hit = isNaN(tgNow) ? null : Math.round(tgNow);
+  drawKeyboard(g, v);
+  const lit = []; // rows painted over below get their note name drawn again on top
+  if (S.kbNote != null && S.kbNote >= lo && S.kbNote <= hi) {
+    const y = yOf(S.kbNote);
+    g.fillStyle = colOf('--accent');
+    g.globalAlpha = 0.55;
+    g.fillRect(0, y - rh / 2 + 0.5, LABELW - 1, rh - 1);
+    g.globalAlpha = 1;
+    lit.push(S.kbNote);
+  }
+  {
+    const ab = document.getElementById('kbAuto');
+    if (ab && ab.hidden === !!S.viewManual) ab.hidden = !S.viewManual;
+  }
+  const dotM = S.playing ? (S.playYou && !S.review ? S.playYou.m : NaN) : S.live;
+  // while singing, the dot sits where the voice belongs in the song: the app hears you later than you sing (Voice delay),
+  // so it is drawn that much behind the playhead, on the target you were singing against, and coloured the way the score counts it
+  const dotT = S.playing ? songTime() - (S.delay + ANA_LAG) * S.rate : now,
+    dotX = S.playing ? Math.max(LABELW + 8, Math.min(headX, xOf(dotT))) : headX;
+  if (!isNaN(dotM)) {
+    const lm = Math.round(dotM),
+      tgL = S.playing ? tgNear(dotT, dotM) : targetAt(now),
+      gc = isNaN(tgL)
+        ? colOf('--you-idle')
+        : colOf('--' + grade(centsDiff(dotM, tgL), S.playing && busyAt(dotT) ? FB().busy : 1));
+    if (lm >= lo && lm <= hi) {
+      const y = yOf(lm);
+      g.fillStyle = gc;
+      g.globalAlpha = 0.5;
+      g.fillRect(0, y - rh / 2 + 0.5, LABELW - 1, rh - 1);
+      g.globalAlpha = 1;
+      lit.push(lm);
+    }
+    const yy = yOf(dotM);
+    if (yy > 0 && yy < h) {
+      g.fillStyle = gc;
+      g.beginPath();
+      g.arc(dotX, yy, 7, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = colOf('--lane-bg');
+      g.lineWidth = 2;
+      g.stroke();
+    }
+  }
+  if (hit != null && hit >= lo && hit <= hi) {
+    const y = yOf(hit);
+    g.fillStyle = colOf('--key-hit');
+    g.fillRect(0, y - rh / 2 + 0.5, LABELW - 1, rh - 1);
+    g.fillStyle = colOf('--accent');
+    g.fillRect(0, y - rh / 2 + 0.5, 3, rh - 1);
+    lit.push(hit);
+  }
+  [...new Set(lit)].forEach((m) => {
+    if (m === hit) return;
+    keyLabel(g, v, m, false);
+  });
+  if (hit != null && hit >= lo && hit <= hi) keyLabel(g, v, hit, true);
+}

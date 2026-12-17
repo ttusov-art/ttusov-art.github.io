@@ -1,6 +1,7 @@
 // Interval practice in the piano: "Guess" (two notes are played, you tap the interval) and "Sing" (one note is played,
 // you sing the other).
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { FB } from '../target.js';
 import { ensureCtx, keyVol, voiceOff, voiceOn } from '../sound.js';
 import { micPitch, startMic, stopMic } from '../mic.js';
 import { median, noteName } from '../lib/pitch.js';
@@ -271,7 +272,7 @@ function intListen() {
   let held = 0,
     last = performance.now();
   const hist = [],
-    tol = Math.max(35, app.FB().good);
+    tol = Math.max(35, FB().good);
   const z = $('#intZone');
   if (z) {
     const w = (tol / 200) * 50;

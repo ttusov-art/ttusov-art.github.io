@@ -1210,7 +1210,7 @@ h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12p
 // The app. Calculations that need no page live in js/lib/ (tested by tests/unit.mjs); the rest moves out step by step.
 import { S, $, app } from './js/state.js';
 import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messages.js';
-import { drawSug, initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
+import { initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
 import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, initSuggest } from './js/ui/suggest.js';
@@ -1231,8 +1231,12 @@ import { RANGES } from './js/lib/ranges.js';
 import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, lyrT, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide, repCheckTime } from './js/ui/repeats.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
-import { BLACK, noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
-import { LABELW, beatSegs, segAt, curT, beatP, beatsIn, hasBars, visDiv, snapStep, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
+import { noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
+import { LABELW, segAt, curT, beatP, beatsIn, hasBars, visDiv, snapStep, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
+import { songTime, visTime } from './js/time.js';
+import { targetAt, idxAt, lowerOnset, ANA_LAG, FBL, FB, grade, busyAt, tgNear, centsDiff } from './js/target.js';
+import { canvas, size, laneNoteAt, laneTimeAt, draw, initGraph } from './js/ui/graph.js';
+import { initOverview } from './js/ui/overview.js';
 import { paintTempo, renderBeatInfo, beatSegCheck, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { wsola, wsolaHQ } from './js/lib/stretch.js';
@@ -1245,11 +1249,11 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{FB,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,draw,edLaneClass,ensurePart,idxAt,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setWin,setupActive,setupMark,setupPulse,setupSave,setupSteps,songTime,spdPaint,stop,updateLoopUI,updateTime});
+Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,edLaneClass,ensurePart,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setupActive,setupMark,setupPulse,setupSave,setupSteps,setWin,songSections,spdPaint,stop,stopGlide,updateLoopUI,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.13';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.14';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1338,17 +1342,8 @@ function computeView(){
   while(hi-lo<14){ lo--; if(hi-lo<14) hi++; }
   S.view={lo,hi};
 }
-function targetAt(t){
-  const T=S.tT; if(!T||!T.length) return NaN;
-  let a=0,b=T.length-1; if(t<T[0]-0.03||t>T[b]+0.03) return NaN;
-  while(b-a>1){ const m=(a+b)>>1; if(T[m]<=t) a=m; else b=m; }
-  const i=Math.abs(T[a]-t)<=Math.abs(T[b]-t)?a:b;
-  return Math.abs(T[i]-t)<0.03?S.tM[i]:NaN;
-}
 
 // ===== playback =====
-function visTime(){ const t=songTime(); return (S.playing||S.review)?Math.max(0,t-(S.pdelay||0)*(S.review?S.review.rate:S.rate)):t; }
-function songTime(){ if(S.review) return S.review.song0+(S.ctx.currentTime-S.review.at)*S.review.rate; return S.playing? S.pos0+(S.ctx.currentTime-S.startAt)*S.rate : S.pos; }
 async function play(){ S.dotS=null; S.playYou=null; if(!$('#endTip').hidden) endTipHide();
   if(S.playing) return;
   if(!S.guideBuf&&!S.backBuf){ setStatus('Load a song first.',true); return; }
@@ -1911,9 +1906,7 @@ setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
   ['pc-choir-dl','pc-choir-vol','pc-choir-master','pc-choir-master2','pc-choir-muted'].forEach(k=>localStorage.removeItem(k));
   for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir){ delete r.choir; await libPutRaw(r); } }
   localStorage.setItem('pc-choir-cleaned','1'); }catch(e){} },20000);
-function idxAt(t){ const T=S.tT; let lo=0,hi=T.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(T[m]<t) lo=m; else hi=m; } return Math.abs(T[lo]-t)<=Math.abs(T[hi]-t)?lo:hi; }
 // ===== target line editor: the selection and edits are in js/ui/note-editor.js =====
-function laneNoteAt(clientY){ const rect=canvas.getBoundingClientRect(), {lo,hi}=S.view, rh=(rect.height-8)/(hi-lo+1); return Math.max(lo,Math.min(hi,Math.round(hi+0.5-(clientY-rect.top-4)/rh))); }
 function setEditMode(on){
   S.stripTok=(S.stripTok||0)+1;   // leaving the editor: redraw the cached graph tiles from the edited line
   if(on){ timingTried(); edSnapTake(); }
@@ -1923,7 +1916,6 @@ function setEditMode(on){
 }
 // bookmarks are hidden while an editor is open
 function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classList.toggle('editing',on); if(on&&!$('#secMenu').hidden) closeSecMenu(); }
-function laneTimeAt(clientX){ const rect=canvas.getBoundingClientRect(), w=rect.width, pps=(w-LABELW)/S.win, headX=LABELW+(w-LABELW)*0.3; return visTime()+(clientX-rect.left-headX)/pps; }
 
 // ===== timing: note starts from the target line, scored against your pitch line =====
 function computeOnsets(){
@@ -1952,7 +1944,6 @@ function computeOnsets(){
   }
   return res;
 }
-function lowerOnset(t){ let a=0,b=S.onsets.length; while(a<b){ const c=(a+b)>>1; if(S.onsets[c].t<t) a=c+1; else b=c; } return a; }
 function lowerPt(t){ const P=S.pts; let a=0,b=P.length; while(a<b){ const c=(a+b)>>1; if(P[c].t<t) a=c+1; else b=c; } return a; }
 function evalOnset(o){
   const P=S.pts; let i=lowerPt(o.t-0.3), runStart=null, first=null, attempted=false;
@@ -1972,7 +1963,6 @@ function scoreOnsets(tSung){
     if(loopActive()&&inLoop(o.t)){ S.timPass.n++; if(r.g==='good') S.timPass.good++; }
   }
 }
-const ANA_LAG=0.05; // the live pitch reading describes the voice about 50 ms ago
 function timingSummary(){
   const s=S.timStat; if(s.n<3) return '';
   const pct=Math.round(100*s.good/s.n), hits=s.list.filter(x=>x.off!==null), avg=hits.length?Math.round(1000*hits.reduce((a,x)=>a+x.off,0)/hits.length):0;
@@ -2555,21 +2545,6 @@ function liveLoop(){ requestAnimationFrame(liveLoop);
   else { ry.textContent=noteName(Math.round(you)); if(!isNaN(tg)){ const d=Math.round(centsDiff(you,tg)); rc.textContent=(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ¢'; rc.className='c-'+grade(d); } else { rc.textContent='–'; rc.className=''; } }
   draw(); }
 requestAnimationFrame(liveLoop);
-function centsDiff(you,target){
-  let d=(you-target)*100;
-  if(S.ignoreOct){ d=((d%1200)+1800)%1200-600; }
-  return d;
-}
-// how strict the feedback is (Settings → Feedback): pitch window in cents, timing window in seconds, how far the target may be shifted in time to meet you, and what counts as a solid phrase
-const FBL={gentle:{good:75,near:150,tg:0.15,tn:0.3,win:0.15,busy:1.7,solid:0.6},normal:{good:50,near:100,tg:0.08,tn:0.2,win:0.08,busy:1.5,solid:0.75},strict:{good:35,near:70,tg:0.06,tn:0.15,win:0.03,busy:1.2,solid:0.85}};
-S.fbLevel=(()=>{ try{ const v=localStorage.getItem('pc-feedback'); return FBL[v]?v:'normal'; }catch(e){ return 'normal'; } })();
-function FB(){ return FBL[S.fbLevel]||FBL.normal; }
-function grade(d,wide){ const a=Math.abs(d)/(wide||1), f=FB(); return a<=f.good?'good':a<=f.near?'near':'off'; }
-// fast, wordy passages: short notes, where the smoothed target line is least exact; judged more loosely
-function busyAt(t){ const O=S.onsets; if(!O||O.length<2) return false; const k=lowerOnset(t+0.001)-1; if(k<0||k+1>=O.length) return false; return O[k+1].t-O[k].t<0.25; }
-// the target near t that is closest to what you sing (a little early or late is not a wrong note)
-function tgNear(t,you){ const w=FB().win; let best=targetAt(t); if(!w||isNaN(you)) return best;
-  for(const dt of [-w,-w/2,w/2,w]){ const v=targetAt(t+dt); if(!isNaN(v)&&(isNaN(best)||Math.abs(centsDiff(you,v))<Math.abs(centsDiff(you,best)))) best=v; } return best; }
 
 // ===== main loop =====
 function tick(){ beatSegCheck();
@@ -2858,234 +2833,6 @@ function showResult(){
   $('#result').hidden=false;
 }
 
-// ===== drawing =====
-const canvas=$('#lane'), g=canvas.getContext('2d');
-function laneH(){ return Math.max(260,Math.min(window.innerHeight*0.5,460)); }
-const laneDpr=()=>Math.min(2,window.devicePixelRatio||1);   // the pitch graph is drawn at most 2× sharp: on very sharp phone screens the extra pixels cost a lot of drawing time and are not visible
-function size(){ const dpr=laneDpr(), w=canvas.clientWidth||canvas.parentElement.clientWidth, h=laneH(); S.laneCW=canvas.clientWidth||0; canvas.style.height=h+'px'; canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }
-// ===== song overview bar =====
-const ovw=document.getElementById('ovw'), og=ovw.getContext('2d');
-new ResizeObserver(()=>{ S.ovwW=ovw.clientWidth; }).observe(ovw);
-function drawOverview(t0,t1,cs){
-  const col=colOf, dpr=laneDpr(), W=S.ovwW||ovw.clientWidth||300, H=34;   // width from the resize watcher: reading it every frame forces the browser to re-lay out the page
-  if(ovw.width!==Math.round(W*dpr)){ ovw.width=Math.round(W*dpr); ovw.height=Math.round(H*dpr); S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; }
-  og.setTransform(dpr,0,0,dpr,0,0); og.clearRect(0,0,W,H);
-  const dur=S.dur||0; if(!dur) return; const X=t=>Math.max(0,Math.min(W,t/dur*W));
-  // melody outline, cached until the line changes
-  if(!S.ovwImg&&S.tT&&S.tM){ const c=document.createElement('canvas'); c.width=ovw.width; c.height=ovw.height; const g2=c.getContext('2d'); g2.scale(dpr,dpr);
-    let lo=1e9,hi=-1e9; for(const m of S.tM) if(!isNaN(m)){ if(m<lo) lo=m; if(m>hi) hi=m; }
-    if(hi>=lo){ const mn=new Float32Array(Math.ceil(W)).fill(1e9), mx=new Float32Array(Math.ceil(W)).fill(-1e9);
-      for(let i=0;i<S.tT.length;i++){ const m=S.tM[i]; if(isNaN(m)) continue; const x=Math.min(mn.length-1,Math.floor(S.tT[i]/dur*W)); if(m<mn[x]) mn[x]=m; if(m>mx[x]) mx[x]=m; }
-      const Y=m=>H-5-(m-lo)/Math.max(1,hi-lo)*(H-12); g2.fillStyle=col('--target-edge');
-      for(let x=0;x<mn.length;x++) if(mx[x]>=mn[x]){ const y1=Y(mx[x]), y2=Y(mn[x]); g2.fillRect(x,y1-1,1,Math.max(2,y2-y1+2)); } }
-    S.ovwImg=c; }
-  // loop
-  const L=S.loop; if(L.a!=null&&L.b!=null){ og.fillStyle=col('--loop'); og.fillRect(X(L.a),0,X(L.b)-X(L.a),H); og.fillStyle=col('--loop-edge'); og.fillRect(X(L.a),0,1,H); og.fillRect(X(L.b)-1,0,1,H); }
-  if(S.ovwImg) og.drawImage(S.ovwImg,0,0,W,H);
-  // sections
-  const secs=songSections().filter(s=>s.sec); og.font='600 9px '+col('--font-body'); og.textBaseline='top'; let lastX=-99;
-  for(const sc of secs){ const x=X(sc.t); og.fillStyle=col('--lane-c'); og.fillRect(Math.round(x),0,1,H);
-    const ab=sc.label.split(/\s+/).map(w=>/^\d+$/.test(w)?w:w[0]).join('').toUpperCase().slice(0,4); if(x-lastX>22){ og.fillStyle=col('--muted'); og.fillText(ab,x+2,2); lastX=x; } }
-  // tempo changes
-  beatSegs().forEach(s=>{ if(!s.i) return; const x=Math.round(X(s.t0)); og.fillStyle=col('--accent'); for(let y=0;y<H;y+=6) og.fillRect(x,y,2,3); });
-  // visible window and playhead
-  og.fillStyle=col('--sel'); og.fillRect(X(t0),0,Math.max(2,X(t1)-X(t0)),H);
-  og.strokeStyle=col('--accent'); og.lineWidth=1; og.strokeRect(X(t0)+0.5,0.5,Math.max(2,X(t1)-X(t0))-1,H-1);
-  og.fillStyle=col('--warm'); og.fillRect(Math.round(X(visTime()))-1,0,2,H);
-}
-// lyric labels on the graph: shortened to fit, remembered so it isn't measured letter by letter every frame
-const LYRFIT=new Map();
-function lyrFit(g,text,room){ const key=g.font+'|'+text+'|'+Math.floor(room/6); let r=LYRFIT.get(key); if(r) return r; let t=text; while(t.length>1&&g.measureText(t).width>room) t=t.slice(0,-2)+'…'; r={t,w:g.measureText(t).width}; if(LYRFIT.size>3000) LYRFIT.clear(); LYRFIT.set(key,r); return r; }
-// colours of the graph, read once from the page styles (re-read when the phone switches light/dark)
-const COLC=new Map(); let COLCS=null;
-function colOf(k){ let v=COLC.get(k); if(v===undefined){ if(!COLCS) COLCS=getComputedStyle(document.documentElement); v=COLCS.getPropertyValue(k).trim(); COLC.set(k,v); } return v; }
-function colReset(){ COLC.clear(); COLCS=null; S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; }
-// the still parts of the graph (background rows, beat grid, target line) are drawn by these, either straight onto the screen
-// or once into a wide hidden picture that is then slid along as the song plays (much less drawing per frame)
-function laneBgDraw(c,xOf,t0,t1,X0,W,h,lo,hi,rh,yOf,now){ const col=colOf;
-  c.fillStyle=col('--lane-bg'); c.fillRect(0,0,W,h);
-  for(let m=lo;m<=hi;m++){
-    const pc=((m%12)+12)%12;
-    if(BLACK.includes(pc)){ c.fillStyle=col('--lane-black'); c.fillRect(X0,yOf(m)-rh/2,W-X0,rh); }
-    else if(pc===0||pc===5){ c.fillStyle=pc===0?col('--lane-c'):col('--lane-line'); c.fillRect(X0,Math.round(yOf(m)+rh/2)-(pc===0?1:0.5),W-X0,pc===0?1:1); }
-  }
-  // seconds grid
-  if(S.beat){
-    const vd=visDiv(now), showQ=vd===4, cb=col('--beat'), ch=col('--halfbeat'), bars=hasBars();
-    beatsIn(t0,t1,4,(t,k,s)=>{ const showHalf=vd>=2, x=Math.round(xOf(t))+0.5; if(x<=X0) return;
-      if(k%4===0){ const bar=bars&&barPos(k/4,s)===0; c.fillStyle=cb; if(bar){ c.globalAlpha=1; c.fillRect(x-0.5,0,2,h); } else c.fillRect(x,0,1,h); } else if(k%2===0){ if(showHalf){ c.fillStyle=ch; c.fillRect(x,0,1,h); } }
-      else if(showQ){ c.fillStyle=ch; c.globalAlpha=0.55; c.fillRect(x,0,1,h); c.globalAlpha=1; } });
-    // tempo changes: a dashed line with the new tempo
-    beatSegs().forEach(s=>{ if(!s.i||s.t0<t0||s.t0>t1) return; const x=Math.round(xOf(s.t0))+0.5; if(x<=X0) return;
-      c.save(); c.strokeStyle=col('--accent'); c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(x,0); c.lineTo(x,h); c.stroke(); c.restore();
-      c.font='600 11px system-ui,sans-serif'; c.fillStyle=col('--accent'); c.textAlign='left'; c.textBaseline='top'; c.fillText(Math.round(s.ref.bpm)+' BPM',x+4,3); });
-  } else {
-    c.fillStyle=col('--lane-line');
-    for(let s=Math.ceil(t0);s<=t1;s++){ const x=Math.round(xOf(s))+0.5; if(x>X0) c.fillRect(x,0,1,h); }
-  }
-}
-function laneTargetDraw(c,xOf,t0,t1,rh,yOf){ const col=colOf;
-  // target band
-  if(S.tT){
-    c.lineCap='round'; c.lineJoin='round';
-    let a=0,b=S.tT.length-1; while(b-a>1){ const m=(a+b)>>1; if(S.tT[m]<t0-0.5) a=m; else b=m; }
-    for(const pass of [0,1]){
-      c.strokeStyle=pass?col('--target-edge'):col('--target'); c.lineWidth=pass?2:Math.max(6,rh*0.9);
-      c.beginPath(); let pen=false;
-      for(let i=a;i<S.tT.length&&S.tT[i]<=t1+0.5;i++){
-        const m=S.tM[i]; if(isNaN(m)){ pen=false; continue; }
-        const x=xOf(S.tT[i]), y=yOf(m);
-        if(pen) c.lineTo(x,y); else { c.moveTo(x,y); pen=true; }
-      }
-      c.stroke();
-    }
-  }
-}
-// the song is cut into tiles one screen wide; each is drawn once and reused. Only a tile that is needed now is drawn at once;
-// the next one ahead is drawn in a quiet frame, one at a time, so there is never a long pause for drawing
-const LTILES={key:'',span:0,map:new Map()};
-function laneTile(k,lay,w,h,dpr,lo,hi,rh,yOf,now,pps){ const id=k+lay; let t=LTILES.map.get(id); if(t) return t;
-  const span=LTILES.span, a=k*span, Wc=Math.ceil(span*pps)+2, cv=document.createElement('canvas'); cv.width=Math.ceil(Wc*dpr); cv.height=Math.round(h*dpr);
-  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); const xs=t=>(t-a)*pps;
-  if(lay==='b') laneBgDraw(c,xs,a-1.5,a+span+0.3,-9999,Wc,h,lo,hi,rh,yOf,now); else laneTargetDraw(c,xs,a-0.3,a+span+0.3,rh,yOf);
-  t={cv,a,w:cv.width/dpr}; LTILES.map.set(id,t); return t; }
-function laneTiles(g,lay,xOf,t0,t1,w,h,dpr,lo,hi,rh,yOf,now,pps){
-  const key=[w,h,dpr,lo,hi,S.win,S.tT&&S.tT.length,S.stripTok||0,S.beat?JSON.stringify(S.beat):'',visDiv(now),S.dur].join('|');
-  if(key!==LTILES.key){ LTILES.key=key; LTILES.span=t1-t0; LTILES.map.clear(); }
-  const span=LTILES.span, k0=Math.floor(t0/span), k1=Math.floor(t1/span);
-  g.save(); g.beginPath(); g.rect(LABELW,0,w-LABELW,h); g.clip();
-  for(let k=k0;k<=k1;k++){ const t=laneTile(k,lay,w,h,dpr,lo,hi,rh,yOf,now,pps); g.drawImage(t.cv,Math.round(xOf(t.a)),0,t.w,h); }
-  g.restore();
-  if(lay==='t'){ // after both layers: draw at most one tile ahead, and forget tiles far behind
-    for(const kk of [k1+1,k1+2]){ let made=false; for(const L of ['b','t']) if(!LTILES.map.has(kk+L)){ laneTile(kk,L,w,h,dpr,lo,hi,rh,yOf,now,pps); made=true; break; } if(made) break; }
-    if(LTILES.map.size>16) for(const id of [...LTILES.map.keys()]){ const kk=parseInt(id,10); if(kk<k0-1||kk>k1+3) LTILES.map.delete(id); } } }
-function draw(){
-  const cs=null, col=colOf;
-  const dpr=laneDpr(), w=canvas.width/dpr, h=canvas.height/dpr;
-  g.setTransform(dpr,0,0,dpr,0,0);
-  const {lo,hi}=S.view, rows=hi-lo+1, rh=(h-8)/rows, yOf=m=>4+(hi+0.5-m)*rh;
-  const now=visTime(), pps=(w-LABELW)/S.win, headX=LABELW+(w-LABELW)*0.3, xOf=t=>headX+(t-now)*pps;
-  const t0=now-(headX-LABELW)/pps, t1=now+(w-headX)/pps;
-  const useStrip=!S.editMode&&!S.sug&&!S.tap&&!S.noStrip&&!!S.tT&&S.dur>0;   // editing redraws everything live, so every change shows at once
-  if(useStrip){ g.fillStyle=col('--lane-bg'); g.fillRect(0,0,w,h); laneTiles(g,'b',xOf,t0,t1,w,h,dpr,lo,hi,rh,yOf,now,pps); }
-  else laneBgDraw(g,xOf,t0,t1,LABELW,w,h,lo,hi,rh,yOf,now);
-  // loop region
-  const L=S.loop;
-  if(L.a!=null||L.b!=null){
-    const xa=L.a!=null?xOf(L.a):LABELW, xb=L.b!=null?xOf(L.b):w;
-    if(L.a!=null&&L.b!=null){ g.fillStyle=col('--loop'); g.fillRect(Math.max(LABELW,xa),0,Math.max(0,Math.min(w,xb)-Math.max(LABELW,xa)),h); }
-    g.fillStyle=col('--loop-edge'); g.font='600 11px '+col('--font-mono'); g.textAlign='left'; g.textBaseline='top';
-    // grab handles half way up the A and B lines (easy to reach with a thumb): drag them to make the loop longer or shorter
-    const gy=Math.round(h/2-13), grip=(x,lab)=>{ const hx=Math.round(x); g.fillStyle=col('--loop-edge'); g.fillRect(hx-(lab==='B'?1:0),0,1.5,h);
-      g.beginPath(); if(g.roundRect) g.roundRect(hx-7,gy,14,26,5); else g.rect(hx-7,gy,14,26); g.fill();
-      g.fillStyle=col('--surface'); g.fillRect(hx-2.5,gy+7,1.2,12); g.fillRect(hx+1.3,gy+7,1.2,12);
-      g.fillStyle=col('--loop-edge'); if(lab==='A'){ g.textAlign='right'; g.fillText(lab,hx-10,gy+7); g.textAlign='left'; } else g.fillText(lab,hx+10,gy+7); };
-    if(L.a!=null&&xa>=LABELW-7&&xa<=w+7) grip(xa,'A');
-    if(L.b!=null&&xb>=LABELW-7&&xb<=w+7) grip(xb,'B');
-  }
-  // editor: selection and original line
-  if(S.editMode&&S.sel){ const a=Math.min(S.sel.a,S.sel.b), b=Math.max(S.sel.a,S.sel.b), xa=Math.max(LABELW,xOf(a)), xb=Math.min(w,xOf(b));
-    if(xb>xa){ g.fillStyle=col('--sel'); g.fillRect(xa,0,xb-xa,h); g.fillStyle=col('--accent'); g.fillRect(Math.round(xa),0,1,h); g.fillRect(Math.round(xb),0,1,h);
-      // stretch handles at the middle of each edge
-      const hy=h/2-18; [[xOf(a),xa],[xOf(b),xb]].forEach(([xr,xc])=>{ if(xr<LABELW||xr>w) return; g.fillStyle=col('--accent'); g.beginPath(); g.roundRect?g.roundRect(Math.round(xr)-4,hy,9,36,4):g.rect(Math.round(xr)-4,hy,9,36); g.fill(); g.fillStyle=col('--accent-ink'); g.fillRect(Math.round(xr)-1,hy+10,1,16); g.fillRect(Math.round(xr)+1,hy+10,1,16); }); } }
-  if(S.editMode&&S.tMorig&&S.tT){
-    g.strokeStyle=col('--orig'); g.lineWidth=1.2; g.setLineDash([3,3]); g.beginPath(); let pen=false;
-    let a0=0,b0=S.tT.length-1; while(b0-a0>1){ const m=(a0+b0)>>1; if(S.tT[m]<t0-0.5) a0=m; else b0=m; }
-    for(let i=a0;i<S.tT.length&&S.tT[i]<=t1+0.5;i++){ const m=S.tMorig[i]; if(isNaN(m)){ pen=false; continue; } const x=xOf(S.tT[i]), y=yOf(m); if(pen) g.lineTo(x,y); else { g.moveTo(x,y); pen=true; } }
-    g.stroke(); g.setLineDash([]);
-  }
-  if(useStrip) laneTiles(g,'t',xOf,t0,t1,w,h,dpr,lo,hi,rh,yOf,now,pps); else laneTargetDraw(g,xOf,t0,t1,rh,yOf);
-  // note starts: faint ticks ahead, coloured markers once scored
-  if(S.onsets.length){
-    const gcol={good:col('--good'),near:col('--near'),off:col('--off')};
-    g.textAlign='center'; g.textBaseline='bottom'; g.font='600 11px '+col('--font-mono');
-    for(let k=lowerOnset(t0-0.2);k<S.onsets.length&&S.onsets[k].t<=t1;k++){
-      const o=S.onsets[k], x=xOf(o.t), y=yOf(o.m), r=S.tim.res.get(k);
-      if(x<LABELW) continue;
-      if(r&&!S.showTrail&&!S.review){ if(S.timMarks!=='off'){ g.fillStyle=col('--lane-c'); g.fillRect(Math.round(x),y-rh*0.9,1.5,rh*1.8); } continue; }   // pitch line off: no timing verdicts either
-      if(!r){ if(S.timMarks==='off') continue; g.fillStyle=col('--lane-c'); g.fillRect(Math.round(x),y-rh*0.9,1.5,rh*1.8); continue; }
-      if(S.timMarks==='off'){ continue; }
-      if(S.timMarks==='gentle'){ const yy=y-rh*0.9-4; g.beginPath(); g.arc(x,yy,2.6,0,Math.PI*2);
-        if(r.g==='good'){ g.fillStyle=gcol.good; g.globalAlpha=0.75; g.fill(); } else { g.strokeStyle=gcol.near; g.globalAlpha=0.55; g.lineWidth=1.3; g.stroke(); }
-        g.globalAlpha=1; continue; }
-      g.fillStyle=gcol[r.g]; g.fillRect(Math.round(x)-1,y-rh*1.3,3,rh*2.6);
-      if(r.g!=='good'){ const lab=r.off===null?'×':(r.off>0?'+':'−')+Math.round(Math.abs(r.off)*1000); g.fillText(lab,x,y-rh*1.4); }
-    }
-  }
-  const trailOn=S.showTrail||!!S.review;   // switched off: hidden (also when paused) until switched on again; still recorded for the check-up
-  // previous loop pass (faint)
-  if(trailOn&&S.ghost.length){
-    g.strokeStyle=col('--ghost'); g.lineWidth=3; g.lineCap='round'; let pv=null;
-    for(const p of S.ghost){ if(isNaN(p.m)||p.t<t0-0.2||p.t>t1){ pv=null; continue; }
-      if(pv&&p.t-pv.t<0.12&&Math.abs(p.m-pv.m)<1.5){ g.beginPath(); g.moveTo(xOf(pv.t),yOf(pv.m)); g.lineTo(xOf(p.t),yOf(p.m)); g.stroke(); }
-      pv=p; }
-  }
-  // your line
-  g.lineWidth=3; g.lineCap='round';
-  const colors={good:col('--good'),near:col('--near'),off:col('--off'),none:col('--you-idle')};
-  let prev=null;
-  for(const p of (!trailOn?[]:S.review?S.review.take.pts:S.pts)){
-    if(p.t<t0-0.2||p.t>t1){ prev=null; continue; }
-    if(isNaN(p.m)){ prev=null; continue; }
-    if(prev&&p.t-prev.t<0.12&&Math.abs(p.m-prev.m)<1.5){
-      g.strokeStyle=colors[p.c||'none']; g.beginPath(); g.moveTo(xOf(prev.t),yOf(prev.m)); g.lineTo(xOf(p.t),yOf(p.m)); g.stroke();
-    }
-    prev=p;
-  }
-  drawSug(g,xOf,yOf,w,h,col,LABELW);
-  // lyric line starts along the bottom of the lane
-  const LY=(S.editMode||S.tap)?{tick:0,box:3,txt:17,top:true}:{tick:h-22,box:h-20,txt:h-6,top:false}; S.lyrTop=LY.top;
-  if(S.lyrShow&&S.lyrics.length){
-    g.font='500 12px '+col('--font-body'); g.textAlign='left'; g.textBaseline='bottom';
-    const timed=S.lyrics.filter(l=>l.t!=null); S.lyrHits=[];
-    // while editing or timing the labels sit at the top (away from the overview strip below the graph)
-    for(let k=0;k<timed.length;k++){
-      const L=timed[k], x=xOf(L.t); if(x>w||x<LABELW-400) continue;
-      const drag=S.lyrDrag&&S.lyrics[S.lyrDrag.i]===L, movable=S.tap||S.editMode, tickCol=drag?col('--accent'):movable?col('--loop-edge'):col('--lane-c');
-      if(x>=LABELW){ g.fillStyle=tickCol; g.fillRect(Math.round(x)-(movable?1:0),LY.tick,movable?2:1,22); }
-      const xn=k+1<timed.length?xOf(timed[k+1].t):w, room=Math.max(0,Math.min(w,xn)-x-10);
-      if(room<24){ S.lyrHits.push({i:S.lyrics.indexOf(L),x,x1:x+10}); continue; }
-      const fit=lyrFit(g,L.text,room-8), txt=fit.t, tw=fit.w, x0=Math.max(LABELW+2,x);
-      g.fillStyle=col('--lyr-bg'); g.fillRect(x0+3,LY.box,tw+8,17);
-      if(drag){ g.strokeStyle=col('--accent'); g.lineWidth=1.5; g.strokeRect(x0+3.5,LY.box+0.5,tw+7,16); }
-      g.fillStyle=col('--fg'); g.fillText(txt,x0+7,LY.txt);
-      S.lyrHits.push({i:S.lyrics.indexOf(L),x,x1:x0+tw+11});
-    }
-  }
-  S.lyrChip=null;   // the "next lyric" chip was removed
-  updateLyricBar(now); drawOverview(t0,t1,cs);
-  // playhead
-  g.fillStyle=col('--warm'); g.fillRect(Math.round(headX)-1,0,2,h);
-  // labels
-  // labels drawn as a piano keyboard: white keys, dark black keys, a line between neighbouring white keys
-  const tgNow=targetAt(now), hit=isNaN(tgNow)?null:Math.round(tgNow);
-  const keyLabel=(c,m,on)=>{ const pc=((m%12)+12)%12, bk=BLACK.includes(pc); if(!(on||rh>=13||(!bk&&rh>=8)||pc===0)) return;
-    c.textAlign='right'; c.textBaseline='middle'; c.font=(pc===0||on?'600 ':'400 ')+Math.min(11,Math.max(9,rh-3))+'px '+col('--font-mono');
-    c.fillStyle=on&&!bk?col('--key-hit-ink'):bk?col('--key-black-ink'):pc===0?col('--key-c-ink'):col('--key-ink'); c.fillText(noteName(m),LABELW-6,yOf(m)+0.5); };
-  // the keyboard on the left, drawn once (with its note names) and reused until the view or the colours change
-  { const kk=[lo,hi,h,dpr,S.stripTok||0].join('|');
-    if(!S.kbImg||S.kbImg.key!==kk){ const cv=document.createElement('canvas'); cv.width=Math.ceil(LABELW*dpr); cv.height=Math.round(h*dpr); const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
-      c.fillStyle=col('--key-white'); c.fillRect(0,0,LABELW,h);
-      for(let m=lo;m<=hi;m++){ const pc=((m%12)+12)%12, y=yOf(m);
-        if(BLACK.includes(pc)){ c.fillStyle=col('--key-black'); c.fillRect(0,y-rh/2+0.5,LABELW-1,rh-1); }
-        else if(pc===0||pc===5){ c.fillStyle=col('--lane-c'); c.fillRect(0,Math.round(y+rh/2)-0.5,LABELW,1); } }
-      c.fillStyle=col('--line'); c.fillRect(LABELW-1,0,1,h); for(let m=lo;m<=hi;m++) keyLabel(c,m,false); S.kbImg={cv,key:kk}; }
-    g.drawImage(S.kbImg.cv,0,0,LABELW,h); }
-  const lit=[];   // rows painted over below get their note name drawn again on top
-  if(S.kbNote!=null&&S.kbNote>=lo&&S.kbNote<=hi){ const y=yOf(S.kbNote); g.fillStyle=col('--accent'); g.globalAlpha=0.55; g.fillRect(0,y-rh/2+0.5,LABELW-1,rh-1); g.globalAlpha=1; lit.push(S.kbNote); }
-  { const ab=document.getElementById('kbAuto'); if(ab&&ab.hidden===!!S.viewManual) ab.hidden=!S.viewManual; }
-  const dotM=S.playing?(S.playYou&&!S.review?S.playYou.m:NaN):S.live;
-  // while singing, the dot sits where the voice belongs in the song: the app hears you later than you sing (Voice delay),
-  // so it is drawn that much behind the playhead, on the target you were singing against, and coloured the way the score counts it
-  const dotT=S.playing?songTime()-(S.delay+ANA_LAG)*S.rate:now, dotX=S.playing?Math.max(LABELW+8,Math.min(headX,xOf(dotT))):headX;
-  if(!isNaN(dotM)){ const lm=Math.round(dotM), tgL=S.playing?tgNear(dotT,dotM):targetAt(now), gc=isNaN(tgL)?col('--you-idle'):col('--'+grade(centsDiff(dotM,tgL),S.playing&&busyAt(dotT)?FB().busy:1));
-    if(lm>=lo&&lm<=hi){ const y=yOf(lm); g.fillStyle=gc; g.globalAlpha=0.5; g.fillRect(0,y-rh/2+0.5,LABELW-1,rh-1); g.globalAlpha=1; lit.push(lm); }
-    const yy=yOf(dotM); if(yy>0&&yy<h){ g.fillStyle=gc; g.beginPath(); g.arc(dotX,yy,7,0,Math.PI*2); g.fill(); g.strokeStyle=col('--lane-bg'); g.lineWidth=2; g.stroke(); } }
-  if(hit!=null&&hit>=lo&&hit<=hi){ const y=yOf(hit); g.fillStyle=col('--key-hit'); g.fillRect(0,y-rh/2+0.5,LABELW-1,rh-1); g.fillStyle=col('--accent'); g.fillRect(0,y-rh/2+0.5,3,rh-1); lit.push(hit); }
-  [...new Set(lit)].forEach(m=>{ if(m===hit) return; const pc=((m%12)+12)%12; if(!BLACK.includes(pc)&&m!==hit){ /* the name stays readable through the light tint */ } keyLabel(g,m,false); });
-  if(hit!=null&&hit>=lo&&hit<=hi) keyLabel(g,hit,true);
-}
-
 // drag to scrub
 let drag=null;
 const touchPts=new Map(); let pinch=null;
@@ -3121,8 +2868,6 @@ function lyricHitAt(e){
   for(const hb of S.lyrHits){ if(x>=hb.x-12&&x<=hb.x1){ const d=Math.abs(x-hb.x); if(d<bd){ bd=d; best=hb; } } } return best;
 }
 canvas.addEventListener('pointerdown',e=>{
-  if(S.lyrChip&&touchPts.size===0&&!kb){ const r=canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, c=S.lyrChip;
-    if(x>=c.x0-4&&x<=c.x1+4&&y>=c.y0-4&&y<=c.y1){ e.preventDefault(); lyricToPlayhead(); return; } }
   const lh=touchPts.size===0&&!kb?lyricHitAt(e):null;
   if(lh){ const L=S.lyrics[lh.i], prev=S.lyrics.slice(0,lh.i).filter(l=>l.t!=null).pop(), next=S.lyrics.slice(lh.i+1).find(l=>l.t!=null);
     timingTried(); S.lyrDrag={i:lh.i,x0:e.clientX,t0:L.t,min:prev?prev.t+0.05:0,max:next?next.t-0.05:S.dur}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); draw(); return; }
@@ -3779,23 +3524,6 @@ function setWin(w,save){ S.win=Math.max(0.5,Math.min(30,w)); $('#zoom').value=St
 $('#zoom').addEventListener('input',e=>setWin(+e.target.value,true));
 try{ const w=+localStorage.getItem('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }catch(x){}
 // mouse wheel / trackpad zoom on the lane
-// overview bar: tap or drag to jump anywhere in the song
-let ovDrag=null;
-function ovTime(e){ const r=ovw.getBoundingClientRect(); return Math.max(0,Math.min(S.dur,(e.clientX-r.left)/r.width*S.dur)); }
-// mouse: jumps at once. Thumb: nothing happens until it is clear what you mean — a sideways drag scrubs, a tap jumps,
-// and an up or down swipe is left to the page, so landing on the song map while scrolling does not move the song
-let ovTouch=null;
-function ovStart(e){ stopGlide(); ovDrag={resume:S.playing}; if(S.playing) stop(); try{ ovw.setPointerCapture(e.pointerId); }catch(x){} S.pos=ovTime(e); updateTime(); tapFollow(); draw(); }
-ovw.addEventListener('pointerdown',e=>{ if(!S.dur||S.review) return;
-  if(e.pointerType==='touch'){ ovTouch={id:e.pointerId,x:e.clientX,y:e.clientY}; return; }
-  ovStart(e); e.preventDefault(); });
-ovw.addEventListener('pointermove',e=>{
-  if(ovTouch&&!ovDrag&&e.pointerId===ovTouch.id){ const dx=Math.abs(e.clientX-ovTouch.x), dy=Math.abs(e.clientY-ovTouch.y);
-    if(dy>8&&dy>=dx){ ovTouch=null; return; }   // scrolling the page
-    if(dx>8&&dx>dy){ ovTouch=null; ovStart(e); } return; }
-  if(!ovDrag) return; S.pos=ovTime(e); updateTime(); tapFollow(); draw(); });
-ovw.addEventListener('pointerup',e=>{ if(ovTouch&&e.pointerId===ovTouch.id){ ovTouch=null; ovStart(e); } });   // a tap: jump there
-['pointerup','pointercancel'].forEach(ev=>ovw.addEventListener(ev,()=>{ if(ev==='pointercancel') ovTouch=null; if(!ovDrag) return; const r=ovDrag.resume; ovDrag=null; if(r) play(); }));
 // flick: a fast swipe on the lane keeps gliding and slows down
 // vertical drags on the lane scroll the page (the lane blocks the browser's own scrolling, so the app does it)
 // uses the finger's place on the SCREEN (screenY), not in the page window (clientY): on iPhones clientY can lag behind
@@ -4084,8 +3812,7 @@ $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try
 try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
 try{ const d=localStorage.getItem('pc-delay'); if(d){ $('#delay').value=d; S.delay=+d/1000; $('#delayV').textContent=d+' ms'; } }catch(x){}
-new ResizeObserver(()=>{ size(); draw(); }).observe(canvas);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ colReset(); draw(); });
+initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden) return;
   updateTime(); draw();

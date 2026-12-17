@@ -1,5 +1,6 @@
 // Moderator, "your own edits": step through what changed in a song since the last share file and put single changes back.
 import { S, $, app } from '../state.js';
+import { draw } from './graph.js';
 import { esc } from '../lib/format.js';
 import { toF32, lineDiff, lyricDiff, diffCount } from '../lib/diff.js';
 import { sugChanges, ownWhat } from '../lib/changes.js';
@@ -162,7 +163,7 @@ export async function ownFinish() {
           })
         : 1;
   if (!left) ownClearNote(s.part, s.name);
-  app.draw();
+  draw();
   setStatus(
     left
       ? 'Saved: ' + back.length + ' change' + (back.length > 1 ? 's' : '') + ' put back. Your other edits stay.'

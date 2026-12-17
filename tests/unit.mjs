@@ -7,6 +7,8 @@ import { fft } from '../js/lib/fft.js';
 import { audioChroma, combineChroma, keyScores, lineChroma } from '../js/lib/key.js';
 import { barPos, beatSegs, beatsIn, gridAt, segAt, stepGrid } from '../js/beat.js';
 import { S } from '../js/state.js';
+import { centsDiff, grade, idxAt, targetAt, tgNear } from '../js/target.js';
+import { songTime, visTime } from '../js/time.js';
 import { alignLines, diffCount, diffText, hasUnsent, lineDiff, lyricDiff, songDiff, unrle } from '../js/lib/diff.js';
 import { directUrl, slugOf } from '../js/share.js';
 import { chordOf, keyName, keyShort, relKey, scaleSpelling } from '../js/lib/music.js';
@@ -92,6 +94,34 @@ await test('the beat grid: sections, nearest line, bars', () => {
   assert.ok(Math.abs(stepGrid(3.3, 1, true) - 4.3) < 1e-9);
   S.beat = null;
   assert.equal(stepGrid(2.1, 1), 2.25);
+});
+
+await test('the target note, and how close a voice is to it', () => {
+  S.tT = Float32Array.from({ length: 200 }, (_, i) => i / 100);
+  S.tM = S.tT.map((t) => (t < 0.5 ? NaN : t < 1 ? 60 : 62));
+  S.onsets = [];
+  assert.ok(Number.isNaN(targetAt(0.2)));
+  assert.deepEqual([targetAt(0.7), targetAt(1.5), idxAt(1.5)], [60, 62, 150]);
+  assert.ok(Number.isNaN(targetAt(5)));
+  assert.equal(tgNear(0.97, 62.1), 62); // a little early is not a wrong note
+  assert.equal(tgNear(0.7, 62.1), 60);
+  assert.deepEqual(
+    [40, -80, 140].map((c) => grade(c)),
+    ['good', 'near', 'off'],
+  );
+  assert.equal(grade(70, 1.5), 'good');
+  assert.equal(centsDiff(72.5, 60), 1250);
+  S.ignoreOct = true;
+  assert.equal(centsDiff(72.5, 60), 50);
+  S.ignoreOct = false;
+});
+
+await test('the time of the song, and of the picture', () => {
+  Object.assign(S, { pos: 7, pos0: 2, startAt: 10, rate: 0.5, pdelay: 0.2, ctx: { currentTime: 14 } });
+  assert.deepEqual([songTime(), visTime()], [7, 7]);
+  S.playing = true;
+  assert.deepEqual([songTime(), visTime()], [4, 3.9]);
+  S.playing = false;
 });
 
 await test('chord mode: the triad of the key on each note', () => {

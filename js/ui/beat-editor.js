@@ -1,5 +1,7 @@
 // The Beats row under the editor: finding the beat, Tap tempo, BPM, beat 1 and tempo sections; and the tempo menu.
 import { S, $, app } from '../state.js';
+import { songTime } from '../time.js';
+import { draw } from './graph.js';
 import { fmtT, fmtT1 } from '../lib/format.js';
 import { detectBeatGrid } from '../lib/beats.js';
 import { beatSegs, segAt, curT, gridAt, beatsPerBar } from '../beat.js';
@@ -92,7 +94,7 @@ export function beatSegCheck() {
 export async function scheduleBeatDetect(force) {
   if (S.beat && !force) {
     renderBeatInfo();
-    app.draw();
+    draw();
     return;
   }
   const src = S.backBuf || S.guideBuf;
@@ -135,7 +137,7 @@ export async function scheduleBeatDetect(force) {
     }
     saveBeat();
     renderBeatInfo();
-    app.draw();
+    draw();
   } catch (e) {
     if (tok === S.beatTok) renderBeatInfo('could not find a beat');
   }
@@ -151,7 +153,7 @@ export function tapTempo() {
     return;
   }
   const now = performance.now(),
-    t = app.songTime() - ((S.ctx && S.ctx.outputLatency) || 0) * S.rate;
+    t = songTime() - ((S.ctx && S.ctx.outputLatency) || 0) * S.rate;
   if (!S.tapT || now - S.tapT.last > 2500) S.tapT = { times: [], last: 0 };
   S.tapT.times.push(t);
   S.tapT.last = now;
@@ -253,7 +255,7 @@ function beatEdited() {
   saveBeat();
   if (S.cur.libId != null) unpubMark(S.curPart, app.curSongName(), 'tempo and beats');
   renderBeatInfo();
-  app.draw();
+  draw();
   app.paintSetup();
 }
 function setBpm(bpm) {

@@ -1,5 +1,7 @@
 // Editing the pitch line by hand: the selection, changing notes, Cut, Reset and the loop on a selection.
 import { S, $, app } from '../state.js';
+import { idxAt } from '../target.js';
+import { draw } from './graph.js';
 import { segAt, snapStep, snapT } from '../beat.js';
 import { noteName, median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
@@ -128,7 +130,7 @@ export function splitAtPlayhead() {
   const t = snapT(S.pos),
     M = S.tM,
     n = M.length,
-    i = app.idxAt(t);
+    i = idxAt(t);
   // a short break near the playhead → join it
   for (let a = Math.max(1, i - SPLIT_N - 3); a <= Math.min(n - 2, i + 3); a++) {
     if (isNaN(M[a]) && !isNaN(M[a - 1])) {
@@ -203,7 +205,7 @@ export function edLoop() {
   S.tPasses = [];
   S.ghost = [];
   app.updateLoopUI();
-  app.draw();
+  draw();
   setStatus('Loop set to the selection. Press Play.');
 }
 // with Snap on, a tap selects the one beat under the finger (beat line to the next beat line)
@@ -213,7 +215,7 @@ export function selectBeatAt(t, m, half) {
     a = Math.max(sg.t0, sg.off + Math.floor((t - sg.off) / P + 1e-6) * P);
   S.sel = { a: Math.max(0, a), b: Math.min(a + P, sg.t1), m };
   updateSelInfo();
-  app.draw();
+  draw();
 }
 export function selectFragmentAt(t) {
   if (!S.tT) return;
@@ -231,7 +233,7 @@ export function selectFragmentAt(t) {
     const m = S.sel && S.sel.m;
     S.sel = { a: t - 0.25, b: t + 0.25, m };
     updateSelInfo();
-    app.draw();
+    draw();
     return;
   }
   let a = k,
@@ -240,5 +242,5 @@ export function selectFragmentAt(t) {
   while (b < S.tT.length - 1 && !isNaN(S.tM[b + 1]) && S.tT[b + 1] - S.tT[b] < 0.1) b++;
   S.sel = { a: S.tT[a], b: S.tT[b] };
   updateSelInfo();
-  app.draw();
+  draw();
 }

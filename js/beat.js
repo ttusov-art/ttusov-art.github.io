@@ -1,7 +1,8 @@
 // The beat grid of the open song: where the beats and bars are, and what snaps to them. Changing it: js/ui/beat-editor.js.
 // S.beat = first section {bpm, offset, bar, bpb, …}; S.beat.changes = [{t, bpm, bar}]: from time t (a beat) a new tempo.
 // bar = time of a first beat of a bar, bpb = beats per bar.
-import { S, app } from './state.js';
+import { S } from './state.js';
+import { songTime } from './time.js';
 
 export const LABELW = 44; // width of the note names left of the pitch graph
 
@@ -28,7 +29,7 @@ export function segAt(t) {
   return r;
 }
 export function curT() {
-  return S.playing ? app.songTime() : S.pos;
+  return S.playing ? songTime() : S.pos;
 }
 export function beatP(t) {
   return S.beat ? segAt(t == null ? curT() : t).P : 0;

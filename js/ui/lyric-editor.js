@@ -1,5 +1,7 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
 import { S, $, app } from '../state.js';
+import { idxAt } from '../target.js';
+import { songTime } from '../time.js';
 import { beatP, beatsPerBar, curT, gridAt, segAt, snapDiv, snapStep } from '../beat.js';
 import { alignLines } from '../lib/diff.js';
 import { fmtT1 } from '../lib/format.js';
@@ -63,7 +65,7 @@ export function renderLyrics(fillText) {
   $('#lyrClear').disabled = !has;
   app.renderLyrSnap();
   S.lyrBarKey = null;
-  updateLyricBar(app.songTime());
+  updateLyricBar(songTime());
 }
 export function lyrSnapping() {
   return !!S.beat;
@@ -106,7 +108,7 @@ export function lyricToPlayhead() {
   }
   // while playing, you hear the line, aim and click: allow a fixed ¼ s for that
   const playing = S.playing && !S.review,
-    now = playing ? app.songTime() - ((S.pdelay || 0) + LYR_LAG) * S.rate : curT(),
+    now = playing ? songTime() - ((S.pdelay || 0) + LYR_LAG) * S.rate : curT(),
     i = S.lyrics.findIndex((l) => l.t != null && l.t > now + 0.02);
   if (i < 0) {
     setStatus('There is no timed lyric after the playhead.', true);
@@ -347,12 +349,12 @@ export function stopTap() {
   $('#edTimeBtn').textContent = 'Time lyrics';
   $('#edTimeBtn').setAttribute('aria-pressed', 'false');
   S.lyrBarKey = null;
-  updateLyricBar(app.songTime());
+  updateLyricBar(songTime());
 }
 export function tapNow() {
   if (!S.tap || S.review || S.tap.i >= S.lyrics.length) return;
   // playing: allow for reaction time; paused: the playhead was placed by hand, use it as it is
-  const t = S.playing ? lyrT(app.songTime() - ((S.pdelay || 0) + 0.12) * S.rate) : lyrT(S.pos);
+  const t = S.playing ? lyrT(songTime() - ((S.pdelay || 0) + 0.12) * S.rate) : lyrT(S.pos);
   const i = S.tap.i,
     rec = { i, t: S.lyrics[i].t, cleared: [] };
   S.lyrics[i].t = t;
@@ -428,7 +430,7 @@ function tapPick(i) {
   $('#lyrSkip').disabled = false;
   tapBtns();
   S.lyrBarKey = null;
-  updateLyricBar(app.songTime());
+  updateLyricBar(songTime());
   setStatus('Next to place: “' + S.lyrics[i].text + '”. Tap Place here at its start.');
 }
 function tapBtns() {
@@ -499,7 +501,7 @@ function lineGap(cur, nxt, j) {
     const T = S.tT,
       M = S.tM;
     if (T && M && T.length) {
-      let i = app.idxAt(Math.max(0, nxt.t - 0.15));
+      let i = idxAt(Math.max(0, nxt.t - 0.15));
       while (i > 0 && T[i] >= nxt.t - 0.15) i--;
       while (i > 0 && isNaN(M[i]) && T[i] > from) i--;
       if (T[i] > from && !isNaN(M[i])) from = T[i];

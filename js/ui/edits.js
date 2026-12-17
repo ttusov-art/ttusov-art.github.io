@@ -1,6 +1,7 @@
 // What the note and the lyric editor share: undo and redo, saving after an edit, and keeping or cancelling the edits when
 // an editor closes.
 import { S, $, app } from '../state.js';
+import { draw } from './graph.js';
 import { toF32, diffCount, sentRec, newDiff, diffText } from '../lib/diff.js';
 import { esc } from '../lib/format.js';
 import { libUpdate } from '../storage.js';
@@ -127,7 +128,7 @@ export function targetEdited(msg) {
   S.tim = { next: 0, res: new Map() };
   computeViewKeep();
   updateSelInfo();
-  app.draw();
+  draw();
   if (msg) setStatus(msg);
   if (S.cur.libId != null && !S.sug) {
     unpubMark(S.curPart, app.curSongName());
@@ -152,7 +153,7 @@ export function saveLyrics() {
 export function lyrChanged() {
   renderLyrics(false);
   saveLyrics();
-  app.draw();
+  draw();
   paintSuggest();
   lyrPendingCheck(false);
   app.paintSetup();

@@ -1,0 +1,360 @@
+// The pitch graph: the target line, your voice, the loop, the selection, lyrics and the keys on the left.
+import { S, $ } from '../state.js';
+import { LABELW } from '../beat.js';
+import { visTime } from '../time.js';
+import { lowerOnset } from '../target.js';
+import { colOf, colReset, laneDpr } from './colors.js';
+import { laneBgDraw, laneTargetDraw, laneTiles } from './graph-tiles.js';
+import { drawKeys } from './graph-keys.js';
+import { drawOverview } from './overview.js';
+import { drawSug } from './review.js';
+import { updateLyricBar } from './lyric-editor.js';
+
+export const canvas = $('#lane'),
+  g = canvas.getContext('2d');
+function laneH() {
+  return Math.max(260, Math.min(window.innerHeight * 0.5, 460));
+}
+export function size() {
+  const dpr = laneDpr(),
+    w = canvas.clientWidth || canvas.parentElement.clientWidth,
+    h = laneH();
+  S.laneCW = canvas.clientWidth || 0;
+  canvas.style.height = h + 'px';
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+}
+export function laneNoteAt(clientY) {
+  const rect = canvas.getBoundingClientRect(),
+    { lo, hi } = S.view,
+    rh = (rect.height - 8) / (hi - lo + 1);
+  return Math.max(lo, Math.min(hi, Math.round(hi + 0.5 - (clientY - rect.top - 4) / rh)));
+}
+export function laneTimeAt(clientX) {
+  const rect = canvas.getBoundingClientRect(),
+    w = rect.width,
+    pps = (w - LABELW) / S.win,
+    headX = LABELW + (w - LABELW) * 0.3;
+  return visTime() + (clientX - rect.left - headX) / pps;
+}
+// lyric labels on the graph: shortened to fit, remembered so it isn't measured letter by letter every frame
+const LYRFIT = new Map();
+function lyrFit(g, text, room) {
+  const key = g.font + '|' + text + '|' + Math.floor(room / 6);
+  let r = LYRFIT.get(key);
+  if (r) return r;
+  let t = text;
+  while (t.length > 1 && g.measureText(t).width > room) t = t.slice(0, -2) + '…';
+  r = { t, w: g.measureText(t).width };
+  if (LYRFIT.size > 3000) LYRFIT.clear();
+  LYRFIT.set(key, r);
+  return r;
+}
+// the loop: shaded between A and B, with handles to drag
+function drawLoop(v) {
+  const { w, h, xOf } = v;
+  const L = S.loop;
+  if (L.a != null || L.b != null) {
+    const xa = L.a != null ? xOf(L.a) : LABELW,
+      xb = L.b != null ? xOf(L.b) : w;
+    if (L.a != null && L.b != null) {
+      g.fillStyle = colOf('--loop');
+      g.fillRect(Math.max(LABELW, xa), 0, Math.max(0, Math.min(w, xb) - Math.max(LABELW, xa)), h);
+    }
+    g.fillStyle = colOf('--loop-edge');
+    g.font = '600 11px ' + colOf('--font-mono');
+    g.textAlign = 'left';
+    g.textBaseline = 'top';
+    // grab handles half way up the A and B lines (easy to reach with a thumb): drag them to make the loop longer or shorter
+    const gy = Math.round(h / 2 - 13),
+      grip = (x, lab) => {
+        const hx = Math.round(x);
+        g.fillStyle = colOf('--loop-edge');
+        g.fillRect(hx - (lab === 'B' ? 1 : 0), 0, 1.5, h);
+        g.beginPath();
+        if (g.roundRect) g.roundRect(hx - 7, gy, 14, 26, 5);
+        else g.rect(hx - 7, gy, 14, 26);
+        g.fill();
+        g.fillStyle = colOf('--surface');
+        g.fillRect(hx - 2.5, gy + 7, 1.2, 12);
+        g.fillRect(hx + 1.3, gy + 7, 1.2, 12);
+        g.fillStyle = colOf('--loop-edge');
+        if (lab === 'A') {
+          g.textAlign = 'right';
+          g.fillText(lab, hx - 10, gy + 7);
+          g.textAlign = 'left';
+        } else g.fillText(lab, hx + 10, gy + 7);
+      };
+    if (L.a != null && xa >= LABELW - 7 && xa <= w + 7) grip(xa, 'A');
+    if (L.b != null && xb >= LABELW - 7 && xb <= w + 7) grip(xb, 'B');
+  }
+}
+// the editor's selection, with handles to stretch it
+function drawSelection(v) {
+  const { w, h, xOf } = v;
+  if (S.editMode && S.sel) {
+    const a = Math.min(S.sel.a, S.sel.b),
+      b = Math.max(S.sel.a, S.sel.b),
+      xa = Math.max(LABELW, xOf(a)),
+      xb = Math.min(w, xOf(b));
+    if (xb > xa) {
+      g.fillStyle = colOf('--sel');
+      g.fillRect(xa, 0, xb - xa, h);
+      g.fillStyle = colOf('--accent');
+      g.fillRect(Math.round(xa), 0, 1, h);
+      g.fillRect(Math.round(xb), 0, 1, h);
+      // stretch handles at the middle of each edge
+      const hy = h / 2 - 18;
+      [
+        [xOf(a), xa],
+        [xOf(b), xb],
+      ].forEach(([xr, xc]) => {
+        if (xr < LABELW || xr > w) return;
+        g.fillStyle = colOf('--accent');
+        g.beginPath();
+        g.roundRect ? g.roundRect(Math.round(xr) - 4, hy, 9, 36, 4) : g.rect(Math.round(xr) - 4, hy, 9, 36);
+        g.fill();
+        g.fillStyle = colOf('--accent-ink');
+        g.fillRect(Math.round(xr) - 1, hy + 10, 1, 16);
+        g.fillRect(Math.round(xr) + 1, hy + 10, 1, 16);
+      });
+    }
+  }
+}
+// the line as it was before any edit, dashed
+function drawOriginal(v) {
+  const { xOf, yOf, t0, t1 } = v;
+  if (S.editMode && S.tMorig && S.tT) {
+    g.strokeStyle = colOf('--orig');
+    g.lineWidth = 1.2;
+    g.setLineDash([3, 3]);
+    g.beginPath();
+    let pen = false;
+    let a0 = 0,
+      b0 = S.tT.length - 1;
+    while (b0 - a0 > 1) {
+      const m = (a0 + b0) >> 1;
+      if (S.tT[m] < t0 - 0.5) a0 = m;
+      else b0 = m;
+    }
+    for (let i = a0; i < S.tT.length && S.tT[i] <= t1 + 0.5; i++) {
+      const m = S.tMorig[i];
+      if (isNaN(m)) {
+        pen = false;
+        continue;
+      }
+      const x = xOf(S.tT[i]),
+        y = yOf(m);
+      if (pen) g.lineTo(x, y);
+      else {
+        g.moveTo(x, y);
+        pen = true;
+      }
+    }
+    g.stroke();
+    g.setLineDash([]);
+  }
+}
+// note starts: faint ticks ahead, coloured markers once scored
+function drawOnsets(v) {
+  const { rh, xOf, yOf, t0, t1 } = v;
+  if (S.onsets.length) {
+    const gcol = { good: colOf('--good'), near: colOf('--near'), off: colOf('--off') };
+    g.textAlign = 'center';
+    g.textBaseline = 'bottom';
+    g.font = '600 11px ' + colOf('--font-mono');
+    for (let k = lowerOnset(t0 - 0.2); k < S.onsets.length && S.onsets[k].t <= t1; k++) {
+      const o = S.onsets[k],
+        x = xOf(o.t),
+        y = yOf(o.m),
+        r = S.tim.res.get(k);
+      if (x < LABELW) continue;
+      if (r && !S.showTrail && !S.review) {
+        if (S.timMarks !== 'off') {
+          g.fillStyle = colOf('--lane-c');
+          g.fillRect(Math.round(x), y - rh * 0.9, 1.5, rh * 1.8);
+        }
+        continue;
+      } // pitch line off: no timing verdicts either
+      if (!r) {
+        if (S.timMarks === 'off') continue;
+        g.fillStyle = colOf('--lane-c');
+        g.fillRect(Math.round(x), y - rh * 0.9, 1.5, rh * 1.8);
+        continue;
+      }
+      if (S.timMarks === 'off') {
+        continue;
+      }
+      if (S.timMarks === 'gentle') {
+        const yy = y - rh * 0.9 - 4;
+        g.beginPath();
+        g.arc(x, yy, 2.6, 0, Math.PI * 2);
+        if (r.g === 'good') {
+          g.fillStyle = gcol.good;
+          g.globalAlpha = 0.75;
+          g.fill();
+        } else {
+          g.strokeStyle = gcol.near;
+          g.globalAlpha = 0.55;
+          g.lineWidth = 1.3;
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+        continue;
+      }
+      g.fillStyle = gcol[r.g];
+      g.fillRect(Math.round(x) - 1, y - rh * 1.3, 3, rh * 2.6);
+      if (r.g !== 'good') {
+        const lab = r.off === null ? '×' : (r.off > 0 ? '+' : '−') + Math.round(Math.abs(r.off) * 1000);
+        g.fillText(lab, x, y - rh * 1.4);
+      }
+    }
+  }
+}
+// your voice, and faintly the loop pass before
+function drawVoice(v) {
+  const { xOf, yOf, t0, t1 } = v;
+  const trailOn = S.showTrail || !!S.review; // switched off: hidden (also when paused) until switched on again; still recorded for the check-up
+  // previous loop pass (faint)
+  if (trailOn && S.ghost.length) {
+    g.strokeStyle = colOf('--ghost');
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    let pv = null;
+    for (const p of S.ghost) {
+      if (isNaN(p.m) || p.t < t0 - 0.2 || p.t > t1) {
+        pv = null;
+        continue;
+      }
+      if (pv && p.t - pv.t < 0.12 && Math.abs(p.m - pv.m) < 1.5) {
+        g.beginPath();
+        g.moveTo(xOf(pv.t), yOf(pv.m));
+        g.lineTo(xOf(p.t), yOf(p.m));
+        g.stroke();
+      }
+      pv = p;
+    }
+  }
+  // your line
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  const colors = { good: colOf('--good'), near: colOf('--near'), off: colOf('--off'), none: colOf('--you-idle') };
+  let prev = null;
+  for (const p of !trailOn ? [] : S.review ? S.review.take.pts : S.pts) {
+    if (p.t < t0 - 0.2 || p.t > t1) {
+      prev = null;
+      continue;
+    }
+    if (isNaN(p.m)) {
+      prev = null;
+      continue;
+    }
+    if (prev && p.t - prev.t < 0.12 && Math.abs(p.m - prev.m) < 1.5) {
+      g.strokeStyle = colors[p.c || 'none'];
+      g.beginPath();
+      g.moveTo(xOf(prev.t), yOf(prev.m));
+      g.lineTo(xOf(p.t), yOf(p.m));
+      g.stroke();
+    }
+    prev = p;
+  }
+}
+// where each lyric line starts, along the bottom (while editing: the top)
+function drawLyrics(v) {
+  const { w, h, xOf } = v;
+  const LY =
+    S.editMode || S.tap
+      ? { tick: 0, box: 3, txt: 17, top: true }
+      : { tick: h - 22, box: h - 20, txt: h - 6, top: false };
+  S.lyrTop = LY.top;
+  S.lyrHits = []; // where a label can be grabbed; also emptied when none are shown
+  if (S.lyrShow && S.lyrics.length) {
+    g.font = '500 12px ' + colOf('--font-body');
+    g.textAlign = 'left';
+    g.textBaseline = 'bottom';
+    const timed = S.lyrics.filter((l) => l.t != null);
+    // while editing or timing the labels sit at the top (away from the overview strip below the graph)
+    for (let k = 0; k < timed.length; k++) {
+      const L = timed[k],
+        x = xOf(L.t);
+      if (x > w || x < LABELW - 400) continue;
+      const drag = S.lyrDrag && S.lyrics[S.lyrDrag.i] === L,
+        movable = S.tap || S.editMode,
+        tickCol = drag ? colOf('--accent') : movable ? colOf('--loop-edge') : colOf('--lane-c');
+      if (x >= LABELW) {
+        g.fillStyle = tickCol;
+        g.fillRect(Math.round(x) - (movable ? 1 : 0), LY.tick, movable ? 2 : 1, 22);
+      }
+      const xn = k + 1 < timed.length ? xOf(timed[k + 1].t) : w,
+        room = Math.max(0, Math.min(w, xn) - x - 10);
+      if (room < 24) {
+        S.lyrHits.push({ i: S.lyrics.indexOf(L), x, x1: x + 10 });
+        continue;
+      }
+      const fit = lyrFit(g, L.text, room - 8),
+        txt = fit.t,
+        tw = fit.w,
+        x0 = Math.max(LABELW + 2, x);
+      g.fillStyle = colOf('--lyr-bg');
+      g.fillRect(x0 + 3, LY.box, tw + 8, 17);
+      if (drag) {
+        g.strokeStyle = colOf('--accent');
+        g.lineWidth = 1.5;
+        g.strokeRect(x0 + 3.5, LY.box + 0.5, tw + 7, 16);
+      }
+      g.fillStyle = colOf('--fg');
+      g.fillText(txt, x0 + 7, LY.txt);
+      S.lyrHits.push({ i: S.lyrics.indexOf(L), x, x1: x0 + tw + 11 });
+    }
+  }
+}
+export function draw() {
+  const dpr = laneDpr(),
+    w = canvas.width / dpr,
+    h = canvas.height / dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { lo, hi } = S.view,
+    rh = (h - 8) / (hi - lo + 1),
+    yOf = (m) => 4 + (hi + 0.5 - m) * rh;
+  const now = visTime(),
+    pps = (w - LABELW) / S.win,
+    headX = LABELW + (w - LABELW) * 0.3,
+    xOf = (t) => headX + (t - now) * pps;
+  const t0 = now - (headX - LABELW) / pps,
+    t1 = now + (w - headX) / pps;
+  // what every part needs: size, rows (lo to hi, rh high), time shown (t0 to t1, pps pixels a second), and where a time or note is
+  const v = { w, h, dpr, lo, hi, rh, yOf, now, pps, headX, xOf, t0, t1 };
+  const saved = !S.editMode && !S.sug && !S.tap && !S.noStrip && !!S.tT && S.dur > 0; // editing redraws everything live, so every change shows at once
+  if (saved) {
+    g.fillStyle = colOf('--lane-bg');
+    g.fillRect(0, 0, w, h);
+    laneTiles(g, 'b', v);
+  } else laneBgDraw(g, xOf, t0, t1, LABELW, w, h, lo, hi, rh, yOf, now);
+  drawLoop(v);
+  drawSelection(v);
+  drawOriginal(v);
+  if (saved) laneTiles(g, 't', v);
+  else laneTargetDraw(g, xOf, t0, t1, rh, yOf);
+  drawOnsets(v);
+  drawVoice(v);
+  drawSug(g, xOf, yOf, w, h, colOf, LABELW);
+  drawLyrics(v);
+  updateLyricBar(now);
+  drawOverview(t0, t1);
+  // playhead
+  g.fillStyle = colOf('--warm');
+  g.fillRect(Math.round(headX) - 1, 0, 2, h);
+  drawKeys(g, v);
+}
+
+// called once at the start
+export function initGraph() {
+  new ResizeObserver(() => {
+    size();
+    draw();
+  }).observe(canvas);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    colReset();
+    draw();
+  });
+}
