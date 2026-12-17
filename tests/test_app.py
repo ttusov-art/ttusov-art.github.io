@@ -57,6 +57,29 @@ def main():
             small = page.evaluate(SMALL, "#pnoView")
             check(f"{width} px, piano: tap areas at least 44 px", not small, str(small))
 
+        # ---------- Back on the phone ----------
+        page = browser.new_context(**p.devices["Pixel 7"]).new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(base)
+        ready(page)
+        hidden = lambda sel: page.locator(sel).is_hidden()
+
+        def back():
+            page.evaluate("history.back()")
+            page.wait_for_timeout(350)
+
+        page.locator("#edToggle").tap()
+        page.locator("#editBtn").tap()
+        back()
+        check("Back: ends editing, keeps the editor buttons", hidden("#editBar") and not hidden("#edFold") and hidden("#backToast"))
+        back()
+        check("Back: then closes the editor buttons", hidden("#edFold") and hidden("#backToast"))
+        page.locator("#spdBtn").tap()
+        back()
+        check("Back: closes the speed slider", hidden("#spdPop") and hidden("#backToast"))
+        back()
+        check("Back: only then asks about leaving", not hidden("#backToast"))
+
         # ---------- laptop ----------
         page = browser.new_context(viewport={"width": 1366, "height": 768}).new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))

@@ -1276,7 +1276,7 @@ const BLACK=[1,3,6,8,10];
 const noteName=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
 const fmtT=t=>{ t=Math.max(0,t); const m=Math.floor(t/60), s=Math.floor(t-m*60); return m+':'+(s<10?'0':'')+s; };
 const setStatus=(t,warn)=>{ const el=$('#status'); el.textContent=t; el.classList.toggle('warn',!!warn); };
-const APP_VERSION='3.0.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 const S={ctx:null,gGuide:null,gBack:null,guideBuf:null,backBuf:null,dur:0,
@@ -5502,6 +5502,11 @@ $('#hsResume').addEventListener('change',e=>{ try{ localStorage.setItem('pc-hsre
     if(vis('guideMenu')){ closeGuideMenu(); return true; }
     if(vis('secMenu')){ closeSecMenu(); return true; }
     if(vis('sheetView')){ $('#sheetClose').click(); return true; }
+    if(vis('spdPop')){ spdOpen(false); return true; }
+    if(S.sug){ setStatus('You are reviewing changes. Tap Finish or Cancel under the graph to leave the review.'); return true; }   // Back never throws decisions away
+    if(S.editMode){ $('#editBtn').click(); return true; }     // the same as Done editing (asks first when edits are not sent yet)
+    if(S.tap){ $('#edTimeBtn').click(); return true; }        // the same as stopping Time lyrics
+    if(vis('edFold')){ setEdFold(false); return true; }       // then the editor buttons
     return false; };
   window.addEventListener('popstate',()=>{ if(!armed) return;
     if(closeTop()){ try{ history.pushState({pcGuard:1},''); }catch(e){} return; }

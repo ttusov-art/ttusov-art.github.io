@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.0.1 (17/12/2026)
+- **Fixed:** the phone's Back button closes the editor first (like Done editing), then the editor buttons, and only then offers to leave the app. It also closes the speed slider, and it never drops an open review.
+
 ## 3.0.0 (17/12/2026)
 - **Bigger buttons on phones and tablets:** everything can be tapped in an area of at least 44 × 44 px. On the laptop nothing changes.
 - **Keyboard shortcuts:** press `?` (or Settings → Keyboard) for the full list.
