@@ -1214,7 +1214,9 @@ import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messag
 import { drawSug, initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
-import { canReport, repHandle, repSpot, reportSpot } from './js/ui/reports.js';
+import { liveOf, markPublished, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, paintSuggest, askUnsent, initSuggest } from './js/ui/suggest.js';
+import { paintReq, reqSend, reqPoll, reqFetch, paintReqAdmin } from './js/ui/approver-request.js';
+import { canReport, repSpot, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
@@ -1226,17 +1228,17 @@ import { wsola, wsolaHQ } from './js/lib/stretch.js';
 import { readZip, zipBlob, openZip } from './js/lib/zip.js';
 import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
-import { toF32, unrle, alignLines, lyricDiff, songDiff, sentRec, diffCount, hashOf, newDiff, hasUnsent, untimedEdits, diffText } from './js/lib/diff.js';
-import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugListUpdate, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
+import { toF32, alignLines, sentRec, diffCount, newDiff, hasUnsent, diffText } from './js/lib/diff.js';
+import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, slugOf, shortUrlFor } from './js/share.js';
 import { libList, libGet, libListLight, newUid, libMeta, metaChanged, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{computeOnsets,curSongName,curT,draw,idxAt,isOwnerPart,liveOf,loopActive,lyrChanged,openLibSong,paintAdmin,paintSuggest,partOf,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
+Object.assign(app,{computeOnsets,curSongName,curT,draw,idxAt,isOwnerPart,loopActive,lyrChanged,memberBase,openLibSong,paintAdmin,partOf,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.6';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.7';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1744,7 +1746,7 @@ const wasDeleted=(c,b)=>!!c&&(c.delBacks||[]).some(d=>d.name===b.name&&!!d.sep==
 // with restoring on, a song is refreshed when the share has a backing this device doesn't (also ones deleted before deletions were remembered); never on the moderator's own device
 const sameBack=(o,b)=>o.name===b.name&&!!o.sep===!!b.sep&&(b.size==null||!o.blob||o.blob.size===b.size);
 const wantsBacksBack=(c,m)=>!!c&&restoreBacks()&&!isOwnerPart(partOf(c))&&((c.delBacks||[]).length>0||!!m&&(m.backs||[]).some(b=>!backsOf(c).some(o=>sameBack(o,b))));
-const memberBase=(c,part)=>c&&c.base&&part&&!isOwnerPart(part)?c.base:null;
+function memberBase(c,part){ return c&&c.base&&part&&!isOwnerPart(part)?c.base:null; }
 async function backupLibrary(fixedName,btn0,txt0){
   const btn=btn0||$('#shareMake'), txt=txt0||$('#shareText'); btn.disabled=true;
   try{
@@ -1787,7 +1789,8 @@ function neededBytes(z,man,byUid,want){
   return need;
 }
 async function restoreLibrary(file,out,askBig,force,opts){   // force: every song in the file replaces the one here (the moderator's restore)
-  const txt=out||$('#status'); txt.textContent='Reading '+(out&&out.id==='status'?'the update':(file.name||'the library'))+'…';
+  const txt=out||$('#status'); if(reviewBlocks()){ if(out) txt.textContent='Finish the open review first.'; return false; }
+  txt.textContent='Reading '+(out&&out.id==='status'?'the update':(file.name||'the library'))+'…';
   try{
     const z=await openZip(file), mb=await z.get('part-coach-backup.json'); if(!mb) throw new Error('this is not a Part Coach backup file');
     const man=JSON.parse(await mb.text()); if(man.app!=='part-coach') throw new Error('this is not a Part Coach backup file');
@@ -1798,7 +1801,8 @@ async function restoreLibrary(file,out,askBig,force,opts){   // force: every son
       const conf=[]; for(let k=0;k<man.songs.length;k++){ const l=byUid[man.songs[k].uid]; if(!(l&&l.base&&(man.songs[k].updated||man.songs[k].created)>l.base.updated)) continue; const c=await libGet(l.id); if(c&&hasUnsent(c,S.cur&&S.cur.libId===c.id?liveOf():null)) conf.push(c); }
       if(conf.length){ const ch=await askUnsent(conf);
         if(ch==='later'){ txt.textContent='Update postponed. Send or discard your edits, then tap Update again.'; return false; }
-        if(ch==='send'){ for(const c of conf){ try{ await postSuggestion(c,S.cur&&S.cur.libId===c.id?liveOf():null); }catch(e){} } } } }
+        if(ch==='send'){ const left=[]; let why=''; for(const c of conf){ try{ if(await postSuggestion(c,S.cur&&S.cur.libId===c.id?liveOf():null)==='nourl') throw new Error('suggestions are not set up'); }catch(e){ left.push(c.name); why=e.message; } }
+          if(left.length){ txt.textContent='Not updated, your edits are still here: '+left.join(', ')+' could not be sent ('+why+'). Tap Update to try again, or choose Discard my edits there.'; return false; } } } }   // never replace edits that did not arrive
     // new songs from a share link: choose which ones to download (the rest are listed under "Not on this phone")
     let only=opts&&opts.only?opts.only:null, skipNew=[];
     if(shared&&!force&&!only){ const fresh=man.songs.filter(m=>!byUid[m.uid]&&!skipDeleted(m,man)&&!isSkipped(m.uid));
@@ -2311,119 +2315,6 @@ setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
   ['pc-choir-dl','pc-choir-vol','pc-choir-master','pc-choir-master2','pc-choir-muted'].forEach(k=>localStorage.removeItem(k));
   for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir){ delete r.choir; await libPutRaw(r); } }
   localStorage.setItem('pc-choir-cleaned','1'); }catch(e){} },20000);
-// ===== suggestions from choir members (Google Apps Script inbox) =====
-// Members' songs from a share link keep their shared version in rec.base = {updated, contour, lyrics}.
-// A suggestion = the member's changes against that base: changed stretches of the pitch line and changed lyric times.
-function liveOf(){ return S.tM?{contour:Float32Array.from(S.tM),tt:S.tT,lyrics:S.lyrics.map(l=>({t:l.t,text:l.text}))}:null; }
-// an update arrived for this song: suggestions the moderator had already accepted are now in it
-// accepted after an update already arrived: if that update came after the suggestion and the song now matches it, it is already in
-async function checkAlreadyPublished(l){ const recs=await libListLight();
-  for(const x of l){ if(x.pub||!(x.status==='accepted'||x.status==='partly')) continue; const lr=recs.find(y=>y.uid===x.uid); if(!lr||!lr.base) continue; const r=await libGet(lr.id); if(!r||!r.base) continue;
-    if(r.base.updated>x.at&&(x.status==='partly'||!diffCount(songDiff(r,null)))) x.pub=true; } }
-function markPublished(uid){ const l=sugList(); let ch=false; l.forEach(x=>{ if(x.uid===uid&&(x.status==='accepted'||x.status==='partly')&&!x.pub){ x.pub=true; ch=true; } }); if(ch) sugListSave(l); }
-
-// send one song's edits (queued when offline); returns 'sent', 'queued' or a reason it was not sent
-async function postSuggestion(rec,live){   // anonymous: no name, no note
-  const d=newDiff(rec,live); if(!diffCount(d)) return 'none';
-  const url=sugUrl(); if(!url) return 'nourl';
-  const body={action:'suggest',id:newSugId(),dev:devTag(),part:partOf(rec),songUid:rec.uid||'',songName:rec.name,baseUpdated:rec.base.updated,notes:d.notes,lyrics:d.lyrics};
-  let status='sent'; try{ await sugPost(url,body); }catch(e){ if(/too big|bad|empty|unknown/.test(e.message||'')) throw e; const q=sugQueue(); q.push({url,body}); sugQueueSave(q); status='queued'; }
-  const snap={contour:Float32Array.from(live?live.contour:toF32(rec.contour)),lyrics:(live?live.lyrics:(rec.lyrics||[])).map(l=>({t:l.t,text:l.text}))};
-  const fresh=await libGet(rec.id); if(fresh){ fresh.sent=snap; fresh.sentHash=hashOf(d); await libPutRaw(fresh); } rec.sent=snap; rec.sentHash=hashOf(d); if(S.curBase&&S.curBase.id===rec.id){ S.curBase.sent=snap; S.curBase.sentHash=hashOf(d); }
-  const l=sugList(); l.unshift({id:body.id,uid:rec.uid,song:rec.name,at:Date.now(),status,sent:{notes:d.notes.map(n=>({i0:n.i0,i1:n.i1,m:n.m})),lh:hashOf(d.lyrics),nl:d.lyrics.length}}); sugListSave(l); return status;
-}
-async function suggestCurrent(confirmed){
-  if(!S.cur||S.cur.libId==null||S.sugSending) return;
-  { const cb=S.curBase, u=cb&&S.tM?untimedEdits(newDiff(cb,liveOf())):0; if(u){ setStatus(u+' lyric line'+(u>1?'s have':' has')+' no time yet. Time '+(u>1?'them':'it')+' first (Tap to time), then suggest your edits.',true); return; } }
-  if(S.needTiming){ setStatus('Lines were added or removed: check their timing first (Tap to time, or the editor buttons), then suggest your edits.',true); return; }
-  if(confirmed!==true){ // a mistaken tap should not send anything: ask first
-    const cb=S.curBase, d=cb&&S.tM?newDiff(cb,liveOf()):null; if(!d||!diffCount(d)){ setStatus('There are no new edits to suggest in this song.'); return; }
-    const r=await dlg({title:'Send your edits?',html:'<p class="kv-sub">You made '+esc(diffText(d))+' in '+esc(cb.name||'this song')+'. Are you happy with these changes? Once sent, a suggestion goes to the moderator and can\'t be taken back.</p>',
-      buttons:[{label:'Send to the moderator',value:'send',primary:true},{label:'Not yet',value:null}]});
-    if(r.value!=='send') return; }
-  // respond on the tap: Google takes a second or two to answer
-  ['#edSuggest','#lyrSuggest'].forEach(x=>$(x).hidden=true); ['#sugState','#lyrSugState'].forEach(x=>$(x).textContent='Sending…'); S.sugSending=true;
-  busyShow('Sending your edits to the moderator…'); let res=null;
-  try{ res=await suggestNow(); } finally{ S.sugSending=false; paintSuggest(); renderLib(); await busyHide(res==='sent'?'Sent. Thank you!':res==='queued'?'Saved: it goes out when you are online.':null); }
-}
-async function suggestNow(){
-  const rec=await libGet(S.cur.libId); if(!rec||!rec.base){ setStatus('Only songs from your choir\'s share link can be suggested.',true); return; }
-  const live=liveOf(), d=newDiff(rec,live); if(!diffCount(d)){ setStatus('There are no new edits to suggest in this song.'); return; }
-  if(!sugUrl()){ setStatus('Suggestions are not set up for your choir yet. Ask the moderator.',true); return; }
-  try{ const st=await postSuggestion(rec,live); if(S.fixReport&&S.fixReport.uid===rec.uid&&appKey()){ const fr=S.fixReport; S.fixReport=null; repHandle({id:fr.id},'fixed'); } setStatus(st==='queued'?'No connection right now: your suggestion is saved and goes out automatically when you are online.':'Thank you! Your edits ('+diffText(d)+') were sent to the moderator.'); return st; }
-  catch(e){ setStatus('Could not send the suggestion: '+e.message+'.',true); return null; }
-}
-async function pollSugStatus(){ const url=sugUrl(); if(!url) return; await flushSugQueue(); const open=sugList().filter(s=>s.status==='sent'||s.status==='checked'); if(!open.length){ paintSuggest(); return; }
-  try{ const j=await sugGet(url,{action:'status',ids:open.map(s=>s.id).join(',')}); let ch=false; const declined=[]; open.forEach(s=>{ const st=j.status[s.id]; if(st&&st!=='new'&&st!==s.status){ s.status=st; ch=true; if(st==='rejected') declined.push(s); } }); if(ch){ await checkAlreadyPublished(open); sugListUpdate(open); for(const s of declined) await undoDeclined(s); renderLib(); } }catch(e){}
-  paintSuggest(); }
-// the moderator did not use a suggestion: put the member's copy back to the shared version where it still holds what was sent (newer edits stay)
-async function undoDeclined(entry){
-  const sent=entry.sent; if(!sent) return; const lr=(await libListLight()).find(x=>x.uid===entry.uid); if(!lr||!lr.base) return; const rec=await libGet(lr.id); if(!rec||!rec.base) return;
-  const open=S.cur&&S.cur.libId===rec.id&&S.tM, cur=open?Float32Array.from(S.tM):Float32Array.from(toF32(rec.contour)), base=toF32(rec.base.contour);
-  let changed=0;
-  for(const n of sent.notes||[]){ const v=unrle(n.m); for(let k=0;k<v.length;k++){ const i=n.i0+k; if(i>=cur.length) break; const a=cur[i], b=v[k]; if((isNaN(a)&&isNaN(b))||Math.abs(a-b)<0.005){ cur[i]=base[i]; changed++; } } }
-  let lyr=open?S.lyrics.map(l=>({t:l.t,text:l.text})):(rec.lyrics||[]).map(l=>({t:l.t,text:l.text}));
-  if(sent.nl&&hashOf(lyricDiff(rec.base.lyrics||[],lyr))===sent.lh){ lyr=(rec.base.lyrics||[]).map(l=>({t:l.t,text:l.text})); changed++; }   // lyrics still exactly as sent
-  if(!changed) return;
-  if(rec.sent){ const sc=Float32Array.from(toF32(rec.sent.contour)); for(const n of sent.notes||[]){ const v=unrle(n.m); for(let k=0;k<v.length;k++){ const i=n.i0+k; if(i>=sc.length) break; const a=sc[i], b=v[k]; if((isNaN(a)&&isNaN(b))||Math.abs(a-b)<0.005) sc[i]=base[i]; } }
-    rec.sent={contour:sc,lyrics:sent.nl&&hashOf(lyricDiff(rec.base.lyrics||[],rec.sent.lyrics))===sent.lh?(rec.base.lyrics||[]).map(l=>({t:l.t,text:l.text})):rec.sent.lyrics}; }
-  rec.contour=cur; rec.lyrics=lyr; const left=songDiff(rec,null); if(!diffCount(left)){ delete rec.sentHash; delete rec.sent; } await libPutRaw(rec);
-  if(open){ S.tM=cur; S.lyrics=lyr; $('#lyrText').value=lyr.map(l=>l.text).join('\n'); renderLyrics(false); targetEdited(); await refreshCurBase(); }
-  setStatus('The moderator did not use your suggestion for '+rec.name+', so your copy is back to the shared version.');
-}
-const SUG_WORD={sent:'Suggestion sent',checked:'Suggestion checked by an approver, waiting for the moderator',queued:'Suggestion waiting for a connection',accepted:'✓ Suggestion accepted',partly:'✓ Suggestion partly used',rejected:'Suggestion not used'};
-function sugStateFor(uid){ const s=sugList().find(x=>x.uid===uid); if(!s) return ''; if(s.status==='accepted'||s.status==='partly') return (s.status==='accepted'?'✓ Suggestion accepted':'✓ Suggestion partly used')+(s.pub?' and published':', comes with the next update'); return SUG_WORD[s.status]||''; }
-// editor: "Suggest my edits (n)" for songs from a share link with unsent changes
-S.curBase=null;
-async function refreshCurBase(rec){ S.curBase=null; if(S.cur&&S.cur.libId!=null){ const r=rec&&rec.id===S.cur.libId?rec:await libGet(S.cur.libId); if(r&&memberBase(r,partOf(r))) S.curBase={id:r.id,uid:r.uid,base:r.base,sent:r.sent||null,sentHash:r.sentHash,hop:r.hop,t0:r.t0,tt:r.tt,name:r.name}; } paintSuggest(); }
-let paintSugTimer=null;
-function paintSuggest(){ clearTimeout(paintSugTimer); paintSugTimer=setTimeout(()=>{  const b=$('#edSuggest'), st=$('#sugState'); if(!b) return;
-  if(S.sugSending) return;   // keep "Sending…" until the inbox answers
-  const cb=S.curBase, both=(fn)=>[[b,st],[$('#lyrSuggest'),$('#lyrSugState')]].forEach(([bb,ss])=>fn(bb,ss));
-  if(!cb||!S.tM){ both((bb,ss)=>{ bb.hidden=true; ss.textContent=''; }); $('#lyrDiscard').hidden=true; $('#edLyrDiscard').hidden=true; $('#edDiscard').hidden=true; return; }
-  const d=newDiff(cb,liveOf()), n=diffCount(d), unsent=n>0;
-  const untimed=untimedEdits(d), block=!!S.needTiming||untimed>0, why=untimed?untimed+' lyric line'+(untimed>1?'s have':' has')+' no time yet: time '+(untimed>1?'them':'it')+' first':'Lines were added or removed: time them first (Tap to time, or the editor buttons)';
-  both((bb,ss)=>{ bb.hidden=!unsent; bb.textContent='Suggest my edits ('+n+')'; bb.disabled=block; bb.title=block?why:'Send your edits of this song to the moderator'; ss.textContent=unsent?(block?why+'.':''):sugStateFor(cb.uid); });
-  $('#lyrDiscard').hidden=!(unsent&&d.lyrics.length); $('#edLyrDiscard').hidden=!(unsent&&d.lyrics.length); $('#edDiscard').hidden=!(unsent&&d.notes.length); },150); }   // once sent, nothing to cancel until new edits
-// an update is about to replace songs that have edits not sent yet: ask
-async function askUnsent(recs){
-  const names=recs.map(r=>r.name);
-  const r=await dlg({title:'You have edits not sent yet',html:'<p class="kv-sub">The update replaces '+esc(names.join(', '))+'. Your edits there have not been sent to the moderator yet.</p>',
-    buttons:[{label:'Send them, then update',value:'send',primary:true},{label:'Discard my edits',value:'discard'},{label:'Later',value:'later'}]});
-  return r.value||'later';
-}
-
-// ----- becoming an approver: a member asks, the moderator says yes, the member's app receives the key -----
-function reqGet(){ try{ return JSON.parse(localStorage.getItem('pc-apreq')||'null'); }catch(e){ return null; } }
-function reqSave(r){ try{ if(r) localStorage.setItem('pc-apreq',JSON.stringify(r)); else localStorage.removeItem('pc-apreq'); }catch(e){} }
-function paintReq(){ const box=$('#reqBox'); if(!box) return; const show=!sugKey()&&!appKey()&&!!sugUrl(); box.hidden=!show; if(!show) return;
-  const r=reqGet(), f=$('#reqForm'), t=$('#reqText');
-  if(r&&r.status==='new'){ f.hidden=true; t.textContent='Request sent on '+new Date(r.at).toLocaleDateString()+' as '+r.name+' ('+r.part+'). Waiting for the moderator: approving unlocks here by itself when they say yes.'; return; }
-  f.hidden=false; t.textContent=r&&r.status==='declined'?'The moderator said no to your last request. You can ask again later.':'';
-  const sel=$('#reqPart'), want=(r&&r.part)||S.part; sel.innerHTML=''; S.parts.forEach(p=>{ const o=document.createElement('option'); o.value=o.textContent=p; if(p===want) o.selected=true; sel.appendChild(o); });
-  if(r&&r.name&&!$('#reqName').value) $('#reqName').value=r.name; }
-async function reqSend(){ const name=$('#reqName').value.trim(), part=$('#reqPart').value, t=$('#reqText');
-  if(!name){ t.textContent='Type your name first, so the moderator knows who is asking.'; $('#reqName').focus(); return; }
-  const id=newSugId(); busyShow('Sending your request…');
-  try{ await sugPost(sugUrl(),{action:'request',id,name,part,dev:devTag()}); reqSave({id,name,part,at:Date.now(),status:'new'}); paintReq(); await busyHide('Sent'); setStatus('Thank you! Your request went to the moderator.'); }
-  catch(e){ await busyHide(null); t.textContent=/approvers off/.test(e.message||'')?'Approving is not switched on for your choir yet. Tell the moderator you would like to help.':'Could not send the request: '+e.message+'.'; } }
-async function reqPoll(){ const r=reqGet(), url=sugUrl(); if(!r||r.status!=='new'||!url||appKey()) return;
-  try{ const j=await sugGet(url,{action:'rstatus',id:r.id});
-    if(j.status==='granted'&&j.key){ try{ localStorage.setItem('pc-appkey',j.key); }catch(e){} reqSave(null); paintAdmin(); apFetch(false); dlg({title:'You are now an approver',html:'<p class="kv-sub">The moderator said yes: you can now check suggestions for '+esc(r.part)+'. When there is something to check, a To approve button appears next to Play. Thank you for helping!</p>',buttons:[{label:'OK',value:null,primary:true}]}); }
-    else if(j.status==='declined'){ r.status='declined'; reqSave(r); paintReq(); } }catch(e){} }
-// moderator: open requests
-S.reqs=[];
-async function reqFetch(){ const url=sugUrl(), key=sugKey(); if(!url||!key){ S.reqs=[]; paintReqAdmin(); return; }
-  try{ const before=new Set(S.reqs.map(x=>x.id)), j=await sugGet(url,{action:'rlist',key}); S.reqs=(j.list||[]).sort((a,b)=>a.received-b.received); paintReqAdmin();
-    const fresh=S.reqs.filter(x=>!before.has(x.id)); if(fresh.length) setStatus((fresh.length>1?fresh.length+' members ask':fresh[0].name+' ('+fresh[0].part+') asks')+' to become an approver. See Approver requests in Admin.'); }catch(e){} }
-function paintReqAdmin(){ const box=$('#reqAdmin'), n=S.reqs.length, dot=$('#reqDot'); box.hidden=!n; dot.hidden=!n; dot.textContent='· '+n+' approver request'+(n>1?'s':''); const L=$('#reqList'); L.innerHTML='';
-  S.reqs.forEach(r=>{ const d=document.createElement('div'); d.className='req-item'; d.innerHTML='<span><b></b> <span class="small"></span></span><div class="row"><button type="button" class="primary">Approve</button><button type="button">Decline</button></div>';
-    d.querySelector('b').textContent=r.name; d.querySelector('.small').textContent=r.part+' · '+new Date(r.received).toLocaleDateString();
-    const [ok,no]=d.querySelectorAll('button'); ok.addEventListener('click',()=>reqDecide(r,'granted')); no.addEventListener('click',()=>reqDecide(r,'declined')); L.appendChild(d); }); }
-async function reqDecide(r,status){ busyShow(status==='granted'?'Giving '+r.name+' the approver key…':'Declining…');
-  try{ await sugPost(sugUrl(),{action:'rdecide',key:sugKey(),id:r.id,status}); S.reqs=S.reqs.filter(x=>x!==r); paintReqAdmin(); await busyHide('Done');
-    setStatus(status==='granted'?r.name+' is now an approver for '+r.part+': their app unlocks approving the next time it opens.':'Request from '+r.name+' declined.'); }
-  catch(e){ await busyHide(null); setStatus('Could not answer the request: '+e.message+'.',true); } }
 // ----- pitch line sensitivity: keep only the parts of the line sung loudly enough -----
 // loudness of the guide vocals at every point of the line, in dB below the song's loud singing (cached per song)
 function gateLoudness(){ const T=S.tT, buf=S.guideBuf; if(!T||!buf) return null; if(S.gateLoud&&S.gateLoud.T===T&&S.gateLoud.buf===buf) return S.gateLoud.db;
@@ -4449,7 +4340,7 @@ async function confirmPending(what){
   }
   return true;
 }
-async function closeEditor(fromPencil){
+async function closeEditor(fromPencil){ if(reviewBlocks()) return;   // Finish or Cancel ends a review, not the editor
   if(!(await confirmPending(S.tap&&!S.editMode?'stopping the lyric timing':'closing the editor'))) return;
   S.edSnap=null;
   if(S.editMode) setEditMode(false); if(S.tap) stopTap(); if(fromPencil) setEdFold(false);
@@ -4491,25 +4382,8 @@ $('#edSmooth').addEventListener('click',edSmooth);
 $('#edAlign').addEventListener('click',edAlign);
 $('#edShL').addEventListener('click',()=>edShiftLine(-1));
 $('#edKey').addEventListener('click',openKeyView);
-$('#edSuggest').addEventListener('click',()=>suggestCurrent(false));
-$('#lyrSuggest').addEventListener('click',()=>suggestCurrent(false));
-// pitch editor: back to the pitch line as shared (notes only; lyrics have their own Cancel in the Lyrics editor); Undo brings your version back
-$('#edDiscard').addEventListener('click',e=>{ const b=e.currentTarget, cb=S.curBase; if(!cb||!S.tM) return;
-  if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Tap again to cancel your note edits'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='Cancel note edits'; b.classList.remove('danger'); } },4000); return; }
-  delete b.dataset.armed; b.textContent='Cancel note edits'; b.classList.remove('danger');
-  const base=toF32(sentRec(cb).base.contour); pushUndo(); const out=Float32Array.from(S.tM); for(let i=0;i<out.length&&i<base.length;i++) out[i]=base[i]; S.tM=out; S.sel=null;
-  targetEdited('Your note edits were removed: the pitch line is back as the moderator shared it. Undo brings your version back.'); });
-// back to the lyrics as shared (text and timing); asks for a second tap; Undo in the editor brings your version back
-function discardLyrics(e){ const b=e.currentTarget, cb=S.curBase; if(!cb) return;
-  if(!b.dataset.armed){ b.dataset.armed='1'; const lbl=b.id==='edLyrDiscard'?'Cancel lyric edits':'Cancel my edits'; b.textContent='Tap again to cancel your lyric edits'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent=lbl; b.classList.remove('danger'); } },4000); return; }
-  delete b.dataset.armed; b.textContent=b.id==='edLyrDiscard'?'Cancel lyric edits':'Cancel my edits'; b.classList.remove('danger');
-  undoPush({lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))});
-  S.lyrics=(sentRec(cb).base.lyrics||[]).map(l=>({t:l.t,text:l.text})); S.needTiming=false; $('#lyrCheckNote').hidden=true; $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); lyrChanged();
-  setStatus('Your lyric edits were removed: the lyrics are back as the moderator shared them.'); }
-$('#lyrDiscard').addEventListener('click',discardLyrics);
-$('#edLyrDiscard').addEventListener('click',discardLyrics);
 $('#dlgClose').addEventListener('click',()=>$('#dlgView')._done&&$('#dlgView')._done(null));
-initMessages(); initOwnEdits(); initReview({ own: ownFinish, approve: apFinish, status: sugSetStatus, next: openInbox });
+initMessages(); initSuggest(); initOwnEdits(); initReview({ own: ownFinish, approve: apFinish, status: sugSetStatus, next: openInbox });
 $('#sugBtn').addEventListener('click',()=>sugKey()?openInbox():openApInbox());
 // master mute: silences everything the app plays (playback, singing scores and recording keep going); not remembered after closing the app
 S.muteAll=false;
@@ -4539,6 +4413,7 @@ async function unlockAdmin(){ const key=$('#sugKeyIn').value, lu=$('#lockUrl').v
     try{ await sugGet(url,{action:'alist',key,parts:S.parts.join(','),dev:devTag()}); try{ localStorage.setItem('pc-appkey',key); }catch(x){} $('#sugKeyIn').value=''; t.textContent=''; paintAdmin(); apFetch(true); setStatus('Approving is unlocked on this phone. Suggestions to check appear as To approve next to Play.'); }
     catch(e2){ t.textContent=/wrong approver key/.test(e2.message||'')?'That key is not right.':'Could not check the key: '+e2.message+'.'; } } }
 $('#adminUnlock').addEventListener('click',unlockAdmin);
+$('#reqSend').addEventListener('click',reqSend);
 $('#sugKeyIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); unlockAdmin(); } });
 $('#apCheck').addEventListener('click',()=>apFetch(true));
 $('#wipeBtn').addEventListener('click',wipeAll);
@@ -4580,7 +4455,6 @@ function bgIdleSoon(){ clearTimeout(S.bgIdleT); S.bgIdleT=setTimeout(()=>{ if(bg
 const bgIdle=()=>new Promise(res=>{ const t=()=>bgBusy()?setTimeout(t,1500):res(); t(); });   // a check already under way waits here before its heavy part
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); });
 setInterval(()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); },30*60e3);
-$('#reqSend').addEventListener('click',reqSend);
 $('#reqName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); reqSend(); } });
 $('#apLock').addEventListener('click',()=>{ try{ localStorage.removeItem('pc-appkey'); }catch(x){} S.apInbox=[]; paintSugBtn(); paintAdmin(); setStatus('Approving is locked on this phone.'); });
 // a locked moderator phone that should now work like a member's: forget which parts were "yours", so edits become suggestions again
@@ -4882,7 +4756,7 @@ $('#restoreBacksOn').checked=restoreBacks();
 $('#restoreBacksOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-restore-backs',e.target.checked?'1':'0'); }catch(x){} setStatus(e.target.checked?'Deleted songs and backings come back with the next update (tap Update when it appears).':'Songs and backings you delete now stay deleted after updates.'); if(e.target.checked&&getShared().length) setTimeout(()=>checkShared(false),300); });
 $('#admAddVocals').addEventListener('click',()=>$('#guideFile').click());
 $('#edSplit').addEventListener('click',splitAtPlayhead);
-async function restoreAsk(what){ const r=await dlg({title:'Restore '+what+'?',html:'<p class="kv-sub">Every song in the share file replaces the same song on this device, exactly as it was shared: pitch line, lyrics, timing, beat grid and backings. Changes you made here since then are lost. Songs that are not in the file stay as they are.</p>',
+async function restoreAsk(what){ if(reviewBlocks()) return false; const r=await dlg({title:'Restore '+what+'?',html:'<p class="kv-sub">Every song in the share file replaces the same song on this device, exactly as it was shared: pitch line, lyrics, timing, beat grid and backings. Changes you made here since then are lost. Songs that are not in the file stay as they are.</p>',
   buttons:[{label:'Restore and replace',value:'go',primary:true},{label:'Cancel',value:null}]}); return r.value==='go'; }
 function restoreDone(part){ if(part&&typeof part==='string') unpubClear(part); }
 // ----- members: move bookmarks, settings and links to another phone or browser (a small file; the songs come from the part link) -----

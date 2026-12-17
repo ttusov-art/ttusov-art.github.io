@@ -7,6 +7,7 @@ import { sugChanges, sugT, sugWhat, ownWhat } from '../lib/changes.js';
 import { libUpdate } from '../storage.js';
 import { sugKey, appKey } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
+import { paintSuggest } from './suggest.js';
 import { unpubMark } from './unpublished.js';
 
 // what happens at the end of a review, handed over by initReview: own() and approve() finish those two modes,
@@ -372,7 +373,7 @@ export function sugRestore(s) {
   app.renderLyrics(true);
   S.lyrBarKey = null;
   app.updateSelInfo();
-  app.paintSuggest();
+  paintSuggest();
   app.draw();
 }
 // lane overlay: the suggested notes in violet, lyric times as violet marks

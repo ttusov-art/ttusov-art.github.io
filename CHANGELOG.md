@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.0.7 (17/12/2026)
+- **Fixed (members):** "Send them, then update" replaced your edits even when sending them failed. Now the update waits, your edits stay, and the app says why.
+- **Fixed (approvers):** while checking a suggestion, "Suggest my edits" offered the other member's change as your own.
+- **Fixed (moderator, approvers):** restoring the library, or Done editing, no longer cuts into an open review: the app asks you to tap Finish or Cancel first.
+- Inside: the member's side of suggestions is in `js/ui/suggest.js`, asking to become an approver in `js/ui/approver-request.js`. New test `tests/test_suggest.py`.
+
 ## 3.0.6 (17/12/2026)
 - **Fixed (moderator, approvers):** opening another song during a review left the review open on the wrong song: accepted changes got lost, and Cancel put the first song's line into the second one. Now another song, the warm-up or an update waits until you tap Finish or Cancel.
 - Inside: reviewing is now in its own files in `js/ui/`: the review bar (`review.js`), the moderator's inbox, approvers, "sounds off" reports, your own edits and "Not published yet"; messages and dialogs are in `js/ui/messages.js`, the words for each change in `js/lib/changes.js`. New test `tests/test_review.py`.

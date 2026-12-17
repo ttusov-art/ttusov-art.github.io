@@ -1,11 +1,11 @@
-"""Runs every check, fast ones first:  python3 tests/all.py   (about 6 minutes; needs Node and: pip install playwright)"""
+"""Runs every check, fast ones first:  python3 tests/all.py   (about 7 minutes; needs Node and: pip install playwright)"""
 import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
-        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_piano.py",
+        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_piano.py",
          "test_app.py", "test_offline.py")]
 
 bad = []

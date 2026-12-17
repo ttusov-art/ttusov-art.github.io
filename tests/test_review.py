@@ -199,6 +199,8 @@ def main():
 
         # ---------- an approver ----------
         app = phone(**{"pc-appkey": "approve-test", "pc-shared": "[]"})
+        app.evaluate("""async () => { for (const s of await libList()) { s.base = { updated: 1, contour: new Float32Array(s.contour.slice(0)), lyrics: s.lyrics.map(l => ({ ...l })) };
+            await libPutRaw(s); } }""")  # as if it came from a share link
         before = app.evaluate(STATE, "Evening")
         send(app, "Evening", "third0000001", notes=[[250, 350, 2], [650, 750, 1]])
         report("report000002")
@@ -213,7 +215,10 @@ def main():
         app.wait_for_selector("#sugBar:not([hidden])")
         app.wait_for_timeout(300)
         check("approver: the bar says Approve", app.inner_text("#sgAcc") == "Approve" and info(app).startswith("Approving: suggestion from"))
-        click(app, "#sgAcc", "#sgRej", "#sgDone")
+        click(app, "#sgAcc")
+        app.wait_for_timeout(400)
+        check("approver: someone else's change is not offered as your own edit", app.evaluate("$('#edSuggest').hidden && $('#edDiscard').hidden"))
+        click(app, "#sgRej", "#sgDone")
         check("approver: the summary", "1 approved, 1 declined" in dialog(app), dialog(app))
         tap(app, "Send to the moderator")
         settle(app)
@@ -245,6 +250,14 @@ def main():
         mod.evaluate("void openWarmup()")
         mod.wait_for_timeout(1500)
         check("nor the warm-up", mod.inner_text("#songName") == "Morning", mod.inner_text("#songName"))
+        mod.evaluate("$('#editBtn').click()")
+        mod.wait_for_timeout(300)
+        check("Done editing does not end a review", dialog(mod) == "" and mod.evaluate("S.editMode && !!S.sug"), dialog(mod))
+        mod.set_input_files("#restFile", {"name": "Tenor.zip", "mimeType": "application/zip", "buffer": b"PK"})
+        mod.wait_for_timeout(300)
+        check("nor can the library be restored", dialog(mod) == "" and "Finish or Cancel" in status(mod), dialog(mod))
+        if dialog(mod):
+            tap(mod, "Cancel")
         click(mod, "#sgStop")
         tap(mod, "Cancel review")
         mod.wait_for_timeout(900)

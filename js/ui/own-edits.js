@@ -7,6 +7,7 @@ import { libGet, libListLight, libPutRaw, libUpdate } from '../storage.js';
 import { directUrl, getShared, remoteFile } from '../share.js';
 import { openZip } from '../lib/zip.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
+import { liveOf } from './suggest.js';
 import { unpubGet, paintUnpub } from './unpublished.js';
 import { sugGo, reviewDone, reviewBlocks } from './review.js';
 
@@ -70,7 +71,7 @@ export async function openOwnEdits(name) {
     await busyHide(null);
     return;
   }
-  const live = app.liveOf(),
+  const live = liveOf(),
     base = toF32(pub.contour);
   const it = { notes: lineDiff(live.contour, base, live.tt), lyrics: lyricDiff(live.lyrics, pub.lyrics || []) };
   await busyHide(null);
