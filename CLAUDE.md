@@ -61,4 +61,9 @@ each file is for: `README.md`. Open work: `TODO.md`.
   (only active on `localhost`).
 - In Playwright, `full_page=True` screenshots switch off touch mode, so button sizes measured after one are wrong.
 - `page.evaluate` waits for a returned promise: start anything that opens a dialog with `void`.
+- Lock screen (Android): some phones show only the title and the picture, so anything important goes there (`mediaMeta()`).
+  The play/pause symbol follows whether sound is running, not what the app reports, and the headset button needs that sound:
+  one or the other (setting "Headset button can resume playback"). Tried both ways in Nov 2026, don't try again.
+- **Update** in the app loads songs. A new app version comes through the banner, or by closing and reopening the app; the
+  small number under the title says which one it is. Ask for that number first when a fix "does not work" on a phone.
 - Read `localStorage` lists again right before saving them; another task may have changed them during an `await`.
