@@ -66,7 +66,7 @@ html:has(.key-view:not([hidden])),html:has(.sheet-view:not([hidden])),html:has(.
 .kv-head h2{margin:0;font-size:24px;flex:1}
 .kv-sub{color:var(--muted);font-size:14px;margin:4px 0 0}
 .kv-size{gap:10px;align-items:center;margin:-2px 0 10px} #kvPedal{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent} .kv-card{-webkit-touch-callout:none} #keyView .kv-svg,#keyView .kv-size{user-select:none;-webkit-user-select:none}
-#kvPedal.on{background:var(--warm);border-color:var(--warm);color:#fff} #kvBig.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)} .kv-oct{display:inline-flex;align-items:center;gap:6px}
+#kvPedal.on{background:var(--warm);border-color:var(--warm);color:#fff}
 .kv-svg{display:block;width:100%;height:auto;margin:14px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .kv-w{fill:#d9dee2;stroke:#9aa3a9;stroke-width:1}
 .kv-w.in{fill:#ffffff}
@@ -632,7 +632,7 @@ h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12p
     <div class="kv-head"><h2 id="kvName">Key</h2><button id="kvClose" type="button" aria-label="Close">✕</button></div>
     <p class="kv-sub" id="kvRel"></p>
     <div id="kvPiano"></div>
-    <div class="kv-size row"><button id="kvPedal" type="button" aria-pressed="false" title="Sustain pedal: tap to keep notes ringing (tap again to release), or hold it down while you play">Pedal</button><button id="kvBig" type="button" aria-pressed="false" title="Bigger keys: the piano full screen, with pedal, chords, a loop pedal and interval practice">Bigger keys</button><span class="kv-oct" id="kvOctRow" hidden><button id="kvOctDn" type="button" aria-label="Lower octave">◀</button><span class="small" id="kvOctLab"></span><button id="kvOctUp" type="button" aria-label="Higher octave">▶</button></span></div>
+    <div class="kv-size row"><button id="kvPedal" type="button" aria-pressed="false" title="Sustain pedal: tap to keep notes ringing (tap again to release), or hold it down while you play">Pedal</button><button id="kvBig" type="button" title="Bigger keys: the piano full screen, with pedal, chords, a loop pedal and interval practice">Bigger keys</button></div>
     <p class="kv-sub" id="kvFrom" style="margin-bottom:10px"></p>
     <div class="kv-row">
       <button id="kvPlay" type="button" class="primary">▶ Play the scale</button>
@@ -1214,8 +1214,12 @@ import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messag
 import { drawSug, initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
-import { liveOf, markPublished, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, paintSuggest, askUnsent, initSuggest } from './js/ui/suggest.js';
+import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, paintSuggest, initSuggest } from './js/ui/suggest.js';
 import { paintReq, reqSend, reqPoll, reqFetch, paintReqAdmin } from './js/ui/approver-request.js';
+import { ownerParts, isOwnerPart, forgetSong, restoreBacks, shareNames, shareFileName, saveShareName, shareLinks } from './js/choices.js';
+import { f32buf, backupLibrary, restoreLibrary } from './js/ui/share-file.js';
+import { showLinkBox, mbTxt, addFromLink, chooseSongHintOff, paintSkipList, fetchLinks, initLinks } from './js/ui/share-links.js';
+import { checkShared, initUpdates } from './js/ui/updates.js';
 import { canReport, repSpot, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
@@ -1225,20 +1229,20 @@ import { BLACK, noteName, f2m, m2f, yinTrack, median, contourOf } from './js/lib
 import { detectBeatGrid } from './js/lib/beats.js';
 import { fft } from './js/lib/fft.js';
 import { wsola, wsolaHQ } from './js/lib/stretch.js';
-import { readZip, zipBlob, openZip } from './js/lib/zip.js';
+import { readZip } from './js/lib/zip.js';
 import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { toF32, alignLines, sentRec, diffCount, newDiff, hasUnsent, diffText } from './js/lib/diff.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
-import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, slugOf, shortUrlFor } from './js/share.js';
-import { libList, libGet, libListLight, newUid, libMeta, metaChanged, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
+import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUrlFor } from './js/share.js';
+import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{computeOnsets,curSongName,curT,draw,idxAt,isOwnerPart,loopActive,lyrChanged,memberBase,openLibSong,paintAdmin,partOf,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
+Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,curSongName,curT,draw,ensurePart,idxAt,installTip,loopActive,lyrChanged,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintSetup,partOf,partsSave,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,setupActive,setupSave,setupSteps,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.7';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.8';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1669,7 +1673,6 @@ async function showStorage(){
   try{ if(!navigator.storage||!navigator.storage.estimate) return; const e=await navigator.storage.estimate();
     $('#storeText').textContent='Part Coach uses '+fmtMB(e.usage||0)+' on this device'+(e.quota?' · room for about '+fmtMB(Math.max(0,e.quota-(e.usage||0)))+' more':'')+'.'; }catch(x){}
 }
-const f32buf=a=>a?(a instanceof ArrayBuffer?a:Float32Array.from(a).buffer):null;
 // the moderator's device (it makes the share files, or has the review key) is the source: its songs are never treated as members' copies
 // ----- set-up guide for a newly separated song (moderator): lyrics → smooth → align → tempo & beat 1 → time lyrics → clean up -----
 S.setup=null;
@@ -1728,164 +1731,6 @@ function paintSetup(){ const box=$('#setupBox'); if(!box) return; const own=S.cu
   setupPulse(); }
 function setupStart(){ if(!S.cur||S.cur.libId==null){ setStatus('Open a song from the library first.',true); return; } S.setup={...(S.setup||{}),hidden:false}; setupSave(); paintSetup(); $('#leadPanel').open=true; $('#setupBox').scrollIntoView({block:'start',behavior:'smooth'}); }
 function curSongName(){ const m=metaNow()&&S.cur&&metaNow().find(x=>x.id===S.cur.libId); return m?m.name:null; }
-function ownerParts(){ try{ return JSON.parse(localStorage.getItem('pc-owner-parts')||'[]'); }catch(e){ return []; } }
-function isOwnerPart(part){ return !!sugKey()||ownerParts().includes(part); }
-// backings you deleted on this device: updates bring them back only when "Restore deleted backings" is on
-function delSongs(){ try{ return JSON.parse(localStorage.getItem('pc-del-songs')||'[]'); }catch(e){ return []; } }
-function setDelSongs(l){ try{ localStorage.setItem('pc-del-songs',JSON.stringify(l)); }catch(e){} }
-function forgetSong(s){ if(s&&s.uid&&!isOwnerPart(S.part)){ const l=delSongs(); if(!l.includes(s.uid)){ l.push(s.uid); setDelSongs(l); } } }
-// songs from a share link that you chose not to download (kept as a list, so you can fetch them later from the Song library)
-function skipGet(){ try{ return JSON.parse(localStorage.getItem('pc-skip-songs')||'{}')||{}; }catch(e){ return {}; } }
-function skipSave(o){ try{ localStorage.setItem('pc-skip-songs',JSON.stringify(o)); }catch(e){} }
-const isSkipped=uid=>!!skipGet()[uid];
-function songBytes(z,m,cur){ let n=0; const samePcm=cur&&cur.pcm&&cur.sr===m.sr&&Math.abs((cur.dur||0)-(m.dur||0))<0.01; if(!samePcm) n+=z.size(m.files.pcm)||0;
-  for(const f of [m.files.contour,m.files.contourOrig,m.files.tt]) if(f) n+=z.size(f)||0; for(const b of (m.backs||[])) n+=z.size(b.file)||0; return n; }
-const skipDeleted=(m,man)=>!restoreBacks()&&!!man.part&&!isOwnerPart(man.part)&&delSongs().includes(m.uid);
-function restoreBacks(){ try{ return localStorage.getItem('pc-restore-backs')!=='0'; }catch(e){ return true; } }
-const wasDeleted=(c,b)=>!!c&&(c.delBacks||[]).some(d=>d.name===b.name&&!!d.sep===!!b.sep&&(d.size==null||b.size==null||d.size===b.size));
-// with restoring on, a song is refreshed when the share has a backing this device doesn't (also ones deleted before deletions were remembered); never on the moderator's own device
-const sameBack=(o,b)=>o.name===b.name&&!!o.sep===!!b.sep&&(b.size==null||!o.blob||o.blob.size===b.size);
-const wantsBacksBack=(c,m)=>!!c&&restoreBacks()&&!isOwnerPart(partOf(c))&&((c.delBacks||[]).length>0||!!m&&(m.backs||[]).some(b=>!backsOf(c).some(o=>sameBack(o,b))));
-function memberBase(c,part){ return c&&c.base&&part&&!isOwnerPart(part)?c.base:null; }
-async function backupLibrary(fixedName,btn0,txt0){
-  const btn=btn0||$('#shareMake'), txt=txt0||$('#shareText'); btn.disabled=true;
-  try{
-    const sharePart=fixedName?S.part:null;
-    const songs=(await libListLight()).filter(x=>!sharePart||partOf(x)===sharePart);   // read in full one at a time below
-    if(!songs.length){ txt.textContent=sharePart?'There are no songs in '+sharePart+' yet.':'The library is empty.'; return; }
-    const entries=[], man={app:'part-coach',version:1,created:Date.now(),part:sharePart,songs:[]};
-    for(const s0 of songs){
-      let s=await libGet(s0.id); if(!s) continue; if(!s.uid){ s.uid=newUid(); await libPutRaw(s); } s0.uid=s.uid;
-      const dir='songs/'+s.uid+'/', m={uid:s.uid,part:partOf(s),beat:s.beat||null,musicKey:s.musicKey||null,view:s.view||null,sheet:s.sheet||null,name:s.name,created:s.created,updated:s.updated||s.created,ord:s.ord,dur:s.dur,sr:s.sr,hop:s.hop,t0:s.t0,backSel:s.backSel,lyrics:s.lyrics||[],files:{}};
-      entries.push({name:dir+'vocals.pcm',data:new Blob([s.pcm])}); m.files.pcm=dir+'vocals.pcm';   // a Blob, so the browser can keep it out of memory
-      if(s.contour){ entries.push({name:dir+'contour.f32',data:f32buf(s.contour)}); m.files.contour=dir+'contour.f32'; }
-      if(s.contourOrig){ entries.push({name:dir+'contour-original.f32',data:f32buf(s.contourOrig)}); m.files.contourOrig=dir+'contour-original.f32'; }
-      if(s.tt){ entries.push({name:dir+'times.f32',data:f32buf(s.tt)}); m.files.tt=dir+'times.f32'; }
-      m.backs=backsOf(s).map((b,i)=>{ const f=dir+'backing'+i+'.'+blobExt(b.blob,b.name); entries.push({name:f,data:b.blob}); return {name:b.name,sep:!!b.sep,type:b.blob.type||'',size:b.blob.size,file:f}; });
-      man.songs.push(m);
-      if(sharePart){ if(s.base||s.sentHash||s.sent){ delete s.base; delete s.sentHash; delete s.sent; }   // you make the share file: these songs are yours
-        if(s.contour) s.pub={at:man.created,contour:Float32Array.from(toF32(s.contour)),lyrics:(s.lyrics||[]).map(l=>({t:l.t,text:l.text}))};   // what the choir gets: "your own edits" are compared with it
-        await libPutRaw(s); }
-    }
-    if(sharePart) man.order=sortSongs(songs.slice()).map(x=>x.uid);
-    else man.bookmarks=bmGet();   // a whole-library backup (for moving to another browser or phone) also keeps your bookmarks; share files never do   // the running order (uids were filled in above)
-    if(sharePart){ try{ const o=ownerParts(); if(!o.includes(sharePart)){ o.push(sharePart); localStorage.setItem('pc-owner-parts',JSON.stringify(o)); } }catch(e){}
-    }
-    entries.unshift({name:'part-coach-backup.json',data:new TextEncoder().encode(JSON.stringify(man))});
-    const zip=await zipBlob(entries,p=>{ txt.textContent='Preparing the backup… '+Math.round(p*100)+'%'; });
-    const d=new Date(), name=fixedName||'Part Coach library '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
-    const a=document.createElement('a'); a.href=URL.createObjectURL(zip); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },5000); if(sharePart) unpubClear(sharePart);
-    txt.textContent='Saved '+name+' ('+fmtMB(zip.size)+', '+songs.length+' song'+(songs.length>1?'s':'')+') to your downloads.'+(sharePart?' Now upload it to Dropbox and replace the old file of the same name, so the choir\'s link stays the same.':'');
-    if(sharePart&&setupActive()&&(S.curPart||S.part)===sharePart&&!setupSteps().some(x=>!x.done)){ S.setup.shared=true; setupSave(); paintSetup(); }   // guide finished: stop pulsing
-  }catch(err){ txt.textContent='Backup failed: '+((err&&err.message)||'unknown error')+'.'; }
-  finally{ btn.disabled=false; }
-}
-function neededBytes(z,man,byUid,want){
-  let need=0; want=want||(u=>!isSkipped(u));
-  for(const m of man.songs){ const cur=byUid[m.uid]; if(!cur&&(skipDeleted(m,man)||!want(m.uid))) continue; if(cur&&!wantsBacksBack(cur,m)&&(memberBase(cur,man.part)?cur.base.updated:(cur.updated||cur.created))>=(m.updated||m.created)) continue;
-    const samePcm=cur&&cur.pcm&&cur.sr===m.sr&&Math.abs((cur.dur||0)-(m.dur||0))<0.01; if(!samePcm) need+=z.size(m.files.pcm);
-    for(const f of [m.files.contour,m.files.contourOrig,m.files.tt]) if(f) need+=z.size(f);
-    const old=cur?backsOf(cur):[]; for(const b of (m.backs||[])) if(!(!restoreBacks()&&wasDeleted(cur,b))&&!old.find(o=>o.name===b.name&&!!o.sep===!!b.sep&&(b.size==null||o.blob.size===b.size))) need+=z.size(b.file); }
-  return need;
-}
-async function restoreLibrary(file,out,askBig,force,opts){   // force: every song in the file replaces the one here (the moderator's restore)
-  const txt=out||$('#status'); if(reviewBlocks()){ if(out) txt.textContent='Finish the open review first.'; return false; }
-  txt.textContent='Reading '+(out&&out.id==='status'?'the update':(file.name||'the library'))+'…';
-  try{
-    const z=await openZip(file), mb=await z.get('part-coach-backup.json'); if(!mb) throw new Error('this is not a Part Coach backup file');
-    const man=JSON.parse(await mb.text()); if(man.app!=='part-coach') throw new Error('this is not a Part Coach backup file');
-    if(!man.part&&Array.isArray(man.bookmarks)&&man.bookmarks.length){ const l=bmGet(), have=new Set(l.map(b=>b.id)); man.bookmarks.forEach(b=>{ if(b&&b.id&&!have.has(b.id)) l.push(b); }); bmSave(l); }   // bookmarks from a whole-library backup
-    const existing=await libListLight(), byUid={}; existing.forEach(s=>{ if(s.uid) byUid[s.uid]=s; });   // light list; each song is read in full only when it is replaced
-    const shared=!!out&&!!man.part&&!isOwnerPart(man.part), verOf=c=>c?(c.base&&shared?c.base.updated:(c.updated||c.created)):0;
-    if(shared){ // songs with edits not sent yet that this update would replace: ask first
-      const conf=[]; for(let k=0;k<man.songs.length;k++){ const l=byUid[man.songs[k].uid]; if(!(l&&l.base&&(man.songs[k].updated||man.songs[k].created)>l.base.updated)) continue; const c=await libGet(l.id); if(c&&hasUnsent(c,S.cur&&S.cur.libId===c.id?liveOf():null)) conf.push(c); }
-      if(conf.length){ const ch=await askUnsent(conf);
-        if(ch==='later'){ txt.textContent='Update postponed. Send or discard your edits, then tap Update again.'; return false; }
-        if(ch==='send'){ const left=[]; let why=''; for(const c of conf){ try{ if(await postSuggestion(c,S.cur&&S.cur.libId===c.id?liveOf():null)==='nourl') throw new Error('suggestions are not set up'); }catch(e){ left.push(c.name); why=e.message; } }
-          if(left.length){ txt.textContent='Not updated, your edits are still here: '+left.join(', ')+' could not be sent ('+why+'). Tap Update to try again, or choose Discard my edits there.'; return false; } } } }   // never replace edits that did not arrive
-    // new songs from a share link: choose which ones to download (the rest are listed under "Not on this phone")
-    let only=opts&&opts.only?opts.only:null, skipNew=[];
-    if(shared&&!force&&!only){ const fresh=man.songs.filter(m=>!byUid[m.uid]&&!skipDeleted(m,man)&&!isSkipped(m.uid));
-      if(fresh.length){ const first=!existing.some(x=>partOf(x)===man.part), pick=await pickSongs(fresh,z,man,first); if(pick===null){ txt.textContent='Nothing downloaded. Tap again when you want to choose your songs.'; return false; }
-        only=new Set(pick); skipNew=fresh.filter(m=>!only.has(m.uid)); } }
-    const want=only?(u=>only.has(u)):null;
-    if(askBig){ // how much this will download: only new audio and changed edits
-      const need=neededBytes(z,man,byUid,want||undefined);
-      if(!(await okToDownload(need))){ txt.textContent='Download cancelled. Tap again when you are on Wi-Fi, or to download anyway.'; return false; }
-    }
-    let added=0,updated=0,skipped=0,i=0; const updIds=[];
-    for(const m of man.songs){
-      i++; txt.textContent='Restoring song '+i+' of '+man.songs.length+'…';
-      const cur=byUid[m.uid]?await libGet(byUid[m.uid].id):undefined;
-      if(!cur&&shared&&skipDeleted(m,man)) continue;   // you deleted it and restoring is off
-      if(!cur&&shared&&!force&&(only?!only.has(m.uid):isSkipped(m.uid))) continue;   // not chosen for this phone
-      if(cur&&!force&&!wantsBacksBack(cur,m)&&verOf(cur)>=(m.updated||m.created)){ skipped++;
-        if(shared&&!cur.base){ // shared before this version: remember the shared version now (from the file if you edited it since)
-          const same=(cur.updated||cur.created)===(m.updated||m.created), c0=same?toF32(cur.contour):(m.files.contour?new Float32Array(await (await z.get(m.files.contour)).arrayBuffer()):null);
-          if(c0){ cur.base={updated:m.updated||m.created,contour:Float32Array.from(c0),lyrics:(same?cur.lyrics:m.lyrics||[]).map(l=>({t:l.t,text:l.text}))}; await libPutRaw(cur); } }
-        continue; }
-      const rd=async f=>f?await (await z.get(f)).arrayBuffer():null;
-      const samePcm=cur&&cur.pcm&&cur.sr===m.sr&&Math.abs((cur.dur||0)-(m.dur||0))<0.01;
-      const part=m.part||man.part||(cur&&cur.part)||S.part; ensurePart(part);
-      const rec={uid:m.uid,part,beat:m.beat||null,musicKey:m.musicKey||null,view:m.view||null,sheet:m.sheet||null,name:m.name,created:m.created,updated:m.updated||m.created,dur:m.dur,sr:m.sr,lyrics:m.lyrics||[],pcm:samePcm?cur.pcm:await rd(m.files.pcm)};
-      if(m.hop!=null) rec.hop=m.hop; if(m.t0!=null) rec.t0=m.t0; { const o=cur?cur.ord:m.ord; if(o!=null) rec.ord=o; }
-      const c=await rd(m.files.contour); if(c) rec.contour=new Float32Array(c);
-      const co=await rd(m.files.contourOrig); if(co) rec.contourOrig=new Float32Array(co);
-      const tt=await rd(m.files.tt); if(tt) rec.tt=new Float32Array(tt);
-      rec.backs=[]; const old=cur?backsOf(cur):[];
-      for(const b of (m.backs||[])){ if(!force&&!restoreBacks()&&wasDeleted(cur,b)) continue; const keep=old.find(o=>o.name===b.name&&!!o.sep===!!b.sep&&(b.size==null||o.blob.size===b.size)); if(keep){ rec.backs.push({name:b.name,sep:!!b.sep,blob:keep.blob}); continue; } const bl=await z.get(b.file); if(bl) rec.backs.push({name:b.name,sep:!!b.sep,blob:new Blob([await bl.arrayBuffer()],{type:b.type||'audio/mpeg'})}); }
-      rec.backSel=rec.backs.length?Math.max(0,Math.min(rec.backs.length-1,m.backSel||0)):-1;
-      if(cur&&cur.delBacks&&!restoreBacks()&&!force) rec.delBacks=cur.delBacks;   // keep remembering what you deleted
-      if(cur) rec.id=cur.id;
-      if(shared&&rec.contour) rec.base={updated:rec.updated,contour:Float32Array.from(rec.contour),lyrics:rec.lyrics.map(l=>({t:l.t,text:l.text}))};   // the shared version: suggestions are made against it
-      await libPutRaw(rec); if(shared) markPublished(m.uid); if(cur){ updated++; updIds.push(cur.id); } else { added++; const dl=delSongs(); if(dl.includes(m.uid)) setDelSongs(dl.filter(u=>u!==m.uid)); }
-    }
-    if(shared&&!force){ const sk=skipGet(); let ch=false;
-      for(const m of skipNew){ sk[m.uid]={part:m.part||man.part,name:m.name,dur:m.dur,size:songBytes(z,m,null)}; ch=true; }
-      for(const m of man.songs){ if(sk[m.uid]&&byUid[m.uid]===undefined&&only&&only.has(m.uid)){ delete sk[m.uid]; ch=true; } else if(sk[m.uid]&&sk[m.uid].name!==m.name){ sk[m.uid].name=m.name; ch=true; } }
-      for(const u of Object.keys(sk)) if(sk[u].part===man.part&&!man.songs.some(m=>m.uid===u)){ delete sk[u]; ch=true; }   // no longer shared
-      if(ch) skipSave(sk); }
-    let reordered=false; if(Array.isArray(man.order)&&man.order.length){ // the sharer's running order
-      const all=await libListLight(), part=man.part, mine=sortSongs(all.filter(x=>partOf(x)===part)), byU={}; mine.forEach(x=>{ if(x.uid) byU[x.uid]=x; });
-      const ordered=man.order.map(u=>byU[u]).filter(Boolean), rest=mine.filter(x=>!ordered.includes(x));
-      const next=rest.concat(ordered); if(next.some((x,k)=>x.ord!==k)){ reordered=next.some((x,k)=>x!==mine[k]); await saveSongOrder(next); } }   // only a real change of order is reported
-    if(man.part&&out){ S.part=man.part; partsSave(); }
-    metaChanged(); await libMeta();
-    await renderLib();
-    if(S.cur&&updIds.includes(S.cur.libId)){ if(S.playing) stop(); const ed=S.editMode; await openLibSong(S.cur.libId,true); if(ed) setEditMode(true); }   // the open song was replaced: show the new version (never save the old one over it)
-    const parts=[]; if(added) parts.push(added+' added'); if(updated) parts.push(updated+' updated'); if(reordered&&!added) parts.push('song order updated'); if(skipped) parts.push(skipped+' already up to date');
-    if(skipNew.length) parts.push(skipNew.length+' left out (see Not on this phone)');
-    txt.textContent=(out?'Done: ':'Restore finished: ')+(parts.join(', ')||'nothing to restore')+'.'+(out&&out.id!=='status'&&(added||updated)?' Tap Choose song to open one.':'');
-    return man.part||true;
-  }catch(err){ txt.textContent=(out?'Could not add the songs: ':'Restore failed: ')+((err&&err.message)||'unknown error')+'.'; return false; }
-}
-// choose songs from a share link (all ticked); returns the chosen uids, or null when cancelled
-async function pickSongs(fresh,z,man,first){
-  const rows=fresh.map((m,i)=>'<label class="pick-song"><input type="checkbox" checked data-i="'+i+'"><span><b>'+esc(m.name)+'</b><span class="small">'+fmtT(m.dur||0)+' · '+fmtMB(songBytes(z,m,null))+'</span></span></label>').join('');
-  const part=man.part||'this part';
-  const r=await dlg({title:first?'Choose your songs':'New songs in '+part,
-    html:'<p class="kv-sub">'+(first?'Download only the songs you need now; this keeps the app small. ':'The moderator added '+(fresh.length>1?fresh.length+' songs':'a song')+'. ')+'Songs you leave out stay available under <b>Not on this phone</b> in the Song library.</p>'+
-      '<div class="row pick-all"><button type="button" class="link-btn" data-all="1">Select all</button><button type="button" class="link-btn" data-all="0">Select none</button></div><div class="pick-list">'+rows+'</div>',
-    buttons:[{label:'Download',value:'ok',primary:true},{label:'Cancel',value:null}],
-    onOpen:(b)=>{ const btn=$('#dlgBtns button.primary'), boxes=[...b.querySelectorAll('input[type=checkbox]')];
-      const upd=()=>{ const sel=boxes.filter(x=>x.checked), mb=sel.reduce((a,x)=>a+songBytes(z,fresh[+x.dataset.i],null),0); btn.textContent=sel.length?'Download '+sel.length+' song'+(sel.length>1?'s':'')+' ('+fmtMB(mb)+')':'Continue without them'; };
-      boxes.forEach(x=>x.addEventListener('change',upd)); b.querySelectorAll('[data-all]').forEach(x=>x.addEventListener('click',()=>{ boxes.forEach(c=>c.checked=x.dataset.all==='1'); upd(); })); upd(); btn.focus({preventScroll:true}); }});
-  if(r.value!=='ok') return null;
-  return [...r.body.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked).map(x=>fresh[+x.dataset.i].uid); }
-function paintSkipList(){ const box=$('#skipList'); if(!box) return; const sk=skipGet(), mine=Object.entries(sk).filter(([u,x])=>x.part===S.part);
-  box.hidden=!mine.length; if(!mine.length){ box.innerHTML=''; return; }
-  box.innerHTML='<b class="small skip-head">Not on this phone ('+mine.length+')</b>';
-  mine.forEach(([u,x])=>{ const d=document.createElement('div'); d.className='skip-row'; d.innerHTML='<span><span class="skip-name"></span><span class="small"></span></span><button type="button">Download</button>';
-    d.querySelector('.skip-name').textContent=x.name; d.querySelector('.small').textContent=' '+fmtT(x.dur||0)+(x.size?' · '+fmtMB(x.size):''); d.querySelector('button').addEventListener('click',e=>fetchSkipped(u,e.target)); box.appendChild(d); }); }
-async function fetchSkipped(uid,btn){ const it=skipGet()[uid]; if(!it) return; const sh=getShared().find(x=>x.part===it.part)||getShared()[0];
-  if(!sh){ setStatus('The share link for '+it.part+' is not on this phone any more. Open the link from your moderator again.',true); return; }
-  let url; try{ url=directUrl(sh.url); }catch(e){ setStatus(e.message,true); return; }
-  if(btn) btn.disabled=true; const out=$('#status'); out.textContent='Downloading '+it.name+'…';
-  try{ const rf=await remoteFile(url), only=new Set([uid]);
-    if(rf) await restoreLibrary(rf,out,true,false,{only});
-    else { const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },okToDownload); if(blob) await restoreLibrary(new File([blob],'shared library.zip'),out,false,false,{only}); } }
-  catch(e){ out.textContent='Could not download '+it.name+': '+((e&&e.message)||'unknown error')+'.'; }
-  finally{ if(btn) btn.disabled=false; paintSkipList(); } }
 // ===== parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor) =====
 S.parts=[]; S.part=null;
 function partsSave(){ try{ localStorage.setItem('pc-parts',JSON.stringify(S.parts)); localStorage.setItem('pc-part',S.part); }catch(e){} }
@@ -1901,10 +1746,6 @@ async function initParts(){
 function ensurePart(name){ if(name&&!S.parts.includes(name)){ S.parts.push(name); partsSave(); } }
 function setPart(name){ ensurePart(name); S.part=name; partsSave(); renderLib(); }
 function cleanPartName(v){ return String(v||'').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,40); }
-function shareNames(){ try{ return JSON.parse(localStorage.getItem('pc-sharenames')||'{}')||{}; }catch(e){ return {}; } }
-function shareFileName(){ const n=String(shareNames()[S.part]||'').replace(/[\\/:*?"<>|]/g,'').trim(); return (n||'Part Coach - '+S.part).replace(/\.zip$/i,'')+'.zip'; }
-function saveShareName(){ const L=shareNames(), v=$('#shareName').value.replace(/[\\/:*?"<>|]/g,'').trim().replace(/\.zip$/i,''); if(v&&v!=='Part Coach - '+S.part) L[S.part]=v; else delete L[S.part]; try{ localStorage.setItem('pc-sharenames',JSON.stringify(L)); }catch(e){} $('#shareFile').textContent=shareFileName(); }
-function shareLinks(){ try{ return JSON.parse(localStorage.getItem('pc-sharelinks')||'{}')||{}; }catch(e){ return {}; } }
 function renderParts(songs){
   if(S.parts.length>1&&S.parts.includes('My songs')&&!songs.some(x=>x.part==='My songs')){ S.parts=S.parts.filter(n=>n!=='My songs'); if(S.part==='My songs') S.part=S.parts[0]; partsSave(); }
   const sel=$('#partSel'); sel.innerHTML=''; S.parts.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n+' ('+songs.filter(x=>partOf(x)===n).length+')'; sel.appendChild(o); }); sel.value=S.part;
@@ -2259,7 +2100,6 @@ async function saveKey(){ if(!S.cur||S.cur.libId==null) return; const k=S.mkey?{
        else await libUpdate(S.cur.libId,{musicKey:k}); }catch(e){} }
 // ----- key view: two octaves with the notes of the key named, the home note marked -----
 S.kvKey=null;
-function kvBig(){ return false; }   // "Bigger keys" now opens the full-screen piano
 function openKeyView(){ if(!S.mkey) return; S.kvKey={tonic:S.mkey.tonic,mode:S.mkey.mode}; $('#keyView').hidden=false; renderKeyView(); $('#kvClose').focus({preventScroll:true}); }
 function closeKeyView(){ S.kvFingers.forEach(f=>{ if(f.v) voiceOff(f.v,true); }); S.kvFingers.clear(); kvSetPedal(false);  $('#keyView').hidden=true; kvStop(); }
 function renderKeyView(){
@@ -2268,15 +2108,14 @@ function renderKeyView(){
   $('#kvRel').textContent='Same notes as '+keyName(r)+'. Scale: '+SCALE_STEPS[k.mode].map(st=>sp[(k.tonic+st)%12]).join(' ');
   $('#kvFrom').textContent=same?(S.mkey.auto?'Found from '+(S.mkey.from||'the song')+'. Pick another key below if it sounds wrong.':'Set by you for this song.'):'This song: '+(S.mkey?keyName(S.mkey):'–')+'. Showing '+keyName(k)+' to compare.';
   $('#kvSel').value=k.tonic+':'+k.mode; $('#kvUse').hidden=same; $('#kvAuto').hidden=!(same&&S.mkey&&!S.mkey.auto);
-  // piano: C to C over two octaves (15 white keys); "Bigger keys": one octave (8 white keys), ◀ ▶ switch between the two octaves
-  const big=kvBig(), W=big?8:15, ww=40, wh=big?110:150, bw=24, bh=big?68:92, o0=big?S.kvOct||0:0, svg=[], BLK={1:0,3:1,6:3,8:4,10:5};
-  $('#kvBig').setAttribute('aria-pressed',String(big)); $('#kvBig').classList.toggle('on',big); $('#kvOctRow').hidden=!big; $('#kvOctDn').disabled=o0===0; $('#kvOctUp').disabled=o0===1; { const b0=4+o0+kvShift()/12; $('#kvOctLab').textContent='C'+b0+'–C'+(b0+1); }
+  // piano: C to C over two octaves (15 white keys)
+  const W=15, ww=40, wh=150, bw=24, bh=92, svg=[];
   const white=[0,2,4,5,7,9,11];
   svg.push('<svg viewBox="0 0 '+(W*ww+2)+' '+(wh+2)+'" role="img" aria-label="Piano keys of '+keyName(k)+'" class="kv-svg">');
   const lab=(pc,x,y,cls)=>sp[pc]!=null?'<text x="'+x+'" y="'+y+'" class="'+cls+'">'+sp[pc]+'</text>':'';
-  for(let i=0;i<W;i++){ const oct=Math.floor(i/7)+o0, pc=white[i%7], m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+i*ww;
+  for(let i=0;i<W;i++){ const oct=Math.floor(i/7), pc=white[i%7], m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+i*ww;
     svg.push('<rect data-m="'+m+'" x="'+x+'" y="1" width="'+ww+'" height="'+wh+'" rx="4" class="kv-w'+(home?' home':inK?' in':'')+'"/>'+lab(pc,x+ww/2,wh-14,'kv-tw'+(home?' home':''))); }
-  for(let i=0;i<W-1;i++){ const oct=Math.floor(i/7)+o0, wp=white[i%7]; if(wp===4||wp===11) continue; const pc=wp+1, m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+(i+1)*ww-bw/2;
+  for(let i=0;i<W-1;i++){ const oct=Math.floor(i/7), wp=white[i%7]; if(wp===4||wp===11) continue; const pc=wp+1, m=60+oct*12+pc, inK=sp[pc]!=null, home=pc===k.tonic, x=1+(i+1)*ww-bw/2;
     svg.push('<rect data-m="'+m+'" x="'+x+'" y="1" width="'+bw+'" height="'+bh+'" rx="3" class="kv-b'+(home?' home':inK?' in':'')+'"/>'+lab(pc,x+bw/2,bh-12,'kv-tb'+(home?' home':''))); }
   svg.push('</svg>'); $('#kvPiano').innerHTML=svg.join('');
 }
@@ -4452,7 +4291,7 @@ const bgBusy=()=>S.playing||!!S.review||!!S.prac;
 S.bgQueue=new Map();
 function bgRun(key,fn){ if(bgBusy()){ S.bgQueue.set(key,fn); return; } fn(); }   // busy: do it after playback stops (once, however often it was asked for)
 function bgIdleSoon(){ clearTimeout(S.bgIdleT); S.bgIdleT=setTimeout(()=>{ if(bgBusy()||!S.bgQueue.size) return; const q=[...S.bgQueue.values()]; S.bgQueue.clear(); q.forEach(fn=>{ try{ fn(); }catch(e){} }); },8000); }   // 8 s after stopping, so a quick pause doesn't trigger them
-const bgIdle=()=>new Promise(res=>{ const t=()=>bgBusy()?setTimeout(t,1500):res(); t(); });   // a check already under way waits here before its heavy part
+function bgIdle(){ return new Promise(res=>{ const t=()=>bgBusy()?setTimeout(t,1500):res(); t(); }); }   // a check already under way waits here before its heavy part
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); });
 setInterval(()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); },30*60e3);
 $('#reqName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); reqSend(); } });
@@ -4494,7 +4333,6 @@ initPiano({ ensureCtx, voiceOn, voiceOff, keyVol, startMic, stopMic, micPitch, t
   pb.addEventListener('contextmenu',e=>e.preventDefault()); pb.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});   // no text selection, menu or buzz on a long press
   pb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); kvSetPedal(!S.kvPedal); } }); }
 $('#kvBig').addEventListener('click',()=>pnoOpen());
-$('#kvOctDn').addEventListener('click',()=>{ S.kvOct=0; renderKeyView(); }); $('#kvOctUp').addEventListener('click',()=>{ S.kvOct=1; renderKeyView(); });
 $('#kvPiano').addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
 $('#edShR').addEventListener('click',()=>edShiftLine(1));
 $('#edUp').addEventListener('click',()=>edShift(1));
@@ -4871,64 +4709,6 @@ async function okToDownload(bytes){
     buttons:[{label:'Download now',value:'go',primary:true},{label:'Not now',value:null}]});
   return r.value==='go';
 }
-// keep the progress / result text under the link box on screen as it changes (phones: it used to sit just below the screen edge)
-new MutationObserver(()=>{ const el=document.getElementById('linkText'); if(!el||document.getElementById('linkBox').hidden||!el.textContent) return;
-  const r=el.getBoundingClientRect(); if(r.bottom>innerHeight-24||r.top<0) el.scrollIntoView({block:'end',behavior:'smooth'}); }).observe(document.getElementById('linkText'),{childList:true,characterData:true,subtree:true});
-function showLinkBox(url,shared){
-  if(!shared) S.pendingSlug=null;
-  $('#linkGo').hidden=false;
-  $('#linkBox').hidden=false; $('#linkIn').hidden=false; $('#linkIn').value=url||''; $('#linkText').textContent=''; $('#linkGo').disabled=false;
-  $('#linkIntro').textContent=shared==='update'||shared==='check'?'Songs shared with you through a link. Only new songs and changes are downloaded.':shared?'Someone shared a song library with you. Tap Add songs to download it into your library on this device.':'Paste the Dropbox link to a Part Coach backup. Its songs are added to your library.';
-  $('#linkGo').textContent=shared==='update'||shared==='check'?'Update':'Add songs';
-  $('#linkBox').scrollIntoView({block:'center',behavior:'smooth'}); if(!url&&!shared) $('#linkIn').focus({preventScroll:true});
-}
-const mbTxt=n=>(n/1048576).toFixed(1)+' MB';
-// how many songs in the shared file are new or newer than the ones here; null if it can't be checked cheaply
-async function sharedChanges(url,bg){
-  const rf=await remoteFile(directUrl(url)); if(!rf) return null;
-  const z=await openZip(rf), mb=await z.get('part-coach-backup.json'); if(!mb) throw new Error('this is not a Part Coach backup file');
-  if(bg) await bgIdle();   // background check: wait for a pause before reading the library
-  const man=JSON.parse(await mb.text()), local=await libListLight(), byUid={}; local.forEach(x=>{ if(x.uid) byUid[x.uid]=x; });
-  let added=0,updated=0; for(const m of man.songs){ const c=byUid[m.uid]; if(!c){ if(!skipDeleted(m,man)&&!isSkipped(m.uid)) added++; } else if(wantsBacksBack(c,m)||(memberBase(c,man.part)?c.base.updated:(c.updated||c.created))<(m.updated||m.created)) updated++; }
-  let reordered=false; if(Array.isArray(man.order)&&man.part){ const mine=sortSongs(local.filter(x=>partOf(x)===man.part)).map(x=>x.uid).filter(u=>man.order.includes(u)), theirs=man.order.filter(u=>mine.includes(u)); reordered=mine.join()!==theirs.join(); }
-  if(man.part&&!isOwnerPart(man.part)) await rememberBases(z,man,byUid);
-  return {added,updated,reordered,total:man.songs.length,part:man.part||null,bytes:neededBytes(z,man,byUid)};
-}
-// songs shared before suggestions existed: remember their shared version now, so members' edits can be suggested
-async function rememberBases(z,man,byUid){ let n=0;
-  for(const m of man.songs){ let cur=byUid[m.uid]; const mv=m.updated||m.created; if(!cur||cur.base||(cur.updated||cur.created)<mv) continue;   // newer on the share: the update itself sets it
-    if(cur.light){ cur=await libGet(cur.id); if(!cur) continue; }
-    const same=(cur.updated||cur.created)===mv; let c0=same?toF32(cur.contour):null;
-    if(!c0&&m.files.contour){ try{ c0=new Float32Array(await (await z.get(m.files.contour)).arrayBuffer()); }catch(e){ continue; } }
-    if(!c0) continue; cur.base={updated:mv,contour:Float32Array.from(c0),lyrics:(same?cur.lyrics||[]:m.lyrics||[]).map(l=>({t:l.t,text:l.text}))}; await libPutRaw(cur); n++; }
-  if(n&&S.cur&&S.cur.libId!=null) refreshCurBase(); }
-function changesTxt(c){ const p=[]; if(c.added) p.push(c.added+' new song'+(c.added>1?'s':'')); if(c.updated) p.push(c.updated+' changed song'+(c.updated>1?'s':'')); if(c.reordered) p.push('a new song order'); return p.join(' and ')+(c.bytes!=null?' ('+(c.bytes<1048576?'under 1 MB':'about '+Math.round(c.bytes/1048576)+' MB')+')':''); }
-// upd = {url, slug, part} when run from the Update button: progress goes to the message line, no link box
-async function addFromLink(upd){ if(upd&&typeof upd.url!=='string') upd=null; $('#linkGo').classList.remove('next-step');   // a click event is not an update
-  const out=upd?$('#status'):$('#linkText'), btn=$('#linkGo'); let url; const raw=upd?upd.url:$('#linkIn').value.trim();
-  try{ url=directUrl(raw); }catch(e){ out.textContent=e.message[0].toUpperCase()+e.message.slice(1)+'.'; return; }
-  if(!upd) btn.disabled=true; out.textContent=upd?'Updating'+(upd.part?' '+upd.part:'')+'…':'Checking the shared library…';
-  try{
-    let ok=false; const rf=await remoteFile(url);
-    if(rf){
-      ok=await restoreLibrary(rf,out,true);
-      if(ok) out.textContent+=' Downloaded '+mbTxt(rf.stats.bytes)+'.';
-    } else {
-      const blob=await fetchBlob(url,(got,total)=>{ out.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); },okToDownload);
-      if(!blob){ out.textContent='Download cancelled. Tap again when you are on Wi-Fi, or to download anyway.'; return; }
-      ok=await restoreLibrary(new File([blob],'shared library.zip'),out);
-    }
-    if(ok){ setShared(raw,typeof ok==='string'?ok:(upd&&upd.part)||null,upd?upd.slug||null:S.pendingSlug||null); if(!upd){ S.pendingSlug=null; installTip(); setStatus('Shared songs are in your library'+(typeof ok==='string'?', in the part '+ok:'')+'. Tap Choose song to open one.'); chooseSongHint(); setTimeout(()=>{ if(!(S.updReady&&S.updReady.length)) checkShared(false); },800); } }
-    if(ok&&upd) out.textContent=out.textContent.replace(' Tap Choose song to open one.','').replace(/^Done: /,'Update finished'+(upd.part?' for '+upd.part:'')+': ');
-    return ok;
-  }catch(e){ out.textContent=(upd?'Could not update':'Could not add the songs')+': '+e.message+'.'; return false; }
-  finally{ if(!upd) btn.disabled=false; }
-}
-// first songs downloaded: Choose song is the next step, so it pulses until a song is opened
-function chooseSongHint(){ $('#linkGo').hidden=true; $('#linkIn').hidden=true; $('#linkText').textContent=$('#linkText').textContent.replace(' Tap Choose song to open one.',''); $('#linkIntro').textContent='✓ The songs are on this phone.'+(S.cur&&S.cur.libId!=null?'':' Now tap Choose song above to open one.');
-  if(S.cur&&S.cur.libId!=null) return; const b=$('#guidePick'); b.classList.add('next-step','pick-hint');
-  setTimeout(()=>b.scrollIntoView({block:'center',behavior:'smooth'}),300); }
-function chooseSongHintOff(){ const b=$('#guidePick'); if(b&&b.classList.contains('pick-hint')) b.classList.remove('next-step','pick-hint'); }
 // ----- Part Coach as an app on the phone's home screen -----
 S.installEvt=null; window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.installEvt=e; });
 function isStandalone(){ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
@@ -4954,108 +4734,7 @@ function iosNoteMaybe(){ if(!isIOS()||isStandalone()) return; try{ if(localStora
 function iosNoteLater(){ $('#iosNote').hidden=true; try{ localStorage.setItem('pc-iosnote',String(Date.now())); }catch(e){} }   // again in a week
 $('#iosNoteX').addEventListener('click',iosNoteLater);
 $('#iosNoteHow').addEventListener('click',()=>{ iosNoteLater(); installHelp(false); });
-S.lastCheck=0;
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&getShared().length&&Date.now()-S.lastCheck>5*60e3) bgRun('shared',()=>checkShared(false)); });
-setInterval(()=>{ if(!document.hidden&&getShared().length&&Date.now()-S.lastCheck>15*60e3) bgRun('shared',()=>checkShared(false)); },60e3);
-function paintUpd(){ const r=S.updReady||[], b=$('#updBtn'); b.hidden=!r.length; if(!r.length) return;
-  $('#updLbl').textContent=r.length>1?'Update '+r.length+' parts':'Update'+(r[0].sh.part?' '+r[0].sh.part:'');
-  b.title='New songs or changes are waiting: '+r.map(x=>(x.sh.part?x.sh.part+': ':'')+(x.c?changesTxt(x.c):'download it whole')).join('; '); }
-// when updates newly appear, bring the Update button into view (not while playing, editing, typing or reading the lyrics sheet)
-function showUpdBtn(force){ const b=$('#updBtn'), ae=document.activeElement;
-  if(!force&&(S.playing||S.editMode||S.tap||!$('#sheetView').hidden||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))) return;
-  const r=b.getBoundingClientRect(); if(r.top<8||r.bottom>innerHeight-8) b.scrollIntoView({block:'center',behavior:'smooth'}); }
-async function runUpdates(){ if(reviewBlocks()) return;   // an update can replace the song under review
-  const list=(S.updReady||[]).slice(); if(!list.length) return; $('#updBtn').disabled=true;
-  $('#linkBox').hidden=true; setStatus('Updating…');
-  let done=0; try{ for(const r of list){ if(await addFromLink({url:r.sh.url,slug:r.sh.slug,part:r.sh.part})) done++; } }
-  finally{ $('#updBtn').disabled=false; S.updReady=[]; paintUpd(); }
-}
-async function checkShared(manual){
-  if(!manual) await bgIdle();
-  const lib0=await libMeta().catch(()=>[]), hasPart=p=>(lib0||[]).some(x=>partOf(x)===p);
-  const list=getShared().filter(x=>!(x.part&&isOwnerPart(x.part)&&hasPart(x.part)));   // your own parts are not updated from Dropbox, unless this phone has none of their songs yet
-  if(!list.length){ S.updReady=[]; paintUpd(); if(manual) setStatus('Your own parts are not updated from Dropbox: use Restore in Admin if you want the shared version back.'); return; }
-  S.lastCheck=Date.now();
-  if(manual) setStatus('Checking for updates…');
-  let unknown=null, failed=null; const lj=list.some(x=>x.slug)?await fetchLinks():null;
-  for(const sh of list) if(sh.slug&&lj&&lj[sh.slug]&&lj[sh.slug].url&&lj[sh.slug].url!==sh.url){ sh.url=lj[sh.slug].url; setShared(sh.url,sh.part,sh.slug); }
-  const res=await Promise.all(list.map(sh=>sharedChanges(sh.url,!manual).then(c=>({sh,c}),e=>({sh,e}))));
-  const ready=res.filter(r=>r.c&&(r.c.added||r.c.updated||r.c.reordered));
-  for(const r of res){ if(r.e) failed=failed||{sh:r.sh,e:r.e}; else if(r.c==null) unknown=unknown||r.sh; }
-  const wasShown=!$('#updBtn').hidden; S.updReady=ready; paintUpd();
-  if(ready.length&&(manual||!wasShown)) showUpdBtn(manual);
-  if(ready.length){ const r=ready[0], txt='Updates are ready'+(r.sh.part?' for '+r.sh.part:'')+': '+changesTxt(r.c)+'.'; setStatus(txt+' Tap Update next to Play.'); return; }
-  if(!manual) return;
-  if(unknown){ S.updReady=[{sh:unknown,c:null}]; paintUpd(); showUpdBtn(true); setStatus('Could not check '+(unknown.part||'a shared link')+' without downloading everything. Tap Update next to Play to download it whole.'); }
-  else if(failed) setStatus('Could not check '+(failed.sh.part||'a shared link')+': '+failed.e.message+'.',true);
-  else setStatus(list.length>1?'All shared parts are up to date.':'Everything is up to date.');
-}
-async function fetchLinks(){ try{ const r=await fetch('links.json',{cache:'no-store'}); if(!r.ok) return null; const j=await r.json(); if(j&&typeof j._suggest==='string'&&/^https:\/\//.test(j._suggest)&&!sugKey()){ try{ localStorage.setItem('pc-sugurl',j._suggest.trim()); }catch(e){} paintMemberTips(); paintReq(); } return j&&typeof j==='object'?j:null; }catch(e){ return null; } }
-function makeLinksJson(){
-  const L=shareLinks(), out={}; Object.keys(L).forEach(part=>{ if(L[part]) out[slugOf(part)]={part,url:L[part]}; }); if(sugUrl()) out._suggest=sugUrl();
-  const t=$('#shareText'); if(!Object.keys(out).length){ t.textContent='Paste the Dropbox link of at least one part and tap Share link first.'; return; }
-  const blob=new Blob([JSON.stringify(out,null,2)+'\n'],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='links.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000);
-  t.textContent='Saved links.json with '+Object.keys(out).map(k=>out[k].part).join(', ')+'. Upload it to your GitHub repo next to index.html; the short links work a minute or two later.';
-}
-async function shareLibrary(){
-  const out=$('#shareText'), raw=$('#shareIn').value.trim();
-  try{ directUrl(raw); }catch(e){ out.textContent=e.message[0].toUpperCase()+e.message.slice(1)+'.'; return; }
-  { const L=shareLinks(); L[S.part]=raw; try{ localStorage.setItem('pc-sharelinks',JSON.stringify(L)); }catch(e){} }
-  const lj=await fetchLinks(), ent=lj&&lj[slugOf(S.part)], short=!!(ent&&ent.url&&ent.url.trim()===raw);
-  const url=short?shortUrlFor(S.part):shareUrlFor(raw), text='🎵 '+S.part+' practice songs for Part Coach — tap to open:';
-  out.innerHTML='';
-  const note=short?'':(ent?' (links.json on your site has an older Dropbox link for '+S.part+', so this is the long link. Make links.json again and upload it.)':' (This is the long link. For a short one, tap Make links.json and upload it to GitHub.)');
-  if(navigator.share){ try{ await navigator.share({title:'Part Coach – '+S.part,text,url}); out.textContent='Shared.'+note; return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-  let copied=false; try{ await navigator.clipboard.writeText(text+' '+url); copied=true; }catch(e){}
-  out.textContent=(copied?'Copied, ready to paste in your choir chat: ':'Copy this and send it to your choir: ')+text+' ';
-  const sp=document.createElement('span'); sp.className='share-url'; sp.textContent=url; out.appendChild(sp); if(note) out.appendChild(document.createTextNode(note));
-}
-$('#linkGo').addEventListener('click',()=>addFromLink());
-$('#updBtn').addEventListener('click',runUpdates);
-$('#linksMake').addEventListener('click',makeLinksJson);
-$('#linkIn').addEventListener('keydown',e=>{ if(e.key==='Enter') addFromLink(); });
-$('#linkCancel').addEventListener('click',()=>{ $('#linkBox').hidden=true; });
-$('#shareGo').addEventListener('click',shareLibrary);
-try{ const q=location.search.slice(1), short=/^[a-z0-9-]+$/i.test(q)?q.toLowerCase():new URLSearchParams(location.search).get('p');
-  if(short&&getShared().some(x=>x.slug===slugOf(short))){ /* already added: the regular update check covers it */ }
-  else if(short){
-    fetchLinks().then(lj=>{ const ent=lj&&lj[slugOf(short)];
-      if(!ent){ setStatus('This short link ('+short+') is not set up yet. Ask the person who sent it for a new link.',true); return; }
-      if(ent.part&&isOwnerPart(ent.part)){   // the moderator's own part: shared from here. On a new phone or browser (no songs of it yet) it is downloaded like for a member
-        libMeta().then(m=>{ if(!m.some(x=>partOf(x)===ent.part)) openSharedLink(ent.url,slugOf(short),ent.part);
-          else setStatus(ent.part+' is your own part, shared from this phone, so the link does not replace it. To bring back the shared version, use Admin → Restore.'); }); return; }
-      openSharedLink(ent.url,slugOf(short),ent.part); });
-  }
-  const sharedLib=short?null:new URLSearchParams(location.search).get('lib');
-  if(sharedLib){ history.replaceState(null,'',location.pathname+location.hash); setTimeout(()=>openSharedLink(sharedLib,null,null),100); }
-  // other remembered links are checked too (the opened one is handled by openSharedLink)
-  if(getShared().length) BOOT.push(checkShared(false).catch(()=>{}));
-}catch(e){}
-// opened from a shared link: tell the person whether they already have these songs
-async function openSharedLink(url,slug,partName){
-  const who=partName||'A part';
-  showLinkBox(url,true); S.pendingSlug=slug||null;
-  $('#linkIntro').textContent=(partName?partName+': songs':'Songs')+' shared with you. Checking what you already have…'; $('#linkText').textContent='';
-  let c=null, err=null;
-  for(let i=0;i<2&&!c;i++){ try{ c=await sharedChanges(url); err=c?null:'partial download not available'; }catch(e){ err=(e&&e.message)||'unknown error'; } if(!c&&i===0) await new Promise(r=>setTimeout(r,1200)); }
-  if(!c){
-    // quick check failed: still tell people who already have songs of this part that this is an update
-    const mine=partName?(await libMeta()).filter(x=>x.part===partName).length:0;
-    if(mine){ $('#linkIntro').textContent='You already have '+mine+' song'+(mine>1?'s':'')+' in '+partName+'. Tap Update to get any new songs and changes.'; $('#linkGo').textContent='Update'; setShared(url,partName,slug||null); }
-    else $('#linkIntro').textContent=(partName?partName+': songs shared with you.':'A song library was shared with you.')+' Tap Add songs to download them into your library on this device.';
-    $('#linkText').textContent='(The quick check did not work: '+err+'.)';
-    setStatus((mine?'Updates for ':'Someone shared ')+(partName||'songs')+(mine?' may be ready.':' with you.')+' See the Song section below.'); linkGoHint(); return; }
-  const name=partName||c.part||'these songs', have=c.total-c.added;
-  if(!have){ $('#linkIntro').textContent=name+': '+c.total+' song'+(c.total>1?'s':'')+' shared with you. Tap Add songs to download them into your library on this device.'; setStatus('Someone shared '+name+' with you. See the Song section below.'); linkGoHint(); return; }
-  if(!c.added&&!c.updated){ setShared(url,c.part||partName||null,slug||null); S.pendingSlug=null;
-    $('#linkBox').hidden=false; $('#linkIntro').textContent='✓ You already have all '+c.total+' song'+(c.total>1?'s':'')+' of '+name+', and they are up to date. New songs and changes will show up as an Update button next to Play.';
-    $('#linkGo').hidden=true; $('#linkText').textContent=''; setStatus('You already have everything from this link.'); return; }
-  $('#linkIntro').textContent='You already have '+have+' of the '+c.total+' songs of '+name+'. Updates are ready: '+changesTxt(c)+'.'; $('#linkGo').textContent='Update';
-  setStatus('Updates are ready for '+name+'. Tap Update in the Song section.'); linkGoHint();
-}
-// opened from a share link: Add songs (or Update) is the next step, so it pulses and comes into view
-function linkGoHint(){ const b=$('#linkGo'); if(b.hidden) return; b.classList.add('next-step'); const go=()=>b.scrollIntoView({block:'center',behavior:'smooth'});
-  const v=$('#bootView'); if(v){ const t=setInterval(()=>{ if(!document.getElementById('bootView')){ clearInterval(t); go(); } },200); } else setTimeout(go,200); }
+initUpdates(); initLinks();
 function closeGuideMenu(){ $('#guideMenu').hidden=true; $('#guidePick').setAttribute('aria-expanded','false'); }
 $('#guidePick').addEventListener('click',e=>{ e.stopPropagation(); chooseSongHintOff(); if($('#guideMenu').hidden) openGuideMenu(); else closeGuideMenu(); });
 document.addEventListener('click',e=>{ if(!$('#guideMenu').hidden&&!e.target.closest('.pick-wrap')) closeGuideMenu(); });

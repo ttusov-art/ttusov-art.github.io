@@ -2,7 +2,7 @@
 // the sustain pedal keeps released notes ringing until it comes up.
 import { settings, live } from './state.js';
 import { voiceOn, voiceOff } from './audio.js';
-import { chordOf, LO, HI } from './lib/music.js';
+import { chordOf, LO, HI } from '../../js/lib/music.js';
 import * as loop from './loop.js';
 
 let onMarks = () => {};

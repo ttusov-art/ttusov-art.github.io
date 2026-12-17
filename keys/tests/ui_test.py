@@ -1,7 +1,8 @@
 # UI test: python3 keys/tests/ui_test.py  (with the repo served at http://localhost:8765)
 from playwright.sync_api import sync_playwright
 URL = 'http://localhost:8765/keys/'
-SHOTS = 'keys/tests/shots/'
+import os
+SHOTS = os.environ.get('SHOTS_DIR', 'keys/tests/shots/')
 
 def lit(page):
     return page.evaluate("[...document.querySelectorAll('#keys rect.on')].map(r=>+r.dataset.m)")

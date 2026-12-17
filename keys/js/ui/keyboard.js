@@ -1,6 +1,6 @@
 // The keys on screen: drawn once per zoom level as one wide SVG; moving along the piano is only a shift.
 import { settings, live, WHITES, NW } from '../state.js';
-import { scaleSpelling, isBlack, octaveOf, pc } from '../lib/music.js';
+import { scaleSpelling, isBlack, octaveOf, pc } from '../../../js/lib/music.js';
 import { NOTE_CODES, baseC } from '../lib/laptop.js';
 import * as play from '../play.js';
 import { paintStart, paint, paintEnd } from '../marks.js';

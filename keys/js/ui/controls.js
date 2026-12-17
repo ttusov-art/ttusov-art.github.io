@@ -1,6 +1,6 @@
 // The top bar and the bottom strip: key, sound, volume, keys only, full screen, pedal, octave, chord, loop.
 import { settings, set, live, NW } from '../state.js';
-import { keyName, allKeys } from '../lib/music.js';
+import { keyName, allKeys } from '../../../js/lib/music.js';
 import { setVolume } from '../audio.js';
 import * as play from '../play.js';
 import * as loop from '../loop.js';

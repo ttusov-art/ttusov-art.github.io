@@ -1,7 +1,7 @@
 // The tool's data: saved settings plus what is happening right now.
 // Settings change only through set(), which saves them and tells the screen to update.
 import { loadSettings, saveSettings } from './storage.js';
-import { whiteKeys } from './lib/music.js';
+import { whiteKeys } from '../../js/lib/music.js';
 
 export const WHITES = whiteKeys();          // A0 … C8
 export const NW = WHITES.length;            // 52 white keys

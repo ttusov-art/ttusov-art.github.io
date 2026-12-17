@@ -49,7 +49,7 @@ The note keys go by position, so they are the same on a German (QWERTZ) and an E
 | `js/play.js` | Fingers and laptop keys → notes, chords, sustain pedal |
 | `js/loop.js` | Loop pedal |
 | `js/marks.js` | Your voice map: coloured marks, names, painting |
-| `js/lib/music.js` | Pure helpers: notes, keys, spelling, chords |
+| `../js/lib/music.js` | Notes, keys, spelling, chords: shared with Part Coach |
 | `js/lib/laptop.js` | Laptop key → note mapping |
 | `js/ui/keyboard.js` | Draws the keys, pointer playing, lit keys |
 | `js/ui/overview.js` | Overview strip, zoom, octave moves |

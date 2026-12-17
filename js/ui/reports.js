@@ -1,6 +1,7 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
 import { S, $, app } from '../state.js';
+import { isOwnerPart } from '../choices.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { libGet, libMeta } from '../storage.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugPost } from '../inbox.js';
@@ -16,7 +17,7 @@ export function repSent() {
   }
 }
 export function canReport() {
-  return !!sugUrl() && !!S.cur && S.cur.libId != null && !!S.curUid && !app.isOwnerPart(S.curPart || S.part);
+  return !!sugUrl() && !!S.cur && S.cur.libId != null && !!S.curUid && !isOwnerPart(S.curPart || S.part);
 }
 export function repSpot() {
   if (app.loopActive()) return { a: Math.round(S.loop.a * 10) / 10, b: Math.round(S.loop.b * 10) / 10 };

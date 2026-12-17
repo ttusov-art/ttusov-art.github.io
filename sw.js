@@ -11,6 +11,7 @@ const SLOW_MS = 4000;            // weak signal: after this long, use the saved 
 // later: pdf.min.js and pdf.worker.min.js (1.4 MB) are saved on first use, not here; add them if members need PDF import offline
 const APP_FILES = [
   './',
+  'js/choices.js',
   'js/errors.js',
   'js/inbox.js',
   'js/share.js',
@@ -36,8 +37,11 @@ const APP_FILES = [
   'js/ui/piano-loop.js',
   'js/ui/reports.js',
   'js/ui/review.js',
+  'js/ui/share-file.js',
+  'js/ui/share-links.js',
   'js/ui/suggest.js',
   'js/ui/unpublished.js',
+  'js/ui/updates.js',
   'css/piano.css',
   'manifest.webmanifest',
   'icon.svg',

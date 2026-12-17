@@ -4,23 +4,23 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
-  `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`).
-  Next: sharing: making the share file, getting songs from a link and updating them (tests/test_sharing.py covers the
-  main way; add backings, left-out songs and deleted songs first).
+  `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`)
+  and sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`).
+  Next: sound and microphone (`ensureCtx`, `voiceOn`, the grand piano, `startMic`, `micPitch`); then the piano imports them
+  instead of getting them through `initPiano` (marked `later:` in index.html).
 
 ## To check by hand
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox, make a share file, and review "your own edits" once (since 3.0.4).
 - Phone: opening a part link such as `?tenor` says everything is up to date (since 3.0.4).
+- Member phone: take one real update from Dropbox (since 3.0.8).
+- Moderator device: make and upload one real share file (since 3.0.8).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
 ## Ideas
 - The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
-- Sound (`ensureCtx`, `voiceOn`, the grand piano) and microphone as modules; then the piano imports them instead of getting them through `initPiano` (marked `later:` in index.html).
-- Cleanup: `js/lib/music.js` and `keys/js/lib/music.js` have the same key names, spelling and chords (compared 17/12/2026: equal results for all 24 keys). One file could serve both.
-- Cleanup: the key window still has code for its old bigger keys (`kvBig()` is always false, `#kvOctRow`, `S.kvOct`).
 - Cleanup: the rest of the old Analyse feature (`ANA`, `anaRun`, `anaKey`, `anaHist`, `anaShow`, `#anaBox`): nothing opens it any more, but two texts still mention Analyse. `python3 tests/check_code.py` lists more unused names.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - `fmtT1` shows 0:60.0 for 59.96 s (should be 1:00.0).
@@ -29,6 +29,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.8: sharing is in its own files, with a test; three ways to lose edits or miss a message fixed; both cleanups done.
 - 3.0.7: suggesting is in its own files, with a test; edits survive a failed send; a review is protected in all known places.
 - Piano on the phone checked by hand (17/12/2026).
 - 3.0.6: reviewing is in its own files, with a test; opening another song during a review no longer mixes up songs.

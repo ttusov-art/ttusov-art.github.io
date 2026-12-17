@@ -1,5 +1,6 @@
 // Moderator: which songs changed since the last share file ("Not published yet").
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { isOwnerPart } from '../choices.js';
 import { esc } from '../lib/format.js';
 import { sugKey } from '../inbox.js';
 
@@ -13,7 +14,7 @@ export function unpubGet() {
   return u;
 } // older versions kept only names
 export function unpubMark(part, name, note) {
-  if (!part || !name || !app.isOwnerPart(part)) return;
+  if (!part || !name || !isOwnerPart(part)) return;
   const u = unpubGet(),
     l = u[part] || [];
   let e = l.find((x) => x.name === name);

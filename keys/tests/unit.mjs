@@ -1,6 +1,6 @@
 // Unit tests for the pure helpers. Run: node tests/unit.mjs
 import assert from 'node:assert/strict';
-import { whiteKeys, chordOf, scaleSpelling, isBlack, octaveOf } from '../js/lib/music.js';
+import { whiteKeys, chordOf, scaleSpelling, isBlack, octaveOf } from '../../js/lib/music.js';
 import { baseC } from '../js/lib/laptop.js';
 import { newer } from '../js/ui/update.js';
 

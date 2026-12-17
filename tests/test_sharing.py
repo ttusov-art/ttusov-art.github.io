@@ -28,6 +28,7 @@ class World:
         self.zip = b""
         self.inbox_up = True
         self.ranges = True
+        self.links_up = True
         self.strangers = []
 
     def ask(self, request):
@@ -41,7 +42,9 @@ class World:
     def route(self, route):
         req, url = route.request, urlsplit(route.request.url)
         cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Expose-Headers": "*"}
-        if url.hostname == "localhost" and url.path == "/links.json":
+        if url.hostname == "localhost" and url.path == "/links.json" and not self.links_up:
+            route.abort()
+        elif url.hostname == "localhost" and url.path == "/links.json":
             route.fulfill(json={"tenor": {"part": "Tenor", "url": DROPBOX}, "_suggest": INBOX_URL})
         elif url.hostname == "localhost":
             route.continue_()

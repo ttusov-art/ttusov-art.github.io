@@ -10,7 +10,7 @@ import { initShortcuts, SHORTCUTS } from './ui/shortcuts.js';
 import { initHelp, setHelpRows } from './ui/help.js';
 import { checkUpdate } from './ui/update.js';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.1.1';
 
 const $ = s => document.querySelector(s);
 

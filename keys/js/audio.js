@@ -1,6 +1,6 @@
 // Sound: one Web Audio context, a limiter so many keys at once don't distort,
 // and two piano sounds (the same engine as Part Coach).
-import { m2f, LO, HI } from './lib/music.js';
+import { m2f, LO, HI } from '../../js/lib/music.js';
 
 // Salamander Grand Piano samples (CC BY 3.0, Alexander Holm), shared with Part Coach one folder up.
 // Same cache name as Part Coach: notes it already downloaded are reused, no extra data.

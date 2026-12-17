@@ -2,6 +2,7 @@
 // Members' songs from a share link keep their shared version in rec.base = {updated, contour, lyrics}.
 // A suggestion = the member's changes against that base: changed stretches of the pitch line and changed lyric times.
 import { S, $, app } from '../state.js';
+import { memberBase } from '../choices.js';
 import { esc } from '../lib/format.js';
 import {
   toF32,
@@ -345,7 +346,7 @@ export async function refreshCurBase(rec) {
   S.curBase = null;
   if (S.cur && S.cur.libId != null) {
     const r = rec && rec.id === S.cur.libId ? rec : await libGet(S.cur.libId);
-    if (r && app.memberBase(r, app.partOf(r)))
+    if (r && memberBase(r, app.partOf(r)))
       S.curBase = {
         id: r.id,
         uid: r.uid,

@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.0.8 (17/12/2026)
+- **Fixed (members):** when an update only brought a deleted backing back, it replaced the whole song, and edits that were not sent yet were lost without a question. Now only the backing comes back; your edits and your own backings stay.
+- **Fixed (members):** after postponing an update the Update button disappeared, although the text said to tap it again. It stays now, also after a failed update.
+- **Fixed:** opening a short link that is not set up showed no message, because the start-up text covered it. Without a connection the app now says so, instead of blaming the link.
+- Inside: share files, links and the Update button are in `js/ui/share-file.js`, `share-links.js` and `updates.js`; what a device remembers about its songs is in `js/choices.js`. New test `tests/test_updates.py`.
+- Cleanup: Part Coach and Keys use the same `js/lib/music.js`; the key window's old "bigger keys" code, which nothing could reach, is removed.
+
 ## 3.0.7 (17/12/2026)
 - **Fixed (members):** "Send them, then update" replaced your edits even when sending them failed. Now the update waits, your edits stay, and the app says why.
 - **Fixed (approvers):** while checking a suggestion, "Suggest my edits" offered the other member's change as your own.

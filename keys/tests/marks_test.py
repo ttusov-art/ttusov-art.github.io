@@ -1,7 +1,8 @@
 # Mark mode test: python3 keys/tests/marks_test.py (repo served on port 8765)
 from playwright.sync_api import sync_playwright
 URL = 'http://localhost:8765/keys/'
-SH = 'keys/tests/shots/'
+import os
+SH = os.environ.get('SHOTS_DIR', 'keys/tests/shots/')
 cls = "m=>{const r=document.querySelector('#keys rect[data-m=\"'+m+'\"]');return r.getAttribute('class')}"
 with sync_playwright() as p:
     b = p.chromium.launch(); errors = []

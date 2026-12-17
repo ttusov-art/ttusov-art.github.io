@@ -1,19 +1,28 @@
-"""Runs every check, fast ones first:  python3 tests/all.py   (about 7 minutes; needs Node and: pip install playwright)"""
+"""Runs every check, fast ones first:  python3 tests/all.py   (about 8 minutes; needs Node and: pip install playwright)"""
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
-        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_piano.py",
+        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_updates.py", "test_piano.py",
          "test_app.py", "test_offline.py")]
+# Keys shares js/lib/music.js; its tests expect the repository on port 8765
+RUNS += [["node", "../keys/tests/unit.mjs"], [sys.executable, "../keys/tests/ui_test.py"], [sys.executable, "../keys/tests/marks_test.py"]]
+server = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--directory", str(HERE.parent)],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+SHOTS = tempfile.mkdtemp() + "/"
 bad = []
 for cmd, file in RUNS:
-    r = subprocess.run([cmd, str(HERE / file)], capture_output=True, text=True)
+    r = subprocess.run([cmd, str(HERE / file)], capture_output=True, text=True,
+                       env={**os.environ, "SHOTS_DIR": SHOTS})  # the pictures in keys/tests/shots stay as they are
     print(("  ok   " if r.returncode == 0 else "  FAIL ") + file, flush=True)
     if r.returncode:
         bad.append(file)
         print("\n".join(line for line in (r.stdout + r.stderr).split("\n") if line.strip() and not line.startswith("  ok")))
+server.terminate()
 print("\nEverything passed." if not bad else f"\nFailed: {', '.join(bad)}")
 raise SystemExit(1 if bad else 0)

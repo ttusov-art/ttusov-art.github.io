@@ -1,7 +1,7 @@
 // The overview strip: the whole piano in miniature; the highlighted window is what's on screen.
 // Drag it to move along the piano, tap to jump; − and + show fewer/more keys.
 import { settings, set, WHITES, NW } from '../state.js';
-import { isBlack } from '../lib/music.js';
+import { isBlack } from '../../../js/lib/music.js';
 import { COLOURS } from '../marks.js';
 
 let el = null;
