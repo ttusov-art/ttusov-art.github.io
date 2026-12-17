@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.0.6 (17/12/2026)
+- **Fixed (moderator, approvers):** opening another song during a review left the review open on the wrong song: accepted changes got lost, and Cancel put the first song's line into the second one. Now another song, the warm-up or an update waits until you tap Finish or Cancel.
+- Inside: reviewing is now in its own files in `js/ui/`: the review bar (`review.js`), the moderator's inbox, approvers, "sounds off" reports, your own edits and "Not published yet"; messages and dialogs are in `js/ui/messages.js`, the words for each change in `js/lib/changes.js`. New test `tests/test_review.py`.
+
 ## 3.0.5 (17/12/2026)
 - **Fixed (piano):** Esc closes one thing at a time, like Back: the interval panel, then the piano, then the key window. Before, one press closed everything.
 - **Fixed (piano):** closing the piano right after a right answer in Guess no longer plays the next question, and closing it while the browser asks for the microphone no longer leaves the microphone on.

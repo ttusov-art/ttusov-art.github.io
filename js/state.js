@@ -2,6 +2,10 @@
 
 export const $ = (s) => document.querySelector(s);
 
+// Functions that still live in index.html and that modules need: index.html fills this once at the start.
+// later: gets shorter with every part that moves out; import the function from its module instead
+export const app = {};
+
 export const S = {
   ctx: null,
   gGuide: null,

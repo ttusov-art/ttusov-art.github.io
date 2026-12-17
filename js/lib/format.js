@@ -20,3 +20,6 @@ export const fmtDur = (s) =>
     : s < 3600
       ? Math.round(s / 60) + ' min'
       : Math.floor(s / 3600) + ' h ' + Math.round((s % 3600) / 60) + ' min';
+// text that goes into the page as HTML: everything people typed passes through here
+export const esc = (s) =>
+  String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

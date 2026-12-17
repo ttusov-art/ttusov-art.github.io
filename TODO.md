@@ -4,17 +4,20 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
-  `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`).
-  Next: the review and sharing screens (`js/ui/`).
+  `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours).
+  Next: sharing: the member's side of suggestions (Suggest my edits, approver request), then making the share file and
+  getting songs from a link.
 
 ## To check by hand
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox, make a share file, and review "your own edits" once (since 3.0.4).
 - Phone: opening a part link such as `?tenor` says everything is up to date (since 3.0.4).
+- Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 - Phone: Key → Bigger keys: play with two or three fingers, pedal, a loop, and Intervals → Sing once (since 3.0.5).
 
 ## Ideas
+- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
 - Sound (`ensureCtx`, `voiceOn`, the grand piano) and microphone as modules; then the piano imports them instead of getting them through `initPiano` (marked `later:` in index.html).
 - Cleanup: `js/lib/music.js` and `keys/js/lib/music.js` have the same key names, spelling and chords (compared 17/12/2026: equal results for all 24 keys). One file could serve both.
@@ -27,6 +30,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.6: reviewing is in its own files, with a test; opening another song during a review no longer mixes up songs.
 - 3.0.5: the full-screen piano is in its own files, with a test; three piano bugs fixed.
 - 3.0.4: inbox, sharing and comparing are modules; a lost-suggestion bug fixed; eight unused functions removed.
 - 3.0.3: song library and speed change are modules; `wsolaTrack` removed.

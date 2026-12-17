@@ -25,11 +25,13 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - **Moving code:** first a test that describes today's behaviour and passes on the old code, then move without
   changing anything, then compare. Bugs found on the way get their own line in the CHANGELOG.
 - `S` is the shared state object, `$` is `document.querySelector`; both come from `js/state.js`.
-- `js/ui/` has one file per screen. What a screen still needs from `index.html` (sound, microphone) is handed over once
-  through its `init…()` function, because a module cannot import from the page.
+- `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
+  calls through `app` (`app.draw()`), filled once at the top of the page's script. Only list real `function`s there:
+  a `const` further down does not exist yet at that moment and the app does not start.
+- Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`).
 
 ## Before every push
-1. `python3 tests/all.py` (about 5 minutes, everything must pass).
+1. `python3 tests/all.py` (about 6 minutes, everything must pass).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).

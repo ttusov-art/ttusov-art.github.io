@@ -7,8 +7,9 @@ import { fft } from '../js/lib/fft.js';
 import { alignLines, diffCount, diffText, hasUnsent, lineDiff, lyricDiff, songDiff, unrle } from '../js/lib/diff.js';
 import { directUrl, slugOf } from '../js/share.js';
 import { chordOf, keyName, keyShort, relKey, scaleSpelling } from '../js/lib/music.js';
+import { decCount, decOf, ownWhat, sugChanges, sugWhat } from '../js/lib/changes.js';
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
-import { fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
+import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
 
 let count = 0;
@@ -58,6 +59,33 @@ await test('chord mode: the triad of the key on each note', () => {
   assert.deepEqual(chordOf(62, c), [62, 65, 69]); // D F A
   assert.deepEqual(chordOf(71, c), [71, 74, 77]); // B D F
   assert.deepEqual(chordOf(61, c), [61, 65, 68]); // outside the key: major
+});
+
+await test('the changes of a suggestion: order, words and decisions', () => {
+  const it = {
+    notes: [{ i0: 250, i1: 349, t0: 2.5, t1: 3.49, old: [], m: [] }],
+    lyrics: [
+      { k: 'del', oldText: 'gone', old: 5 },
+      { text: 'old style', old: 1, t: 1.5 }, // no kind: how the first versions sent a new time
+      { k: 'add', text: 'new', t: null, after: null },
+    ],
+    decisions: { notes: ['acc'], lyrics: ['rej', 'acc'] },
+  };
+  const ch = sugChanges(it);
+  assert.deepEqual(ch.map(sugWhat), [
+    'Lyric “old style”: 0:01.0 → 0:01.5',
+    'Notes 0:02.5–0:03.5',
+    'Remove lyric line: “gone”',
+    'New lyric line: “new” at the start',
+  ]);
+  assert.deepEqual(ch.map((c) => decOf(it, c)), ['acc', 'acc', 'rej', 'rej']);
+  assert.deepEqual(decCount(it), { acc: 2, all: 4 });
+  assert.equal(ownWhat(ch[2]), 'You added the lyric line “gone” at 0:05.0');
+});
+
+await test('text for the page: nothing typed becomes HTML', () => {
+  assert.equal(esc('<b title="x">&'), '&lt;b title=&quot;x&quot;&gt;&amp;');
+  assert.equal(esc(null), '');
 });
 
 await test('notes and frequencies', () => {
