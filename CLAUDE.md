@@ -1,0 +1,45 @@
+# Part Coach: rules for this repo (level 3)
+
+Follow `how-i-build` (level 1) and the phone standard `mobile.md` in `tusov-home/app-standards` (level 2), plus the
+rules here. Part Coach is older than both: `docs/STATUS.md` lists what does not fit yet. What the app does and what
+each file is for: `README.md`. Open work: `TODO.md`.
+
+## Be careful, people use this
+- About 50 choir members have it on their phones (Android and iPhone), with songs stored on the device.
+  **Never rename a database store, a song field or a `pc-…` localStorage key without a migration.**
+- The repo is public and publishes from `main` by itself. No keys, names or real songs in it; tests use made-up data.
+- **The address must stay** `https://ttusov-art.github.io/`: links, home screen icons and stored songs depend on it
+  (decided 17/12/2026: no rename, and never move the repo to another account, that would empty everyone's library).
+- Never send anything to the real inbox or Dropbox from a test. `tests/test_sharing.py` has pretend ones.
+- A change to `suggestions-inbox.gs` does nothing until Tõnis pastes it into Google by hand: say so clearly.
+
+## Words
+- **Moderator:** manages sharing and reviews suggestions. Never "choir leader", that is someone else.
+- **Member**, **approver**, **part** (Tenor, Alto 1 …), **backing**, **share file**, **suggestion**.
+- No game-style features (stars, points); exercises are welcome.
+
+## How the code is split
+- `index.html` still holds the page, the styles and most of the code, in one `<script type="module">`. It moves to
+  modules step by step; new code goes into `js/` from the start.
+- Only `js/storage.js` touches the song database. Only `js/inbox.js` talks to the inbox. `js/lib/` never touches the page.
+- **Moving code:** first a test that describes today's behaviour and passes on the old code, then move without
+  changing anything, then compare. Bugs found on the way get their own line in the CHANGELOG.
+- `S` is the shared state object, `$` is `document.querySelector`.
+
+## Before every push
+1. `python3 tests/all.py` (about 4 minutes, everything must pass).
+2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
+   page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
+3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).
+4. Update CHANGELOG, TODO and README together with the code. Afterwards check the "pages build and deployment" run.
+
+**Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
+
+## Traps that cost time
+- A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
+  `tests/check_code.py` looks for it.
+- Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script
+  (only active on `localhost`).
+- In Playwright, `full_page=True` screenshots switch off touch mode, so button sizes measured after one are wrong.
+- `page.evaluate` waits for a returned promise: start anything that opens a dialog with `void`.
+- Read `localStorage` lists again right before saving them; another task may have changed them during an `await`.

@@ -1,0 +1,20 @@
+# Part Coach against the phone standard (`mobile.md`)
+
+Checked 17/12/2026 (version 3.0.4). The shared `phone_checks.py` does not run here yet: it expects the modular layout
+and hash addresses. `tests/test_app.py` and `test_offline.py` cover tap areas, widths, Back, offline and the error banner.
+This was not a check of every single rule.
+
+| § | Rule | Status |
+|---|---|---|
+| 0 | Modules, small files | Partly: storage, inbox, sharing and calculations are out; `index.html` still has about 6,300 lines |
+| 1 | No sideways scrolling, safe areas | Yes, except `interactive-widget=resizes-content` in the viewport tag |
+| 2 | Tap areas of at least 44 px | Yes |
+| 4 | No `confirm()`, error banner | Yes; two `prompt()` boxes are left (new part, rename part) |
+| 5 | Back closes the top layer | Yes, but pages and sheets have no address of their own |
+| 7 | Offline, install, update banner, backup | Yes; a "What's new" line is missing |
+| 7 | Start within 1 s | No: about 3 s at first opening (measured on a computer, not a phone) |
+| 9 | Text size 200 % | No: all sizes are in px |
+| 9 | Accessibility check (axe) | No serious findings on the main screen (by hand, not in the tests yet) |
+| 11 | Text at least 12 px | Partly: some labels in the piano and the lyrics sheet are 10 or 11 px |
+| 12 | Content security policy | No: needs the scripts moved out of `index.html` |
+| 13 | `docs/STYLE.md` | Missing |

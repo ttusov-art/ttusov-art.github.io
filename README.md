@@ -98,8 +98,9 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
-| `tests/` | Automatic checks: `node tests/unit.mjs`, then `python3 tests/test_core.py`, `test_storage.py`, `test_sharing.py`, `test_app.py` and `test_offline.py` |
-| `CHANGELOG.md`, `TODO.md` | What changed, and what is planned |
+| `tests/` | Automatic checks: `python3 tests/all.py` runs them all |
+| `CHANGELOG.md`, `TODO.md`, `docs/STATUS.md` | What changed, what is planned, and what does not fit the phone standard yet |
+| `CLAUDE.md` | Rules for working on the code with Claude |
 | `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |
 | `piano/` | Piano recordings for the playable keyboard |
