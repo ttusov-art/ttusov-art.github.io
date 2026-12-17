@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.0.19 (17/12/2026)
+- While a song is paused, the lock screen also shows another picture: white pause bars on orange instead of the green app icon. Long song names scroll, so the word "Paused" was out of view most of the time.
+
 ## 3.0.18 (17/12/2026)
 - The lock screen says "Paused" in front of the song name now. Some phones show only the name, so the line below it was never seen.
 

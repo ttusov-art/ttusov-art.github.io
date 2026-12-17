@@ -115,6 +115,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `piano/` | Piano recordings for the playable keyboard |
 | `lib/` | Two helper libraries: MP3 encoding (lamejs) and PDF reading (PDF.js) |
 | `voc_ft.part0–4.wasm` | The voice separation model, split into five parts (used by the moderator only) |
+| `icon-paused.svg`, `icon-paused-*.png` | The lock screen picture while a song is paused |
 | `manifest.webmanifest`, icons | Lets the app be added to the home screen |
 | `suggestions-inbox.gs` | The Google Apps Script for the suggestions inbox (not used by the page itself) |
 | `links.json` | Optional short links per part, made by the app |

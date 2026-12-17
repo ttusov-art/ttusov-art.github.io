@@ -104,12 +104,13 @@ export function mediaOn() {
 function mediaMeta(title, paused) {
   try {
     if (!('mediaSession' in navigator)) return;
+    const pic = paused ? 'icon-paused' : 'icon'; // long names scroll away, the picture stays (and some phones take the colour from it)
     navigator.mediaSession.metadata = new MediaMetadata({
       title: (paused ? 'Paused · ' : '') + (title || $('#songName').textContent), // first: small players show only this line
       artist: 'Part Coach' + (S.curPart || S.part ? ' · ' + (S.curPart || S.part) : ''),
       artwork: [
-        { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: pic + '-192.png', sizes: '192x192', type: 'image/png' },
+        { src: pic + '-512.png', sizes: '512x512', type: 'image/png' },
       ],
     });
   } catch (e) {}
