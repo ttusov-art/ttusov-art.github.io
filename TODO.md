@@ -7,14 +7,13 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`),
   sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`), sound and microphone (`js/sound.js`, `js/mic.js`),
   the note and lyric editors (`js/ui/edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`),
-  the beat grid and the key (`js/beat.js`, `js/ui/beat-editor.js`, `js/lib/key.js`, `js/ui/key-view.js`).
+  the beat grid and the key (`js/beat.js`, `js/ui/beat-editor.js`, `js/lib/key.js`, `js/ui/key-view.js`),
   drawing (`js/ui/graph*.js`, `overview.js`, `colors.js`, `js/target.js`, `js/time.js`),
   touching the graph (`js/ui/graph-touch.js`, `key-column.js`, `flick.js`),
   playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`).
   Next: the lyrics sheet, then voice recording and the delay measurement, the check-up, bookmarks and practice lists.
 
 ## To check by hand
-- Phone: the lock screen shows the orange picture while paused and the green one while playing (since 3.0.19).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
@@ -23,6 +22,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
 ## Ideas
+- Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
 - The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
@@ -34,7 +34,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
-- Checked on the phone (17/12/2026): "Paused" in front of the song name on the lock screen (3.0.18).
+- 3.0.17 to 3.0.19: the lock screen shows "Paused" and an orange picture while paused (your wish); checked on the phone (17/12/2026).
 - Checked on the phone (17/12/2026): lock screen buttons, headset button and changing the speed (3.0.16).
 - 3.0.16: playing is in its own files, with a test; six bugs fixed.
 - Checked on the phone (17/12/2026): 3.0.15 works as intended.
