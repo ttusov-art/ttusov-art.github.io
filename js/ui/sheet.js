@@ -4,7 +4,7 @@ import { S, $, app } from '../state.js';
 import { stop, play } from './player.js';
 import { dlg } from './messages.js';
 import { songTime } from '../time.js';
-import { linesInCell, sectionsOf, sectionType, sheetMap } from '../lib/lyric-sheet.js';
+import { linesInCell, sectionsOf, sectionType, sheetFromLyrics, sheetMap } from '../lib/lyric-sheet.js';
 import { initShapes, moveDots, reopenShapes } from './sheet-shapes.js';
 import { initSheetLoop, sheetLoopMark } from './sheet-loop.js';
 import { initSheetPdf, renderLyrSnap } from './sheet-pdf.js';
@@ -25,10 +25,11 @@ function remember(key, value) {
 }
 
 export const sheetIsOpen = () => !$('#sheetView').hidden;
-// the buttons that open the sheet are there only when the song has one
+const hasPdf = () => !!(S.sheet && S.sheet.rows && S.sheet.rows.length);
+// the buttons that open the sheet are there when the song has a PDF's table or lyric lines (the warm-up has only syllables)
 export function renderSheetBtns() {
   setTimeout(renderLyrSnap, 0);
-  const has = !!(S.sheet && S.sheet.rows && S.sheet.rows.length);
+  const has = hasPdf() || (S.lyrics.length > 0 && !(S.cur && S.cur.warmup));
   $('#sheetOpen').disabled = !has;
   $('#sheetOpen2').hidden = !has;
   $('#sheetOpen3').hidden = !has;
@@ -88,9 +89,12 @@ function makeTappable(td, row, span) {
 }
 // draws the sheet (again) and shows it
 export function openSheet() {
-  const sh = S.sheet;
-  if (!sh) return;
-  const { mine, spans } = sheetMap(sh, S.lyrics, part());
+  if (!hasPdf() && !S.lyrics.length) return;
+  // without a PDF the lyric lines themselves are the sheet: one column, one row per line
+  const typed = hasPdf() ? null : sheetFromLyrics(S.lyrics, part()),
+    sh = typed ? typed.sheet : S.sheet,
+    { mine, spans } = typed ? { mine: 0, spans: typed.spans } : sheetMap(sh, S.lyrics, part()),
+    split = spans.map((span) => (span && !typed ? linesInCell(S.lyrics, span) : null));
   const hide = hiddenCols(sh.cols),
     show = sh.cols.map((n) => !hide.includes(n)),
     labels = sh.rows.some((r) => r.label);
@@ -110,8 +114,12 @@ export function openSheet() {
   $('#sheetTable').replaceChildren(
     columnWidths(show, labels),
     headRow(sh, show, labels, mine),
-    bodyRows(sh, show, labels, mine, spans),
+    bodyRows(sh, show, labels, mine, spans, split),
   );
+  $('#sheetParts').hidden = sh.cols.length < 2; // nothing to choose
+  $('#sheetHint').textContent = spans.some(Boolean)
+    ? 'Tap a line of your part to see the shape of its melody. Long-press to loop it.'
+    : 'Time your lines first (Lyrics, Tap to time). Then you can tap a line for its melody and the sheet follows the song.';
   applySheetType();
   $('#sheetView').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -137,19 +145,20 @@ function headRow(sh, show, labels, mine) {
   head.append(tr);
   return head;
 }
-function bodyRows(sh, show, labels, mine, spans) {
+// split: for a long cell that covers several timed lyric lines, those lines (else null)
+function bodyRows(sh, show, labels, mine, spans, split) {
   const body = el('tbody');
   let type = 'intro',
     other = 0; // sections with a name of their own take the colours in turn
   sh.rows.forEach((r, ri) => {
     if (r.label) type = sectionType(r.label) || ['verse', 'chorus', 'bridge', 'pre'][other++ % 4];
     const tr = el('tr', (r.label ? 'sec ' : '') + 'st-' + type),
-      span = spans[ri];
+      span = spans[ri],
+      lines = split[ri];
     if (labels) tr.append(el('td', 'lab', r.label || ''));
     let any = false,
       prev = null,
-      prevK = -2,
-      lines = null;
+      prevK = -2;
     r.cells.forEach((c, k) => {
       if (!show[k]) return;
       const own = k === mine;
@@ -167,9 +176,8 @@ function bodyRows(sh, show, labels, mine, spans) {
       prevK = k;
       if (own && span) {
         makeTappable(td, ri, span);
-        lines = linesInCell(S.lyrics, span);
         if (lines) {
-          // one long cell covers several timed lyric lines: each gets its own row (subRows)
+          // each line gets its own row (subRows)
           td.textContent = lines[0].text;
           td.dataset.b = lines[0].b;
         }
@@ -178,7 +186,7 @@ function bodyRows(sh, show, labels, mine, spans) {
     });
     if (!any && !r.label) tr.classList.add('empty');
     body.append(tr);
-    if (lines) body.append(...subRows(lines.slice(1), ri, show, labels, mine, type));
+    if (lines && show[mine]) body.append(...subRows(lines.slice(1), ri, show, labels, mine, type));
   });
   return body;
 }

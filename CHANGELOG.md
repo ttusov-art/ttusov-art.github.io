@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.1.0 (17/12/2026)
+- **New:** the lyrics sheet also works with lyrics typed by hand, not only with a PDF (your wish). It shows your part, one row per line, with the same melody shapes, loops, bookmarks and printing.
+- The hint in the sheet says what to do when no line has a time yet.
+- **Fixed:** on a phone with four or more parts in the sheet, the melody shape reached into the next column.
+- Cleanup: reading the PDF table (`js/lib/pdf-table.js`) is split into six steps; same result on 600 made-up PDFs.
+
 ## 3.0.20 (17/12/2026)
 - **Fixed:** a lyrics PDF that was still being read while you opened another song replaced the lyrics and the sheet of that other song. Now it is not used, and the app says so.
 - **Fixed:** the part columns of one song's PDF were still offered in the next song; picking one put the wrong lyrics there.

@@ -104,7 +104,7 @@ function drawShape(td, box, pts, sung) {
   lo -= pad;
   hi += pad;
   const cv = document.createElement('canvas'),
-    W = Math.max(80, td.clientWidth - 12),
+    W = Math.max(40, td.clientWidth - 12),
     H = Math.round(Math.max(34, Math.min(70, (hi - lo) * 6))),
     dpr = devicePixelRatio || 1;
   cv.width = W * dpr;

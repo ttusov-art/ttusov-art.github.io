@@ -1,5 +1,5 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
-import { renderLyrSnap } from './sheet-pdf.js';
+import { renderSheetBtns } from './sheet.js';
 import { S, $, app } from '../state.js';
 import { stop, play, seek } from './player.js';
 import { updateLoopUI } from './loop.js';
@@ -66,7 +66,7 @@ export function renderLyrics(fillText) {
     ? 'Tap the start of each lyric line while the song plays'
     : 'Add lyrics first (Lyrics section)';
   $('#lyrClear').disabled = !has;
-  renderLyrSnap();
+  renderSheetBtns();
   S.lyrBarKey = null;
   updateLyricBar(songTime());
 }

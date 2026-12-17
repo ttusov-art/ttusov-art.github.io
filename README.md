@@ -18,7 +18,7 @@ Useful things to try:
 - **Key** opens a playable piano keyboard (several fingers at once, with a sustain pedal).
 - **Check-up**: sing a song (or a section) once; afterwards you get the sections to work on (and the hardest line in each), in words, with Listen and Loop, and one tap saves them as a practice list. Your lyrics sheet is coloured by the result.
 - **Warm-up**: a short session of scales, arpeggios and sirens in your part's range.
-- **Lyrics** follow along, with a countdown before each entry after a long rest.
+- **Lyrics** follow along, with a countdown before each entry after a long rest. **Lyrics sheet** shows them all on one page (from a PDF or typed by hand): tap a line for the shape of its melody, hold it to loop it, or print the sheet.
 
 **Found a mistake?** Tap the pencil ✎. You can fix a wrong note (**Edit target line**) or the timing of a lyric line (**Time lyrics**) and send it as a suggestion. If you can hear that something is off but don't know what, tap **⚑ Sounds off** to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.
 

@@ -1,5 +1,6 @@
 // What the note and the lyric editor share: undo and redo, saving after an edit, and keeping or cancelling the edits when
 // an editor closes.
+import { forgetShapes } from './sheet-shapes.js';
 import { S, $, app } from '../state.js';
 import { draw } from './graph.js';
 import { toF32, diffCount, sentRec, newDiff, diffText } from '../lib/diff.js';
@@ -90,6 +91,7 @@ export function flushEdits() {
 }
 // the undo steps of lyric lines go by line number: they end when lines are added or taken away (the text has its own Undo)
 export function dropLyricSteps() {
+  if (!S.sheet) forgetShapes(); // typed lyrics: the sheet's rows are the lines, so the remembered shapes go by line number too
   const notes = (u) => u instanceof Float32Array;
   S.undo = S.undo.filter(notes);
   S.redo = S.redo.filter(notes);

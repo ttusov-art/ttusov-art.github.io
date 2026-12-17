@@ -19,13 +19,12 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
-- Phone: the lyrics sheet once: hold a line to loop it, drag the frame, tap a line for its shape (since 3.0.20).
+- Phone: the lyrics sheet of a song with lyrics typed by hand (since 3.1.0).
 - Moderator, laptop: import one real lyrics PDF and print the sheet (since 3.0.20).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
 ## Ideas
-- Lyrics sheet on a phone with four or more columns: the melody shape (at least 80 px wide) reaches a little into the next column (`drawShape` in `js/ui/sheet-shapes.js`).
-- Cleanup: `js/lib/pdf-table.js` is one long function of about 200 lines; split it into steps (words, lines, cells, rows). `tests/test_sheet.py` covers it.
+- Lyrics sheet from typed lyrics: section names (a line like `[Chorus]`) as coloured sections and in the Jump menu.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
@@ -38,6 +37,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.0: the lyrics sheet for lyrics typed by hand (your wish); melody shapes stay in their column; the PDF reader is split into steps.
+- Checked on the phone (17/12/2026): 3.0.20 works.
 - 3.0.20: the lyrics sheet is in its own files, with a test; nine bugs fixed.
 - Checked by hand (17/12/2026): opening a part link such as `?tenor`.
 - 3.0.17 to 3.0.19: the lock screen shows "Paused" and an orange picture while paused (your wish); checked on the phone (17/12/2026).

@@ -45,6 +45,20 @@ export function bestColumn(names, part) {
   return best;
 }
 
+// a timed line lasts until the next later one; the last line as long as its text is likely to take
+function lineEnd(lyrics, i) {
+  const { t, text } = lyrics[i],
+    next = lyrics.slice(i + 1).find((x) => x.t != null && x.t > t);
+  return next ? next.t : t + Math.min(8, Math.max(2, letters(text).length * 0.25));
+}
+// lyrics without a PDF: a sheet with your part only, one row per line, and the time span of each row
+export function sheetFromLyrics(lyrics, part) {
+  return {
+    sheet: { title: '', cols: [part], rows: lyrics.map((l) => ({ label: null, cells: [l.text] })) },
+    spans: lyrics.map((l, i) => (l.t == null ? null : { a: l.t, b: lineEnd(lyrics, i) })),
+  };
+}
+
 // your lyric lines as one running text, with a time for every letter position
 function lyricStream(lyrics) {
   let str = '';
@@ -63,10 +77,8 @@ function lyricStream(lyrics) {
     }
     const l = lines[k];
     if (l.t == null) return null;
-    const next = lines.slice(k + 1).find((x) => x.t != null && x.t > l.t);
-    const end = next ? next.t : l.t + Math.min(8, Math.max(2, l.len * 0.25));
     const f = Math.max(0, Math.min(1, (c - l.s) / Math.max(1, l.len)));
-    return l.t + f * (end - l.t);
+    return l.t + f * (lineEnd(lyrics, k) - l.t);
   };
   return { str, timeAt };
 }
