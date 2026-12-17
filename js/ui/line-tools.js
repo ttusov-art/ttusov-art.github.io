@@ -1,6 +1,7 @@
 // Tools for the whole pitch line or the selection: Smooth, Align to grid, moving it in time, Sensitivity, and finding the
 // line again.
 import { S, app } from '../state.js';
+import { stop } from './player.js';
 import { draw } from './graph.js';
 import { beatP, curT, gridAt, segAt, snapT } from '../beat.js';
 import { median } from '../lib/pitch.js';
@@ -501,7 +502,7 @@ export async function edRefind(btn) {
   }
   delete btn.dataset.armed;
   btn.disabled = true;
-  app.stop();
+  stop();
   try {
     const pl = await app.pitchLineOf(
       S.guideBuf,

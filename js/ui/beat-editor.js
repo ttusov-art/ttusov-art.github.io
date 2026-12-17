@@ -1,5 +1,7 @@
 // The Beats row under the editor: finding the beat, Tap tempo, BPM, beat 1 and tempo sections; and the tempo menu.
 import { S, $, app } from '../state.js';
+import { spdPaint } from './speed.js';
+import { play } from './player.js';
 import { songTime } from '../time.js';
 import { draw } from './graph.js';
 import { fmtT, fmtT1 } from '../lib/format.js';
@@ -28,7 +30,7 @@ const TEMPO_RATES = [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1
 export function paintTempo() {
   const sel = $('#tempo');
   if (!sel) return;
-  app.spdPaint();
+  spdPaint();
   const bpm = S.beat && S.beat.bpm > 0 ? S.beat.bpm : null,
     cur = S.rate || 1,
     key = (bpm || 0) + '|' + cur;
@@ -147,7 +149,7 @@ S.tapT = null;
 export function tapTempo() {
   if (S.review) return;
   if (!S.playing) {
-    app.play();
+    play();
     S.tapT = { times: [], last: 0 };
     setStatus('Tap along with the beat (at least 4 taps). Start on beat 1 if you can.');
     return;

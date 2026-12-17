@@ -1,5 +1,6 @@
 // The whole song as a small map below the graph: tap or drag to jump.
 import { S, app } from '../state.js';
+import { stop, play, updateTime } from './player.js';
 import { beatSegs } from '../beat.js';
 import { visTime } from '../time.js';
 import { colOf, laneDpr } from './colors.js';
@@ -123,12 +124,12 @@ let ovTouch = null;
 function ovStart(e) {
   stopGlide();
   ovDrag = { resume: S.playing };
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   try {
     ovw.setPointerCapture(e.pointerId);
   } catch (x) {}
   S.pos = ovTime(e);
-  app.updateTime();
+  updateTime();
   tapFollow();
   draw();
 }
@@ -163,7 +164,7 @@ export function initOverview() {
     }
     if (!ovDrag) return;
     S.pos = ovTime(e);
-    app.updateTime();
+    updateTime();
     tapFollow();
     draw();
   });
@@ -179,7 +180,7 @@ export function initOverview() {
       if (!ovDrag) return;
       const r = ovDrag.resume;
       ovDrag = null;
-      if (r) app.play();
+      if (r) play();
     }),
   );
 }

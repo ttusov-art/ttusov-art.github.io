@@ -1,5 +1,7 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
 import { S, $, app } from '../state.js';
+import { stop, play, seek } from './player.js';
+import { updateLoopUI } from './loop.js';
 import { idxAt } from '../target.js';
 import { songTime } from '../time.js';
 import { beatP, beatsPerBar, curT, gridAt, segAt, snapDiv, snapStep } from '../beat.js';
@@ -51,8 +53,8 @@ export function renderLyrics(fillText) {
     mk('−', lyrSnapping() ? 'Move line one grid step earlier' : 'Move line 0.2 s earlier', () => nudgeLine(i, -1));
     mk('+', lyrSnapping() ? 'Move line one grid step later' : 'Move line 0.2 s later', () => nudgeLine(i, 1));
     mk('▶', 'Play from just before this line', () => {
-      if (S.lyrics[i].t != null) app.seek(Math.max(0, S.lyrics[i].t - 1.5));
-      if (!S.playing && !S.review) app.play();
+      if (S.lyrics[i].t != null) seek(Math.max(0, S.lyrics[i].t - 1.5));
+      if (!S.playing && !S.review) play();
     });
     list.appendChild(row);
   });
@@ -300,7 +302,7 @@ export function startTap() {
     from = prev != null ? Math.max(0, prev - 1) : Math.max(0, (S.lyrics[i].t != null ? S.lyrics[i].t : 0) - 4);
   S.loop.on = false;
   $('#loopOn').checked = false;
-  app.updateLoopUI();
+  updateLoopUI();
   app.setEdFold(true); // show the editor row, so Stop timing is in view
   S.tap = { i, hist: [] };
   S.lyrListI = null;
@@ -323,8 +325,8 @@ export function startTap() {
   setStatus(
     'Tap the pitch graph to play when you are ready, then tap Place here (or press Space) at the start of each line. You can also pause, drag the playhead to the exact spot and tap Place here. Drag a line’s label at the bottom of the lane to nudge it. Undo takes back the last placement or nudge (not Back or Skip).',
   );
-  if (S.playing) app.stop();
-  app.seek(from); // stay paused: the singer gets ready and presses play
+  if (S.playing) stop();
+  seek(from); // stay paused: the singer gets ready and presses play
   try {
     const c = ensureCtx();
     if (c.state !== 'running') c.resume();
@@ -391,7 +393,7 @@ export function tapSkip() {
         '. Next: ' +
         nx.text,
     );
-    if (nx.t != null) app.seek(S.playing ? Math.max(0, nx.t - 2) : nx.t);
+    if (nx.t != null) seek(S.playing ? Math.max(0, nx.t - 2) : nx.t);
   } // jump to the next line (playing: with a short run-up, like Back)
   $('#lyrSkip').disabled = S.tap.i >= S.lyrics.length;
   tapBtns();
@@ -445,7 +447,7 @@ export function tapBack() {
     p = from - 1,
     L = S.lyrics[p];
   S.tap.i = p; // not an edit: Undo ignores it
-  if (L.t != null) app.seek(S.playing ? Math.max(0, L.t - 2) : L.t); // playing: a short run-up so you can place it again
+  if (L.t != null) seek(S.playing ? Math.max(0, L.t - 2) : L.t); // playing: a short run-up so you can place it again
   setStatus(
     'Back to “' +
       L.text +

@@ -23,3 +23,4 @@ export const fmtDur = (s) =>
 // text that goes into the page as HTML: everything people typed passes through here
 export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const pct = (v) => Math.round(v * 100) + '%';

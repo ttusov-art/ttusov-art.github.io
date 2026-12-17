@@ -2,7 +2,9 @@
 //   tap: play or pause · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
 //   two fingers: zoom · hold: set the loop, or select in the editor · handles: loop ends, edges of the selection, lyric labels
 //   right or middle mouse button in the editor: select
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { stop, play, seek, updateTime } from './player.js';
+import { holdLoopPoint, updateLoopUI } from './loop.js';
 import { fmtT1 } from '../lib/format.js';
 import { LABELW, segAt, snapStep, snapT, visDiv } from '../beat.js';
 import { songTime, visTime } from '../time.js';
@@ -35,7 +37,7 @@ const buzz = (ms) => {
 };
 function goTo(t) {
   S.pos = Math.max(0, Math.min(S.dur, t));
-  app.updateTime();
+  updateTime();
   tapFollow();
   draw();
 }
@@ -176,7 +178,7 @@ function loopEdgeSet(d, clientX) {
   if (d.loopEdge === 'a') L.a = Math.max(0, Math.min(t, L.b != null ? L.b - 0.5 : S.dur));
   else L.b = Math.min(S.dur, Math.max(t, L.a != null ? L.a + 0.5 : 0));
   d.moved = true;
-  app.updateLoopUI();
+  updateLoopUI();
   draw();
 }
 // holding a handle near (or past) the left or right edge pans the graph, faster the further out, and the handle rides along
@@ -199,12 +201,12 @@ function loopEdgePan(ts) {
   }
   if (S.playing) {
     d.resume = true;
-    app.stop();
+    stop();
   } // the graph can only be moved while the song stands still; playback carries on when you let go
   const np = Math.max(0, Math.min(S.dur, S.pos + v * S.win * 0.9 * dt));
   if (np !== S.pos) {
     S.pos = np;
-    app.updateTime();
+    updateTime();
   }
   loopEdgeSet(d, d.lx);
   d.panRaf = requestAnimationFrame(loopEdgePan);
@@ -222,11 +224,11 @@ function dropLoop(e) {
   if (d.panRaf) cancelAnimationFrame(d.panRaf);
   if (d.moved && (L.a !== d.a0 || L.b !== d.b0)) {
     clearRuns();
-    app.updateLoopUI();
+    updateLoopUI();
     setStatus('Loop ' + (L.a != null ? fmtT1(L.a) : 'start') + ' – ' + (L.b != null ? fmtT1(L.b) : 'end') + '.');
   }
   draw();
-  if (d.resume) app.play();
+  if (d.resume) play();
 }
 
 // ===== edges of the selection: make it bigger or smaller =====
@@ -283,7 +285,7 @@ function endPinch() {
   const resume = drag && drag.resume;
   drag = null;
   draw();
-  if (resume) app.play();
+  if (resume) play();
 }
 
 // ===== one finger or the left mouse button: tap, drag, flick, hold =====
@@ -307,7 +309,7 @@ function startDrag(e) {
     if (drag !== d || d.moved) return;
     d.long = true;
     if (S.editMode) d.sweep = editHold(d.t, e.clientY);
-    else app.holdLoopPoint(d.t);
+    else holdLoopPoint(d.t);
   }, 550);
 }
 function moveDrag(e) {
@@ -333,7 +335,7 @@ function moveDrag(e) {
     d.moved = true;
     clearTimeout(d.timer);
     if (S.playing && !S.review && !d.long) {
-      app.stop(); // the song waits while you move it
+      stop(); // the song waits while you move it
       d.resume = true;
       d.pos = S.pos;
       d.x = e.clientX;
@@ -368,12 +370,12 @@ function dropDrag(tapped) {
       return;
     }
   }
-  if (d.resume) app.play();
+  if (d.resume) play();
   else if (d.long) {
     if (d.sweep) updateSelInfo();
   } else if (tapped && !d.moved) {
-    if (S.playing || S.review) app.stop();
-    else app.play();
+    if (S.playing || S.review) stop();
+    else play();
   }
 }
 
@@ -482,7 +484,7 @@ function onWheel(e) {
     wheelTimer = setTimeout(() => {
       const d = wheelAcc;
       wheelAcc = 0;
-      if (S.playing) app.seek(songTime() + d);
+      if (S.playing) seek(songTime() + d);
     }, 120);
   } else if (!S.review) goTo(S.pos + secs);
 }

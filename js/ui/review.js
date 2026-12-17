@@ -2,6 +2,7 @@
 // (moderator), for approving (mode "approve") and for "your own edits" (mode "own"). S.sug is the open review.
 // While it is open nothing is saved; Finish saves, Cancel puts the song back as it was.
 import { S, $, app } from '../state.js';
+import { stop, play, seek, updateTime } from './player.js';
 import { idxAt } from '../target.js';
 import { draw } from './graph.js';
 import { esc } from '../lib/format.js';
@@ -107,10 +108,10 @@ export function sugGo(k) {
   s.k = Math.max(0, Math.min(s.changes.length - 1, k));
   const c = s.changes[s.k],
     t = sugT(c, null);
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   if (t != null) {
     S.pos = Math.max(0, t - S.win * 0.15);
-    app.updateTime();
+    updateTime();
   }
   renderSugBar();
   draw();
@@ -229,7 +230,7 @@ function sugNextOpen() {
 async function sugFinish() {
   const s = S.sug;
   if (!s) return;
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   if (s.mode === 'approve') return ends.approve();
   if (s.mode === 'own') return ends.own();
   const acc = s.changes.filter((c) => c.state === 'acc').length,
@@ -314,7 +315,7 @@ async function sugFinish() {
 async function sugCancel() {
   const s = S.sug;
   if (!s) return;
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   if (s.mode === 'own' && !s.changes.some((c) => c.state === 'acc')) {
     sugRestore(s);
     reviewDone();
@@ -462,7 +463,7 @@ function sugUndo() {
   const s = S.sug;
   if (!s || !s.hist.length) return;
   const h = s.hist.pop();
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   const lyrDiff = JSON.stringify(h.lyrics) !== JSON.stringify(S.lyrics.map((l) => ({ t: l.t, text: l.text })));
   S.tM = h.tM;
   S.lyrics = h.lyrics;
@@ -506,8 +507,8 @@ export function initReview(end) {
   $('#sgListen').addEventListener('click', () => {
     const c = S.sug.changes[S.sug.k],
       t = sugT(c, S.pos);
-    app.seek(Math.max(0, t - 1.5));
-    if (!S.playing) app.play();
+    seek(Math.max(0, t - 1.5));
+    if (!S.playing) play();
   });
   $('#sgAcc').addEventListener('click', () => {
     sugMark();

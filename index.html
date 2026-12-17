@@ -1232,18 +1232,24 @@ import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, snapAllLines, 
 import { repHide } from './js/ui/repeats.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
-import { segAt, curT, beatP, beatsIn, hasBars, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
+import { curT, beatP, hasBars, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
-import { targetAt, idxAt, lowerOnset, ANA_LAG, FBL, FB, grade, busyAt, tgNear, centsDiff } from './js/target.js';
+import { targetAt, idxAt, FBL, FB, grade, busyAt, tgNear, centsDiff } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
 import { initGraphTouch } from './js/ui/graph-touch.js';
-import { keyNoteOn, keyNoteOff, keyFollow, initKeyColumn } from './js/ui/key-column.js';
+import { keyNoteOn, keyNoteOff, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
-import { paintTempo, renderBeatInfo, beatSegCheck, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
+import { stop, setPlayLbl, play, seek, targetNoteNear, resetRun, micRef, updateTime, stopBg, startBg, initPlayer } from './js/ui/player.js';
+import { initSpeed, tempoReady, keepRate, spdOpen, prepareTempo } from './js/ui/speed.js';
+import { loopActive, inLoop, initLoop, loopStart, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
+import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
+import { initMetronome } from './js/ui/metronome.js';
+import { stopTone, startTone } from './js/ui/guide-tone.js';
+import { mediaOn, initMedia, mediaOff, screenOn } from './js/ui/media.js';
+import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
-import { wsola, wsolaHQ } from './js/lib/stretch.js';
 import { readZip } from './js/lib/zip.js';
-import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
+import { pct, fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
@@ -1251,11 +1257,11 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUr
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,edLaneClass,ensurePart,holdLoopPoint,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setupActive,setupMark,setupPulse,setupSave,setupSteps,songSections,spdPaint,stop,updateLoopUI,updateTime});
+Object.assign(app,{beginTake,bgIdle,bgIdleSoon,bgRun,blobExt,bmGet,bmSave,checkPracticeLine,checkupFinish,closeSecMenu,computeOnsets,computeView,curRange,curSongName,edLaneClass,endTake,endTipHide,endTipMaybe,ensurePart,installTip,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,pracLoopDone,pracSaveOffer,rangeKey,renderLib,renderLyrSnap,savePos,scoreOnsets,setEdFold,setEditMode,setTarget,setupActive,setupMark,setupPulse,setupSave,setupSteps,sheetFollow,sheetLoopMark,showResult,songSections,stopReview});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.16';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1345,229 +1351,6 @@ function computeView(){
   S.view={lo,hi};
 }
 
-// ===== playback =====
-async function play(){ S.dotS=null; S.playYou=null; if(!$('#endTip').hidden) endTipHide();
-  if(S.playing) return;
-  if(!S.guideBuf&&!S.backBuf){ setStatus('Load a song first.',true); return; }
-  const ctx=ensureCtx(); if(ctx.state!=='running') await ctx.resume();
-  if($('#micOn').checked && !S.mic){ const ok=await startMic(); if(!ok) $('#micOn').checked=false; paintMic(); }
-  if(!tempoReady()){ const ok=await prepareTempo(); if(!ok) return; }
-  if(S.playing) return;   // Play pressed again while the speed was being prepared: start only once
-  if(S.pos>=S.dur-0.05) S.pos=0;
-  if(loopActive()){ const st=loopStart(); if(S.pos<st-0.01||S.pos>=S.loop.b) S.pos=st; S.pass={n:0,hit:0,sum:0}; }
-  startSources(S.pos);
-  beginTake();
-  startTone();
-  S.playing=true;
-  S.pts=S.pts.filter(p=>p.t<S.pos-0.02); S.micHist=[]; S.runFrom=S.pos; if(!S.ckKeep) $('#anaBox')&&($('#anaBox').hidden=true);   // a check-up report stays while you practise its phrases
-  if(S.pos<0.5){ S.stat={n:0,hit:0,sum:0}; S.timStat={n:0,good:0,sum:0,list:[]}; }
-  S.tim.next=lowerOnset(S.pos-S.delay*S.rate+0.05); for(const k of [...S.tim.res.keys()]) if(k>=S.tim.next) S.tim.res.delete(k);
-  S.timPass={n:0,good:0};
-  setPlayLbl('Pause'); if(!S.ckKeep) $('#result').hidden=true;
-  setStatus(S.mic?'Listening. Sing along with the target line.':'Playing without the microphone.');
-  startBg(); mediaOn();
-  try{ if(navigator.wakeLock&&!document.hidden) S.wake=await navigator.wakeLock.request('screen'); }catch(e){}
-  requestAnimationFrame(tick);
-}
-function startSources(pos){
-  const ctx=S.ctx; S.srcs.forEach(s=>{ try{s.stop()}catch(e){} s.disconnect(); }); S.srcs=[];
-  const at=ctx.currentTime+0.06;
-  let st=null, off0=0; clearTimeout(S.hqEndT); const tok=S.hqTok=(S.hqTok||0)+1;
-  if(S.rate!==1){ const R=hqRange(), h=S.stretchHQ;
-    if(R&&hqOk(R)&&pos>=h.s0-0.01&&pos<h.s1-0.15){ st=h; off0=h.s0;
-      // the loop's own sound ends a little after the loop: if the loop is switched off meanwhile, carry on with the whole song
-      S.hqEndT=setTimeout(()=>{ if(S.playing&&S.hqTok===tok){ const t=songTime(); stop(); S.pos=t; prepareTempo().then(ok=>{ if(ok) play(); }); } },Math.max(0,((h.s1-0.15)-pos)/S.rate*1000)+60); }
-    else if(S.stretch&&S.stretch.rate===S.rate) st=S.stretch;
-    else { setTimeout(()=>{ if(!S.playing) return; const t=songTime(); stop(); S.pos=t; prepareTempo().then(ok=>{ if(ok) play(); }); },0); S.startAt=at; S.pos0=pos; return; } }
-  for(const [orig,str,g] of [[S.guideBuf,st&&st.guide,S.gGuide],[S.backBuf,st&&st.back,S.gBack]]){
-    if(!orig||pos>=orig.duration) continue;
-    const buf=st?str:orig; if(!buf) continue;
-    const s=ctx.createBufferSource(); s.buffer=buf; s.connect(g); s.start(at,st?(pos-off0)/S.rate:pos); S.srcs.push(s);
-  }
-  S.startAt=at; S.pos0=pos;
-}
-// ===== tempo (WSOLA time-stretch, keeps pitch) =====
-// one preparation at a time: asking again for the same speed (Play, Space, a bookmark) waits for the one already running
-// a loop of up to 20 s is slowed on its own with the best version (quick, it is short); anything else uses the whole song, quick version
-const HQ_MAX=20;
-function hqRange(){ if(!loopActive()) return null; const a=loopStart(), b=S.loop.b; if(b-a>HQ_MAX) return null; return {s0:Math.max(0,a-0.3),s1:Math.min(S.dur,b+0.6)}; }
-function hqOk(R){ const h=S.stretchHQ; return !!(h&&R&&h.rate===S.rate&&h.s0<=R.s0+0.01&&h.s1>=R.s1-0.01); }
-function tempoReady(whole){ if(S.rate===1) return true; const R=whole?null:hqRange(); return R?hqOk(R):!!(S.stretch&&S.stretch.rate===S.rate); }
-function prepareTempo(o){ const whole=!!(o&&o.whole);
-  if(tempoReady(whole)) return Promise.resolve(true);
-  const R=whole?null:hqRange(), key=S.rate+(R?':'+R.s0.toFixed(2)+'-'+R.s1.toFixed(2):':whole');
-  if(S.prepP&&S.prepP.key===key) return S.prepP.p;
-  const r=S.rate, p=(R?prepareHQ(R):prepareTempo0()).finally(()=>{ if(S.prepP&&S.prepP.p===p) S.prepP=null; });
-  S.prepP={rate:r,key,p}; return p; }
-function sliceBuf(b,s0,s1){ if(!b) return null; const i0=Math.max(0,Math.floor(s0*b.sampleRate)), i1=Math.min(b.length,Math.ceil(s1*b.sampleRate)); if(i1-i0<64) return null;
-  const o=new AudioBuffer({numberOfChannels:b.numberOfChannels,length:i1-i0,sampleRate:b.sampleRate}); for(let c=0;c<b.numberOfChannels;c++) o.copyToChannel(b.getChannelData(c).subarray(i0,i1),c); return o; }
-async function prepareHQ(R){
-  if(!S.guideBuf&&!S.backBuf) return false;
-  const r=S.rate;
-  try{ tempoLoading(r,0);
-    const [guide,back]=await wsolaHQ([sliceBuf(S.guideBuf,R.s0,R.s1),sliceBuf(S.backBuf,R.s0,R.s1)],r,S.ctx.sampleRate,p=>{ if(S.rate===r) tempoLoading(r,p); });
-    if(S.rate!==r) return false;
-    S.stretchHQ={rate:r,s0:R.s0,s1:R.s1,guide,back};
-    setStatus('Loop at '+Math.round(r*100)+'% ready, in the best quality. The pitch stays the same.'); return true; }
-  catch(err){ setStatus('Could not slow the loop down on this device: '+((err&&err.message)||'out of memory')+'.',true); return false; }
-  finally{ if(!S.prepP||S.prepP.rate===r||S.rate===1) tempoLoading(null); } }
-// the notice on the pitch graph while the slower (or faster) sound is made; playback waits for it, so it never stutters
-function tempoLoading(r,frac){ const ov=$('#laneLoading');
-  if(r==null){ if(ov.dataset.tempo){ delete ov.dataset.tempo; ov.hidden=true; } return; }
-  if(!ov.hidden&&!ov.dataset.tempo) return;   // a song is loading: that notice stays
-  ov.dataset.tempo='1'; ov.hidden=false; ov.textContent='Preparing '+Math.round(r*100)+'% speed… '+Math.round((frac||0)*100)+'%'; }
-async function prepareTempo0(){
-  if(!S.guideBuf&&!S.backBuf) return false;
-  const r=S.rate, sel=$('#tempo'); sel.disabled=true; $('#play').disabled=true;
-  S.stretch=null;
-  try{
-    tempoLoading(r,0);
-    const [guide,back]=await wsola([S.guideBuf,S.backBuf],r,S.ctx.sampleRate,p=>{ setStatus('Preparing '+Math.round(r*100)+'% speed… '+Math.round(p*100)+'%'); if(S.rate===r) tempoLoading(r,p); });
-    if(S.rate!==r) return false;
-    S.stretch={rate:r,guide,back};
-    setStatus('Tempo '+(S.beat&&S.beat.bpm>0?Math.round(S.beat.bpm*r)+' BPM ('+Math.round(r*100)+'% of the song)':Math.round(r*100)+'%')+' ready. The pitch stays the same.');
-    return true;
-  }catch(err){ setStatus('Could not change the tempo on this device: '+((err&&err.message)||'out of memory')+'.',true); S.rate=1; sel.value='1'; return false; }
-  finally{ sel.disabled=false; $('#play').disabled=false; if(!S.prepP||S.prepP.rate===r||S.rate===1) tempoLoading(null); }
-}
-// play button label, mirrored on the editor's play button
-function setPlayLbl(t){ $('#playLbl').innerHTML=t==='Play'?'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>'; $('#play').setAttribute('aria-label',t); $('#play').title=t+' (Space)'; if(S.tap){ S.lyrBarKey=null; setTimeout(()=>updateLyricBar(songTime()),0); } { const sp=document.getElementById('sheetPlay'); if(sp){ sp.innerHTML=t==='Play'?'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>'; sp.setAttribute('aria-label',t); } } const b=document.getElementById('edPlay'); if(b) b.textContent=(t==='Play'?'▶ ':'⏸ ')+t; }
-// ===== loop =====
-function loopWholeSong(){
-  if(!S.dur) return;
-  S.loop.a=0; S.loop.b=Math.max(0.5,Math.floor((S.dur-0.1)*10)/10); S.loop.on=true; $('#loopOn').checked=true;
-  S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw();
-  setStatus('The whole song repeats. Untick Repeat to stop looping.');
-}
-// hold on the lane: first hold sets the start, the next sets the end
-function holdLoopPoint(t){
-  const L=S.loop;
-  if(L.a!=null&&L.b!=null&&t>=L.a&&t<=L.b){ // hold inside a finished loop: clear it
-    L.a=L.b=null; L.on=false; $('#loopOn').checked=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw();
-    try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} setStatus('Loop cleared.'); return; }
-  const which=(L.a!=null&&L.b==null)?'b':'a';   // hold outside a loop (or with none): a new loop starts here
-  if(which==='a'){ L.b=null; L.on=false; $('#loopOn').checked=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; }
-  setLoopPoint(which,t);
-  try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){}
-  setStatus(which==='a'?'Loop start set at '+fmtT1(L.a)+'. Hold again where the loop should end.':'Loop set '+fmtT1(L.a)+' – '+fmtT1(L.b)+'. Repeat is on.');
-}
-function loopActive(){ const L=S.loop; return L.on&&L.a!=null&&L.b!=null&&L.b-L.a>=0.5; }
-function loopStart(){ return Math.max(0,S.loop.a-S.loop.lead); }
-function inLoop(t){ return S.loop.a!=null&&S.loop.b!=null&&t>=S.loop.a&&t<=S.loop.b; }
-function loopRestart(){
-  if(S.prac&&pracLoopDone()) return;   // practice: after the set repeats, on to the next bookmark
-  endTake();
-  const L=S.loop;
-  if(S.pass.n>=20){ S.passes.push(Math.round(100*S.pass.hit/S.pass.n)); S.tPasses.push(S.timPass.n?Math.round(100*S.timPass.good/S.timPass.n):null); }
-  S.ghost=S.pts.filter(p=>p.t>=L.a-0.05&&p.t<=L.b+0.05);
-  const st=loopStart();
-  S.pts=S.pts.filter(p=>p.t<st-0.02||p.t>L.b+0.05);
-  S.pass={n:0,hit:0,sum:0}; S.micHist=[]; S.timPass={n:0,good:0};
-  S.tim.next=lowerOnset(st); for(const k of [...S.tim.res.keys()]){ const o=S.onsets[k]; if(o&&o.t>=st-0.05&&o.t<=L.b+0.05) S.tim.res.delete(k); }
-  startSources(st); beginTake(); updateLoopUI();
-}
-function setLoopPoint(which,at){
-  if(!S.dur) return;
-  const raw=Math.max(0,Math.min(S.dur,at==null?songTime():at)), sn=snapT(raw), t=sn!==raw?Math.round(Math.max(0,Math.min(S.dur,sn))*100)/100:Math.round(raw*10)/10, L=S.loop;   // on the beat grid (like the handles) when the song has one
-  L[which]=t;
-  if(L.a!=null&&L.b!=null&&L.b<L.a){ const x=L.a; L.a=L.b; L.b=x; }
-  if(L.a!=null&&L.b!=null&&L.b-L.a>=0.5&&!L.on&&which==='b'){ L.on=true; $('#loopOn').checked=true; }
-  S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw();
-}
-function isWholeLoop(){ const L=S.loop; return L.on&&L.a!=null&&L.b!=null&&L.a<=0.05&&L.b>=S.dur-0.5; }
-// playback mode, cycled by the repeat button: off → repeat song → play part → repeat part → shuffle part
-const PMODES=['off','song','part','partloop','shuffle'];
-const PM_INFO={
-  off:['Repeat: off. Tap to repeat this song',''],
-  song:['Repeat this song','<text x="12" y="15.2" font-size="8.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">1</text>'],
-  part:['Play the part: the next song starts when this one ends',''],
-  partloop:['Repeat the whole part','<text x="12" y="14.8" font-size="6.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">all</text>'],
-  shuffle:['Shuffle the part','']
-};
-const PM_REPEAT='<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>';
-const PM_ICON={off:PM_REPEAT,song:PM_REPEAT,partloop:PM_REPEAT,part:'<path d="M4 6h11M4 11h11M4 16h7"/><path d="M15 14l6 3.5-6 3.5z" fill="currentColor"/>',shuffle:'<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>'};
-function paintSongLoop(){ const b=document.getElementById('songLoop'); if(!b) return; if(S.pmode==null){ S.pmode='off'; try{ const v=localStorage.getItem('pc-pmode'); if(PMODES.includes(v)) S.pmode=v; }catch(e){} }
-  if(S.pmode==='song'&&!isWholeLoop()&&!S.songOpening){ S.pmode='off'; try{ localStorage.setItem('pc-pmode','off'); }catch(e){} }
-  const m=S.pmode, on=m!=='off'; b.setAttribute('aria-pressed',String(on)); b.classList.toggle('guide-on',on); b.title=PM_INFO[m][0]; b.setAttribute('aria-label',PM_INFO[m][0]);
-  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+PM_ICON[m]+PM_INFO[m][1]+'</svg>'; }
-function setPMode(m){
-  const was=S.pmode; S.pmode=m; try{ localStorage.setItem('pc-pmode',m); }catch(e){}
-  if(m==='song') loopWholeSong();
-  else if(was==='song'&&isWholeLoop()){ S.loop.a=S.loop.b=null; S.loop.on=false; $('#loopOn').checked=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); }
-  if(m==='shuffle') S.shuf=null;
-  paintSongLoop();
-  const part=S.curPart||S.part;
-  setStatus({off:'The song plays once.',song:'This song repeats.',part:'Playing through '+part+': the next song in the list starts when this one ends.',partloop:'Repeating all songs of '+part+'.',shuffle:'Shuffling the songs of '+part+'.'}[m]);
-}
-async function playPrevSong(){ return playNextSong(true,-1); }
-async function playNextSong(manual,dir){ dir=dir||1;
-  const part=S.curPart||S.part, list=sortSongs((await libMeta()).filter(x=>partOf(x)===part));
-  if(!list.length) return;
-  const curId=S.cur&&S.cur.libId!=null?S.cur.libId:null, cur=list.findIndex(x=>x.id===curId); let next;
-  if(S.pmode==='shuffle'&&dir>0){
-    if(!S.shuf||!S.shuf.length){ const ids=list.map(x=>x.id).filter(id=>id!==curId); for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; } S.shuf=ids.length?ids:[list[0].id]; }
-    next=S.shuf.shift();
-  } else { let k=cur+dir; if(k<0) k=list.length-1; if(k>=list.length){ if(S.pmode==='partloop'||manual) k=0; else { setStatus('That was the last song of '+part+'.'); return; } } next=list[k].id; }
-  const was=!manual||S.playing; if(was) S.keepMedia=true; if(manual) stop();
-  if(manual&&list.length===1&&next===curId){ setStatus(list[0].name+' is the only song in '+part+'.'); if(was) play(); return; }
-  const rate=S.rate; if(was) S.keepMedia=true;   // keep the lock-screen controls (and the page awake) while the next song opens
-  try{ if(!(await openLibSong(next,true))) return;
-    if(rate!==1){ S.rate=rate; $('#tempo').value=String(rate); await prepareTempo(); } } finally{ S.keepMedia=false; }
-  const k=list.findIndex(x=>x.id===next); if(was) await play(); else mediaOff();
-  setStatus((was?'Now playing: ':'Next song: ')+list[k].name+' ('+(k+1)+' of '+list.length+' in '+part+').');
-}
-function updateLoopUI(){
-  sheetLoopMark(); pracSaveOffer();
-  { const L=S.loop; if(L.a!=null&&L.b!=null&&L.b-L.a>=0.5&&!L.on){ L.on=true; $('#loopOn').checked=true; } }
-  paintSongLoop();
-  const L=S.loop, ready=L.a!=null&&L.b!=null&&L.b-L.a>=0.5;
-  $('#loopOn').disabled=!ready; if(!ready){ L.on=false; $('#loopOn').checked=false; }
-  $('#clearLoop').hidden=L.a==null&&L.b==null;
-  const el=$('#loopInfo');
-  if(L.a==null&&L.b==null){ el.textContent='Hold your finger on the pitch lane where the loop should start, then hold again where it should end. It repeats until you hold inside the loop to clear it. Holding outside it starts a new loop.'; return; }
-  if(L.a!=null&&L.b==null){ el.innerHTML='Start '+fmtT1(L.a)+' · hold again on the lane where the loop should end.'; return; }
-  let s=(L.a!=null?fmtT1(L.a):'…')+' – '+(L.b!=null?fmtT1(L.b):'…');
-  if(L.a!=null&&L.b!=null&&L.b-L.a<0.5) s+=' · make the section longer';
-  if(S.passes.length){ s+=' · passes: '+S.passes.slice(-6).map((v,i,a)=>i===a.length-1?'<b>'+v+'%</b>':v+'%').join(' · '); const tl=S.tPasses[S.tPasses.length-1]; if(tl!=null) s+=' · timing last pass <b>'+tl+'%</b>'; }
-  el.innerHTML=s;
-}
-function stop(){
-  if(S.review){ stopReview(); return; }
-  if(!S.playing) return;
-  bgIdleSoon();
-  metCancel(); endTake();
-  S.pos=Math.min(S.dur,visTime()); S.playing=false; savePos();
-  S.srcs.forEach(s=>{ try{s.stop()}catch(e){} s.disconnect(); }); S.srcs=[];
-  stopTone();
-  setPlayLbl('Play');
-  try{ S.wake&&S.wake.release(); }catch(e){} S.wake=null;
-  stopBg(); mediaOff();
-  S.runTo=S.pos; if(S.ckKeep) checkPracticeLine(); else showResult(); updateTime(); draw();   // practising from a report: a quick run, the report is not replaced
-}
-function startTone(){
-  stopTone(); const c=S.ctx;
-  if(S.toneSound&&S.toneSound!=='tone'){ S.tone={piano:true,v:null,m:NaN}; return; }   // piano sounds: one struck note per target note
-  const o=c.createOscillator(); o.type='triangle'; o.frequency.value=220;
-  const env=c.createGain(); env.gain.value=0;
-  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800;
-  o.connect(lp).connect(env).connect(S.gTone); o.start();
-  S.tone={o,env,m:NaN};
-}
-function stopTone(){ if(!S.tone) return; if(S.tone.piano){ voiceOff(S.tone.v); S.tone=null; return; } try{S.tone.o.stop()}catch(e){} S.tone.o.disconnect(); S.tone.env.disconnect(); S.tone=null; }
-function updateTone(now){
-  if(!S.tone) return; const c=S.ctx, tg=targetAt(now), T=S.tone;
-  if(T.piano){ const m=isNaN(tg)?NaN:Math.round(tg); if(m===T.m||(isNaN(m)&&isNaN(T.m))) return;
-    voiceOff(T.v,!isNaN(m)); T.v=isNaN(m)?null:voiceOn(m,S.toneSound,S.gTone,1.3); T.m=m; return; }
-  if(isNaN(tg)){ if(!isNaN(T.m)){ T.env.gain.setTargetAtTime(0,c.currentTime,0.02); T.m=NaN; } return; }
-  const m=Math.round(tg);
-  if(m!==T.m){ T.o.frequency.setTargetAtTime(m2f(m),c.currentTime,isNaN(T.m)?0.001:0.015); if(isNaN(T.m)) T.env.gain.setTargetAtTime(1,c.currentTime,0.01); T.m=m; }
-}
-function seek(t){ const was=S.playing; if(was) stop(); S.pos=Math.max(0,Math.min(S.dur,t)); if(was) play(); else { updateTime(); draw(); } }
-function resetRun(clearPts){ S.ckKeep=false; if(clearPts){ S.pts=[]; S.tim.res=new Map(); } S.stat={n:0,hit:0,sum:0}; S.timStat={n:0,good:0,sum:0,list:[]}; $('#rScore').textContent='–'; $('#rTime').textContent='–'; $('#result').hidden=true; }
-function updateTime(){ beatSegCheck(); sheetFollow(); $('#time').textContent=fmtT(songTime())+' / '+fmtT(S.dur); if(!S.playing){ const m=targetNoteNear(songTime()); $('#rTarget').textContent=m==null?'–':noteName(m); } }
-// the target note at t, or the next one coming up (for the Target box)
-function targetNoteNear(t){ if(!S.tT) return null; const v=targetAt(t); if(!isNaN(v)) return Math.round(v);
-  let i=0; while(i<S.tT.length&&S.tT[i]<t) i++; for(;i<S.tT.length;i++) if(!isNaN(S.tM[i])) return Math.round(S.tM[i]); return null; }
 
 // ===== song library (IndexedDB) =====
 const LIB_SR=24000;
@@ -2523,8 +2306,6 @@ function saveTake(k){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
   setStatus('Saved '+name+' to your downloads.');
 }
-// what the voice is expected to be near: the target note, else the note just heard (a fresh start is taken as it comes)
-function micRef(t){ const tg=t!=null?targetAt(t):NaN; if(!isNaN(tg)) return tg; if(S.micLast&&performance.now()-S.micLast.at<1500) return S.micLast.m; return null; }
 // paused with the microphone on: what you are singing right now (You / Off by, a key on the keyboard, a dot at the playhead)
 S.live=NaN; S.liveShown=null;
 function liveLoop(){ requestAnimationFrame(liveLoop);
@@ -2538,149 +2319,6 @@ function liveLoop(){ requestAnimationFrame(liveLoop);
   draw(); }
 requestAnimationFrame(liveLoop);
 
-// ===== main loop =====
-function tick(){ beatSegCheck();
-  if(!S.playing) return; sheetFollow();
-  if(!document.hidden) step();
-  if(S.playing) requestAnimationFrame(tick);
-}
-// ===== metronome: clicks on the beat grid, scheduled slightly ahead =====
-// modes: all beats (beat 1 accented) → backbeat (2 and 4) → beat 1 only → off
-const MET_MODES=['off','all','back','one'], MET_LABEL={off:'off',all:'all beats',back:'2 & 4',one:'beat 1'};
-S.met={on:false,mode:'off',k:null,epoch:null,nodes:[]};
-function metWants(pos){ const n=beatsPerBar(), m=S.met.mode;
-  if(m==='all') return true; if(m==='one') return pos===0;
-  if(m==='back') return n===3?pos!==0:n===6?pos===3:pos%2===1; return false; }
-function metClick(at,strong){
-  const c=S.ctx, o=c.createOscillator(), g=c.createGain();
-  o.type='square'; o.frequency.value=strong?2200:1400;
-  g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(strong?1:0.45,at+0.002); g.gain.exponentialRampToValueAtTime(0.0001,at+0.035);
-  const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=o.frequency.value; f.Q.value=2;
-  o.connect(f).connect(g).connect(S.gMet); o.start(at); o.stop(at+0.05);
-  S.met.nodes.push(o); o.onended=()=>{ const i=S.met.nodes.indexOf(o); if(i>=0) S.met.nodes.splice(i,1); };
-}
-function metCancel(){ S.met.nodes.forEach(o=>{ try{ o.stop(); }catch(e){} }); S.met.nodes=[]; S.met.k=null; S.met.epoch=null; }
-function metSchedule(now){
-  if(!S.met.on||!S.beat||!S.playing||S.review) return;
-  if(S.met.epoch!==S.startAt){ metCancel(); S.met.epoch=S.startAt; }
-  const end=Math.min(now+0.25*S.rate,loopActive()?S.loop.b-0.01:S.dur), from=S.met.k!=null?S.met.k:Math.max(now,S.pos0)-1e-6;   // S.met.k: time of the last scheduled beat
-  let last=S.met.k;
-  beatsIn(from,end,1,(t,k,s)=>{ if(S.met.k!=null&&t<=S.met.k+1e-4) return; last=t; const at=S.startAt+(t-S.pos0)/S.rate, pos=barPos(k,s); if(at>=S.ctx.currentTime&&metWants(pos)) metClick(at,pos===0&&S.met.mode!=='back'); });
-  S.met.k=last!=null?last:from;
-}
-function setMetMode(m){ S.met.mode=m; S.met.on=m!=='off'; const b=$('#metBtn'); b.setAttribute('aria-pressed',String(S.met.on)); b.classList.toggle('guide-on',S.met.on); b.innerHTML='Click'+({back:'<span class="met-mode"> 2·4</span>',one:'<span class="met-mode"> 1</span>'}[m]||''); b.title='Click: '+MET_LABEL[m]+' (tap for the next choice)'; metCancel(); try{localStorage.setItem('pc-met',m)}catch(x){} }
-// the dot at the playhead while singing: smoothed, and held through short gaps, so it glides instead of flickering
-function dotFeed(m){ const now=performance.now(), d=S.dotS;
-  if(isNaN(m)){ if(d&&now-d.at>350) S.playYou=null; return; }   // a short unvoiced moment (a consonant, a breath): keep the dot where it was
-  if(!d||now-d.at>350||Math.abs(m-d.m)>2.5) S.dotS={m,at:now};   // new note or a big leap: jump straight there
-  else { const a=Math.abs(m-d.m); d.m+=(m-d.m)*(a>0.9?0.5:0.18); d.at=now; }   // a step to the next note follows quickly; vibrato and wobble stay calm
-  S.playYou={m:S.dotS.m}; }
-function step(){
-  if(!S.playing) return;
-  const now=songTime();
-  if(S.check&&now>=S.check.b-0.05){ stop(); checkupFinish(); return; }   // check-up: the chosen stretch is sung
-  if(loopActive()&&now>=S.loop.b){ loopRestart(); return; }
-  if(now>=S.dur-0.02){ stop(); S.pos=S.dur; updateTime(); endTipMaybe(); if((S.pmode==='part'||S.pmode==='partloop'||S.pmode==='shuffle')&&!(S.editMode||S.tap||S.sug||S.prac)) playNextSong(); return; }   // while editing: stay on this song
-  let you=NaN; updateTone(now); metSchedule(now); if(S.targetHold){ const v=targetAt(now); keyFollow(isNaN(v)?null:Math.round(v)); }
-  if(S.mic){
-    const raw=micPitch(micRef(now-(S.delay+ANA_LAG)*S.rate));
-    if(!isNaN(raw)) S.micLast={m:raw,at:performance.now()};
-    S.micHist.push(raw); if(S.micHist.length>5) S.micHist.shift();
-    const ok=S.micHist.filter(v=>!isNaN(v));
-    if(!isNaN(raw)&&ok.length>=3){ you=median(ok); }
-    const tSung=now-(S.delay+ANA_LAG)*S.rate;
-    if(!isNaN(you)&&tSung>=0){
-      const tg=tgNear(tSung,you); let c=null;
-      if(!isNaN(tg)){ const d=centsDiff(you,tg); c=grade(d,busyAt(tSung)?FB().busy:1); S.stat.n++; S.stat.sum+=d; if(c==='good') S.stat.hit++; if(loopActive()&&inLoop(tSung)){ S.pass.n++; S.pass.sum+=d; if(c==='good') S.pass.hit++; } }
-      S.pts.push({t:tSung,m:you,c}); dotFeed(you);
-    } else { dotFeed(NaN); if(tSung>=0) S.pts.push({t:tSung,m:NaN,c:null}); }
-    scoreOnsets(tSung);
-  } else S.playYou=null;
-  // readout
-  const tgShow=targetAt(now-(S.delay+ANA_LAG)*S.rate);
-  $('#rTarget').textContent=isNaN(tgShow)?'–':noteName(Math.round(tgShow));
-  const ry=$('#rYou'), rc=$('#rCents');
-  if(!isNaN(you)){
-    ry.textContent=noteName(Math.round(you));
-    if(!isNaN(tgShow)){ const d=Math.round(centsDiff(you,tgShow)); rc.textContent=(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ¢'; rc.className='c-'+grade(d); }
-    else { rc.textContent='–'; rc.className=''; }
-  } else { ry.textContent='–'; rc.textContent='–'; rc.className=''; }
-  if(document.hidden) return;
-  const st=loopActive()?S.pass:S.stat; $('#rScore').textContent=st.n>20? Math.round(100*st.hit/st.n)+'%':'–';
-  const ts=loopActive()?S.timPass:S.timStat; $('#rTime').textContent=ts.n>=2? Math.round(100*ts.good/ts.n)+'%':'–';
-  updateTime(); draw();
-}
-// background driver: keeps the song logic running while the screen is off
-function startBg(){
-  stopBg();
-  S.bg=setInterval(()=>{
-    if(!document.hidden) return;
-    if(S.playing) step();
-    else if(S.review&&S.ctx.currentTime>=S.review.end) stopReview();
-  },40);
-}
-function stopBg(){ if(S.bg){ clearInterval(S.bg); S.bg=null; } }
-// silent media element + media session: lock-screen controls and keeps Android treating the page as playing media.
-// Chrome on Android shows the media controls only for media of 5 seconds or longer, so the silent loop is 20 s long
-// (8-bit, 4 kHz: about 80 kB; a tiny dither so it is never "digital silence", far below hearing).
-function silentWavUrl(){
-  const sr=4000,n=sr*20,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
-  for(let i=0;i<n;i++) v.setUint8(44+i,128+((i*7919)%997===0?1:0));
-  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
-}
-function hsResume(){ try{ return localStorage.getItem('pc-hsresume')!=='0'; }catch(e){ return true; } }
-function mediaPos(){ try{ if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&S.dur>0) navigator.mediaSession.setPositionState({duration:S.dur,playbackRate:S.rate||1,position:Math.max(0,Math.min(S.dur,curT()))}); }catch(e){} }
-function mediaOn(){
-  try{
-    if(!S.keep){ S.keep=new Audio(silentWavUrl()); S.keep.loop=true; S.keep.setAttribute('playsinline',''); }
-    clearTimeout(S.keepOffT); if(S.keep.paused){ const p=S.keep.play(); if(p&&p.catch) p.catch(()=>{}); }
-    if('mediaSession' in navigator){
-      mediaMeta(); navigator.mediaSession.playbackState='playing'; mediaPos();
-      if(!S.msHandlers){
-        S.msHandlers=true; const H=(a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
-        H('play',()=>{ if(!S.playing&&!S.review) play(); else if(S.playing) stop(); });   // some headsets send play for every press
-        H('pause',()=>{ if(S.playing||S.review) stop(); else play(); });
-        H('stop',()=>stop());
-        H('nexttrack',()=>mediaSkip(1));
-        H('previoustrack',()=>mediaSkip(-1));
-        H('seekbackward',d=>{ seek(curT()-((d&&d.seekOffset)||5)); mediaPos(); });
-        H('seekforward',d=>{ seek(curT()+((d&&d.seekOffset)||5)); mediaPos(); });
-        H('seekto',d=>{ if(d&&d.seekTime!=null){ seek(d.seekTime); mediaPos(); } });
-      }
-    }
-  }catch(e){}
-}
-function mediaMeta(title){ try{ if(!('mediaSession' in navigator)) return; navigator.mediaSession.metadata=new MediaMetadata({title:title||$('#songName').textContent,artist:'Part Coach'+(S.curPart||S.part?' · '+(S.curPart||S.part):''),artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]}); }catch(e){} }
-// lock screen ⏮ ⏭: the title changes at once; quick taps add up (⏭⏭ = two songs on); the song opens once the taps stop.
-// Meanwhile the silent media keeps playing, so the phone keeps the controls and does not put the page to sleep.
-S.skip=null;
-async function mediaSkip(dir){
-  const part=S.curPart||S.part, list=sortSongs((await libMeta()).filter(x=>partOf(x)===part)); if(!list.length) return;
-  const sk=S.skip||(S.skip={pos:Math.max(0,list.findIndex(x=>S.cur&&x.id===S.cur.libId)),was:S.playing});
-  if(S.playing){ sk.was=true; stop(); }
-  sk.pos=((sk.pos+dir)%list.length+list.length)%list.length; sk.id=list[sk.pos].id; sk.list=list;
-  mediaMeta(list[sk.pos].name+' – loading…'); try{ navigator.mediaSession.playbackState=sk.was?'playing':'paused'; }catch(e){}
-  setStatus('Next: '+list[sk.pos].name+' ('+(sk.pos+1)+' of '+list.length+' in '+part+')…');
-  clearTimeout(sk.t); sk.t=setTimeout(mediaSkipRun,500); }
-async function mediaSkipRun(){ const sk=S.skip; if(!sk) return; if(sk.busy){ clearTimeout(sk.t); sk.t=setTimeout(mediaSkipRun,300); return; }
-  const id=sk.id; sk.busy=true; const rate=S.rate;
-  try{ if(!(S.cur&&S.cur.libId===id)){ if(!(await openLibSong(id,true))){ return; } if(rate!==1){ S.rate=rate; $('#tempo').value=String(rate); await prepareTempo(); } } }
-  finally{ sk.busy=false; }
-  if(sk.id!==id){ sk.t=setTimeout(mediaSkipRun,0); return; }   // another tap came while this one was opening
-  S.skip=null; const k=sk.list.findIndex(x=>x.id===id);
-  if(sk.was) await play(); else { mediaMeta(); mediaOff(); }
-  setStatus((sk.was?'Now playing: ':'Next song: ')+sk.list[k].name+' ('+(k+1)+' of '+sk.list.length+').'); }
-function mediaOff(){
-  if(S.skip||S.keepMedia){ mediaMeta(); return; }   // switching songs: keep the controls
-  // paused. Chrome on Android sends the headset button only to a page whose sound is running, and shows the lock-screen
-  // symbol by the same rule: with "Headset button can resume" on, the silent track keeps running (up to 10 minutes),
-  // otherwise it stops and the lock screen shows Play.
-  try{ if('mediaSession' in navigator){ navigator.mediaSession.playbackState='paused'; mediaPos(); }
-    clearTimeout(S.keepOffT);
-    if(S.keep){ if(hsResume()) S.keepOffT=setTimeout(()=>{ try{ if(!S.playing&&!S.review&&S.keep) S.keep.pause(); }catch(e){} },10*60e3); else S.keep.pause(); } }catch(e){}
-}
 // ===== the sung run and its target notes (a note = the line between two onsets), for the check-up =====
 function anaRange(){ const L=S.loop; if(loopActive()) return {a:L.a,b:L.b,loop:true}; const a=S.runFrom||0, b=S.runTo!=null?S.runTo:S.pos; return {a:Math.min(a,b),b:Math.max(a,b),loop:false}; }
 function anaNotes(a,b){ const T=S.tT,M=S.tM; if(!T||!T.length) return []; const ons=(S.onsets||[]).filter(o=>o.t>=a-0.02&&o.t<b), out=[];
@@ -2826,15 +2464,7 @@ function showResult(){
 }
 
 // ===== controls =====
-// while the list is open the song's own tempo is marked "· original"; the closed button stays short
-{ const sel=$('#tempo'), lab=long=>[...sel.options].forEach(o=>{ if(o.dataset.s) o.textContent=long?o.dataset.l:o.dataset.s; });
-  sel.addEventListener('pointerdown',()=>lab(true)); sel.addEventListener('keydown',()=>lab(true)); sel.addEventListener('blur',()=>lab(false)); sel.addEventListener('change',()=>lab(false)); }
-$('#tempo').addEventListener('change',async e=>{ setTimeout(paintTempo,0);
-  const was=S.playing; if(was) stop();
-  S.rate=+e.target.value; S.ghost=[];
-  if(S.rate===1){ S.stretch=null; S.stretchHQ=null; setStatus('Original tempo'+(S.beat&&S.beat.bpm>0?' ('+Math.round(S.beat.bpm)+' BPM)':'')+'.'); if(was) play(); return; }
-  const ok=await prepareTempo(); if(ok&&was) play();
-});
+initSpeed();
 async function addCurrentToLib(btn){
   if(!S.guideBuf||!S.tT) return;
   btn.disabled=true; const old=btn.textContent; btn.textContent='Saving…';
@@ -2865,11 +2495,8 @@ function setToneOn(on){
   paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){}
 }
 $('#backBtn').addEventListener('click',()=>{ setBackMuted(!S.backMuted); setStatus(S.backMuted?'Backing off.':'Backing on.'+(S.backBuf?'':' (No backing track is loaded for this song.)')); });
-$('#metBtn').addEventListener('click',()=>{ const m=MET_MODES[(MET_MODES.indexOf(S.met.mode)+1)%MET_MODES.length]; setMetMode(m);
-  const bpm=S.beat?Math.round(segAt(curT()).ref.bpm*S.rate):0, noBar=S.beat&&S.beat.bar==null?' Mark the first beat of a bar with “Beat 1 here” in the editor so the accents fall right.':'';
-  setStatus(!S.beat&&m!=='off'?'Metronome on. It starts clicking once the beat grid for this song is found.':{off:'Metronome off.',all:'Click on every beat, beat 1 accented ('+bpm+' BPM).'+noBar,back:'Click on the backbeat (2 and 4).'+noBar,one:'Click on beat 1 of each bar only.'+noBar}[m]); });
-$('#volMet').addEventListener('input',e=>{ $('#volMetV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volmet',e.target.value)}catch(x){} });
-try{ const v=localStorage.getItem('pc-volmet'); if(v){ $('#volMet').value=v; $('#volMetV').textContent=Math.round(+v*100)+'%'; } { const mv=localStorage.getItem('pc-met'); if(mv==='1') setMetMode('all'); else if(MET_MODES.includes(mv)) setMetMode(mv); } }catch(x){}
+
+initMetronome();
 $('#toneBtn').addEventListener('click',()=>{ setToneOn(!toneIsOn()); setStatus(toneIsOn()?'Guide tone on.':'Guide tone off.'); });
 try{ if(localStorage.getItem('pc-back-muted')==='1') setBackMuted(true); }catch(x){}
 // volume sliders keep their last position on this device (the Tone toggle no longer moves its slider)
@@ -2940,8 +2567,7 @@ $('#wipeBtn').addEventListener('click',wipeAll);
 $('#warmVoice').value=warmVoice();
 $('#warmVoice').addEventListener('change',async e=>{ try{ localStorage.setItem('pc-warmvoice',e.target.value); }catch(x){} if(S.cur&&S.cur.warmup){ const pos=S.pos, was=S.playing; if(was) stop(); await openWarmup(true); S.pos=Math.min(pos,S.dur); updateTime(); draw(); if(was) play(); setStatus('Warm-up voice: '+e.target.selectedOptions[0].text+'.'); } else setStatus('Warm-up voice: '+e.target.selectedOptions[0].text+'. It is used the next time you open the warm-up.'); });
 $('#reportBtn').addEventListener('click',reportSpot);
-$('#hsResume').checked=hsResume();
-$('#hsResume').addEventListener('change',e=>{ try{ localStorage.setItem('pc-hsresume',e.target.checked?'1':'0'); }catch(x){} if(!S.playing&&!S.review){ if(e.target.checked) mediaOff(); else { clearTimeout(S.keepOffT); try{ S.keep&&S.keep.pause(); }catch(x){} } } });
+initMedia();
 // ----- the phone's Back button: closes an open window or menu first; on the main screen it asks for a second press before leaving the app -----
 { let armed=false, lastBack=0, toastT=null;
   const arm=()=>{ if(armed) return; armed=true; try{ history.pushState({pcGuard:1},''); }catch(e){} };   // after the first tap: browsers only honour this after you have used the page
@@ -3289,15 +2915,9 @@ initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute, ? all shortcuts.</p>');
 var LANE_HINT=$('#laneHint').innerHTML;
 $('#appVer').textContent='Part Coach version '+APP_VERSION; $('#verMark').textContent=APP_VERSION; $('#verMark').title='Version '+APP_VERSION;
-$('#loopOn').addEventListener('change',e=>{ S.loop.on=e.target.checked; S.passes=[]; S.tPasses=[]; S.ghost=[]; S.pass={n:0,hit:0,sum:0}; if(S.loop.on&&S.playing){ const t=songTime(); if(t<loopStart()||t>=S.loop.b) loopRestart(); } updateLoopUI(); draw(); });
-$('#lead').addEventListener('change',e=>{ S.loop.lead=+e.target.value; });
-$('#clearLoop').addEventListener('click',()=>{ S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); });
-$('#play').addEventListener('click',()=>(S.playing||S.review)?stop():play());
-$('#nextSong').addEventListener('click',()=>playNextSong(true));
-$('#prevSong').addEventListener('click',playPrevSong);
-$('#songLoop').addEventListener('click',()=>{ const m=(S.pmode==='song'&&!isWholeLoop())?'off':S.pmode; setPMode(PMODES[(PMODES.indexOf(m)+1)%PMODES.length]); });
-paintSongLoop();
-$('#restart').addEventListener('click',()=>{ const was=S.playing; if(was) stop(); resetRun(true); S.pos=0; if(was) play(); else { updateTime(); draw(); } });
+initLoop();
+initPlaylist();
+initPlayer();
 // remembered on this device: microphone on/off and Record my voice (the mic itself starts when you press Play, as before)
 try{ const m=localStorage.getItem('pc-mic-on'), r=localStorage.getItem('pc-rec-on'); if(m!=null) $('#micOn').checked=m==='1'; if(r!=null) $('#recOn').checked=r==='1'; }catch(x){}
 $('#recOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-rec-on',e.target.checked?'1':'0'); }catch(x){} });
@@ -3391,7 +3011,6 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#guideMenu').h
 $('#guideFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadGuide(f).finally(()=>e.target.value=''); });
 $('#backFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadBack(f).finally(()=>e.target.value=''); });
 $('#backClear').addEventListener('click',()=>{ stop(); S.backBuf=null; S.curBackBlob=null; S.curBackSel=-1; renderBackPick(); S.stretch=null; S.stretchHQ=null; $('#backName').textContent='None loaded.'; $('#backClear').hidden=true; updateDur(); updateTime(); });
-const pct=v=>Math.round(v*100)+'%';
 $('#volGuide').addEventListener('input',e=>{ $('#volGuideV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volguide',e.target.value)}catch(x){} });
 $('#volBack').addEventListener('input',e=>{ $('#volBackV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volback',e.target.value)}catch(x){} });
 $('#volTone').addEventListener('input',e=>{ if(S.key) S.key.out.gain.setTargetAtTime(keyVol()*(S.key.mul||1),S.ctx.currentTime,0.02); const v=+e.target.value; $('#volToneV').textContent=v?pct(v):'off'; S.toneMuted=v<=0; try{localStorage.setItem('pc-voltone',String(v))}catch(x){} try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){} paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); });
@@ -3427,9 +3046,6 @@ async function bmAdd(){ if(!S.cur||S.cur.libId==null){ setStatus('Open a song fr
   if(r.value!=='save'){ setStatus('No bookmark made.'); return; }
   const v=r.body.querySelector('#bmNameIn').value.trim(); if(v) bm.name=v;
   const l=bmGet(); l.push(bm); bmSave(l); setStatus('★ Bookmarked “'+bm.name+'” ('+bmMeta(bm)+'). Open it from Bookmarks, or from Choose song.'); }
-// the speed you chose stays when you open bookmarks or move through a practice list (also into another song)
-async function keepRate(r){ if(r===S.rate&&tempoReady()) return; $('#tempo').value=String(r); S.rate=r; S.ghost=[];
-  if(r===1){ S.stretch=null; S.stretchHQ=null; } else if(!(await prepareTempo())){ S.rate=1; $('#tempo').value='1'; } paintTempo(); }
 async function bmOpen(bm){ if(S.playing) stop(); const rate=S.rate||1;
   if(!bmMine(bm)){ const lib=await libMeta(), x=lib.find(s=>bm.uid?s.uid===bm.uid:s.id===bm.libId); if(!x){ setStatus('The song of this bookmark is not on this phone any more.',true); return; } if(!(await openLibSong(x.id))) return; }
   setWin(bm.win||S.win,false);
@@ -3598,24 +3214,6 @@ $('#pracSaveYes').addEventListener('click',()=>{ const P=S.prac, it=P&&P.items[P
 $('#pracSaveNo').addEventListener('click',()=>{ const P=S.prac; if(!P) return; P.saveNo=S.loop.a.toFixed(2)+'-'+S.loop.b.toFixed(2); pracSaveOffer(); });
 // the bookmark button: filled when the open song has bookmarks, with their number
 function paintBmBtn(){ const n=bmGet().filter(bmMine).length, b=$('#secBtn'), c=$('#bmCount'); if(!b) return; b.classList.toggle('has-bm',n>0); c.hidden=!n; c.textContent=n; }
-// speed: a quick slider in the graph's corner, 50–100 %, applied when you let go (the slowed sound takes a moment to prepare)
-function spdPaint(){ const b=document.getElementById('spdBtn'); if(!b) return; const r=S.rate||1, pc=Math.round(r*100);
-  const v=$('#spdV'); v.hidden=pc===100; v.textContent=pc+'%'; b.classList.toggle('slow',pc!==100);
-  if(!S.spdDrag){ $('#spdRange').value=String(Math.min(100,Math.max(50,pc))); spdLabel(Math.min(100,pc)); } }
-function spdLabel(pc){ const bpm=S.beat&&S.beat.bpm>0?S.beat.bpm:null; $('#spdLbl').textContent=pc+'%'+(pc===100?' · original':''); $('#spdBpm').textContent=bpm?Math.round(bpm*pc/100)+' BPM':''; }
-function spdApply(pc){ const r=Math.round(pc/5)*5/100, sel=$('#tempo'); if(Math.abs(r-(S.rate||1))<0.001) return;
-  if(![...sel.options].some(o=>+o.value===r)){ const o=document.createElement('option'); o.value=String(r); sel.appendChild(o); }
-  sel.value=String(r); sel.dispatchEvent(new Event('change')); }
-function spdOpen(on){ const p=$('#spdPop'); if(on==null) on=p.hidden; p.hidden=!on; $('#spdBtn').setAttribute('aria-expanded',String(on)); if(on){ closeSecMenu(); spdPaint(); } }
-{ let tmr=null; const rg=$('#spdRange');
-  rg.addEventListener('input',()=>{ S.spdDrag=true; spdLabel(+rg.value); clearTimeout(tmr); });
-  rg.addEventListener('change',()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ S.spdDrag=false; spdApply(+rg.value); },250); });   // arrow keys: wait for the last step
-  $('#spdBtn').addEventListener('click',e=>{ e.stopPropagation(); spdOpen(); });
-  $('#spdPop').addEventListener('click',e=>e.stopPropagation());
-  $('#spdReset').addEventListener('click',()=>{ clearTimeout(tmr); S.spdDrag=false; rg.value='100'; spdLabel(100); spdApply(100); });
-  // any touch or click outside the slider closes it (also Play, the graph and the other buttons, which may not pass the click on)
-  document.addEventListener('pointerdown',e=>{ if(!$('#spdPop').hidden&&!e.target.closest('#spdPop,#spdBtn')) spdOpen(false); },true);
-  document.addEventListener('keydown',e=>{ if($('#spdPop').hidden) return; if(e.key==='Escape'){ spdOpen(false); $('#spdBtn').focus(); } else if(e.key===' ') spdOpen(false); }); }   // Space (play / pause) closes it too
 function closeSecMenu(){ S.secOpen=false; $('#secMenu').hidden=true; $('#secBtn').setAttribute('aria-expanded','false'); }
 // your pitch line while playing: on or off (the dot at the playhead stays; singing is always recorded)
 S.showTrail=(()=>{ try{ return localStorage.getItem('pc-trail')==='1'; }catch(e){ return false; } })();   // off until you switch it on: a clean first look
@@ -3623,7 +3221,6 @@ function setTrail(on){ S.showTrail=on; try{ localStorage.setItem('pc-trail',on?'
 function paintTrail(){ $('#trailBtn').setAttribute('aria-pressed',String(S.showTrail)); $('.readout').classList.toggle('no-score',!S.showTrail); }
 paintTrail();
 $('#trailBtn').addEventListener('click',e=>{ e.stopPropagation(); setTrail(!S.showTrail); });
-document.addEventListener('keydown',e=>{ if((e.key==='s'||e.key==='S')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&$('#dlgView').hidden&&!S.editMode){ e.preventDefault(); spdOpen(); if(!$('#spdPop').hidden) $('#spdRange').focus(); } });
 document.addEventListener('keydown',e=>{ if((e.key==='l'||e.key==='L')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&$('#dlgView').hidden){ e.preventDefault(); setTrail(!S.showTrail); } });
 $('#secBtn').addEventListener('click',e=>{ e.stopPropagation(); $('#secMenu').hidden?openSecMenu():closeSecMenu(); });
 document.addEventListener('click',e=>{ if(!$('#secMenu').hidden&&!e.target.closest('#secMenu')&&!e.target.closest('#secBtn')) closeSecMenu(); });
@@ -3656,10 +3253,10 @@ try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
 try{ const d=localStorage.getItem('pc-delay'); if(d){ $('#delay').value=d; S.delay=+d/1000; $('#delayV').textContent=d+' ms'; } }catch(x){}
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
 initGraphTouch();
-document.addEventListener('visibilitychange',async()=>{
+document.addEventListener('visibilitychange',()=>{
   if(document.hidden) return;
   updateTime(); draw();
-  if(S.playing&&!S.wake){ try{ if(navigator.wakeLock) S.wake=await navigator.wakeLock.request('screen'); }catch(e){} }
+  if(S.playing) screenOn();
 });
 
 // ===== warm-up (made by the app: 5-note scales, arpeggios, sirens, then harmony exercises) =====

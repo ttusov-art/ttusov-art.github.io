@@ -1,5 +1,7 @@
 // Editing the pitch line by hand: the selection, changing notes, Cut, Reset and the loop on a selection.
 import { S, $, app } from '../state.js';
+import { stop } from './player.js';
+import { updateLoopUI } from './loop.js';
 import { idxAt } from '../target.js';
 import { draw } from './graph.js';
 import { segAt, snapStep, snapT } from '../beat.js';
@@ -126,7 +128,7 @@ export function splitAtPlayhead() {
     setStatus('Load a song first.', true);
     return;
   }
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   const t = snapT(S.pos),
     M = S.tM,
     n = M.length,
@@ -204,7 +206,7 @@ export function edLoop() {
   S.passes = [];
   S.tPasses = [];
   S.ghost = [];
-  app.updateLoopUI();
+  updateLoopUI();
   draw();
   setStatus('Loop set to the selection. Press Play.');
 }

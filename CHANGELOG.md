@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.0.16 (17/12/2026)
+- **Fixed:** every jump while a song played (arrow keys, a tap on a lyric line) started one more drawing loop and the old ones kept running: after five jumps the phone did everything six times per frame, until Pause. Now it is always once, which saves battery and measures your voice once.
+- **Fixed:** the screen could stay on after a quick Play and Pause, and it could go dark while a song played after you had left the app and come back.
+- **Fixed:** changing the speed again while the first speed was still being prepared left the song paused. Now it plays on.
+- **Fixed:** shuffle could jump to a song of another part after you had changed the part.
+- **Fixed:** the lock screen kept showing "playing" after Next was refused (during a review), or after Next in a part with only one song.
+- Inside: playing is in `js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js` and `media.js` (lock screen). New test `tests/test_play.py`.
+
 ## 3.0.15 (17/12/2026)
 - **Fixed:** zooming with two fingers while a song plays often left it paused. Now it plays on.
 - **Fixed:** a second finger on the graph took over while you dragged a loop handle, a selection or a lyric label. Now the first finger keeps it.

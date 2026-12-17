@@ -1,5 +1,6 @@
 // Movement that carries on after the finger is gone: the song gliding after a flick, and the page scrolling.
-import { S, app } from '../state.js';
+import { S } from '../state.js';
+import { play, updateTime } from './player.js';
 import { draw } from './graph.js';
 import { tapFollow } from './lyric-editor.js';
 
@@ -8,7 +9,7 @@ export function stopGlide() {
   if (!S.glide) return;
   const g = S.glide;
   S.glide = null;
-  if (g.resume) app.play();
+  if (g.resume) play();
 }
 // vel in song seconds per second; resume: play again when it has come to rest
 export function startGlide(vel, resume) {
@@ -20,12 +21,12 @@ export function startGlide(vel, resume) {
     g.last = now;
     S.pos = Math.max(0, Math.min(S.dur, S.pos + g.vel * dt));
     g.vel *= Math.exp(-dt / 0.35);
-    app.updateTime();
+    updateTime();
     tapFollow();
     draw();
     if (Math.abs(g.vel) < 0.4 || S.pos <= 0 || S.pos >= S.dur) {
       S.glide = null;
-      if (g.resume) app.play();
+      if (g.resume) play();
       return;
     }
     requestAnimationFrame(step);

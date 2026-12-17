@@ -1,5 +1,6 @@
 // The moderator's inbox: suggestions and reports from the choir, and "Apply all approved".
 import { S, $, app } from '../state.js';
+import { stop } from './player.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { diffText } from '../lib/diff.js';
 import { sugChanges, decOf, decCount } from '../lib/changes.js';
@@ -263,7 +264,7 @@ export async function applyApproved() {
     ],
   });
   if (r.value !== 'ok') return;
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   if (S.tap) stopTap();
   if (S.sug) return;
   busyShow('Putting the approved changes into the songs…');

@@ -1,6 +1,8 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
 import { S, $, app } from '../state.js';
+import { stop, updateTime } from './player.js';
+import { loopActive, updateLoopUI } from './loop.js';
 import { draw, setWin } from './graph.js';
 import { curT } from '../beat.js';
 import { isOwnerPart } from '../choices.js';
@@ -22,7 +24,7 @@ export function canReport() {
   return !!sugUrl() && !!S.cur && S.cur.libId != null && !!S.curUid && !isOwnerPart(S.curPart || S.part);
 }
 export function repSpot() {
-  if (app.loopActive()) return { a: Math.round(S.loop.a * 10) / 10, b: Math.round(S.loop.b * 10) / 10 };
+  if (loopActive()) return { a: Math.round(S.loop.a * 10) / 10, b: Math.round(S.loop.b * 10) / 10 };
   const t = curT();
   return { a: Math.max(0, Math.round((t - 4) * 10) / 10), b: Math.min(S.dur, Math.round((t + 2) * 10) / 10) };
 }
@@ -36,7 +38,7 @@ export async function reportSpot() {
     );
     return;
   }
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   const sp = repSpot(),
     name = app.curSongName();
   const r = await dlg({
@@ -48,7 +50,7 @@ export async function reportSpot() {
       fmtT1(sp.a) +
       '–' +
       fmtT1(sp.b) +
-      (app.loopActive() ? ' (your loop)' : ' (around the playhead)') +
+      (loopActive() ? ' (your loop)' : ' (around the playhead)') +
       '. You don\'t need to know what is wrong: an approver or the moderator listens and fixes it.</p><p class="kv-sub">What seems off? (optional)</p><div class="row rep-kinds">' +
       Object.entries(REP_KIND)
         .map(
@@ -115,7 +117,7 @@ export async function openReport(rp, fix) {
     setStatus(rp.songName + ' is not on this phone.', true);
     return false;
   }
-  if (S.playing) app.stop();
+  if (S.playing) stop();
   if (!(S.cur && S.cur.libId === x.id) && !(await app.openLibSong(x.id))) return false;
   S.loop.a = Math.max(0, rp.a - 0.5);
   S.loop.b = Math.min(S.dur, rp.b + 0.5);
@@ -124,10 +126,10 @@ export async function openReport(rp, fix) {
   S.passes = [];
   S.tPasses = [];
   S.ghost = [];
-  app.updateLoopUI();
+  updateLoopUI();
   S.pos = S.loop.a;
   setWin(Math.max(4, Math.min(12, rp.b - rp.a + 3)), false);
-  app.updateTime();
+  updateTime();
   app.setEdFold(true);
   draw();
   window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,5 +1,6 @@
 // Share files and backups (zip): making one, and putting the songs of one into the library.
 import { S, $, app } from '../state.js';
+import { stop } from './player.js';
 import { fmtT, fmtMB, esc } from '../lib/format.js';
 import { toF32, hasUnsent } from '../lib/diff.js';
 import { zipBlob, openZip } from '../lib/zip.js';
@@ -466,7 +467,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     await libMeta();
     await app.renderLib();
     if (S.cur && updIds.includes(S.cur.libId)) {
-      if (S.playing) app.stop();
+      if (S.playing) stop();
       const ed = S.editMode;
       await app.openLibSong(S.cur.libId, true);
       if (ed) app.setEditMode(true);
