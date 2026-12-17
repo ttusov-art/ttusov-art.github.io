@@ -1,4 +1,5 @@
 // The loop: setting, changing and clearing it, and the line that describes it.
+import { sheetLoopMark } from './sheet-loop.js';
 import { paintSongLoop } from './playlist.js';
 import { loopRestart } from './player.js';
 import { setStatus } from './messages.js';
@@ -96,7 +97,7 @@ export function isWholeLoop() {
   return L.on && L.a != null && L.b != null && L.a <= 0.05 && L.b >= S.dur - 0.5;
 }
 export function updateLoopUI() {
-  app.sheetLoopMark();
+  sheetLoopMark();
   app.pracSaveOffer();
   {
     const L = S.loop;

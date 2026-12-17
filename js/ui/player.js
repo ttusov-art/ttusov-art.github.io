@@ -1,4 +1,5 @@
 // Playing: Play, Pause, jumping, the loop going round, and what happens in every frame while a song runs.
+import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
 import { playNextSong } from './playlist.js';
 import { metCancel, metSchedule } from './metronome.js';
@@ -188,7 +189,7 @@ export function resetRun(clearPts) {
 }
 export function updateTime() {
   beatSegCheck();
-  app.sheetFollow();
+  sheetFollow();
   $('#time').textContent = fmtT(songTime()) + ' / ' + fmtT(S.dur);
   if (!S.playing) {
     const m = targetNoteNear(songTime());
@@ -263,7 +264,7 @@ function startTicking() {
 function tick() {
   beatSegCheck();
   if (!S.playing) return;
-  app.sheetFollow();
+  sheetFollow();
   if (!document.hidden) step();
   if (S.playing) startTicking();
 }

@@ -2,6 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.0.20 (17/12/2026)
+- **Fixed:** a lyrics PDF that was still being read while you opened another song replaced the lyrics and the sheet of that other song. Now it is not used, and the app says so.
+- **Fixed:** the part columns of one song's PDF were still offered in the next song; picking one put the wrong lyrics there.
+- **Fixed:** Undo after picking another column of the PDF brought the lines back without their timing.
+- **Fixed:** a song loaded from a file still showed the lyric lines and the sheet button of the song before.
+- **Fixed, lyrics sheet:** hiding one part could hide all the others instead (when all its names were hidden in other songs); the marked line lost its mark when you showed or hid a part while paused; after a rebuild or a new PDF, melody shapes opened under other lines, and sections could keep their old names; A− and A+ went one step past their limits.
+- If the sheet cannot be saved (storage full), the app now says so.
+- Cleanup: the fold button for the sheet, which was never shown, and its styles are removed.
+- Inside: the lyrics sheet is in `js/ui/sheet.js`, `sheet-shapes.js`, `sheet-loop.js` and `sheet-pdf.js`, its calculations in `js/lib/lyric-sheet.js` and `pdf-table.js`, its styles in `css/sheet.css`. New test `tests/test_sheet.py`.
+
 ## 3.0.19 (17/12/2026)
 - While a song is paused, the lock screen also shows another picture: white pause bars on orange instead of the green app icon. Long song names scroll, so the word "Paused" was out of view most of the time.
 

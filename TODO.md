@@ -10,18 +10,22 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the beat grid and the key (`js/beat.js`, `js/ui/beat-editor.js`, `js/lib/key.js`, `js/ui/key-view.js`),
   drawing (`js/ui/graph*.js`, `overview.js`, `colors.js`, `js/target.js`, `js/time.js`),
   touching the graph (`js/ui/graph-touch.js`, `key-column.js`, `flick.js`),
-  playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`).
-  Next: the lyrics sheet, then voice recording and the delay measurement, the check-up, bookmarks and practice lists.
+  playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`),
+  the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`).
+  Next: voice recording and the delay measurement, the check-up, bookmarks and practice lists.
 
 ## To check by hand
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
-- Phone: opening a part link such as `?tenor` says everything is up to date (since 3.0.4).
+- Phone: the lyrics sheet once: hold a line to loop it, drag the frame, tap a line for its shape (since 3.0.20).
+- Moderator, laptop: import one real lyrics PDF and print the sheet (since 3.0.20).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
 ## Ideas
+- Lyrics sheet on a phone with four or more columns: the melody shape (at least 80 px wide) reaches a little into the next column (`drawShape` in `js/ui/sheet-shapes.js`).
+- Cleanup: `js/lib/pdf-table.js` is one long function of about 200 lines; split it into steps (words, lines, cells, rows). `tests/test_sheet.py` covers it.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
@@ -34,6 +38,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.20: the lyrics sheet is in its own files, with a test; nine bugs fixed.
+- Checked by hand (17/12/2026): opening a part link such as `?tenor`.
 - 3.0.17 to 3.0.19: the lock screen shows "Paused" and an orange picture while paused (your wish); checked on the phone (17/12/2026).
 - Checked on the phone (17/12/2026): lock screen buttons, headset button and changing the speed (3.0.16).
 - 3.0.16: playing is in its own files, with a test; six bugs fixed.

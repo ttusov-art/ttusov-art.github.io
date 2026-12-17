@@ -1,4 +1,5 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
+import { renderLyrSnap } from './sheet-pdf.js';
 import { S, $, app } from '../state.js';
 import { stop, play, seek } from './player.js';
 import { updateLoopUI } from './loop.js';
@@ -65,7 +66,7 @@ export function renderLyrics(fillText) {
     ? 'Tap the start of each lyric line while the song plays'
     : 'Add lyrics first (Lyrics section)';
   $('#lyrClear').disabled = !has;
-  app.renderLyrSnap();
+  renderLyrSnap();
   S.lyrBarKey = null;
   updateLyricBar(songTime());
 }
@@ -154,15 +155,17 @@ export function lyrPendingCheck(show) {
   }
   if (show) el.hidden = false;
 }
-export function applyLyricText() {
+// afresh: another column of the PDF, so the times of the old lines mean nothing (Undo still brings them back)
+export function applyLyricText(afresh = false) {
   const lines = $('#lyrText')
     .value.split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const old = S.lyrics,
+  const before = S.lyrics,
+    old = afresh ? before.map((l) => ({ t: null, text: l.text })) : before,
     hadTimes = old.some((l) => l.t != null);
-  if (lines.join('\n') !== old.map((l) => l.text).join('\n')) {
-    (S.lyrTextHist = S.lyrTextHist || []).push(old.map((l) => ({ t: l.t, text: l.text })));
+  if (afresh || lines.join('\n') !== old.map((l) => l.text).join('\n')) {
+    (S.lyrTextHist = S.lyrTextHist || []).push(before.map((l) => ({ t: l.t, text: l.text })));
     if (S.lyrTextHist.length > 20) S.lyrTextHist.shift();
     dropLyricSteps();
   }

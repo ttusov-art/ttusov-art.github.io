@@ -23,7 +23,7 @@ GLOBALS = """window document navigator location history localStorage sessionStor
 URL URLSearchParams Blob File Response AbortController TextEncoder TextDecoder DecompressionStream DOMParser Image Event Worker
 MutationObserver ResizeObserver IntersectionObserver MediaMetadata MediaRecorder MediaStream AudioContext OfflineAudioContext AudioBuffer AudioWorkletNode
 setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame matchMedia getComputedStyle
-addEventListener innerWidth innerHeight devicePixelRatio alert prompt Node Element HTMLElement CSS Audio screen queueMicrotask
+addEventListener innerWidth innerHeight devicePixelRatio alert prompt Node Element HTMLElement Option CSS Audio screen queueMicrotask
 BOOT pcErrors lamejs pdfjsLib""".split()
 SWALLOWED = re.compile(r"(?<![:'\"\\/])//\s.*(\bif\(.*\)\s*\{|;\s*return;?\s*\}|\breturn;\s*\})")
 

@@ -93,8 +93,8 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/state.js` | The app's shared state, used by every module |
-| `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`), playing (`player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js` for the lock screen) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
-| `css/piano.css` | Styles of the full-screen piano |
+| `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`), playing (`player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js` for the lock screen) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), the lyrics sheet (`sheet.js`, `sheet-shapes.js`, `sheet-loop.js`, `sheet-pdf.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
+| `css/piano.css`, `css/sheet.css` | Styles of the full-screen piano and of the lyrics sheet (also when printed) |
 | `js/target.js` | The target line: which note belongs where, and how close a voice is to it |
 | `js/time.js` | Where the song is now |
 | `js/sound.js` | Volumes, decoding, and single notes: tone, simple piano, grand piano |
@@ -104,7 +104,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
 | `js/share.js` | Share links and downloads from Dropbox |
 | `js/inbox.js` | Talks to the suggestions inbox and keeps what waits for a connection |
-| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, finding the key, keys and chords, speed change, zip files, times and sizes, version numbers |
+| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, reading a lyrics table from a PDF, matching the lyrics sheet to the lines, finding the key, keys and chords, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
 | `tests/` | Automatic checks: `python3 tests/all.py` runs them all |

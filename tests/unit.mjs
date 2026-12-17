@@ -16,6 +16,7 @@ import { decCount, decOf, ownWhat, sugChanges, sugWhat } from '../js/lib/changes
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
+import { bestColumn, cleanCell, fitRows, isSung, linesInCell, sectionsOf, sectionType, sheetColumns, sheetMap } from '../js/lib/lyric-sheet.js';
 
 let count = 0;
 async function test(name, run) {
@@ -318,6 +319,54 @@ await test('compressed zip files can be read too', async () => {
 await test('files that are not zips are refused', async () => {
   await assert.rejects(readZip(new ArrayBuffer(100)), /not a zip file/);
   await assert.rejects(openZip(new Blob(['x'.repeat(100)])), /not a Part Coach backup/);
+});
+
+await test('lyrics sheet: the column of a part', () => {
+  const cols = ['Soprano 1', 'Soprano 2', 'A1', 'A2', 'Tenors', 'Bass'];
+  assert.equal(bestColumn(cols, 'Alto 2'), 3);
+  assert.equal(bestColumn(cols, 'Soprano 1'), 0);
+  assert.equal(bestColumn(cols, 'Tenor'), 4);
+  assert.equal(bestColumn(['Men', 'Women'], 'Choir'), 0); // no voice in any name: the first one
+  assert.equal(bestColumn(['Alto 1', 'Alto 2'], 'Tenor'), -1);
+});
+
+await test('lyrics sheet: which cell is sung when', () => {
+  const sheet = {
+    cols: ['S', 'T'],
+    rows: [
+      { label: 'Intro', cells: ['x', '(hum)'] },
+      { label: 'Verse 1', cells: ['x', 'Over the hill ——'] },
+      { label: null, cells: ['x', 'we sing, we sing'] },
+      { label: 'Chorus', cells: ['x', 'something else'] },
+    ],
+  };
+  const lyrics = [
+    { text: 'Over the hill', t: 2 },
+    { text: 'We sing', t: 6 },
+    { text: 'we sing!', t: 8 },
+  ];
+  assert.equal(cleanCell('Over the hill ——'), 'Over the hill');
+  assert.ok(!isSung('(hum)') && !isSung('12.') && !isSung(''));
+  assert.deepEqual(sheetColumns(sheet)[1].lines, ['Over the hill', 'we sing, we sing', 'something else']);
+  const { mine, spans } = sheetMap(sheet, lyrics, 'Bass'); // no bass column: the one with your text
+  assert.equal(mine, 1);
+  assert.deepEqual([spans[0], spans[1], spans[3]], [null, { a: 2, b: 6 }, null]);
+  assert.deepEqual(linesInCell(lyrics, spans[2]).map((x) => [x.text, x.a]), [['We sing', 6], ['we sing!', 8]]);
+  assert.deepEqual(sectionsOf(sheet, lyrics, 'Tenor'), [{ label: 'Verse 1', t: 2, sec: true }]);
+  assert.deepEqual(sectionsOf(null, lyrics, 'Tenor').map((x) => x.sec), [false, false, false]);
+  assert.deepEqual(['Pre-chorus', 'Refrain', 'Strophe 2', 'Outro', 'Solo'].map(sectionType), ['pre', 'chorus', 'verse', 'intro', null]);
+});
+
+await test('lyrics sheet: chopped rows are joined, and a rebuild starts from the PDF again', () => {
+  const rows = [
+    { label: 'Verse', cells: ['Over', 'ah'] },
+    { label: null, cells: ['the hill', 'ah'] },
+    { label: null, cells: ['we sing', null] },
+  ];
+  const lyrics = [{ text: 'Over the hill', t: null }, { text: 'We sing', t: null }];
+  const joined = [{ label: 'Verse', cells: ['Over the hill', 'ah ah'] }, { label: null, cells: ['we sing', null] }];
+  assert.deepEqual(fitRows({ cols: ['T', 'B'], rows }, lyrics, 'Tenor'), joined);
+  assert.deepEqual(fitRows({ cols: ['T', 'B'], rows: joined, rows0: rows }, lyrics, 'Tenor'), joined);
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

@@ -1,5 +1,6 @@
 // The whole song as a small map below the graph: tap or drag to jump.
-import { S, app } from '../state.js';
+import { songSections } from './sheet.js';
+import { S } from '../state.js';
 import { stop, play, updateTime } from './player.js';
 import { beatSegs } from '../beat.js';
 import { visTime } from '../time.js';
@@ -76,7 +77,7 @@ export function drawOverview(t0, t1) {
   }
   if (S.ovwImg) og.drawImage(S.ovwImg, 0, 0, W, H);
   // sections
-  const secs = app.songSections().filter((s) => s.sec);
+  const secs = songSections().filter((s) => s.sec);
   og.font = '600 9px ' + col('--font-body');
   og.textBaseline = 'top';
   let lastX = -99;
