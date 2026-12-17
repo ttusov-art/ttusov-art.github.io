@@ -9,6 +9,7 @@ import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { startReview, sugConflict, sugAccept, sugRestore, reviewDone, paintSugBtn, reviewBlocks } from './review.js';
 import { unpubMark } from './unpublished.js';
 import { REP_KIND, openReport, repHandle, repLine } from './reports.js';
+import { stopTap } from './lyric-editor.js';
 
 S.inbox = [];
 export async function sugFetchInbox(manual) {
@@ -262,7 +263,7 @@ export async function applyApproved() {
   });
   if (r.value !== 'ok') return;
   if (S.playing) app.stop();
-  if (S.tap) app.stopTap();
+  if (S.tap) stopTap();
   if (S.sug) return;
   busyShow('Putting the approved changes into the songs…');
   const prev = S.cur && S.cur.libId != null ? S.cur.libId : null,

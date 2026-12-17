@@ -9,6 +9,9 @@ import { sugKey, appKey } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { paintSuggest } from './suggest.js';
 import { unpubMark } from './unpublished.js';
+import { undoPush, pushUndo, targetEdited, lyrChanged } from './edits.js';
+import { updateSelInfo } from './note-editor.js';
+import { renderLyrics, stopTap } from './lyric-editor.js';
 
 // what happens at the end of a review, handed over by initReview: own() and approve() finish those two modes,
 // status(it, status) tells the inbox, next() opens the inbox again
@@ -175,10 +178,10 @@ function renderSugBar() {
 export function sugAccept(c) {
   if (c.type === 'notes') {
     const j = sugStart(c);
-    app.pushUndo();
+    pushUndo();
     for (let k = 0; k < c.vals.length && j + k < S.tM.length; k++) S.tM[j + k] = c.vals[k];
     c.state = 'acc';
-    app.targetEdited();
+    targetEdited();
   } else {
     const snap = S.lyrics.map((l) => ({ t: l.t, text: l.text }));
     if (c.k === 'add') {
@@ -205,9 +208,9 @@ export function sugAccept(c) {
         if (c.t !== undefined && (c.k === 'time' || c.t !== c.old)) L.t = c.t;
       }
     }
-    app.undoPush({ lyrAll: snap });
+    undoPush({ lyrAll: snap });
     c.state = 'acc';
-    app.lyrChanged();
+    lyrChanged();
     $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
   }
 }
@@ -370,9 +373,9 @@ export function sugRestore(s) {
   S.onsets = app.computeOnsets();
   S.tim = { next: 0, res: new Map() };
   $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
-  app.renderLyrics(true);
+  renderLyrics(true);
   S.lyrBarKey = null;
-  app.updateSelInfo();
+  updateSelInfo();
   paintSuggest();
   app.draw();
 }
@@ -471,10 +474,10 @@ function sugUndo() {
   S.tim = { next: 0, res: new Map() };
   if (lyrDiff) {
     $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
-    app.renderLyrics(true);
+    renderLyrics(true);
     S.lyrBarKey = null;
   }
-  app.updateSelInfo();
+  updateSelInfo();
   sugGo(h.k);
   setStatus('Decision taken back.');
 }
@@ -487,11 +490,11 @@ export function reviewDone() {
   try {
     $('#edRedo').disabled = true;
   } catch (e) {}
-  if (S.tap) app.stopTap();
+  if (S.tap) stopTap();
   if (S.editMode) app.setEditMode(false);
   app.setEdFold(false);
   S.sel = null;
-  app.updateSelInfo();
+  updateSelInfo();
   app.draw();
 }
 export function initReview(end) {

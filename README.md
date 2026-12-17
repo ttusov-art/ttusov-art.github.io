@@ -93,7 +93,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/state.js` | The app's shared state, used by every module |
-| `js/ui/` | Screens: the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
+| `js/ui/` | Screens: the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
 | `css/piano.css` | Styles of the full-screen piano |
 | `js/sound.js` | Volumes, decoding, and single notes: tone, simple piano, grand piano |
 | `js/mic.js` | Choosing, starting and stopping the microphone, and the pitch it hears |

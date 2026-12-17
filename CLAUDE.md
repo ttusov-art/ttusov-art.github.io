@@ -28,12 +28,14 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.draw()`), filled once at the top of the page's script. Only list real `function`s there:
   a `const` further down does not exist yet at that moment and the app does not start.
+- Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
+  from the database after an edit? `await flushEdits()` first.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`).
 
 ## Before every push
-1. `python3 tests/all.py` (about 8 minutes, everything must pass).
+1. `python3 tests/all.py` (about 9 minutes, everything must pass).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).

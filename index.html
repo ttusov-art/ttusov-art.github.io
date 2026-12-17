@@ -1214,7 +1214,7 @@ import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messag
 import { drawSug, initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
-import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, paintSuggest, initSuggest } from './js/ui/suggest.js';
+import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, sugStateFor, refreshCurBase, initSuggest } from './js/ui/suggest.js';
 import { paintReq, reqSend, reqPoll, reqFetch, paintReqAdmin } from './js/ui/approver-request.js';
 import { ownerParts, isOwnerPart, forgetSong, restoreBacks, shareNames, shareFileName, saveShareName, shareLinks } from './js/choices.js';
 import { f32buf, backupLibrary, restoreLibrary } from './js/ui/share-file.js';
@@ -1225,6 +1225,12 @@ import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, decode, keyVol, GRAND_NOTES, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
 import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
+import { undoPush, edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, paintRedo, flushEdits, dropLyricSteps, initEdits } from './js/ui/edits.js';
+import { updateSelInfo, fillSelWith, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, selectBeatAt, selectFragmentAt } from './js/ui/note-editor.js';
+import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
+import { RANGES } from './js/lib/ranges.js';
+import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, lyrT, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
+import { repHide, repCheckTime } from './js/ui/repeats.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { SCALE_STEPS, keyName, keyShort, relKey, scaleSpelling } from './js/lib/music.js';
 import { BLACK, noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
@@ -1234,27 +1240,23 @@ import { wsola, wsolaHQ } from './js/lib/stretch.js';
 import { readZip } from './js/lib/zip.js';
 import { fmtT, fmtT1, fmtMB, fmtLeft, fmtDur, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
-import { toF32, alignLines, sentRec, diffCount, newDiff, hasUnsent, diffText } from './js/lib/diff.js';
+import { hasUnsent } from './js/lib/diff.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUrlFor } from './js/share.js';
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{FB,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,curRange,curSongName,curT,draw,ensurePart,idxAt,installTip,loopActive,lyrChanged,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,play,pushUndo,renderLib,renderLyrics,seek,setEdFold,setEditMode,setWin,setupActive,setupSave,setupSteps,stop,stopTap,targetEdited,undoPush,updateLoopUI,updateSelInfo,updateTime});
+Object.assign(app,{FB,beatP,beatsPerBar,bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,curT,draw,edLaneClass,ensurePart,gridAt,idxAt,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,segAt,setEdFold,setEditMode,setTarget,setWin,setupActive,setupMark,setupPulse,setupSave,setupSteps,snapDiv,snapStep,snapT,songTime,stop,updateLoopUI,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 // ===== guide loading =====
-function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; S.onsets=computeOnsets(); S.tim={next:0,res:new Map()}; S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.sel=null; if(typeof updateSelInfo==='function') updateSelInfo(); S.viewManual=false; computeView(); }
+function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; S.onsets=computeOnsets(); S.tim={next:0,res:new Map()}; S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.redo=[]; paintRedo(); S.sel=null; updateSelInfo(); S.viewManual=false; computeView(); }
 // voice ranges: where the pitch tracker looks for notes (file analysis and live microphone)
-const RANGES={
-  low:{label:'Low voice (bass, baritone, tenor)',fmin:70,fmax:700,sr:11025,lp:2800,mic:[70,800]},
-  high:{label:'High voice (alto, soprano)',fmin:140,fmax:1100,sr:22050,lp:4500,mic:[140,1200]}
-};
 function partRanges(){ try{ return JSON.parse(localStorage.getItem('pc-partrange')||'{}')||{}; }catch(e){ return {}; } }
 function defaultRange(part){ return /sopran|alt|mezzo|high|treble/i.test(part||'')?'high':'low'; }
 function rangeKey(part){ part=part||S.part; const r=partRanges()[part]; return RANGES[r]?r:defaultRange(part); }
@@ -1784,6 +1786,7 @@ async function openLibSong(id,auto){ if(reviewBlocks()) return false; chooseSong
 async function openLibSongInner(id,auto){
   stop(); setStatus(auto?'Opening your last song…':'Opening from the library…');
   try{
+    await flushEdits();   // an edit made just now is stored first, also when the same song is opened again
     const s=await libGet(id); if(!s) throw new Error('song not found');
     const pcm=new Int16Array(s.pcm), f=new Float32Array(pcm.length); for(let i=0;i<pcm.length;i++) f[i]=pcm[i]/32768;
     ensureCtx(); const buf=new AudioBuffer({numberOfChannels:1,length:f.length,sampleRate:s.sr}); buf.copyToChannel(f,0);
@@ -2117,240 +2120,9 @@ setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
   ['pc-choir-dl','pc-choir-vol','pc-choir-master','pc-choir-master2','pc-choir-muted'].forEach(k=>localStorage.removeItem(k));
   for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir){ delete r.choir; await libPutRaw(r); } }
   localStorage.setItem('pc-choir-cleaned','1'); }catch(e){} },20000);
-// ----- pitch line sensitivity: keep only the parts of the line sung loudly enough -----
-// loudness of the guide vocals at every point of the line, in dB below the song's loud singing (cached per song)
-function gateLoudness(){ const T=S.tT, buf=S.guideBuf; if(!T||!buf) return null; if(S.gateLoud&&S.gateLoud.T===T&&S.gateLoud.buf===buf) return S.gateLoud.db;
-  const x=buf.getChannelData(0), sr=buf.sampleRate, W=Math.round(sr*0.02), db=new Float32Array(T.length);
-  for(let i=0;i<T.length;i++){ const c=Math.round(T[i]*sr); let e=0,n=0; for(let j=Math.max(0,c-W);j<Math.min(x.length,c+W);j+=2){ e+=x[j]*x[j]; n++; } db[i]=n?10*Math.log10(e/n+1e-12):-120; }
-  const v=[]; for(let i=0;i<T.length;i++) if(!isNaN(S.tM[i])||(S.tMorig&&!isNaN(S.tMorig[i]))) v.push(db[i]); v.sort((a,b)=>a-b); const ref=v.length?v[Math.floor(v.length*0.9)]:0;
-  for(let i=0;i<db.length;i++) db[i]-=ref; S.gateLoud={T,buf,db}; return db; }
-function gateLabel(v){ return v>=100?'100% (everything)':v+'%'+(v<=20?' (only loud singing)':''); }
-function applyGate(v){ const db=gateLoudness(); if(!db) return; const thr=-45+42*Math.pow(1-v/100,0.6);   // 100% keeps down to −45 dB; 50% ≈ −17 dB; 0% only within 3 dB of the loud singing
-  if(!S.gateBase||S.gateBase.len!==S.tM.length){ pushUndo(); S.gateBase={len:S.tM.length,m:Float32Array.from(S.tM)}; }
-  const B=S.gateBase.m, M=new Float32Array(B.length);
-  for(let i=0;i<B.length;i++) M[i]=isNaN(B[i])||db[i]<thr?NaN:B[i];
-  // drop tiny leftovers (shorter than 80 ms)
-  for(let i=0;i<M.length;){ if(isNaN(M[i])){ i++; continue; } let j=i; while(j<M.length&&!isNaN(M[j])) j++; if((S.tT[j-1]-S.tT[i])<0.08) for(let k=i;k<j;k++) M[k]=NaN; i=j; }
-  S.tM=M; const removed=B.reduce((a,x,i)=>a+(!isNaN(x)&&isNaN(M[i])?1:0),0);
-  S.gating=true; try{ targetEdited(v>=100?'Pitch line sensitivity at 100%: the whole line is kept.':'Sensitivity '+v+'%: '+(removed*0.01).toFixed(1)+' s of quieter line hidden.'); } finally{ S.gating=false; } }
-// a new key stroke inside a held note: a short (50 ms) break just before the playhead (on the beat grid);
-// the guide tone strikes again there and the timing score counts a new note. On an existing break it joins the notes again.
-const SPLIT_N=5;
-function splitAtPlayhead(){
-  if(!S.tT||!S.tT.length){ setStatus('Load a song first.',true); return; }
-  if(S.playing) stop();
-  const t=snapT(S.pos), M=S.tM, n=M.length, i=idxAt(t);
-  // a short break near the playhead → join it
-  for(let a=Math.max(1,i-SPLIT_N-3);a<=Math.min(n-2,i+3);a++){ if(isNaN(M[a])&&!isNaN(M[a-1])){ let b=a; while(b<n&&isNaN(M[b])&&b-a<=SPLIT_N+1) b++;
-      if(b<n&&!isNaN(M[b])&&b-a<=SPLIT_N+1&&Math.abs(M[a-1]-M[b])<0.6&&a<=i+1&&b>=i-1){ pushUndo(); for(let k=a;k<b;k++) M[k]=M[a-1]; targetEdited('Notes joined: one held note again at '+fmtT1(t)+'.'); return; } } }
-  const a=i-SPLIT_N; if(a<1||i>=n||isNaN(M[i])||isNaN(M[a-1])){ setStatus('Put the playhead inside a held note (where the line continues) to start a new note there.',true); return; }
-  for(let k=a;k<i;k++) if(isNaN(M[k])){ setStatus('There is already a break here.',true); return; }
-  pushUndo(); for(let k=a;k<i;k++) M[k]=NaN; targetEdited('New note at '+fmtT1(t)+': the held note is struck again here. Tap ✂ Cut again to join.'); }
 function idxAt(t){ const T=S.tT; let lo=0,hi=T.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(T[m]<t) lo=m; else hi=m; } return Math.abs(T[lo]-t)<=Math.abs(T[hi]-t)?lo:hi; }
-// ===== target line editor =====
-S.editMode=false; S.sel=null; S.undo=[];
-function selRange(){ if(!S.sel||!S.tT) return null; const a=Math.min(S.sel.a,S.sel.b), b=Math.max(S.sel.a,S.sel.b); let i0=-1,i1=-1; for(let i=0;i<S.tT.length;i++){ const t=S.tT[i]; if(t>=a&&t<=b){ if(i0<0) i0=i; i1=i; } } return i0<0?null:{a,b,i0,i1}; }
-function voicedIn(r){ const v=[]; for(let i=r.i0;i<=r.i1;i++) if(!isNaN(S.tM[i])) v.push(S.tM[i]); return v; }
-function updateSelInfo(){ { const c=document.getElementById('edClearSel'); if(c) c.disabled=!S.sel; }
-  const el=$('#selInfo'); if(!el) return;
-  const r=selRange();
-  ['edFill','edUp','edDown','edOctUp','edOctDown','edDel','edLoop'].forEach(id=>$('#'+id).disabled=!r);
-  $('#edUndo').disabled=!S.undo||!S.undo.length;
-  { const b=$('#edReset'); if(!b.dataset.armed){ b.textContent=resetLabel(); b.title=r?'Bring back the original pitch line in the selection':'Bring back the original pitch line for the whole song'; } }
-  if(!r){ el.textContent=matchMedia('(pointer:fine)').matches?'Right-drag (or middle-drag) across the lane to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.':'Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.'; return; }
-  const v=voicedIn(r), m=v.length?Math.round(median(v)):null;
-  const fm=fillNote(r,v);
-  el.innerHTML=`Selected <b>${fmtT1(r.a)}–${fmtT1(r.b)}</b> · ${m!=null?'mostly <b>'+noteName(m)+'</b>':'no sung pitch'}`+(fm!=null?` · Fill makes the whole selection <b>${noteName(fm)}</b>`:'')+' · or tap a key on the left to set the note. Drag the edges to change the selection.';
-}
-function undoPush(x){ S.undo.push(x); if(S.undo.length>30) S.undo.shift(); S.redo=[]; paintRedo(); }   // a new edit: nothing to redo any more
-function pushUndo(){ undoPush(Float32Array.from(S.tM)); }
-S.redo=[];
-function paintRedo(){ const b=document.getElementById('edRedo'); if(b) b.disabled=!S.redo.length; }
-// apply one undo/redo step and give back the step that reverses it
-function swapStep(u,word){ if(u&&u.lyrAll){ const back={lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))}; S.lyrics=u.lyrAll; lyrChanged(); $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); updateSelInfo(); setStatus('Lyric change '+word+'.'); return back; }
-  if(u&&u.lyr!=null){ const back={lyr:u.lyr,t:S.lyrics[u.lyr]?S.lyrics[u.lyr].t:null}; if(S.lyrics[u.lyr]) S.lyrics[u.lyr].t=u.t; lyrChanged(); updateSelInfo(); setStatus('Lyric move '+word+'.'); return back; }
-  const back=Float32Array.from(S.tM); S.tM=u; targetEdited(word==='undone'?'Undone.':'Redone.'); return back; }
-function edRedo(){ if(!S.redo.length) return; const u=S.redo.pop(); const back=swapStep(u,'redone'); S.undo.push(back); if(S.undo.length>30) S.undo.shift(); paintRedo(); updateSelInfo(); S.repSeen=back; repHide(); }
-let edSaveTimer=null;
-function targetEdited(msg){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; if(S.sel) S.selEdited=true; paintSuggest(); if(S.editMode&&!S.sug&&!S.gating&&!S.repApplying){ clearTimeout(S.repT); S.repT=setTimeout(repCheckNotes,500); }
-  if(!S.gating&&S.gateBase){ S.gateBase=null; const gi=$('#gateIn'); if(gi){ gi.value='100'; $('#gateV').textContent=gateLabel(100); } }   // another edit: the slider starts again from the line as it is now
-  S.onsets=computeOnsets(); S.tim={next:0,res:new Map()};
-  computeViewKeep(); updateSelInfo(); draw();
-  if(msg) setStatus(msg);
-  if(S.cur.libId!=null&&!S.sug){ unpubMark(S.curPart,curSongName()); clearTimeout(edSaveTimer); const id=S.cur.libId; edSaveTimer=setTimeout(()=>{ libUpdate(id,{contour:Float32Array.from(S.tM),contourOrig:Float32Array.from(S.tMorig)}).catch(()=>{}); },500); }
-}
-function computeViewKeep(){ if(S.viewManual) return; const {lo,hi}=S.view; computeView(); S.view.lo=Math.min(S.view.lo,lo); S.view.hi=Math.max(S.view.hi,hi); }
-// note used by Fill: the selection's own note if it has one, otherwise the row where the drag started
-function fillNote(r,v){ v=v||voicedIn(r); if(v.length) return Math.round(median(v)); if(S.sel&&S.sel.m!=null) return S.sel.m; return null; }
+// ===== target line editor: the selection and edits are in js/ui/note-editor.js =====
 function laneNoteAt(clientY){ const rect=canvas.getBoundingClientRect(), {lo,hi}=S.view, rh=(rect.height-8)/(hi-lo+1); return Math.max(lo,Math.min(hi,Math.round(hi+0.5-(clientY-rect.top-4)/rh))); }
-function fillSelWith(m){ const r=selRange(); if(!r) return; pushUndo(); for(let i=r.i0;i<=r.i1;i++) S.tM[i]=m; S.sel.m=m;
-  targetEdited('Selection '+fmtT1(r.a)+'–'+fmtT1(r.b)+' set to '+noteName(m)+'. Tap another key to change it, or Undo.'); }
-function edFill(){
-  const r=selRange(); if(!r) return; const m=fillNote(r);
-  if(m==null){ setStatus('Drag along the row of the note you want, then tap Fill.',true); return; }
-  pushUndo(); for(let i=r.i0;i<=r.i1;i++) S.tM[i]=m;
-  targetEdited('Filled '+fmtT1(r.a)+'–'+fmtT1(r.b)+' with '+noteName(m)+'. Use ▲ / ▼ to change the note.');
-}
-// Smooth: turn the sung line into flat piano-style notes (selection, or whole song)
-// notes outside the song's key cost a little extra, so a slightly off singer lands on the key's note
-// (a clearly sung accidental still wins); minor keys also accept the raised 6th and 7th
-function keyPenalty(){ const k=S.mkey; if(!k||k.tonic==null) return null; const steps=k.mode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11], soft=k.mode==='minor'?[9,11]:[];
-  const pen=new Float32Array(12); for(let pc=0;pc<12;pc++){ const d=((pc-k.tonic)%12+12)%12; pen[pc]=steps.includes(d)?0:soft.includes(d)?0.15:0.35; } return pen; }
-function smoothNotes(runV,fps){
-  // dynamic programming over semitones: stay on a note unless the pitch clearly moves
-  let mn=1e9,mx=-1e9; for(const v of runV) if(!isNaN(v)){ if(v<mn) mn=v; if(v>mx) mx=v; }
-  const lo=Math.floor(mn)-1, K=Math.ceil(mx)+1-lo+1, L=runV.length, lam=0.12*fps;
-  let D=new Float64Array(K), N=new Float64Array(K); const bp=new Uint8Array(L*K); // 1 = came from another note
-  const kp=keyPenalty(), pk=new Float32Array(K); if(kp) for(let k=0;k<K;k++) pk[k]=kp[(((lo+k)%12)+12)%12];
-  const fc=(v,k)=>isNaN(v)?0:Math.min(2.25,(v-(lo+k))**2)+pk[k];
-  for(let k=0;k<K;k++) D[k]=fc(runV[0],k);
-  const bestFrom=new Int16Array(L);
-  for(let i=1;i<L;i++){
-    let bk=0; for(let k=1;k<K;k++) if(D[k]<D[bk]) bk=k; bestFrom[i]=bk;
-    for(let k=0;k<K;k++){ const stay=D[k], jump=D[bk]+lam; if(jump<stay){ N[k]=jump+fc(runV[i],k); bp[i*K+k]=1; } else { N[k]=stay+fc(runV[i],k); bp[i*K+k]=0; } }
-    const t=D; D=N; N=t;
-  }
-  let k=0; for(let j=1;j<K;j++) if(D[j]<D[k]) k=j;
-  const out=new Int16Array(L);
-  for(let i=L-1;i>=0;i--){ out[i]=lo+k; if(i>0&&bp[i*K+k]) k=bestFrom[i]; }
-  return out;
-}
-// Align to grid: move every note start, change and end of a smoothed line to the nearest quarter of a beat
-// how much to move a set of note starts so most land on beats and eighths (0 if no clear gain); at most about a quarter beat either way
-function bestLineShift(starts){
-  if(starts.length<6||!S.beat) return 0; const P=segAt(starts[0]).P, w=0.03, gs=x=>Math.exp(-0.5*(x/w)*(x/w));
-  const score=d=>{ let s=0; for(const t of starts){ const x=t+d, sg=segAt(x), u=(x-sg.off)/sg.P;
-      const db=Math.abs(u-Math.round(u))*sg.P, de=Math.abs(2*u-Math.round(2*u))*sg.P/2, dq=Math.abs(4*u-Math.round(4*u))*sg.P/4; s+=gs(db)+0.6*gs(de)+0.3*gs(dq); } return s; };
-  const s0=score(0); let bd=0, bs=s0; for(let d=-0.3*P;d<=0.3*P;d+=0.005){ const v=score(d); if(v>bs){ bs=v; bd=d; } }
-  return Math.abs(bd)>0.02&&bs>s0*1.15?bd:0;
-}
-// move the whole line (or the selected part) earlier / later by a quarter beat (0.05 s without a beat grid)
-function edShiftLine(dir){
-  if(!S.tT||!S.tM) return; const T=S.tT, M=S.tM, n=T.length, r=selRange(), i0=r?r.i0:0, i1=r?r.i1:n-1, dt=(T[n-1]-T[0])/Math.max(1,n-1);
-  const d=dir*(S.beat?beatP(r?r.a:curT())/4:0.05), k=Math.round(d/dt); if(!k) return;
-  pushUndo(); const out=Float32Array.from(M); for(let i=i0;i<=i1;i++) out[i]=NaN;
-  for(let i=i0;i<=i1;i++){ const j=i+k; if(j>=0&&j<n) out[j]=M[i]; }
-  if(r){ // the place the selection left: a note that continues outside the selection is stretched into it, so no gap opens
-    if(k>0&&i0>0&&!isNaN(M[i0-1])&&!isNaN(M[i0])) for(let i=i0;i<Math.min(n,i0+k);i++) if(isNaN(out[i])) out[i]=M[i0-1];
-    if(k<0&&i1<n-1&&!isNaN(M[i1+1])&&!isNaN(M[i1])) for(let i=Math.max(0,i1+k+1);i<=i1;i++) if(isNaN(out[i])) out[i]=M[i1+1]; }
-  if(S.sel){ S.sel={...S.sel,a:S.sel.a+k*dt,b:S.sel.b+k*dt}; updateSelInfo(); }
-  S.tM=out; targetEdited((r?'Selection':'Whole line')+' moved '+(dir<0?'earlier':'later')+' by '+(S.beat?'a quarter beat':'0.05 s')+'. Undo brings it back.');
-}
-function edAlign(){
-  if(!S.tT||!S.tM) return; if(S.beat&&!selRange()) setTimeout(()=>setupMark('align'),0); if(!S.beat){ setStatus('This song has no beat grid yet. Detect it or use Tap tempo first.',true); return; }
-  const T=S.tT, M=S.tM, r=selRange(), i0=r?r.i0:0, i1=r?r.i1:T.length-1; if(i1-i0<2) return;
-  const dt=Math.max(0.002,(T[i1]-T[i0])/(i1-i0)), snap=t=>gridAt(t,4);
-  const ta=r?r.a:-1e9, tb=r?r.b:1e9;
-  let voiced=0, whole=0; for(let i=i0;i<=i1;i++) if(!isNaN(M[i])){ voiced++; if(M[i]===Math.round(M[i])) whole++; }
-  if(!voiced){ setStatus('There is no line to align here.',true); return; }
-  if(whole<voiced*0.9){ setStatus('Smooth the line first: Align to grid works on clean notes.',true); return; }
-  // notes = runs of the same pitch
-  const segs=[]; for(let i=i0;i<=i1;i++){ const m=M[i]; if(isNaN(m)) continue; const L=segs[segs.length-1];
-    if(L&&L.m===m&&L.last===i-1){ L.last=i; L.b=T[i]+dt; } else segs.push({m,a:T[i],b:T[i]+dt,last:i}); }
-  // first find how far the line is consistently early or late (per tempo section) and move it by that, so notes snap to the right side
-  const groups=new Map(); for(const g of segs){ const k=segAt(g.a).i; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(g); }
-  const shifts=[]; for(const gs of groups.values()){ const d=bestLineShift(gs.map(g=>g.a)); if(d){ gs.forEach(g=>{ g.a+=d; g.b+=d; }); shifts.push(d); } }
-  // snap the edges; a note that would shrink to nothing gives its time to its neighbour
-  let fin=[]; for(const g of segs){ let a=Math.max(ta,Math.min(tb,snap(g.a))), b=Math.max(ta,Math.min(tb,snap(g.b))); const P=fin[fin.length-1];
-    if(P&&a<P.b) a=P.b; if(b-a<beatP(g.a)/8){ if(P&&Math.abs(g.a-P.b)<dt*2) P.b=Math.max(P.b,b); continue; }
-    if(P&&P.m===g.m&&Math.abs(P.b-a)<1e-6){ P.b=b; continue; } fin.push({m:g.m,a,b}); }
-  pushUndo(); const out=Float32Array.from(M); for(let i=i0;i<=i1;i++) out[i]=NaN;
-  let k=0; for(let i=i0;i<=i1;i++){ const t=T[i]; while(k<fin.length-1&&t>=fin[k].b-1e-9) k++; const g=fin[k]; if(g&&t>=g.a-1e-9&&t<g.b-1e-9) out[i]=g.m; }
-  const sh=shifts.length?' The line was '+Math.round(Math.abs(shifts[0])*1000)+' ms '+(shifts[0]>0?'early':'late')+', so it was first moved '+(shifts[0]>0?'later':'earlier')+(shifts.length>1?' (each tempo section by its own amount)':'')+'.':'';
-  S.tM=out; targetEdited('Aligned '+fin.length+' notes '+(r?'in '+fmtT1(r.a)+'–'+fmtT1(r.b):'in the whole song')+' to the nearest quarter beat.'+sh+' Undo brings the old line back.');
-}
-function edSmooth(){
-  if(!S.tT||!S.tM) return; S.smoothKeyMsg=S.mkey?' Notes lean to the key of '+keyName(S.mkey)+'.':' (No key known: set it with the Key button for better notes.)'; if(!selRange()) setTimeout(()=>setupMark('smooth'),0);
-  const T=S.tT, M=S.tM, r=selRange(), i0=r?r.i0:0, i1=r?r.i1:T.length-1;
-  const ta=r?r.a:-1e9, tb=r?r.b:1e9;
-  if(i1-i0<2) return;
-  const dt=Math.max(0.002,(T[i1]-T[i0])/(i1-i0)), fps=1/dt, GAP=0.25, MINN=0.1;
-  // phrases: voiced runs, with short breaks closed
-  const runs=[]; for(let i=i0;i<=i1;i++){ if(isNaN(M[i])) continue; const last=runs[runs.length-1]; if(last&&T[i]-T[last.e]<=GAP+dt*1.5) last.e=i; else runs.push({s:i,e:i}); }
-  if(!runs.length){ setStatus('There is no line to smooth here.',true); return; }
-  const snapping=!!(S.beat&&S.snap), out=Float32Array.from(M); let notes=0;
-  // octave slips: the pitch finder sometimes jumps exactly an octave up or down in the middle of a held note and back again.
-  // Such a stretch (an octave jump out and back within 1.5 s) is moved back into the octave the note is sung in.
-  let folded=0;
-  const fixOctaves=a=>{ const v=a.slice(), maxL=Math.round(1.5*fps);
-    for(let pass=0;pass<3;pass++){ let changed=false, lastI=-1;
-      for(let j=0;j<v.length;j++){ if(isNaN(v[j])) continue;
-        if(lastI>=0){ const d=v[j]-v[lastI];
-          if(Math.abs(d)>=10.5&&Math.abs(d)<=13.5){ const dir=Math.sign(d); let back=-1, prev=j;
-            for(let k=j+1;k<v.length&&k-j<=maxL;k++){ if(isNaN(v[k])) continue; const e=v[k]-v[prev]; if(Math.abs(e)>=10.5&&Math.abs(e)<=13.5&&Math.sign(e)===-dir){ back=k; break; } prev=k; }
-            const before=j-lastI, inside=back>0?back-j:0;
-            if(back>0){ for(let k=j;k<back;k++) if(!isNaN(v[k])){ v[k]-=dir*12; folded++; } changed=true; } } }
-        lastI=j; }
-      if(!changed) break; }
-    return v; };
-  for(const run of runs){
-    const raw=fixOctaves(Array.from(M.subarray(run.s,run.e+1)));
-    const w=Math.round(0.4*fps), st=Math.max(1,Math.round(w/15));
-    // ignore octave slips: frames far from the local median are treated as unknown
-    const vals=raw.map((v,j)=>{ if(isNaN(v)) return v; const loc=[]; for(let k=Math.max(0,j-w);k<=Math.min(raw.length-1,j+w);k+=st) if(!isNaN(raw[k])) loc.push(raw[k]); return Math.abs(v-median(loc))>8?NaN:v; });
-    if(vals.every(isNaN)) continue;
-    const q=smoothNotes(vals,fps);
-    // segments in time
-    let segs=[]; for(let j=0;j<q.length;j++){ const t=T[run.s+j]; if(segs.length&&segs[segs.length-1].m===q[j]) segs[segs.length-1].b=t+dt; else segs.push({m:q[j],a:t,b:t+dt}); }
-    // fold very short notes into the closer neighbour
-    for(let changed=true;changed&&segs.length>1;){ changed=false;
-      for(let j=0;j<segs.length;j++){ const g=segs[j]; if(g.b-g.a>=MINN) continue;
-        const p=segs[j-1], n=segs[j+1], to=!p?n:!n?p:(Math.abs(p.m-g.m)<=Math.abs(n.m-g.m)?p:n);
-        if(to===p) p.b=g.b; else n.a=g.a; segs.splice(j,1); changed=true; break; }
-      for(let j=segs.length-1;j>0;j--) if(segs[j].m===segs[j-1].m){ segs[j-1].b=segs[j].b; segs.splice(j,1); }
-    }
-    // snap note starts, changes and ends to the beat grid
-    let B=[segs[0].a,...segs.map(g=>g.b)];
-    if(snapping) B=B.map(t=>Math.max(ta,Math.min(tb,snapT(t))));
-    let fin=[]; segs.forEach((g,j)=>{ if(B[j+1]-B[j]>1e-6){ const last=fin[fin.length-1]; if(last&&last.m===g.m) last.b=B[j+1]; else fin.push({m:g.m,a:B[j],b:B[j+1]}); } });
-    if(!fin.length){ const m=segs.reduce((x,y)=>(y.b-y.a>x.b-x.a?y:x)).m, a=snapping?B[0]:segs[0].a; fin=[{m,a,b:Math.max(a+dt,snapping?a+beatP()/2:segs[segs.length-1].b)}]; }
-    for(let i=run.s;i<=run.e;i++) out[i]=NaN;
-    let j0=run.s; while(j0>i0&&T[j0-1]>=fin[0].a-1e-9) j0--;
-    for(let i=j0,k=0;i<=i1;i++){ const t=T[i]; if(t>=fin[fin.length-1].b-1e-9) break; while(k<fin.length-1&&t>=fin[k].b-1e-9) k++; if(t>=fin[k].a-1e-9) out[i]=fin[k].m; }
-    notes+=fin.length;
-  }
-  pushUndo(); S.tM=out;
-  targetEdited('Smoothed '+(r?fmtT1(r.a)+'–'+fmtT1(r.b):'the whole song')+' into '+notes+' note'+(notes===1?'':'s')+(snapping?', lined up with the beats':'')+'.'+(folded>20?' Octave slips moved back ('+(folded*dt).toFixed(1)+' s).':'')+(S.smoothKeyMsg||'')+' Undo brings the old line back.');
-}
-function edShift(d){
-  const r=selRange(); if(!r) return; if(!voicedIn(r).length) return; pushUndo();
-  for(let i=r.i0;i<=r.i1;i++) if(!isNaN(S.tM[i])) S.tM[i]+=d;
-  targetEdited();
-}
-function edRemove(){ const r=selRange(); if(!r) return; pushUndo(); for(let i=r.i0;i<=r.i1;i++) S.tM[i]=NaN; targetEdited('Removed the target in the selection.'); }
-function edUndo(){ if(!S.undo.length) return; const u=S.undo.pop(); const back=swapStep(u,'undone'); S.redo.push(back); paintRedo(); updateSelInfo(); S.repSeen=S.undo[S.undo.length-1]; repHide(); }
-function resetLabel(){ return selRange()?'Reset selection':'Reset to original'; }
-function edReset(btn){
-  const r=selRange();
-  if(r){ // only the selected stretch goes back to the original line
-    pushUndo(); for(let i=r.i0;i<=r.i1;i++) S.tM[i]=S.tMorig[i];
-    targetEdited('The selection '+fmtT1(r.a)+'–'+fmtT1(r.b)+' is back to the original pitch line.'); return; }
-  if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Tap again to reset everything'; setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=resetLabel(); } },4000); return; }
-  delete btn.dataset.armed; btn.textContent=resetLabel(); pushUndo(); S.tM=Float32Array.from(S.tMorig); targetEdited('The whole target line is back to the original.');
-}
-async function edRefind(btn){
-  if(!S.guideBuf) return;
-  const rk=rangeKey(S.curPart||S.part);
-  if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Tap again: replaces all edits'; setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.textContent='Find pitch line again'; } },5000); return; }
-  delete btn.dataset.armed; btn.disabled=true; stop();
-  try{
-    const pl=await pitchLineOf(S.guideBuf,p=>{ btn.textContent='Reading… '+Math.round(p*100)+'%'; },rk);
-    const view=S.viewManual?{...S.view}:null; setTarget(pl.tt,pl.mm); if(view){ S.view=view; S.viewManual=true; }
-    if(S.cur&&S.cur.libId!=null) await libUpdate(S.cur.libId,{contour:Float32Array.from(pl.mm),contourOrig:Float32Array.from(pl.mm),tt:Float32Array.from(pl.tt),hop:pl.hop,t0:pl.t0});
-    draw(); setStatus('New pitch line found using '+RANGES[rk].label.toLowerCase()+'.');
-  }catch(e){ setStatus('Could not read the pitch line: '+((e&&e.message)||'unknown error')+'.',true); }
-  finally{ btn.disabled=false; btn.textContent='Find pitch line again'; }
-}
-function edLoop(){ const r=selRange(); if(!r) return; S.loop.a=Math.round(r.a*10)/10; S.loop.b=Math.round(Math.max(r.b,r.a+0.5)*10)/10; S.loop.on=true; $('#loopOn').checked=true; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); setStatus('Loop set to the selection. Press Play.'); }
-// with Snap on, a tap selects the one beat under the finger (beat line to the next beat line)
-function selectBeatAt(t,m,half){ const sg=segAt(t), P=snapStep(t)||sg.P, a=Math.max(sg.t0,sg.off+Math.floor((t-sg.off)/P+1e-6)*P); S.sel={a:Math.max(0,a),b:Math.min(a+P,sg.t1),m}; updateSelInfo(); draw(); }
-function selectFragmentAt(t){
-  if(!S.tT) return;
-  let k=-1,bd=1e9; for(let i=0;i<S.tT.length;i++){ if(isNaN(S.tM[i])) continue; const d=Math.abs(S.tT[i]-t); if(d<bd){ bd=d; k=i; } }
-  if(k<0||bd>0.4){ const m=S.sel&&S.sel.m; S.sel={a:t-0.25,b:t+0.25,m}; updateSelInfo(); draw(); return; }
-  let a=k,b=k; while(a>0&&!isNaN(S.tM[a-1])&&S.tT[a]-S.tT[a-1]<0.1) a--; while(b<S.tT.length-1&&!isNaN(S.tM[b+1])&&S.tT[b+1]-S.tT[b]<0.1) b++;
-  S.sel={a:S.tT[a],b:S.tT[b]}; updateSelInfo(); draw();
-}
 function setEditMode(on){
   S.stripTok=(S.stripTok||0)+1;   // leaving the editor: redraw the cached graph tiles from the edited line
   if(on){ timingTried(); edSnapTake(); }
@@ -2424,38 +2196,6 @@ function timingSummary(){
   return `<br><b>${pct}%</b> of ${s.n} note starts were on time (within ${Math.round(FB().tg*1000)} ms). ${tend}${w}`;
 }
 
-// ===== lyrics =====
-let lyrSaveTimer=null;
-function saveLyrics(){
-  if(S.cur.libId==null||S.sug) return; unpubMark(S.curPart,curSongName());   // while reviewing a suggestion, nothing is saved until Finish is confirmed
-  clearTimeout(lyrSaveTimer);
-  lyrSaveTimer=setTimeout(()=>{ libUpdate(S.cur.libId,{lyrics:S.lyrics.map(l=>({t:l.t,text:l.text}))}).catch(()=>{}); },400);
-}
-function lyricIndexAt(t){ let k=-1; for(let i=0;i<S.lyrics.length;i++){ const L=S.lyrics[i]; if(L.t!=null&&L.t<=t) k=i; } return k; }
-function nextTimedAfter(i){ for(let j=i+1;j<S.lyrics.length;j++) if(S.lyrics[j].t!=null) return j; return -1; }
-function renderLyrics(fillText){
-  const has=S.lyrics.length>0;
-  if(fillText) $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); if(fillText) lyrPendingCheck(false);
-  const list=$('#lyrList'); list.hidden=!has; list.innerHTML='';
-  S.lyrics.forEach((L,i)=>{
-    const row=document.createElement('div'); row.className='lyr-row'; row.dataset.i=i;
-    row.innerHTML=`<span class="lyr-t">${L.t==null?'—':fmtT1(L.t)}</span><span class="lyr-x"></span>`;
-    row.querySelector('.lyr-x').textContent=L.text;
-    row.querySelector('.lyr-x').addEventListener('click',()=>tapPick(i)); row.querySelector('.lyr-t').addEventListener('click',()=>tapPick(i));
-    const mk=(label,title,fn)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.title=title; b.setAttribute('aria-label',title); b.addEventListener('click',fn); row.appendChild(b); };
-    mk('−',lyrSnapping()?'Move line one grid step earlier':'Move line 0.2 s earlier',()=>nudgeLine(i,-1));
-    mk('+',lyrSnapping()?'Move line one grid step later':'Move line 0.2 s later',()=>nudgeLine(i,1));
-    mk('▶','Play from just before this line',()=>{ if(S.lyrics[i].t!=null) seek(Math.max(0,S.lyrics[i].t-1.5)); if(!S.playing&&!S.review) play(); });
-    list.appendChild(row);
-  });
-  $('#lyrAuto').disabled=!has; $('#lyrTap').disabled=!has; $('#edTimeBtn').disabled=!has; $('#edTimeBtn').title=has?'Tap the start of each lyric line while the song plays':'Add lyrics first (Lyrics section)'; $('#lyrClear').disabled=!has;
-  renderLyrSnap(); S.lyrBarKey=null; updateLyricBar(songTime());
-}
-function lyrSnapping(){ return !!S.beat; }   // lyric lines always snap to the beat grid
-function lyrStep(){ return lyrSnapping()?snapStep()||beatP()/2:0.2; }
-function lyrT(t){ if(lyrSnapping()){ const d=snapDiv(); t=gridAt(t,d); if(t<0) t+=beatP(t)/d; } return Math.max(0,Math.round(t*100)/100); }
-function nudgeLine(i,dir){ timingTried(); const L=S.lyrics[i]; if(L.t==null) return; L.t=lyrT(L.t+dir*lyrStep()); lyrChanged(); }
-function snapAllLines(){ if(!lyrSnapping()) return; S.lyrics.forEach(L=>{ if(L.t!=null) L.t=lyrT(L.t); }); lyrChanged(); setStatus('All timed lines moved to the nearest beat or half beat.'); }
 // the lyrics sheet from a PDF can come out chopped into short pieces (a narrow column wraps every phrase):
 // join the rows so each row of your part is one of your lyric lines; the PDF's own rows are kept, so it can be undone
 function sheetFitLyrics(){
@@ -2481,19 +2221,6 @@ function renderLyrSnap(){
   { const has=!!(S.sheet&&S.sheet.rows&&S.sheet.rows.length); $('#sheetFit').hidden=$('#sheetFitHint').hidden=!has; $('#sheetFit').disabled=!S.lyrics.length; $('#sheetFitUndo').hidden=!(has&&S.sheet.rows0); }
   $('#lyrHint').textContent='After placing the lines, play the song and check them. Use − and + to move a line by '+(lyrSnapping()?'one grid step (the smallest beat line you can see: zoom in for finer steps)':'0.2 s')+', or ▶ to play from that line.'+(lyrSnapping()?' New times land on the nearest visible beat line.':'');
 }
-// editor: the first timed lyric after the playhead moves to the playhead (handy when it sits far off screen)
-const LYR_LAG=0.25;   // fixed allowance for hearing the line and clicking (plus the audio delay from Settings): always the same, so it is predictable
-try{ localStorage.removeItem('pc-lyrlag'); }catch(e){}
-function lyricToPlayhead(){
-  if(!S.lyrics||!S.lyrics.length){ setStatus('This song has no lyrics yet.',true); return; }
-  // while playing, you hear the line, aim and click: allow a fixed ¼ s for that
-  const playing=S.playing&&!S.review, now=playing?songTime()-((S.pdelay||0)+LYR_LAG)*S.rate:curT(), i=S.lyrics.findIndex(l=>l.t!=null&&l.t>now+0.02);
-  if(i<0){ setStatus('There is no timed lyric after the playhead.',true); return; }
-  const prev=S.lyrics.slice(0,i).filter(l=>l.t!=null).pop(); let t=lyrT(now); if(prev&&t<=prev.t) t=Math.round((prev.t+0.05)*100)/100;
-  const L=S.lyrics[i], old=L.t; L.t=t; undoPush({lyr:i,t:old}); updateSelInfo();
-  lyrChanged(); setStatus('“'+L.text+'” moved from '+fmtT1(old)+' to '+fmtT1(t)+'. Undo brings it back.');
-}
-function lyrChanged(){ renderLyrics(false); saveLyrics(); draw(); paintSuggest(); lyrPendingCheck(false); paintSetup(); }
 // ----- lyrics from a PDF table: one column per part, rows in singing order -----
 async function loadPdfJs(){
   if(window.pdfjsLib) return window.pdfjsLib;
@@ -2774,202 +2501,6 @@ function pdfUseColumn(again){ const c=S.pdfCols&&S.pdfCols[+$('#lyrPdfCol').valu
   if(again&&S.lyrics.length) S.lyrics=S.lyrics.map(l=>({text:l.text,t:null}));
   applyLyricText(); lyrPendingCheck(false);
   setStatus(S.lyrics.length+' lines from “'+c.name+'” are in use'+(S.lyrics.some(l=>l.t!=null)?' and placed roughly':'')+'. Wrong part? Pick another column in the Lyrics editor. The whole table is kept: tap Lyrics sheet to see it.'); }
-function applyLyricText(){
-  const lines=$('#lyrText').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-  const old=S.lyrics, hadTimes=old.some(l=>l.t!=null);
-  if(lines.join('\n')!==old.map(l=>l.text).join('\n')){ (S.lyrTextHist=S.lyrTextHist||[]).push(old.map(l=>({t:l.t,text:l.text}))); if(S.lyrTextHist.length>20) S.lyrTextHist.shift(); }
-  const ops=alignLines(old.map(l=>l.text),lines), added=ops.filter(o=>o.op==='add').length, removed=ops.filter(o=>o.op==='del').length;
-  const cn=$('#lyrCheckNote'); if(hadTimes&&(added||removed)){ cn.innerHTML=(added?added+' line'+(added>1?'s':'')+' added':'')+(added&&removed?' and ':'')+(removed?removed+' line'+(removed>1?'s':'')+' removed':'')+'. <b>Check the timing</b> (Tap to time, or drag the labels on the graph) before you '+(isOwnerPart(S.curPart||S.part)?'share the song.':'suggest your edits.'); cn.hidden=false; S.needTiming=true; paintSuggest(); } else cn.hidden=true;
-  S.lyrics=lines.map(text=>({text,t:null}));
-  for(const o of ops) if(o.op==='same'||o.op==='chg') S.lyrics[o.j].t=old[o.i].t;   // unchanged and reworded lines keep their timing
-  if(S.lyrics.length&&!hadTimes&&S.lyrics.every(l=>l.t==null)&&S.tT){ autoPlace(true); return; }
-  lyrChanged(); setStatus(S.lyrics.length?S.lyrics.length+' lyric lines ready.':'Lyrics removed.');
-}
-// sung phrases from the target pitch line
-function phrasesOf(){
-  const T=S.tT,M=S.tM,segs=[]; if(!T) return segs;
-  let s=null,last=null;
-  for(let i=0;i<T.length;i++){ if(isNaN(M[i])) continue; const t=T[i];
-    if(s===null) s=t; else if(t-last>0.25){ segs.push([s,last]); s=t; } last=t; }
-  if(s!==null) segs.push([s,last]);
-  return segs.filter(g=>g[1]-g[0]>=0.2);
-}
-function autoPlace(silent){
-  const N=S.lyrics.length; if(!N) return;
-  const segs=phrasesOf(); if(!segs.length){ setStatus('No sung phrases found to place the lines on.',true); return; }
-  let starts;
-  if(segs.length>=N){
-    // dynamic programming: group consecutive phrases into N lines, preferring long pauses between lines
-    // and line durations proportional to the amount of text in each line
-    const P=segs.length, span=segs[P-1][1]-segs[0][0];
-    const lens=S.lyrics.map(l=>Math.max(4,l.text.replace(/\s+/g,' ').length)), tot=lens.reduce((a,b)=>a+b,0);
-    const exp=lens.map(n=>span*n/tot), gapB=k=>k>0?Math.min(3,segs[k][0]-segs[k-1][1]):0;
-    const NEG=-1e18, best=[...Array(N+1)].map(()=>new Float64Array(P+1).fill(NEG)), from=[...Array(N+1)].map(()=>new Int32Array(P+1));
-    best[0][0]=0;
-    for(let i=1;i<=N;i++){
-      for(let b=i;b<=P-(N-i);b++){            // line i covers phrases a..b-1
-        for(let a=i-1;a<b;a++){
-          if(best[i-1][a]===NEG) continue;
-          const d=Math.max(0.3,segs[b-1][1]-segs[a][0]), r=Math.log(d/exp[i-1]);
-          const sc=best[i-1][a]-r*r+(a>0?1.5*gapB(a):0);
-          if(sc>best[i][b]){ best[i][b]=sc; from[i][b]=a; }
-        }
-      }
-    }
-    const firsts=[]; let b=P; for(let i=N;i>=1;i--){ const a=from[i][b]; firsts.unshift(a); b=a; }
-    starts=firsts.map(a=>segs[a][0]);
-  }else{
-    const pieces=segs.map(g=>[g[0],g[1]]);
-    while(pieces.length<N){ let bi=0; pieces.forEach((p,i)=>{ if(p[1]-p[0]>pieces[bi][1]-pieces[bi][0]) bi=i; }); const p=pieces[bi], mid=(p[0]+p[1])/2; pieces.splice(bi,1,[p[0],mid],[mid,p[1]]); }
-    starts=pieces.map(p=>p[0]);
-  }
-  S.lyrics.forEach((L,i)=>{ L.t=lyrSnapping()?lyrT(starts[i]):Math.max(0,Math.round((starts[i]-0.05)*100)/100); });
-  lyrChanged();
-  setStatus((silent?'Lines placed automatically on the sung phrases. ':'')+'Play the song to check them, then fix any line with Tap to time or the − / + buttons.');
-}
-// tap-to-time
-function startTap(){ if(setupActive()&&!S.setup.tapped){ S.setup.tapped=true; setupSave(); } setTimeout(setupPulse,0);
-  edSnapTake();
-  if(lyrTextDiffers()){ applyLyricText(); setStatus('Your text changes are now used.'); }   // typed lines are used before timing
-  $('#lyrCheckNote').hidden=true; timingTried();
-  if(!S.lyrics.length) return;
-  let i=S.lyrics.findIndex(l=>l.t==null); if(i<0) i=0;
-  const prev=i>0?S.lyrics[i-1].t:null, from=prev!=null?Math.max(0,prev-1):Math.max(0,(S.lyrics[i].t!=null?S.lyrics[i].t:0)-4);
-  S.loop.on=false; $('#loopOn').checked=false; updateLoopUI();
-  setEdFold(true);   // show the editor row, so Stop timing is in view
-  S.tap={i,hist:[]}; S.lyrListI=null; $('#edLyrBox').hidden=false; $('#lyrBar').classList.add('tap'); $('#lyrUndo').hidden=false; $('#lyrUndo').disabled=true; $('#lyrSkip').hidden=false; $('#lyrSkip').disabled=false; $('#lyrTapBtns').hidden=false; $('#lyrPlace').disabled=false; tapBtns(); $('#lyrBar').hidden=false; $('#lyrTap').textContent='Stop timing'; $('#edTimeBtn').textContent='Stop timing'; $('#edTimeBtn').setAttribute('aria-pressed','true');
-  S.lyrBarKey=null; updateLyricBar(from);
-  edLaneClass();
-  setStatus('Tap the pitch graph to play when you are ready, then tap Place here (or press Space) at the start of each line. You can also pause, drag the playhead to the exact spot and tap Place here. Drag a line’s label at the bottom of the lane to nudge it. Undo takes back the last placement or nudge (not Back or Skip).');
-  if(S.playing) stop(); seek(from);   // stay paused: the singer gets ready and presses play
-  try{ const c=ensureCtx(); if(c.state!=='running') c.resume(); }catch(e){}   // wake the audio now, so the first play starts without a delay
-  requestAnimationFrame(()=>{ const y=$('#lyrBar').getBoundingClientRect().top+window.scrollY-6; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); });
-}
-function stopTap(){ if(!S.tap) return; S.tap=null; S.stripTok=(S.stripTok||0)+1; edLaneClass(); setTimeout(setupPulse,0); $('#edLyrBox').hidden=true; $('#lyrUndo').hidden=true; $('#lyrSkip').hidden=true; $('#lyrTapBtns').hidden=true; $('#lyrBar').classList.remove('tap'); $('#lyrTap').textContent='Tap to time'; $('#edTimeBtn').textContent='Time lyrics'; $('#edTimeBtn').setAttribute('aria-pressed','false'); S.lyrBarKey=null; updateLyricBar(songTime()); }
-function tapNow(){
-  if(!S.tap||S.review||S.tap.i>=S.lyrics.length) return;
-  // playing: allow for reaction time; paused: the playhead was placed by hand, use it as it is
-  const t=S.playing?lyrT(songTime()-((S.pdelay||0)+0.12)*S.rate):lyrT(S.pos);
-  const i=S.tap.i, rec={i,t:S.lyrics[i].t,cleared:[]};
-  S.lyrics[i].t=t; S.tap.i++;
-  for(let j=S.tap.i;j<S.lyrics.length;j++){ if(S.lyrics[j].t!=null&&S.lyrics[j].t<t){ rec.cleared.push([j,S.lyrics[j].t]); S.lyrics[j].t=null; } }
-  S.tap.hist.push(rec); $('#lyrUndo').disabled=false; $('#lyrSkip').disabled=S.tap.i>=S.lyrics.length; tapBtns();
-  if(S.tap.i>=S.lyrics.length) setStatus('All lines timed. Tap Undo to redo the last one, or Stop timing when you are happy.');
-  else if(!S.playing) setStatus('Line '+(i+1)+' set at '+fmtT1(t)+'. Move the playhead to the next line and tap Place here.');
-  S.lyrBarKey=null; lyrChanged();
-}
-function tapSkip(){
-  if(!S.tap||S.tap.i>=S.lyrics.length) return;
-  const i=S.tap.i; S.tap.i++;   // moving between lines is not an edit, so Undo ignores it
-  const nx=S.lyrics[S.tap.i];
-  if(!nx) setStatus('All lines done. Tap Back to go back, or Stop timing when you are happy.');
-  else { setStatus('Skipped “'+S.lyrics[i].text+'”'+(S.lyrics[i].t!=null?' (kept at '+fmtT1(S.lyrics[i].t)+')':'')+'. Next: '+nx.text);
-    if(nx.t!=null) seek(S.playing?Math.max(0,nx.t-2):nx.t); }   // jump to the next line (playing: with a short run-up, like Back)
-  $('#lyrSkip').disabled=S.tap.i>=S.lyrics.length; tapBtns(); S.lyrBarKey=null; lyrChanged();
-}
-// lyric timing: when you move the playhead by hand, the active line becomes the next one after the playhead
-// (lines placed at or before it count as passed), so Place here, Skip and Back work from where you are
-function tapFollow(){ if(!S.tap||S.playing) return; const pos=S.pos+0.001; let j=-1;
-  S.lyrics.forEach((l,k)=>{ if(l.t!=null&&l.t<=pos) j=k; });
-  const i=Math.min(S.lyrics.length,j+1); if(i===S.tap.i) return;
-  S.tap.i=i; $('#lyrSkip').disabled=i>=S.lyrics.length; tapBtns(); S.lyrBarKey=null; updateLyricBar(S.pos); }
-// lines you added (or whose time you cleared) that have no start time: edits can't be suggested until every one is timed
-function timingTried(){ if(S.needTiming){ S.needTiming=false; $('#lyrCheckNote').hidden=true; paintSuggest(); } }
-// while timing: tap a line in the table to make it the one Place here times (the playhead stays where it is)
-function tapPick(i){ if(!S.tap||i<0||i>=S.lyrics.length) return; S.tap.i=i; $('#lyrSkip').disabled=false; tapBtns(); S.lyrBarKey=null; updateLyricBar(songTime()); setStatus('Next to place: “'+S.lyrics[i].text+'”. Tap Place here at its start.'); }
-function tapBtns(){ if(!S.tap) return; $('#lyrBack').disabled=S.tap.i<=0; $('#lyrPlace').disabled=S.tap.i>=S.lyrics.length; }
-// Back: step to the previous line and keep every time as it is (the mirror of Skip); tap Place here to re-time it
-function tapBack(){
-  if(!S.tap||S.tap.i<=0) return;
-  const from=S.tap.i, p=from-1, L=S.lyrics[p];
-  S.tap.i=p;   // not an edit: Undo ignores it
-  if(L.t!=null) seek(S.playing?Math.max(0,L.t-2):L.t);   // playing: a short run-up so you can place it again
-  setStatus('Back to “'+L.text+'”'+(L.t!=null?' (kept at '+fmtT1(L.t)+')':'')+'. Place here to re-time it, or Skip to keep it.');
-  $('#lyrSkip').disabled=S.tap.i>=S.lyrics.length; tapBtns(); S.lyrBarKey=null; lyrChanged();
-}
-function tapUndo(){
-  if(!S.tap||!S.tap.hist.length) return;
-  const rec=S.tap.hist.pop(); S.lyrics[rec.i].t=rec.t; rec.cleared.forEach(([j,t])=>{ S.lyrics[j].t=t; }); S.tap.i=rec.moved?rec.back:rec.i;
-  $('#lyrSkip').disabled=S.tap.i>=S.lyrics.length; tapBtns(); $('#lyrUndo').disabled=!S.tap.hist.length; setStatus(rec.moved?'Move undone.':'Undone. Place here again for: '+S.lyrics[rec.i].text);
-  S.lyrBarKey=null; lyrChanged();
-}
-function fitTapLine(){ const el=$('#lyrNow'); el.style.fontSize=''; $('#lyrBar').classList.toggle('oneline',!!S.editMode&&!S.tap); if(!S.tap&&!S.editMode) return;
-  let fs=parseFloat(getComputedStyle(el).fontSize); while(el.scrollWidth>el.clientWidth+1&&fs>14){ fs-=1; el.style.fontSize=fs+'px'; } }
-window.addEventListener('resize',()=>{ if(S.tap||S.editMode) fitTapLine(); });
-// where the singing before a lyric line stops (end of the pitch line of the phrase before it), cached per line
-function lineGap(cur,nxt,j){ const c=S.lyrGap||(S.lyrGap={}), k=j+'@'+nxt.t+'@'+(cur?cur.t:'-');
-  if(c.tM!==S.tM||c.n!==S.lyrics.length){ for(const x in c) delete c[x]; c.tM=S.tM; c.n=S.lyrics.length; }
-  if(c[k]==null){ let from=cur&&cur.t!=null?cur.t:0; const T=S.tT,M=S.tM;
-    if(T&&M&&T.length){ let i=idxAt(Math.max(0,nxt.t-0.15)); while(i>0&&T[i]>=nxt.t-0.15) i--; while(i>0&&isNaN(M[i])&&T[i]>from) i--; if(T[i]>from&&!isNaN(M[i])) from=T[i]; }
-    c[k]=from; }
-  return c[k]; }
-// a long rest before a line: more than 2 bars without singing (4 s when the song has no beat grid)
-function lyrLongRest(cur,nxt,j){ const rest=nxt.t-lineGap(cur,nxt,j); if(!S.beat) return rest>4; const bar=segAt(nxt.t).P*beatsPerBar(); return rest>2*bar+0.05; }
-function updateLyricBar(now){
-  const bar=$('#lyrBar'), show=S.lyrShow&&S.lyrics.length>0;
-  if(!show&&!S.tap){ bar.hidden=true; return; }
-  bar.hidden=false;
-  let key, nowTxt, nextTxt, waiting=false;
-  if(S.tap){ const L=S.lyrics[S.tap.i]; key='tap'+S.tap.i+(S.playing?'p':'s'); nowTxt=L?L.text:'End of the lyrics'; nextTxt=L&&S.lyrics[S.tap.i+1]?S.lyrics[S.tap.i+1].text:''; var prevTxt=S.lyrics[S.tap.i-1]?S.lyrics[S.tap.i-1].text:''; key+='|'+prevTxt+'|'+nowTxt+'|'+nextTxt; }
-  else{
-    const i=lyricIndexAt(now+0.05), j=nextTimedAfter(i);
-    const cur=i>=0?S.lyrics[i]:null, nxt=j>=0?S.lyrics[j]:null;
-    const secs=nxt?Math.max(0,Math.ceil(nxt.t-now)):0, startsIn='starts in '+secs+' s';
-    if(cur&&nxt==null&&now-cur.t>8){ key='end'; nowTxt=''; nextTxt=''; }
-    else if(!cur){ key='pre'+j+'-'+secs; nowTxt=nxt?nxt.text:''; nextTxt=nxt&&nxt.t-now<60?startsIn:''; waiting=true; }
-    else if(nxt&&nxt.t>now&&now>lineGap(cur,nxt,j)+0.05&&nxt.t-lineGap(cur,nxt,j)>Math.max(0.8,S.beat?beatP(nxt.t):0)){   // the phrase is sung (its pitch line ended): the line goes, the coming line waits
-      const long=lyrLongRest(cur,nxt,j); key='w'+j+(long?'-'+secs:''); nowTxt=nxt.text; nextTxt=long?startsIn:''; waiting=true; }   // a long rest: "starts in … s", as before the first line
-    else { key='l'+i+'-'+j; nowTxt=cur.text; nextTxt=nxt?nxt.text:''; }
-  }
-  if(key===S.lyrBarKey) return; S.lyrBarKey=key;
-  const pv=$('#lyrPrev'); pv.hidden=!S.tap; pv.textContent=S.tap?prevTxt:''; $('#lyrNow').textContent=nowTxt; $('#lyrNext').textContent=nextTxt;
-  fitTapLine(); $('#lyrNow').classList.toggle('waiting',waiting);
-  const li=S.tap?S.tap.i:lyricIndexAt(now+0.05);
-  document.querySelectorAll('.lyr-row').forEach(r=>r.classList.toggle('cur',+r.dataset.i===li));
-  if(S.tap&&S.lyrListI!==li){ S.lyrListI=li; lyrListFollow(); }
-}
-// while timing, the timing table scrolls with the active line: it sits second from the top (the line before it stays in view)
-function lyrListFollow(){ const list=$('#lyrList'); if(!list||list.hidden) return; const r=list.querySelector('.lyr-row.cur');
-  if(!r){ if(S.tap&&S.tap.i>=S.lyrics.length) list.scrollTo({top:list.scrollHeight,behavior:'smooth'}); return; }
-  const prev=r.previousElementSibling; list.scrollTo({top:prev?prev.offsetTop:0,behavior:'smooth'}); }
-
-// ===== repeats: a fix in one line can go to the other lines with the same words and the same melody =====
-const repNorm=t=>String(t||'').toLowerCase().replace(/['’‘`´]/g,'').normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function repLineAt(t){ let i=-1; S.lyrics.forEach((l,k)=>{ if(l.t!=null&&l.t<=t+1e-3) i=k; }); if(i<0) return null; const nx=S.lyrics.slice(i+1).find(l=>l.t!=null); return {i,L:S.lyrics[i],end:nx?nx.t:S.dur}; }
-// do two stretches of the pitch line look alike (same melody, allowing up to 0.3 s shift)?
-function repSimilar(ta,tb,len){ const T=S.tT,M=S.tM,n=M.length; if(!T||!n) return false; const a0=idxAt(ta), a1=idxAt(ta+len), b0=idxAt(tb); let best=9;
-  for(let lag=-30;lag<=30;lag++){ let sum=0,cnt=0,av=0; for(let q=a0;q<=a1;q++){ const v=M[q]; if(isNaN(v)) continue; av++; const j=b0+(q-a0)+lag; if(j<0||j>=n||isNaN(M[j])) continue; sum+=Math.abs(v-M[j]); cnt++; } if(av>=20&&cnt/av>=0.7) best=Math.min(best,sum/cnt); }
-  return best<=0.45; }
-function repHide(){ const b=$('#repOffer'); if(b){ b.hidden=true; b.innerHTML=''; } S.repOffer=null; }
-function repShow(html,onApply){ const b=$('#repOffer'); b.innerHTML=html; b.hidden=false; try{ navigator.vibrate&&navigator.vibrate([20,60,20]); }catch(e){}   // right under the graph, so it is seen while editing
-  b.querySelectorAll('.rep-chip').forEach(c=>c.addEventListener('click',()=>{ c.classList.toggle('on'); const n=b.querySelectorAll('.rep-chip.on').length, go=b.querySelector('[data-go]'); go.disabled=!n; go.textContent=n>1?'Apply to '+n:'Apply'; }));
-  b.querySelector('[data-go]').addEventListener('click',()=>{ const pick=[...b.querySelectorAll('.rep-chip')].map(c=>c.classList.contains('on')); repHide(); onApply(pick); });
-  b.querySelector('[data-no]').addEventListener('click',repHide); }
-function repChips(list){ return list.map(x=>'<button type="button" class="rep-chip on">'+fmtT(x.t)+'</button>').join(''); }
-// notes: compare the line as it was (top of the undo list) with now; find the changed stretch and look for it in the repeats
-function repCheckNotes(){ if(!S.editMode||S.sug||!S.lyrics.length) return; const base=S.undo[S.undo.length-1]; if(!(base instanceof Float32Array)||base===S.repSeen||base.length!==S.tM.length) return; S.repSeen=base;
-  const T=S.tT,M=S.tM,n=M.length, same=(a,b)=>(isNaN(a)&&isNaN(b))||Math.abs(a-b)<0.005; let i0=-1,i1=-1; for(let i=0;i<n;i++) if(!same(base[i],M[i])){ if(i0<0) i0=i; i1=i; }
-  if(i0<0) return; const ln=repLineAt(T[i0]); if(!ln||T[i1]>=ln.end) return; const key=repNorm(ln.L.text); if(!key) return;
-  const rel=T[i0]-ln.L.t, pad=Math.round(0.5/((T[1]-T[0])||0.01)), a0=Math.max(idxAt(ln.L.t),i0-pad), a1=Math.min(idxAt(ln.end)-1,i1+pad), found=[];
-  S.lyrics.forEach((R,k)=>{ if(k===ln.i||R.t==null||repNorm(R.text)!==key) return; const g=idxAt(R.t+rel)-i0; let best=null;
-    for(let lag=-30;lag<=30;lag++){ const off=g+lag; let sum=0,cnt=0,bv=0; for(let q=a0;q<=a1;q++){ const v=base[q]; if(isNaN(v)) continue; bv++; const w=M[q+off]; if(q+off<0||q+off>=n||isNaN(w)) continue; let d=Math.abs(v-w); if(q>=i0&&q<=i1&&same(M[q],w)) d=0; sum+=d; cnt++; }
-      if(bv&&cnt/bv>=0.7){ const sc=sum/cnt; if(!best||sc<best.sc) best={sc,off}; } }
-    if(!best||best.sc>0.45) return;
-    let already=true; for(let q=i0;q<=i1;q++) if(!same(M[q],M[q+best.off])){ already=false; break; } if(already) return;
-    found.push({t:R.t,off:best.off}); });
-  if(!found.length) return;
-  repShow('<span>Same change for '+(found.length>1?found.length+' repeats':'the repeat')+' of “'+esc(ln.L.text.length>40?ln.L.text.slice(0,38)+'…':ln.L.text)+'”?</span><div class="row">'+repChips(found)+'</div><div class="row"><button type="button" class="primary" data-go>'+(found.length>1?'Apply to '+found.length:'Apply')+'</button><button type="button" class="link-btn" data-no>Not now</button></div>',
-    pick=>{ const use=found.filter((x,k)=>pick[k]); if(!use.length) return; pushUndo(); S.repSeen=S.undo[S.undo.length-1];
-      for(const x of use) for(let q=i0;q<=i1;q++){ const j=q+x.off; if(j>=0&&j<n) S.tM[j]=M[q]; }
-      S.repApplying=true; try{ targetEdited('The change was copied to '+use.length+' repeat'+(use.length>1?'s':'')+' ('+use.map(x=>fmtT(x.t)).join(', ')+'). Undo takes it back.'); } finally{ S.repApplying=false; } }); }
-// timing: a lyric line moved by hand → offer to move its repeats by the same amount
-function repCheckTime(i,delta){ const L=S.lyrics[i]; if(!L||Math.abs(delta)<0.02) return; const key=repNorm(L.text); if(!key) return;
-  const t0=L.t-delta, nx=S.lyrics.slice(i+1).find(l=>l.t!=null), len=Math.min(3,Math.max(1,(nx?nx.t:S.dur)-L.t));
-  const found=[]; S.lyrics.forEach((R,k)=>{ if(k===i||R.t==null||repNorm(R.text)!==key||!repSimilar(t0,R.t,len)) return; const prev=S.lyrics.slice(0,k).filter(l=>l.t!=null).pop(), next=S.lyrics.slice(k+1).find(l=>l.t!=null), nt=R.t+delta;
-    if((prev&&nt<=prev.t+0.05)||(next&&nt>=next.t-0.05)||nt<0) return; found.push({k,t:R.t}); });
-  if(!found.length) return;
-  repShow('<span>Move '+(found.length>1?'the '+found.length+' repeats':'the repeat')+' of “'+esc(L.text.length>40?L.text.slice(0,38)+'…':L.text)+'” by '+(delta>0?'+':'−')+Math.abs(delta).toFixed(2)+' s too?</span><div class="row">'+repChips(found)+'</div><div class="row"><button type="button" class="primary" data-go>'+(found.length>1?'Apply to '+found.length:'Apply')+'</button><button type="button" class="link-btn" data-no>Not now</button></div>',
-    pick=>{ const use=found.filter((x,k)=>pick[k]); if(!use.length) return; undoPush({lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))}); for(const x of use) S.lyrics[x.k].t=Math.round((S.lyrics[x.k].t+delta)*1000)/1000; lyrChanged(); setStatus('Moved '+use.length+' repeat'+(use.length>1?'s':'')+' by '+(delta>0?'+':'−')+Math.abs(delta).toFixed(2)+' s.'); }); }
 // ===== voice recording =====
 function onRecChunk(t,d){
   const sr=S.ctx.sampleRate, t1=t+d.length/sr;
@@ -3969,40 +3500,6 @@ S.toneMuted=true; try{ if(localStorage.getItem('pc-tone-muted')==='0') setToneOn
 paintToggle('toneBtn','Tone',toneIsOn());
 try{ if(localStorage.getItem('pc-guide-muted')==='1') setGuideMuted(true); }catch(x){}
 $('#editBtn').addEventListener('click',()=>{ if(S.editMode){ if(S.tap) setEditMode(false); else closeEditor(false); } else setEditMode(true); });   // the two editors can be open together; closing one keeps the other
-// leaving the editor with edits not sent yet (members' songs from a share link): suggest them, cancel them, or keep editing
-// before leaving the editor or lyric timing: edits not sent yet are suggested or cancelled first; false = keep working
-// the moderator's own songs: what the song looked like when the editor (or timing) was opened
-function edSnapTake(){ if(!S.edSnap&&S.tM&&S.cur&&S.cur.libId!=null&&!S.curBase) S.edSnap={tM:Float32Array.from(S.tM),lyrics:S.lyrics.map(l=>({t:l.t,text:l.text}))}; }
-function edSnapChanged(){ const sn=S.edSnap; if(!sn||!S.tM) return false; if(sn.tM.length!==S.tM.length) return true;
-  for(let i=0;i<sn.tM.length;i++){ const a=sn.tM[i], b=S.tM[i]; if(!((isNaN(a)&&isNaN(b))||a===b)) return true; }
-  return JSON.stringify(sn.lyrics)!==JSON.stringify(S.lyrics.map(l=>({t:l.t,text:l.text}))); }
-async function confirmOwn(what){
-  if(!edSnapChanged()) return true;
-  const r=await dlg({title:'Keep your edits?',html:'<p class="kv-sub">You changed this song since you opened the editor. Keep the changes, or cancel them and go back to how the song was, before '+what+'.</p>',
-    buttons:[{label:'Keep my edits',value:'keep',primary:true},{label:'Cancel my edits',value:'cancel'},{label:'Keep working',value:null}]});
-  if(r.value==='keep') return true;
-  if(r.value==='cancel'){ const sn=S.edSnap; undoPush({lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))}); pushUndo();
-    S.tM=Float32Array.from(sn.tM); S.lyrics=sn.lyrics.map(l=>({t:l.t,text:l.text})); $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); lyrChanged(); targetEdited('Your edits were cancelled: the song is back as it was when you opened the editor.'); return true; }
-  return false; }
-async function confirmPending(what){
-  if(!S.curBase) return await confirmOwn(what);
-  const cb=S.curBase, d=cb&&S.tM?newDiff(cb,liveOf()):null;
-  if(d&&diffCount(d)){
-    const r=await dlg({title:'Your edits are not sent yet',html:'<p class="kv-sub">You made '+esc(diffText(d))+' in this song. Send them to the moderator, or cancel them, before '+what+'.</p>',
-      buttons:[{label:'Suggest my edits',value:'send',primary:true},{label:'Cancel my edits',value:'cancel'},{label:'Keep working',value:null}]});
-    if(r.value==='send'){ await suggestCurrent(true); const d2=newDiff(S.curBase,liveOf()); if(diffCount(d2)) return false; }   // not sent (no inbox?): keep working
-    else if(r.value==='cancel'){ S.undo.push({lyrAll:S.lyrics.map(l=>({t:l.t,text:l.text}))}); pushUndo();
-      const sb=sentRec(cb).base, base=toF32(sb.contour), out=Float32Array.from(S.tM); for(let i=0;i<out.length&&i<base.length;i++) out[i]=base[i]; S.tM=out;
-      S.lyrics=(sb.lyrics||[]).map(l=>({t:l.t,text:l.text})); S.needTiming=false; $('#lyrCheckNote').hidden=true; $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); lyrChanged(); targetEdited('Your edits were cancelled: the song is back as the moderator shared it.'); }
-    else return false;
-  }
-  return true;
-}
-async function closeEditor(fromPencil){ if(reviewBlocks()) return;   // Finish or Cancel ends a review, not the editor
-  if(!(await confirmPending(S.tap&&!S.editMode?'stopping the lyric timing':'closing the editor'))) return;
-  S.edSnap=null;
-  if(S.editMode) setEditMode(false); if(S.tap) stopTap(); if(fromPencil) setEdFold(false);
-}
 // the pencil next to Voice / Backing / Tone / Click shows or hides the editor buttons
 function setEdFold(on){ setTimeout(setupPulse,0); { const rb=$('#reportBtn'); if(rb) rb.hidden=!canReport(); } $('#edFold').hidden=!on; $('#edLyrBox').hidden=!on||!S.tap; if(document.getElementById('pitchTools')) paintAdminTools(); $('#edToggle').setAttribute('aria-expanded',String(on)); }
 $('#edToggle').addEventListener('click',()=>{ const open=$('#edFold').hidden; if(!open&&(S.editMode||S.tap)){ closeEditor(true); return; } setEdFold(open); if(open) edFoldIntoView(); });
@@ -4144,7 +3641,7 @@ $('#kvUse').addEventListener('click',()=>{ S.mkey={...S.kvKey,auto:false}; saveK
 $('#kvAuto').addEventListener('click',()=>{ S.mkey=null; scheduleKeyDetect(true).then(()=>{ if(S.mkey) S.kvKey={tonic:S.mkey.tonic,mode:S.mkey.mode}; renderKeyView(); }); });
 $('#kvPlay').addEventListener('click',kvPlayScale);
 $('#kvPiano').addEventListener('pointerdown',kvTap);
-initMic(); initPiano();
+initMic(); initPiano(); initEdits();
 { const pb=$('#kvPedal'); let down=0, was=false;   // quick tap: latch on/off; held down: pedal while held
   pb.addEventListener('pointerdown',e=>{ e.preventDefault(); pb.setPointerCapture(e.pointerId); down=performance.now(); was=S.kvPedal; if(!was) kvSetPedal(true); });
   const end=()=>{ if(!down) return; const held=performance.now()-down>350; down=0; if(was) kvSetPedal(false); else if(held) kvSetPedal(false); };
@@ -4344,13 +3841,9 @@ $('#sheetFont').addEventListener('change',e=>setSheetType({font:e.target.value})
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
 $('#lyrApply').addEventListener('click',()=>{ applyLyricText(); lyrPendingCheck(false); });
 // typed lyric text is only used after "Use these lines": say so when you leave the text box with changes in it
-function lyrTextDiffers(){ const a=$('#lyrText').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join('\n'), b=S.lyrics.map(l=>l.text).join('\n'); return a!==b; }
-function lyrPendingCheck(show){ const d=lyrTextDiffers(), el=$('#lyrPending'), u=$('#lyrTextUndo');
-  u.hidden=!(d||(S.lyrTextHist&&S.lyrTextHist.length)); u.textContent=d?'↶ Undo text changes':'↶ Undo last change'; u.title=d?'Put the text back to the lines in use':'Bring back the lines as they were before you last tapped Use these lines';
-  if(!d){ el.hidden=true; return; } if(show) el.hidden=false; }
 // Undo: first the typing that is not used yet; then, step by step, each "Use these lines" (with the timing the lines had)
 $('#lyrTextUndo').addEventListener('click',()=>{ if(lyrTextDiffers()){ $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); lyrPendingCheck(false); setStatus('Text changes undone.'); return; }
-  const h=S.lyrTextHist&&S.lyrTextHist.pop(); if(!h) return; S.lyrics=h; $('#lyrText').value=h.map(l=>l.text).join('\n'); $('#lyrCheckNote').hidden=true; S.needTiming=false; lyrChanged(); setStatus('The lyric lines are back as they were.'); });
+  const h=S.lyrTextHist&&S.lyrTextHist.pop(); if(!h) return; S.lyrics=h; dropLyricSteps(); $('#lyrText').value=h.map(l=>l.text).join('\n'); $('#lyrCheckNote').hidden=true; S.needTiming=false; lyrChanged(); setStatus('The lyric lines are back as they were.'); });
 $('#lyrText').addEventListener('focusout',()=>setTimeout(()=>{ if(document.activeElement!==$('#lyrText')) lyrPendingCheck(true); },250));
 $('#lyrText').addEventListener('input',()=>{ lyrPendingCheck(false); setupPulse(); });
 $('#lyrAuto').addEventListener('click',()=>autoPlace(false));
@@ -5054,7 +4547,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

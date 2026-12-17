@@ -16,6 +16,7 @@ import {
 } from '../storage.js';
 import { dlg } from './messages.js';
 import { reviewBlocks } from './review.js';
+import { flushEdits } from './edits.js';
 import { liveOf, markPublished, postSuggestion, askUnsent } from './suggest.js';
 import { unpubClear } from './unpublished.js';
 import {
@@ -40,6 +41,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
     txt = txt0 || $('#shareText');
   btn.disabled = true;
   try {
+    await flushEdits(); // the edit made just now belongs in the file
     const sharePart = fixedName ? S.part : null;
     const songs = (await libListLight()).filter((x) => !sharePart || app.partOf(x) === sharePart); // read in full one at a time below
     if (!songs.length) {
@@ -207,6 +209,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     if (out) txt.textContent = 'Finish the open review first.';
     return false;
   }
+  await flushEdits();
   txt.textContent = 'Reading ' + (out && out.id === 'status' ? 'the update' : file.name || 'the library') + '…';
   try {
     const z = await openZip(file),

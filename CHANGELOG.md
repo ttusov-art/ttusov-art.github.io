@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.0.10 (17/12/2026)
+- **Fixed:** opening another song within half a second of an edit saved the new song's pitch line over the edited song, and lost a lyric edit made in that moment. Every edit is now saved in its own song, also when you leave the app or make the share file right after it.
+- **Fixed:** Redo still held the line of the song before and could put it into the song you opened next.
+- **Fixed:** Undo of a moved lyric line moved a different line after lines had been added or removed.
+- If an edit cannot be saved (storage full), the app now says so.
+- Inside: the editors are in `js/ui/note-editor.js`, `line-tools.js` (Smooth, Align, Sensitivity), `lyric-editor.js` and `repeats.js`; undo and saving are in `js/ui/edits.js`, the voice ranges in `js/lib/ranges.js`. New test `tests/test_editor.py`.
+
 ## 3.0.9 (17/12/2026)
 - **Fixed:** switching the microphone off while the browser still asks for permission did not work: it went on afterwards. Now it stays off.
 - **Fixed:** starting it twice at once (the microphone button, then Play, while the browser asks) opened two microphones, and one stayed on until the app was closed. Now there is only one.

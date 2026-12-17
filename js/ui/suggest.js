@@ -33,6 +33,8 @@ import {
 } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { repHandle } from './reports.js';
+import { undoPush, pushUndo, targetEdited, lyrChanged } from './edits.js';
+import { renderLyrics } from './lyric-editor.js';
 
 export function liveOf() {
   return S.tM
@@ -314,8 +316,8 @@ async function undoDeclined(entry) {
     S.tM = cur;
     S.lyrics = lyr;
     $('#lyrText').value = lyr.map((l) => l.text).join('\n');
-    app.renderLyrics(false);
-    app.targetEdited();
+    renderLyrics(false);
+    targetEdited();
     await refreshCurBase();
   }
   setStatus(
@@ -450,12 +452,12 @@ function discardLyrics(e) {
   delete b.dataset.armed;
   b.textContent = b.id === 'edLyrDiscard' ? 'Cancel lyric edits' : 'Cancel my edits';
   b.classList.remove('danger');
-  app.undoPush({ lyrAll: S.lyrics.map((l) => ({ t: l.t, text: l.text })) });
+  undoPush({ lyrAll: S.lyrics.map((l) => ({ t: l.t, text: l.text })) });
   S.lyrics = (sentRec(cb).base.lyrics || []).map((l) => ({ t: l.t, text: l.text }));
   S.needTiming = false;
   $('#lyrCheckNote').hidden = true;
   $('#lyrText').value = S.lyrics.map((l) => l.text).join('\n');
-  app.lyrChanged();
+  lyrChanged();
   setStatus('Your lyric edits were removed: the lyrics are back as the moderator shared them.');
 }
 
@@ -484,12 +486,12 @@ export function initSuggest() {
     b.textContent = 'Cancel note edits';
     b.classList.remove('danger');
     const base = toF32(sentRec(cb).base.contour);
-    app.pushUndo();
+    pushUndo();
     const out = Float32Array.from(S.tM);
     for (let i = 0; i < out.length && i < base.length; i++) out[i] = base[i];
     S.tM = out;
     S.sel = null;
-    app.targetEdited(
+    targetEdited(
       'Your note edits were removed: the pitch line is back as the moderator shared it. Undo brings your version back.',
     );
   });
