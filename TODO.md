@@ -13,7 +13,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
-- Phone and laptop: edit a note and a lyric line, open another song at once, go back: the edits are there (since 3.0.10).
+- Phone: edit a note, choose another song: the app asks about the edits and closes the editor (since 3.0.11).
 - Phone: opening a part link such as `?tenor` says everything is up to date (since 3.0.4).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
 
@@ -29,6 +29,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.11: changing songs asks about open edits and closes the editor (your wish, 17/12/2026).
+- Edits stay in their own song: checked on the phone (17/12/2026).
 - 3.0.10: the editors are in their own files, with a test; edits can no longer end up in the wrong song.
 - Microphone on Android checked by hand (17/12/2026).
 - 3.0.9: sound and microphone are in their own files, with a test; two microphone bugs fixed.

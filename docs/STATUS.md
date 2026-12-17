@@ -1,6 +1,6 @@
 # Part Coach against the phone standard (`mobile.md`)
 
-Checked 17/12/2026 (version 3.0.10). The shared `phone_checks.py` does not run here yet: it expects the modular layout
+Checked 17/12/2026 (version 3.0.11). The shared `phone_checks.py` does not run here yet: it expects the modular layout
 and hash addresses. `tests/test_app.py` and `test_offline.py` cover tap areas, widths, Back, offline and the error banner.
 This was not a check of every single rule.
 

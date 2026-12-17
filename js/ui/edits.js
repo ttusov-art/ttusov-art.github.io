@@ -245,9 +245,16 @@ async function confirmPending(what) {
   }
   return true;
 }
-export async function closeEditor(fromPencil) {
+// before something else takes over (another song, a playthrough): closes an open editor, after asking about the edits.
+// false = keep working, so the caller stops
+export async function leaveEditor(what) {
+  if (S.editMode || S.tap) await closeEditor(true, what);
+  return !S.editMode && !S.tap;
+}
+export async function closeEditor(fromPencil, what) {
   if (reviewBlocks()) return; // Finish or Cancel ends a review, not the editor
-  if (!(await confirmPending(S.tap && !S.editMode ? 'stopping the lyric timing' : 'closing the editor'))) return;
+  if (!(await confirmPending(what || (S.tap && !S.editMode ? 'stopping the lyric timing' : 'closing the editor'))))
+    return;
   S.edSnap = null;
   if (S.editMode) app.setEditMode(false);
   if (S.tap) stopTap();

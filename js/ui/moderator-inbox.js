@@ -10,6 +10,7 @@ import { startReview, sugConflict, sugAccept, sugRestore, reviewDone, paintSugBt
 import { unpubMark } from './unpublished.js';
 import { REP_KIND, openReport, repHandle, repLine } from './reports.js';
 import { stopTap } from './lyric-editor.js';
+import { leaveEditor } from './edits.js';
 
 S.inbox = [];
 export async function sugFetchInbox(manual) {
@@ -224,7 +225,7 @@ export async function sugSetStatus(it, status) {
 }
 // moderator: put every approved suggestion into its song (oldest first); anything that no longer fits is left for a normal review
 export async function applyApproved() {
-  if (reviewBlocks()) return;
+  if (reviewBlocks() || !(await leaveEditor('changing songs'))) return;
   const lib = await libMeta(),
     byU = {};
   lib.forEach((x) => {

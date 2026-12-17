@@ -249,6 +249,74 @@ def main():
         page.evaluate("for (let i = 250; i < 350; i++) S.tM[i] -= 2; targetEdited()")
         page.wait_for_timeout(700)
 
+        # ---------- changing songs with an editor open ----------
+        def asked():
+            page.wait_for_timeout(500)
+            return not page.evaluate("$('#dlgView').hidden")
+
+        def answer(name):
+            page.locator("#dlgView").get_by_role("button", name=name, exact=True).click()
+            page.wait_for_timeout(700)
+
+        def choose(name):
+            page.evaluate("(id) => void openLibSong(id)", ids[name])
+
+        song = lambda: page.inner_text("#songName")
+        open_editor = lambda: page.evaluate("S.editMode || !!S.tap || !$('#edFold').hidden")
+
+        def edit_note():
+            page.evaluate("S.edSnap = null; setTimeout(() => {}, 0)")
+            if not page.evaluate("S.editMode"):
+                press("#editBtn")
+            select(2.5, 3.495)
+            press("#edUp")
+
+        open_song("Morning")
+        page.wait_for_timeout(600)
+        orig = stored("Morning")
+        press("#edToggle", "#editBtn")
+        choose("Evening")
+        check("nothing edited: no question, the editor closes", not asked() and song() == "Evening" and not open_editor(), song())
+        choose("Morning")
+        page.wait_for_timeout(600)
+        press("#edToggle")
+        edit_note()
+        choose("Evening")
+        check("edited: choosing another song asks first", asked() and song() == "Morning" and "before changing songs" in page.inner_text("#dlgView"), page.inner_text("#dlgView")[:200])
+        if asked():
+            answer("Keep working")
+            check("Keep working: the song and the editor stay", song() == "Morning" and page.evaluate("S.editMode"))
+            choose("Evening")
+            page.wait_for_timeout(200)
+            answer("Cancel my edits")
+            check("Cancel my edits: the other song opens, the first is as before", song() == "Evening" and not open_editor() and stored("Morning") == orig, str(stored("Morning")))
+            choose("Morning")
+            page.wait_for_timeout(600)
+            edit_note()
+            choose("Evening")
+            page.wait_for_timeout(200)
+            answer("Keep my edits")
+            check("Keep my edits: saved, the other song opens, the editor is closed", song() == "Evening" and not open_editor() and stored("Morning")[0][1] == orig[0][1] + 1, str(stored("Morning")))
+            choose("Morning")
+            page.wait_for_timeout(600)
+            edit_note()
+            page.evaluate("void openWarmup()")
+            check("the warm-up asks too", asked() and song() == "Morning")
+            answer("Keep working")
+            page.evaluate("""(id) => { S.loop.on = false; void pracStart([{ bm: { id: 'b1', uid: '', libId: id, name: 'x', a: 1, b: 2 }, s: { id, name: 'Evening' }, rep: 1 }], 'list'); }""", ids["Evening"])
+            check("a practice playthrough waits for the answer", asked() and song() == "Morning" and page.evaluate("!S.prac"), song())
+            answer("Keep working")
+            check("Keep working: no playthrough", page.evaluate("!S.prac && S.editMode") and song() == "Morning")
+            page.evaluate("void checkupStart(1, 3, 'x', false)")
+            check("a check-up waits too", asked() and not page.evaluate("S.playing"))
+            answer("Keep working")
+            press("#edUndo", "#edUndo")
+            page.evaluate("S.edSnap = null")
+            press("#edToggle")
+            page.wait_for_timeout(700)
+            page.evaluate("for (let i = 250; i < 350; i++) S.tM[i] = " + str(orig[0][1]) + "; targetEdited()")
+            page.wait_for_timeout(700)
+
         # ---------- lines placed by themselves ----------
         page.evaluate("S.beat = null; for (let i = 480; i < 560; i++) S.tM[i] = NaN; targetEdited(); S.lyrics = []; lyrChanged()")
         text("one\ntwo")

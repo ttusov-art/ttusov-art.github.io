@@ -32,7 +32,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   from the database after an edit? `await flushEdits()` first.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
-- Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`).
+- Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`
+  (`js/ui/edits.js`); both can say no.
 
 ## Before every push
 1. `python3 tests/all.py` (about 9 minutes, everything must pass).

@@ -1225,7 +1225,7 @@ import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, decode, keyVol, GRAND_NOTES, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
 import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
-import { undoPush, edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, paintRedo, flushEdits, dropLyricSteps, initEdits } from './js/ui/edits.js';
+import { undoPush, edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, leaveEditor, paintRedo, flushEdits, dropLyricSteps, initEdits } from './js/ui/edits.js';
 import { updateSelInfo, fillSelWith, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, selectBeatAt, selectFragmentAt } from './js/ui/note-editor.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
 import { RANGES } from './js/lib/ranges.js';
@@ -1250,7 +1250,7 @@ Object.assign(app,{FB,beatP,beatsPerBar,bgIdle,bgRun,blobExt,bmGet,bmSave,comput
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.11';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1284,7 +1284,7 @@ function songReady(name,label){
   S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
   if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop();
 }
-async function loadGuide(file){ if(reviewBlocks()) return;
+async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing songs'))) return;
   stop(); setStatus('Loading '+file.name+'…');
   try{
     const ab=await file.arrayBuffer(); const head=new Uint8Array(ab,0,4);
@@ -1779,7 +1779,9 @@ async function copySongTo(id,part){
 // "Loading…" while a song opens: on the pitch lane and on the Choose song button
 function songLoading(on,name){ const ov=$('#laneLoading'), gp=$('#guidePick'); ov.hidden=!on; if(on) ov.textContent='Loading'+(name?' '+name:'')+'…';
   const tn=[...gp.childNodes].find(n=>n.nodeType===3); if(tn) tn.textContent=on?'Loading… ':'Choose song'; gp.disabled=on; }
-async function openLibSong(id,auto){ if(reviewBlocks()) return false; chooseSongHintOff(); if(S.prac&&!S.prac.busy) pracStop(true);   // you chose another song: the practice playthrough ends
+async function openLibSong(id,auto){ if(reviewBlocks()) return false;
+  if(!(auto&&S.cur&&S.cur.libId===id)&&!(await leaveEditor('changing songs'))) return false;   // auto with the same song: only loaded again after an update
+  chooseSongHintOff(); if(S.prac&&!S.prac.busy) pracStop(true);   // you chose another song: the practice playthrough ends
   const mi=metaNow()&&metaNow().find(x=>x.id===id); songLoading(true,mi&&mi.name);
   try{ return await openLibSongInner(id,auto); } finally{ songLoading(false); }
 }
@@ -1842,7 +1844,7 @@ async function getModel(my){
   filePut(MODEL_KEY,m); return m;
 }
 async function separateSong(file){
-  if(S.sep.worker||reviewBlocks()) return;
+  if(S.sep.worker||reviewBlocks()||!(await leaveEditor('changing songs'))) return;
   stop(); const my=++S.sep.token, name=file.name.replace(/\.(mp3|m4a|wav|ogg|aac|flac)$/i,'').replace(/_/g,' ');
   $('#leadPanel').open=true; $('#sepBox').hidden=false; $('#sepName').textContent=name; $('#engine').hidden=true; $('#sepCancel').hidden=false; $('#sepFile').disabled=true;
   let wake=null, wurl=null;
@@ -3084,7 +3086,7 @@ async function checkupDialog(){ if(!S.cur||S.cur.libId==null||!S.tT){ setStatus(
   if(r.value!=='go') return;
   const whole=!opts.length||(lo===0&&hi===opts.length-1), a=whole?0:opts[lo].a, b=whole?S.dur:opts[hi].b, label=whole?'Whole song':lo===hi?opts[lo].label:opts[lo].label+' → '+opts[hi].label;
   checkupStart(a,b,label,whole); }
-async function checkupStart(a,b,label,full){ if(S.prac) pracStop(true); if(S.editMode||S.tap) closeEditor(true); if(S.playing) stop();
+async function checkupStart(a,b,label,full){ if(S.playing) stop(); if(!(await leaveEditor('the check-up'))) return; if(S.prac) pracStop(true);
   if(!S.mic){ $('#micOn').checked=true; $('#micOn').dispatchEvent(new Event('change')); for(let i=0;i<30&&!S.mic;i++) await new Promise(r=>setTimeout(r,200)); if(!S.mic){ setStatus('The check-up needs the microphone: allow it and try again.',true); return; } }
   S.ckKeep=false; S.check={a,b,label,full,rec:$('#recOn').checked}; $('#recOn').checked=true;
   S.loop.a=S.loop.b=null; S.loop.on=false; $('#loopOn').checked=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); $('#anaBox').hidden=true;   // a whole run, no loop
@@ -4261,7 +4263,7 @@ async function pracDialog(){ if(S.prac) pracStop(true);
   if(r.value!=='go') return;
   const its=L.items.map(it=>{ const x=all.find(a=>a.bm.id===it.id); return x?{bm:x.bm,s:x.s,rep:it.rep||L.def}:null; }).filter(Boolean);
   if(its.length) pracStart(its,L.name,{gap,listId:L.id}); }
-async function pracStart(items,name,o){ o=o||{}; if(S.editMode||S.tap) closeEditor(true); S.prac={items,name,i:-1,k:0,t0:Date.now(),busy:false,gap:o.gap||0,listId:o.listId||null}; $('#pracBar').hidden=false; await pracGo(o.from||0); }
+async function pracStart(items,name,o){ o=o||{}; if(!(await leaveEditor('practising'))) return; S.prac={items,name,i:-1,k:0,t0:Date.now(),busy:false,gap:o.gap||0,listId:o.listId||null}; $('#pracBar').hidden=false; await pracGo(o.from||0); }
 // the open song's bookmarks, in order, straight away (from the bookmark ribbon)
 async function pracThisSong(){ if(!S.cur||S.cur.libId==null) return; const lib=await libMeta(), s=lib.find(x=>x.id===S.cur.libId); if(!s) return;
   const mine=bmGet().filter(bmMine).sort((x,y)=>x.a-y.a); if(!mine.length) return;
@@ -4463,7 +4465,7 @@ async function makeWarmup(rk){
   const [buf,chords]=await Promise.all([oc.startRendering(),cc.startRendering()]);
   return {buf,chords,tt:Float32Array.from(tt),mm:Float32Array.from(mm),lyrics:lyr,lead,bpm:1/beat*60,Y:warmSyl()};
 }
-async function openWarmup(auto){ if(reviewBlocks()) return;
+async function openWarmup(auto){ if(reviewBlocks()||!(await leaveEditor('opening the warm-up'))) return;
   try{ stop(); if(S.tap) stopTap(); if(S.editMode) setEditMode(false); ensureCtx(); const rk=rangeKey(S.part);
     if(!auto) setStatus('Making the warm-up…');
     const w=await makeWarmup(rk);
@@ -4547,7 +4549,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart,checkupStart});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

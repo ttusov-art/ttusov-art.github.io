@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.0.11 (17/12/2026)
+- **Changing songs with the editor open** now asks what to do with your edits (keep, cancel, or keep working; members can also suggest them) and closes the editor. Without edits it just closes. The same for bookmarks, the warm-up, opening a file and separating a song.
+- **Fixed:** a practice playthrough or a check-up started while the question about your edits was still open. Now it waits for your answer.
+
 ## 3.0.10 (17/12/2026)
 - **Fixed:** opening another song within half a second of an edit saved the new song's pitch line over the edited song, and lost a lyric edit made in that moment. Every edit is now saved in its own song, also when you leave the app or make the share file right after it.
 - **Fixed:** Redo still held the line of the song before and could put it into the song you opened next.
