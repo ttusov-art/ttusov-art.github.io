@@ -3,17 +3,22 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`.
-  Next: the full-screen piano (then also merge its button sizes, marked `later:` in index.html), after that the review
-  and sharing screens (`js/ui/`).
+- Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
+  `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`).
+  Next: the review and sharing screens (`js/ui/`).
 
 ## To check by hand
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox, make a share file, and review "your own edits" once (since 3.0.4).
 - Phone: opening a part link such as `?tenor` says everything is up to date (since 3.0.4).
+- Phone: Key → Bigger keys: play with two or three fingers, pedal, a loop, and Intervals → Sing once (since 3.0.5).
 
 ## Ideas
+- Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
+- Sound (`ensureCtx`, `voiceOn`, the grand piano) and microphone as modules; then the piano imports them instead of getting them through `initPiano` (marked `later:` in index.html).
+- Cleanup: `js/lib/music.js` and `keys/js/lib/music.js` have the same key names, spelling and chords (compared 17/12/2026: equal results for all 24 keys). One file could serve both.
+- Cleanup: the key window still has code for its old bigger keys (`kvBig()` is always false, `#kvOctRow`, `S.kvOct`).
 - Cleanup: the rest of the old Analyse feature (`ANA`, `anaRun`, `anaKey`, `anaHist`, `anaShow`, `#anaBox`): nothing opens it any more, but two texts still mention Analyse. `python3 tests/check_code.py` lists more unused names.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - `fmtT1` shows 0:60.0 for 59.96 s (should be 1:00.0).
@@ -22,6 +27,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.5: the full-screen piano is in its own files, with a test; three piano bugs fixed.
 - 3.0.4: inbox, sharing and comparing are modules; a lost-suggestion bug fixed; eight unused functions removed.
 - 3.0.3: song library and speed change are modules; `wsolaTrack` removed.
 - 3.0.2: first modules; update check and empty backup fixed.

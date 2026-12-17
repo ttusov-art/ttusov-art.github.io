@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.0.5 (17/12/2026)
+- **Fixed (piano):** Esc closes one thing at a time, like Back: the interval panel, then the piano, then the key window. Before, one press closed everything.
+- **Fixed (piano):** closing the piano right after a right answer in Guess no longer plays the next question, and closing it while the browser asks for the microphone no longer leaves the microphone on.
+- **Fixed (piano):** the first repeat of a loop starts on time (it was about 0.03 s late).
+- Inside: the full-screen piano is now in its own files (`js/ui/piano.js`, `piano-loop.js`, `piano-intervals.js`, `css/piano.css`), key names and chords in `js/lib/music.js`, the shared state in `js/state.js`. New test `tests/test_piano.py`.
+- Cleanup: five unused leftovers in the piano code removed.
+
 ## 3.0.4 (17/12/2026)
 - **Fixed:** a suggestion made while older ones, saved without internet, were just being sent could get lost. Now every suggestion stays until the inbox has it.
 - Inside: share links (`js/share.js`), the suggestions inbox (`js/inbox.js`) and comparing two versions of a song (`js/lib/diff.js`) are now modules. New test `tests/test_sharing.py` plays a moderator, a member and an approver with the real inbox script and a pretend spreadsheet.

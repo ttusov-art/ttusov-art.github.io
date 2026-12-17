@@ -1,0 +1,315 @@
+/* ===== full-screen piano (from "Bigger keys"): overview strip, keys, pedal strip ===== */
+.pno {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.pno[hidden] {
+  display: none;
+}
+.pno-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: 40px;
+}
+.pno-top h2 {
+  font-size: 16px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pno-top .small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.pno-top button {
+  min-height: 34px;
+  padding: 4px 12px;
+}
+.pno-map {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 6px;
+}
+.pno-map button {
+  min-width: 38px;
+  min-height: 30px;
+  padding: 2px 8px;
+  font-size: 17px;
+  line-height: 1;
+}
+#pnoMini {
+  flex: 1;
+  height: 26px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 5px;
+  background: var(--surface);
+}
+#pnoMini .mw {
+  fill: #fff;
+  stroke: #b8c0c6;
+  stroke-width: 0.5;
+}
+#pnoMini .mb {
+  fill: #3a3f43;
+}
+#pnoMini .mv {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.pno-keys {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  overflow: hidden;
+  touch-action: none;
+  margin: 0 6px;
+}
+.pno-keys svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.pno-keys text {
+  pointer-events: none;
+  font: 600 13px var(--font-ui, sans-serif);
+  text-anchor: middle;
+}
+.pno-keys .kv-tw {
+  fill: #4a5257;
+}
+.pno-keys .kv-tw.home {
+  fill: #0c7165;
+}
+.pno-keys .kv-tb {
+  fill: #e9eef1;
+  font-size: 11px;
+}
+.pno-keys .oc {
+  fill: #8a949a;
+  font-size: 10px;
+}
+.pno-keys rect.on {
+  fill: var(--warm) !important;
+}
+.pno-keys rect.cue {
+  fill: #8fd3c7 !important;
+}
+.pno-strip {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  align-items: stretch;
+  overflow-x: auto;
+}
+.pno-strip button {
+  min-height: 52px;
+  padding: 4px 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#pnoPedal {
+  flex: 1 1 30%;
+  min-width: 120px;
+  touch-action: none;
+  font-size: 16px;
+}
+#pnoPedal.on {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: #fff;
+}
+.pno-strip .on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+#pnoLoop {
+  position: relative;
+  overflow: hidden;
+  min-width: 118px;
+}
+#pnoLoop .lp-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.55;
+  width: 0;
+}
+#pnoLoop.rec,
+#pnoLoop.dub {
+  background: #c43d3d;
+  border-color: #c43d3d;
+  color: #fff;
+}
+#pnoLoop.arm {
+  animation: pnoBlink 1s steps(2) infinite;
+}
+@keyframes pnoBlink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.pno-lpx {
+  display: flex;
+  gap: 6px;
+}
+.pno-lpx[hidden] {
+  display: none;
+}
+.pno-lpx button {
+  min-width: 48px;
+  padding: 4px 8px;
+}
+.pno-hint {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+  z-index: 3;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.pno-int {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 6px;
+  z-index: 4;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100% - 12px);
+  overflow: auto;
+}
+.pno-int[hidden] {
+  display: none;
+}
+.pno-int .tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pno-int .tabs button.sel {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.pno-int .ans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+.pno-int .ans button {
+  min-height: 38px;
+  padding: 2px 6px;
+  font-size: 14px;
+}
+.pno-int .ans button.ok {
+  background: var(--good, #2e9b5f);
+  color: #fff;
+  border-color: transparent;
+}
+.pno-int .ans button.bad {
+  background: #c43d3d;
+  color: #fff;
+  border-color: transparent;
+}
+.pno-int .q {
+  font-size: 16px;
+  font-weight: 600;
+}
+.pno-int .row {
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pno-int select {
+  width: auto;
+}
+.pno-meter {
+  position: relative;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface-2, #eef1f3);
+  overflow: hidden;
+}
+.pno-meter .mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.pno-meter .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--good, #2e9b5f) 22%, transparent);
+}
+.pno-meter .nd {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 10px;
+  margin-left: -5px;
+  border-radius: 5px;
+  background: var(--warm);
+  transition: left 0.08s linear;
+}
+.pno-meter .hold {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--good, #2e9b5f);
+  width: 0;
+}
+/* fingers need 44 px: on touch screens the invisible tap area of the small buttons grows, not the button */
+@media (pointer: coarse) {
+  .pno-top button::after,
+  .pno-map button::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

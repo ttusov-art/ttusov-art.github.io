@@ -92,10 +92,13 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | File or folder | What it is |
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
+| `js/state.js` | The app's shared state, used by every module |
+| `js/ui/` | Screens: the full-screen piano (`piano.js`) with its loop pedal and interval practice |
+| `css/piano.css` | Styles of the full-screen piano |
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
 | `js/share.js` | Share links and downloads from Dropbox |
 | `js/inbox.js` | Talks to the suggestions inbox and keeps what waits for a connection |
-| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, speed change, zip files, times and sizes, version numbers |
+| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, keys and chords, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, so it opens without internet |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
 | `tests/` | Automatic checks: `python3 tests/all.py` runs them all |

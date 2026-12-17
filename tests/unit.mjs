@@ -6,6 +6,7 @@ import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
 import { alignLines, diffCount, diffText, hasUnsent, lineDiff, lyricDiff, songDiff, unrle } from '../js/lib/diff.js';
 import { directUrl, slugOf } from '../js/share.js';
+import { chordOf, keyName, keyShort, relKey, scaleSpelling } from '../js/lib/music.js';
 import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
@@ -34,6 +35,29 @@ await test('times and sizes as text', () => {
   assert.equal(fmtMB(2.4e9), '2.4 GB');
   assert.equal(fmtLeft(90), '2 min');
   assert.equal(fmtDur(3700), '1 h 2 min');
+});
+
+await test('keys: names and spelling', () => {
+  const fSharp = { tonic: 6, mode: 'major' };
+  assert.equal(keyName(fSharp), 'F♯ major');
+  assert.equal(keyShort({ tonic: 6, mode: 'minor' }), 'F♯m');
+  assert.deepEqual(relKey({ tonic: 0, mode: 'major' }), { tonic: 9, mode: 'minor' });
+  assert.deepEqual(relKey({ tonic: 9, mode: 'minor' }), { tonic: 0, mode: 'major' });
+  assert.equal(scaleSpelling(fSharp)[5], 'E♯'); // not F
+  assert.equal(scaleSpelling({ tonic: 5, mode: 'major' })[10], 'B♭');
+  for (const mode of ['major', 'minor'])
+    for (let tonic = 0; tonic < 12; tonic++) {
+      const letters = Object.values(scaleSpelling({ tonic, mode })).map((x) => x[0]);
+      assert.equal(new Set(letters).size, 7, keyName({ tonic, mode })); // every letter once
+    }
+});
+
+await test('chord mode: the triad of the key on each note', () => {
+  const c = { tonic: 0, mode: 'major' };
+  assert.deepEqual(chordOf(60, c), [60, 64, 67]); // C E G
+  assert.deepEqual(chordOf(62, c), [62, 65, 69]); // D F A
+  assert.deepEqual(chordOf(71, c), [71, 74, 77]); // B D F
+  assert.deepEqual(chordOf(61, c), [61, 65, 68]); // outside the key: major
 });
 
 await test('notes and frequencies', () => {
