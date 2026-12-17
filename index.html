@@ -1224,18 +1224,20 @@ import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, decode, keyVol, GRAND_NOTES, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
 import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
-import { undoPush, edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, leaveEditor, paintRedo, flushEdits, dropLyricSteps, initEdits } from './js/ui/edits.js';
-import { updateSelInfo, fillSelWith, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, selectBeatAt, selectFragmentAt } from './js/ui/note-editor.js';
+import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, leaveEditor, paintRedo, flushEdits, dropLyricSteps, initEdits } from './js/ui/edits.js';
+import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop } from './js/ui/note-editor.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
 import { RANGES } from './js/lib/ranges.js';
-import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, lyrT, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
-import { repHide, repCheckTime } from './js/ui/repeats.js';
+import { lyricIndexAt, nextTimedAfter, renderLyrics, lyrSnapping, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
+import { repHide } from './js/ui/repeats.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { noteName, m2f, yinTrack, median, contourOf } from './js/lib/pitch.js';
-import { LABELW, segAt, curT, beatP, beatsIn, hasBars, visDiv, snapStep, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
+import { segAt, curT, beatP, beatsIn, hasBars, snapT, beatsPerBar, barPos, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
 import { targetAt, idxAt, lowerOnset, ANA_LAG, FBL, FB, grade, busyAt, tgNear, centsDiff } from './js/target.js';
-import { canvas, size, laneNoteAt, laneTimeAt, draw, initGraph } from './js/ui/graph.js';
+import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
+import { initGraphTouch } from './js/ui/graph-touch.js';
+import { keyNoteOn, keyNoteOff, keyFollow, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
 import { paintTempo, renderBeatInfo, beatSegCheck, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
@@ -1246,14 +1248,14 @@ import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf, shortUrlFor } from './js/share.js';
-import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
+import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,edLaneClass,ensurePart,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setupActive,setupMark,setupPulse,setupSave,setupSteps,setWin,songSections,spdPaint,stop,stopGlide,updateLoopUI,updateTime});
+Object.assign(app,{bgIdle,bgRun,blobExt,bmGet,bmSave,computeOnsets,computeView,curRange,curSongName,edLaneClass,ensurePart,holdLoopPoint,installTip,loopActive,okToDownload,onRecChunk,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,play,rangeKey,renderLib,renderLyrSnap,seek,setEdFold,setEditMode,setTarget,setupActive,setupMark,setupPulse,setupSave,setupSteps,songSections,spdPaint,stop,updateLoopUI,updateTime});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.0.14';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.0.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1438,16 +1440,6 @@ function loopWholeSong(){
   setStatus('The whole song repeats. Untick Repeat to stop looping.');
 }
 // hold on the lane: first hold sets the start, the next sets the end
-// editor: long-press selects. On empty lane: that beat (keep holding and drag to select more). Outside a selection: extend it to here.
-// Inside the selection: clear it. Once the selection has been edited, a hold outside starts a new one. Returns the anchor for dragging after the press.
-function beatSpan(t){ const sg=S.beat?segAt(t):null, P=sg?sg.P/visDiv(t):0.5, a=sg?Math.max(sg.t0,sg.off+Math.floor((t-sg.off)/P+1e-6)*P):Math.floor(t/P)*P; return {a:Math.max(0,a),b:Math.min(S.dur,a+P)}; }
-function editHold(t,clientY){ try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){}
-  const m=laneNoteAt(clientY), sp=beatSpan(t);
-  if(S.sel){ const a=Math.min(S.sel.a,S.sel.b), b=Math.max(S.sel.a,S.sel.b);
-    if(t>=a&&t<=b&&b-a>0.01){ S.sel=null; updateSelInfo(); draw(); setStatus('Selection cleared.'); return null; }   // hold inside the selection: clear it (as with the loop)
-    if((t<a||t>b)&&!S.selEdited){ S.sel={a:Math.min(a,sp.a),b:Math.max(b,sp.b),m:S.sel.m}; updateSelInfo(); draw(); return {a:Math.min(a,sp.a),b:Math.max(b,sp.b),m:S.sel.m}; } }
-  S.selEdited=false; S.sel={a:sp.a,b:sp.b,m}; updateSelInfo(); draw(); return {a:sp.a,b:sp.b,m}; }   // after an edit, a hold outside starts a new selection
-function sweepSel(an,t){ const sp=beatSpan(t); S.sel={a:Math.min(an.a,sp.a),b:Math.max(an.b,sp.b),m:an.m}; updateSelInfo(); draw(); }
 function holdLoopPoint(t){
   const L=S.loop;
   if(L.a!=null&&L.b!=null&&t>=L.a&&t<=L.b){ // hold inside a finished loop: clear it
@@ -1605,7 +1597,7 @@ async function deleteBacking(btn){
   if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Tap again to delete'; setTimeout(()=>{ delete btn.dataset.armed; btn.textContent='Delete'; },4000); return; }
   delete btn.dataset.armed; btn.textContent='Delete';
   const gb=S.curBacks[i], gone=gb.name; S.curBacks=S.curBacks.filter((_,k)=>k!==i);
-  { const r=await libGet(S.cur.libId); if(r){ const d=(r.delBacks||[]).filter(x=>!(x.name===gb.name&&!!x.sep===!!gb.sep)); d.push({name:gb.name,sep:!!gb.sep,size:gb.blob?gb.blob.size:null}); r.delBacks=d; await libPutRaw(r); } }
+  await libChange(S.cur.libId,r=>{ const d=(r.delBacks||[]).filter(x=>!(x.name===gb.name&&!!x.sep===!!gb.sep)); d.push({name:gb.name,sep:!!gb.sep,size:gb.blob?gb.blob.size:null}); r.delBacks=d; });
   if(S.curBacks.length){ await libSetBacks(S.cur.libId,S.curBacks,0); await useBacking(0); }
   else { await libSetBacks(S.cur.libId,[],-1); stop(); S.backBuf=null; S.curBackBlob=null; S.curBackSel=-1; S.stretch=null; S.stretchHQ=null; $('#backName').textContent='None loaded.'; $('#backClear').hidden=true; updateDur(); updateTime(); renderBackPick(); }
   renderLib(); setStatus('Deleted '+gone+' from this song.');
@@ -1713,7 +1705,7 @@ async function newPart(){ const n=cleanPartName(prompt('Name of the new part (fo
 async function renamePart(){
   const old=S.part, n=cleanPartName(prompt('New name for '+old+':',old)); if(!n||n===old) return;
   if(S.parts.includes(n)){ setStatus('There is already a part called '+n+'.',true); return; }
-  for(const l of await libListLight()) if(partOf(l)===old){ const x=await libGet(l.id); if(x){ x.part=n; await libPut(x); } }
+  for(const l of await libListLight()) if(partOf(l)===old) await libUpdate(l.id,{part:n});
   S.parts[S.parts.indexOf(old)]=n; S.part=n; const L=shareLinks(); if(L[old]){ L[n]=L[old]; delete L[old]; try{ localStorage.setItem('pc-sharelinks',JSON.stringify(L)); }catch(e){} }
   { const N=shareNames(); if(N[old]){ N[n]=N[old]; delete N[old]; try{ localStorage.setItem('pc-sharenames',JSON.stringify(N)); }catch(e){} } }
   partsSave(); renderLib();
@@ -1746,7 +1738,7 @@ function renderAdmSongs(songs){ const box=$('#admSongs'); if(!box) return; $('#a
     row.appendChild(arr);
     if(S.parts.length>1){ const mv=document.createElement('select'); mv.className='sel move'; mv.setAttribute('aria-label','Move to another part');
       mv.innerHTML='<option value="">Move to…</option>'; S.parts.filter(n=>n!==S.part).forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; mv.appendChild(o); });
-      mv.addEventListener('change',async()=>{ if(!mv.value) return; const rec=await libGet(s.id); if(rec){ unpubMark(partOf(rec),s.name,'moved to '+mv.value); unpubMark(mv.value,s.name,'moved here from '+partOf(rec)); rec.part=mv.value; delete rec.ord; await libPut(rec); } setStatus(s.name+' moved to '+mv.value+'.'); renderLib(); }); row.appendChild(mv);
+      mv.addEventListener('change',async()=>{ if(!mv.value) return; const rec=await libGet(s.id); if(rec){ unpubMark(partOf(rec),s.name,'moved to '+mv.value); unpubMark(mv.value,s.name,'moved here from '+partOf(rec)); const to=mv.value; await libChange(s.id,r=>{ r.part=to; delete r.ord; },{edit:true}); } setStatus(s.name+' moved to '+mv.value+'.'); renderLib(); }); row.appendChild(mv);
       const cp=document.createElement('select'); cp.className='sel move'; cp.setAttribute('aria-label','Copy to another part');
       cp.innerHTML='<option value="">Copy to…</option>'; S.parts.filter(n=>n!==S.part).forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; cp.appendChild(o); });
       cp.addEventListener('change',async()=>{ const to=cp.value; cp.value=''; if(to) await copySongTo(s.id,to); }); row.appendChild(cp); }
@@ -1904,7 +1896,7 @@ function cancelSeparation(){ S.sep.token++; if(S.sep.worker){ S.sep.worker.termi
 // the "choir parts" feature was tried and taken out again (2026-11-10): once per phone, remove its stored tracks and settings
 setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
   ['pc-choir-dl','pc-choir-vol','pc-choir-master','pc-choir-master2','pc-choir-muted'].forEach(k=>localStorage.removeItem(k));
-  for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir){ delete r.choir; await libPutRaw(r); } }
+  for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir) await libChange(x.id,s=>{ delete s.choir; }); }
   localStorage.setItem('pc-choir-cleaned','1'); }catch(e){} },20000);
 // ===== target line editor: the selection and edits are in js/ui/note-editor.js =====
 function setEditMode(on){
@@ -2833,110 +2825,6 @@ function showResult(){
   $('#result').hidden=false;
 }
 
-// drag to scrub
-let drag=null;
-const touchPts=new Map(); let pinch=null;
-const pinchDist=()=>{ const v=[...touchPts.values()]; return Math.max(20,Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)); };   // fingers apart in any direction: sideways, up-down or diagonal
-const pinchMid=()=>{ const v=[...touchPts.values()]; return (v[0].x+v[1].x)/2; };
-// keyboard column: drag to move the note range up or down, pinch to show more or fewer notes, double-tap for the automatic range
-let kb=null, kbSaveTimer=null;
-// playable keyboard: one note at a time, sounds while held
-function keyNoteOn(m){ keyNoteOff(true); S.key=voiceOn(m,S.keySound,S.limiter,keyVol()); S.kbNote=m; draw(); }
-// while the Target box is held during playback, the sound follows the target line (a temporary guide tone)
-function keyFollow(m){
-  const k=S.key, c=S.ctx;
-  if(m==null){ if(k&&!k.rest){ k.env.gain.cancelScheduledValues(c.currentTime); k.env.gain.setTargetAtTime(0,c.currentTime,0.03); k.rest=true; S.kbNote=null; } return; }
-  if(!k){ keyNoteOn(m); return; }
-  if(m===k.m&&!k.rest) return;
-  if(S.keySound!=='tone'){ keyNoteOn(m); return; }
-  const t=c.currentTime; k.oscs[0].frequency.setTargetAtTime(m2f(m),t,k.rest?0.001:0.015); k.env.gain.cancelScheduledValues(t); k.env.gain.setTargetAtTime(0.8,t,0.01); k.rest=false; k.m=m; S.kbNote=m;
-}
-function keyNoteOff(quick){ const k=S.key; if(!k) return; S.key=null; S.kbNote=null; voiceOff(k,quick); draw(); }
-function kbStart(){ const v=[...kb.pts.values()], rect=canvas.getBoundingClientRect(); kb.lo0=S.view.lo; kb.hi0=S.view.hi; kb.rh0=(rect.height-8)/(S.view.hi-S.view.lo+1); kb.top=rect.top;
-  if(v.length===1) kb.y0=v[0]; else { kb.d0=Math.max(20,Math.abs(v[0]-v[1])); kb.mid0=(v[0]+v[1])/2; kb.c0=kb.hi0+0.5-(kb.mid0-kb.top-4)/kb.rh0; } }
-function setViewRange(lo,hi){ const span=Math.max(8,Math.min(60,hi-lo)); lo=Math.max(21,Math.min(108-span,Math.round(lo))); S.view={lo,hi:lo+span}; S.viewManual=true; draw(); }
-function saveView(){ clearTimeout(kbSaveTimer); if(S.cur&&S.cur.libId!=null){ const id=S.cur.libId, v=S.viewManual?{...S.view}:null; kbSaveTimer=setTimeout(()=>libUpdate(id,{view:v}).catch(()=>{}),400); } }
-function kbMove(){ const v=[...kb.pts.values()];
-  if(v.length===1){
-    // sliding over the keys plays each key you pass (the ▲ ▼ buttons move the range)
-    const m=laneNoteAt(v[0]); if(S.key&&m!==S.kbNote) keyNoteOn(m); }
-  else if(v.length>=2){ kb.moved=true; keyNoteOff(true); const d=Math.max(20,Math.abs(v[0]-v[1])), span=Math.max(8,Math.min(60,Math.round((kb.hi0-kb.lo0+1)*kb.d0/d)-1)), rect=canvas.getBoundingClientRect(), rh=(rect.height-8)/(span+1), mid=(v[0]+v[1])/2;
-    const hi=kb.c0-0.5+(mid-kb.top-4)/rh; setViewRange(Math.round(hi)-span,Math.round(hi)); } }
-function lyricHitAt(e){
-  if(!(S.tap||S.editMode)||!S.lyrHits||!S.lyrHits.length) return null; const r=canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-  if(S.lyrTop?y>30:y<r.height-30) return null; let best=null,bd=1e9;
-  for(const hb of S.lyrHits){ if(x>=hb.x-12&&x<=hb.x1){ const d=Math.abs(x-hb.x); if(d<bd){ bd=d; best=hb; } } } return best;
-}
-canvas.addEventListener('pointerdown',e=>{
-  const lh=touchPts.size===0&&!kb?lyricHitAt(e):null;
-  if(lh){ const L=S.lyrics[lh.i], prev=S.lyrics.slice(0,lh.i).filter(l=>l.t!=null).pop(), next=S.lyrics.slice(lh.i+1).find(l=>l.t!=null);
-    timingTried(); S.lyrDrag={i:lh.i,x0:e.clientX,t0:L.t,min:prev?prev.t+0.05:0,max:next?next.t-0.05:S.dur}; canvas.setPointerCapture(e.pointerId); e.preventDefault(); draw(); return; }
-  if(kb||(e.clientX-canvas.getBoundingClientRect().left<LABELW&&touchPts.size===0)){
-    const first=!kb; if(!kb) kb={pts:new Map(),moved:false}; kb.pts.set(e.pointerId,e.clientY); kbStart(); canvas.setPointerCapture(e.pointerId); e.preventDefault();
-    if(first) keyNoteOn(laneNoteAt(e.clientY)); else keyNoteOff(true); return; }
-  touchPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(touchPts.size===2){ if(drag&&drag.scroll){ drag.scroll=false; drag.moved=true; } pinch={d0:pinchDist(),win0:S.win,mid0:pinchMid(),pos0:S.pos}; if(drag){ clearTimeout(drag.timer); drag.moved=true; drag.pinch=true; if(drag.edit&&drag.sel0!==undefined) S.sel=drag.sel0; } canvas.setPointerCapture(e.pointerId); draw(); return; }
-  if(touchPts.size>2) return;
-  if(touchPts.size===1&&(S.loop.a!=null||S.loop.b!=null)){ // grab a loop handle (the tab half way up the A or B line)
-    const r=canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, now=visTime(), pps=(canvas.clientWidth-LABELW)/S.win, headX=LABELW+(canvas.clientWidth-LABELW)*0.3, X=t=>headX+(t-now)*pps, tol=e.pointerType==='mouse'?10:20;
-    if(Math.abs(y-canvas.clientHeight/2)<=(e.pointerType==='mouse'?18:34)){ const da=S.loop.a!=null?Math.abs(x-X(S.loop.a)):1e9, db=S.loop.b!=null?Math.abs(x-X(S.loop.b)):1e9, edge=Math.min(da,db)<=tol?(da<=db?'a':'b'):null;
-      if(edge){ e.preventDefault(); touchPts.delete(e.pointerId); drag={loopEdge:edge,a0:S.loop.a,b0:S.loop.b}; canvas.setPointerCapture(e.pointerId); return; } } }
-  if(S.editMode&&S.sel&&touchPts.size===1){ // grab a stretch handle (edge of the selection)
-    const t=laneTimeAt(e.clientX), pps=(canvas.clientWidth-LABELW)/S.win, a=Math.min(S.sel.a,S.sel.b), b=Math.max(S.sel.a,S.sel.b), tol=(e.pointerType==='mouse'?8:16)/pps;
-    const edge=Math.abs(t-a)<=tol?'a':Math.abs(t-b)<=tol?'b':null; if(edge) S.selEdited=false;
-    if(edge&&b-a>0.05){ drag={stretch:edge,a0:a,b0:b,x:e.clientX}; canvas.setPointerCapture(e.pointerId); return; } }
-  // mouse in the editor: left button plays / pauses (click) and pans (drag) as in practice; right or middle button selects
-  if(S.editMode&&e.pointerType==='mouse'&&e.button!==0){ if(e.pointerType==='mouse') e.preventDefault(); const t=laneTimeAt(e.clientX); drag={edit:true,x:e.clientX,t0:t,sel0:S.sel,mouse:e.pointerType==='mouse'}; S.sel={a:snapT(t),b:snapT(t),m:laneNoteAt(e.clientY)}; canvas.setPointerCapture(e.pointerId); draw(); return; }
-  stopGlide(); stopPageFling(); drag={x:e.clientX,y0:e.clientY,sy0:e.screenY,pos:S.pos,moved:false,isMouse:e.pointerType==='mouse',busy:S.playing||!!S.review,long:false,t:laneTimeAt(e.clientX),samples:[[performance.now(),e.clientX]]}; canvas.setPointerCapture(e.pointerId);
-  const d=drag; d.timer=setTimeout(()=>{ if(drag===d&&!d.moved){ d.long=true; if(S.editMode){ d.sweep=editHold(d.t,e.clientY); } else holdLoopPoint(d.t); } },550); });
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('mousedown',e=>{ if(e.button===1) e.preventDefault(); });   // no autoscroll on middle click
-canvas.addEventListener('auxclick',e=>{ if(e.button===1) e.preventDefault(); });
-// stop the phone's own long-press buzz and menus on the lane (the app's loop-mark buzz still works)
-canvas.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
-// loop handle: move A or B (snaps to the grid)
-function loopEdgeSet(d,clientX){ const t=Math.round(snapT(laneTimeAt(clientX))*100)/100;
-  if(d.loopEdge==='a') S.loop.a=Math.max(0,Math.min(t,S.loop.b!=null?S.loop.b-0.5:S.dur)); else S.loop.b=Math.min(S.dur,Math.max(t,S.loop.a!=null?S.loop.a+0.5:0));
-  d.moved=true; updateLoopUI(); draw(); }
-// holding a handle near (or past) the left or right edge pans the graph, faster the further out, and the handle rides along
-function loopEdgePan(ts){ const d=drag; if(!d||!d.loopEdge){ return; }
-  const r=canvas.getBoundingClientRect(), x=d.lx-r.left, Z=44; let v=0;
-  if(x<LABELW+Z) v=-(LABELW+Z-x)/Z; else if(x>r.width-Z) v=(x-(r.width-Z))/Z;
-  v=Math.max(-2.5,Math.min(2.5,v)); const dt=d.panT?Math.min(0.05,(ts-d.panT)/1000):0; d.panT=ts;
-  if(!v){ d.panRaf=0; d.panT=0; return; }
-  if(S.playing){ d.resume=true; stop(); }   // the graph can only be moved while the song stands still; playback carries on when you let go
-  const np=Math.max(0,Math.min(S.dur,S.pos+v*S.win*0.9*dt)); if(np!==S.pos){ S.pos=np; updateTime(); }
-  loopEdgeSet(d,d.lx); d.panRaf=requestAnimationFrame(loopEdgePan); }
-canvas.addEventListener('pointermove',e=>{ if(drag&&drag.loopEdge){ const d=drag; d.lx=e.clientX; loopEdgeSet(d,e.clientX); if(!d.panRaf) d.panRaf=requestAnimationFrame(loopEdgePan); return; }
-  if(drag&&drag.stretch){ const d=drag, t=snapT(laneTimeAt(e.clientX)), minL=Math.max(0.05,snapStep(t)||0.1); let a1=d.a0,b1=d.b0;   // edge handle: make the selection bigger or smaller
-    if(d.stretch==='a') a1=Math.max(0,Math.min(t,d.b0-minL)); else b1=Math.min(S.dur,Math.max(t,d.a0+minL));
-    if(a1!==d.a1||b1!==d.b1){ d.a1=a1; d.b1=b1; S.sel={a:a1,b:b1,m:S.sel&&S.sel.m}; updateSelInfo(); draw(); } return; }
-  if(S.lyrDrag){ const d=S.lyrDrag, pps=(canvas.clientWidth-LABELW)/S.win; let t=lyrT(d.t0+(e.clientX-d.x0)/pps); if(t<d.min) t=lyrT(d.min+snapStep()); if(t>d.max) t=lyrT(d.max-snapStep()); if(t>=d.min&&t<=d.max) S.lyrics[d.i].t=t; draw(); return; } if(kb&&kb.pts.has(e.pointerId)){ kb.pts.set(e.pointerId,e.clientY); kbMove(); return; } if(touchPts.has(e.pointerId)) touchPts.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&touchPts.size>=2){ setWin(pinch.win0*pinch.d0/pinchDist(),false); if(!S.playing&&!S.review){ const pps=(canvas.clientWidth-LABELW)/S.win; S.pos=Math.max(0,Math.min(S.dur,pinch.pos0-(pinchMid()-pinch.mid0)/pps)); updateTime(); tapFollow(); draw(); } return; } if(!drag||drag.pinch) return; if(drag.edit){ S.sel.b=snapT(laneTimeAt(e.clientX)); updateSelInfo(); draw(); return; } if(drag.scroll){ pageDrag(drag,e.screenY); return; } if(!drag.isMouse&&!drag.moved&&!drag.long&&!drag.sweep){ const dx=Math.abs(e.clientX-drag.x), dy=Math.abs(e.clientY-drag.y0); if(dy>9&&dy>1.4*dx){ drag.scroll=true; clearTimeout(drag.timer); drag.sy=drag.sy0; drag.ys=[]; pageDrag(drag,e.screenY); return; } if(dx<=6) return; } if(!drag.moved&&Math.abs(e.clientX-drag.x)>6){ drag.moved=true; clearTimeout(drag.timer); if(S.playing&&!S.review&&!drag.long){ stop(); drag.resume=true; drag.pos=S.pos; drag.x=e.clientX; } } if(drag.sweep){ sweepSel(drag.sweep,laneTimeAt(e.clientX)); return; } if(drag.samples){ drag.samples.push([performance.now(),e.clientX]); if(drag.samples.length>8) drag.samples.shift(); } if(drag.long||!drag.moved||S.playing||S.review) return; const pps=(canvas.clientWidth-LABELW)/S.win; S.pos=Math.max(0,Math.min(S.dur,drag.pos-(e.clientX-drag.x)/pps)); updateTime(); tapFollow(); draw(); });
-['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,e=>{
-  if(drag&&drag.loopEdge){ const d=drag; drag=null; touchPts.delete(e.pointerId); if(d.panRaf) cancelAnimationFrame(d.panRaf);
-    if(d.moved&&(S.loop.a!==d.a0||S.loop.b!==d.b0)){ S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); setStatus('Loop '+(S.loop.a!=null?fmtT1(S.loop.a):'start')+' – '+(S.loop.b!=null?fmtT1(S.loop.b):'end')+'.'); }
-    draw(); if(d.resume) play(); return; }
-  if(drag&&drag.stretch){ drag=null; touchPts.delete(e.pointerId); updateSelInfo(); draw(); return; }
-  if(S.lyrDrag){ const d=S.lyrDrag; S.lyrDrag=null; const L=S.lyrics[d.i]; if(L.t!==d.t0&&!S.tap&&d.t0!=null) setTimeout(()=>repCheckTime(d.i,L.t-d.t0),0); if(L.t!==d.t0){ if(S.tap){ S.tap.hist.push({i:d.i,t:d.t0,cleared:[],moved:true,back:S.tap.i}); $('#lyrUndo').disabled=false; } else { undoPush({lyr:d.i,t:d.t0}); updateSelInfo(); } setStatus('“'+L.text+'” moved to '+fmtT1(L.t)+'.'); } lyrChanged(); return; }
-  if(kb&&kb.pts.has(e.pointerId)){ kb.pts.delete(e.pointerId);
-    if(kb.pts.size){ kbStart(); return; }
-    const lastNote=S.kbNote; keyNoteOff(); const moved=kb.moved; kb=null; if(moved) saveView(); else if(S.editMode&&S.sel&&lastNote!=null) fillSelWith(lastNote); return; }
-  touchPts.delete(e.pointerId);
-  if(drag&&drag.scroll){ const d=drag; drag=null; startPageFling(d); return; }
-  if(pinch){ if(touchPts.size<2){ pinch=null; try{localStorage.setItem('pc-win',String(S.win))}catch(x){} } if(touchPts.size>0) return; drag=null; draw(); return; }
-  if(drag&&drag.pinch){ if(touchPts.size===0) drag=null; return; }
-  if(drag&&drag.timer) clearTimeout(drag.timer);
-  if(drag&&!drag.edit&&!drag.isMouse&&drag.moved&&!drag.long&&drag.samples&&!S.review){ // fast swipe → glide (touch only; a mouse drag stops where you let go)
-    const sm=drag.samples, now=performance.now(), recent=sm.filter(x=>now-x[0]<90); let v=0;
-    if(recent.length>=2){ const a=recent[0], b=recent[recent.length-1]; v=(b[1]-a[1])/Math.max(1,b[0]-a[0]); }
-    if(Math.abs(v)>0.6){ const pps=(canvas.clientWidth-LABELW)/S.win, res=!!drag.resume; drag=null; startGlide(-v*1000/pps,res); return; } }
-  if(drag&&drag.resume){ drag=null; play(); return; }
-  if(drag&&!drag.edit&&drag.long){ if(drag.sweep) updateSelInfo(); }
-  else if(drag&&!drag.edit&&ev==='pointerup'&&!drag.moved){ (S.playing||S.review)?stop():play(); }
-  else if(drag&&drag.edit&&ev==='pointerup'&&Math.abs(e.clientX-drag.x)<6){ if(S.beat&&S.snap) selectBeatAt(drag.t0,S.sel&&S.sel.m,drag.mouse); else selectFragmentAt(drag.t0); }
-  else if(drag&&drag.edit) updateSelInfo();
-  drag=null; }));
-
 // ===== controls =====
 // while the list is open the song's own tempo is marked "· original"; the closed button stays short
 { const sel=$('#tempo'), lab=long=>[...sel.options].forEach(o=>{ if(o.dataset.s) o.textContent=long?o.dataset.l:o.dataset.s; });
@@ -3520,34 +3408,8 @@ $('#pdUp').addEventListener('click',()=>setPDelay(S.pdelay*1000+20,true));
   setPDelay(v,false); })();
 $('#alignR').addEventListener('input',onAlign);
 $('#alignUse').addEventListener('click',useAlignForNew);
-function setWin(w,save){ S.win=Math.max(0.5,Math.min(30,w)); $('#zoom').value=String(Math.round(S.win*2)/2); $('#zoomV').textContent=(S.win<10?S.win.toFixed(S.win<2?2:1).replace(/\.?0+$/,''):Math.round(S.win))+' s'; draw(); if(save){ try{localStorage.setItem('pc-win',String(S.win))}catch(x){} } }
 $('#zoom').addEventListener('input',e=>setWin(+e.target.value,true));
 try{ const w=+localStorage.getItem('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }catch(x){}
-// mouse wheel / trackpad zoom on the lane
-// flick: a fast swipe on the lane keeps gliding and slows down
-// vertical drags on the lane scroll the page (the lane blocks the browser's own scrolling, so the app does it)
-// uses the finger's place on the SCREEN (screenY), not in the page window (clientY): on iPhones clientY can lag behind
-// while the page moves, so each scroll step looked like more finger movement and the page ran away downwards
-function pageDrag(d,y){ window.scrollBy(0,Math.max(-150,Math.min(150,d.sy-y))); d.sy=y; d.ys.push([performance.now(),y]); if(d.ys.length>8) d.ys.shift(); }
-let pageFling=null;
-function stopPageFling(){ if(pageFling){ cancelAnimationFrame(pageFling.raf); pageFling=null; } }
-function startPageFling(d){ stopPageFling(); const now=performance.now(), r=d.ys.filter(x=>now-x[0]<100); if(r.length<2) return;
-  let v=-(r[r.length-1][1]-r[0][1])/Math.max(1,r[r.length-1][0]-r[0][0]);   // px per ms, page direction
-  v=Math.max(-4,Math.min(4,v));   // a cap, so a glitchy reading can never throw the page far away
-  if(Math.abs(v)<0.15) return; let last=now;
-  const f={raf:0}; pageFling=f;
-  const step=t=>{ if(pageFling!==f) return; const dt=Math.min(40,t-last); last=t; const y0=window.scrollY; window.scrollBy(0,v*dt); v*=Math.pow(0.996,dt);
-    if(Math.abs(v)<0.03||window.scrollY===y0){ pageFling=null; return; } f.raf=requestAnimationFrame(step); };
-  f.raf=requestAnimationFrame(step); }
-window.addEventListener('touchstart',stopPageFling,{passive:true});
-function stopGlide(){ if(S.glide){ const g=S.glide; S.glide=null; if(g.resume) play(); } }
-function startGlide(vel,resume){ // vel in song seconds per second
-  vel=Math.max(-80,Math.min(80,vel)); const g={vel,resume,last:performance.now()}; S.glide=g;
-  const stepG=now=>{ if(S.glide!==g) return; const dt=Math.min(0.05,(now-g.last)/1000); g.last=now;
-    S.pos=Math.max(0,Math.min(S.dur,S.pos+g.vel*dt)); g.vel*=Math.exp(-dt/0.35); updateTime(); tapFollow(); draw();
-    if(Math.abs(g.vel)<0.4||S.pos<=0||S.pos>=S.dur){ S.glide=null; if(g.resume) play(); return; } requestAnimationFrame(stepG); };
-  requestAnimationFrame(stepG);
-}
 // ----- bookmarks: a passage saved with its loop, tempo and zoom, opened with one tap (Jump menu, or ★ list in Choose song) -----
 function bmGet(){ try{ return JSON.parse(localStorage.getItem('pc-bookmarks')||'[]')||[]; }catch(e){ return []; } }
 function bmSave(l){ try{ localStorage.setItem('pc-bookmarks',JSON.stringify(l)); }catch(e){} setTimeout(paintBmBtn,0); }
@@ -3765,18 +3627,6 @@ document.addEventListener('keydown',e=>{ if((e.key==='s'||e.key==='S')&&!e.ctrlK
 document.addEventListener('keydown',e=>{ if((e.key==='l'||e.key==='L')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&$('#dlgView').hidden){ e.preventDefault(); setTrail(!S.showTrail); } });
 $('#secBtn').addEventListener('click',e=>{ e.stopPropagation(); $('#secMenu').hidden?openSecMenu():closeSecMenu(); });
 document.addEventListener('click',e=>{ if(!$('#secMenu').hidden&&!e.target.closest('#secMenu')&&!e.target.closest('#secBtn')) closeSecMenu(); });
-let wheelAcc=0, wheelTimer=null;
-canvas.addEventListener('wheel',e=>{ e.preventDefault();
-  if(e.clientX-canvas.getBoundingClientRect().left<LABELW){ const {lo,hi}=S.view;
-    if(e.ctrlKey){ const span=Math.round((hi-lo)*Math.exp(e.deltaY*0.01)), c=(lo+hi)/2; setViewRange(Math.round(c-span/2),Math.round(c-span/2)+span); }
-    else { const sh=Math.sign(e.deltaY)*Math.max(1,Math.round(Math.abs(e.deltaY)/60)); setViewRange(lo-sh,hi-sh); }
-    saveView(); return; }
-  // Ctrl + wheel pans left / right (like Ctrl + arrows); a trackpad pinch also reports Ctrl, with small fractional steps, and keeps zooming
-  const pinch=e.ctrlKey&&e.deltaMode===0&&Math.abs(e.deltaY)<10&&!Number.isInteger(e.deltaY);
-  const sideways=(e.ctrlKey&&!pinch)||Math.abs(e.deltaX)>Math.abs(e.deltaY);
-  if(sideways&&S.playing&&!S.review){ const pps=(canvas.clientWidth-LABELW)/S.win; wheelAcc+=(e.deltaX||e.deltaY)/pps; clearTimeout(wheelTimer); wheelTimer=setTimeout(()=>{ const d=wheelAcc; wheelAcc=0; if(S.playing) seek(songTime()+d); },120); return; }
-  if(sideways){ if(S.review) return; const pps=(canvas.clientWidth-LABELW)/S.win; S.pos=Math.max(0,Math.min(S.dur,S.pos+(e.deltaX||e.deltaY)/pps)); updateTime(); tapFollow(); draw(); }
-  else setWin(S.win*Math.exp(e.deltaY*0.0015),true); },{passive:false});
 S.timMarks='gentle'; try{ const v=localStorage.getItem('pc-timmarks'); if(['gentle','detailed','off'].includes(v)) S.timMarks=v; }catch(x){} $('#timMarks').value=S.timMarks;
 $('#timMarks').addEventListener('change',e=>{ S.timMarks=e.target.value; try{localStorage.setItem('pc-timmarks',S.timMarks)}catch(x){} draw(); });
 // default: the recorded grand piano, until someone picks another sound on this device
@@ -3797,15 +3647,7 @@ $('#keySound').addEventListener('change',e=>{ S.keySound=e.target.value; try{ lo
   tb.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});   // no long-press buzz
   tb.addEventListener('keydown',e=>{ if((e.key==='Enter')&&!e.repeat){ e.preventDefault(); e.stopPropagation(); on(); } });
   tb.addEventListener('keyup',e=>{ if(e.key==='Enter'){ e.stopPropagation(); off(); } }); }
-// ▲ ▼: move the note range one semitone per tap; hold to keep moving
-['kbUp','kbDown'].forEach(id=>{ const b=$('#'+id), dir=id==='kbUp'?1:-1; let t1=null,t2=null;
-  const stepR=()=>{ setViewRange(S.view.lo+dir,S.view.hi+dir); };
-  const stopR=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=null; saveView(); };
-  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); stepR(); t1=setTimeout(()=>{ t2=setInterval(stepR,90); },380); });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{ if(t1||t2) stopR(); }));
-  b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); stepR(); saveView(); } });
-  b.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false}); });
-$('#kbAuto').addEventListener('click',()=>{ S.viewManual=false; computeView(); draw(); saveView(); setStatus('Note range set back to automatic.'); });
+initKeyColumn();
 $('#fbLevel').value=S.fbLevel;
 $('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.target.value:'normal'; try{ localStorage.setItem('pc-feedback',S.fbLevel); }catch(x){} setStatus('Feedback: '+e.target.selectedOptions[0].textContent+'. It applies from your next run.'); });
 $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try{ localStorage.setItem('pc-ignoreoct',e.target.checked?'1':'0'); }catch(x){} });
@@ -3813,6 +3655,7 @@ try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=tru
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
 try{ const d=localStorage.getItem('pc-delay'); if(d){ $('#delay').value=d; S.delay=+d/1000; $('#delayV').textContent=d+' ms'; } }catch(x){}
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
+initGraphTouch();
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden) return;
   updateTime(); draw();

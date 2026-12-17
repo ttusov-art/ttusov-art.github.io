@@ -1,7 +1,7 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
 import { S, $, app } from '../state.js';
-import { draw } from './graph.js';
+import { draw, setWin } from './graph.js';
 import { curT } from '../beat.js';
 import { isOwnerPart } from '../choices.js';
 import { esc, fmtT1 } from '../lib/format.js';
@@ -126,7 +126,7 @@ export async function openReport(rp, fix) {
   S.ghost = [];
   app.updateLoopUI();
   S.pos = S.loop.a;
-  app.setWin(Math.max(4, Math.min(12, rp.b - rp.a + 3)), false);
+  setWin(Math.max(4, Math.min(12, rp.b - rp.a + 3)), false);
   app.updateTime();
   app.setEdFold(true);
   draw();

@@ -16,7 +16,7 @@ import {
   untimedEdits,
   diffText,
 } from '../lib/diff.js';
-import { libGet, libListLight, libPutRaw } from '../storage.js';
+import { libChange, libGet, libListLight } from '../storage.js';
 import {
   newSugId,
   sugUrl,
@@ -98,12 +98,10 @@ export async function postSuggestion(rec, live) {
     contour: Float32Array.from(live ? live.contour : toF32(rec.contour)),
     lyrics: (live ? live.lyrics : rec.lyrics || []).map((l) => ({ t: l.t, text: l.text })),
   };
-  const fresh = await libGet(rec.id);
-  if (fresh) {
-    fresh.sent = snap;
-    fresh.sentHash = hashOf(d);
-    await libPutRaw(fresh);
-  }
+  await libChange(rec.id, (s) => {
+    s.sent = snap;
+    s.sentHash = hashOf(d);
+  });
   rec.sent = snap;
   rec.sentHash = hashOf(d);
   if (S.curBase && S.curBase.id === rec.id) {
@@ -311,7 +309,14 @@ async function undoDeclined(entry) {
     delete rec.sentHash;
     delete rec.sent;
   }
-  await libPutRaw(rec);
+  await libChange(rec.id, (s) => {
+    s.contour = rec.contour;
+    s.lyrics = rec.lyrics;
+    if (rec.sent) s.sent = rec.sent;
+    else delete s.sent;
+    if (rec.sentHash) s.sentHash = rec.sentHash;
+    else delete s.sentHash;
+  });
   if (open) {
     S.tM = cur;
     S.lyrics = lyr;

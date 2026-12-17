@@ -4,7 +4,7 @@ import { S, $, app } from '../state.js';
 import { fmtT, fmtMB } from '../lib/format.js';
 import { toF32 } from '../lib/diff.js';
 import { openZip } from '../lib/zip.js';
-import { libGet, libListLight, libMeta, libPutRaw, sortSongs } from '../storage.js';
+import { libGet, libListLight, libMeta, libUpdate, sortSongs } from '../storage.js';
 import { sugUrl, sugKey } from '../inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, slugOf, shortUrlFor } from '../share.js';
 import { setStatus } from './messages.js';
@@ -98,12 +98,12 @@ async function rememberBases(z, man, byUid) {
       }
     }
     if (!c0) continue;
-    cur.base = {
+    const base = {
       updated: mv,
       contour: Float32Array.from(c0),
       lyrics: (same ? cur.lyrics || [] : m.lyrics || []).map((l) => ({ t: l.t, text: l.text })),
     };
-    await libPutRaw(cur);
+    await libUpdate(cur.id, { base }, { quiet: true });
     n++;
   }
   if (n && S.cur && S.cur.libId != null) refreshCurBase();

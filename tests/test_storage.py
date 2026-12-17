@@ -57,6 +57,21 @@ def main():
             const s = await libGet(id); return [r.sel, s.backs.map(b => [b.name, b.blob.size]), 'backBlob' in s]; }""", ids[2])
         check("a backing with the same name is replaced, others stay", got == [1, [["Old backing", 3], ["New", 7]], False], str(got))
 
+        # two things saved in one song at the same moment (found 17/12/2026: the copy of what the choir has got lost)
+        got = page.evaluate("""async (id) => { const s = await libGet(id); s.contour = new Float32Array(500).fill(60).buffer; s.part = S.part; await libPutRaw(s);
+            let busy = true, n = 0; const file = backupLibrary('Tenor.zip').then(() => { busy = false; });
+            while (busy) await libUpdate(id, { beat: { bpm: 60 + ++n } }, { quiet: true });
+            await file; const r = await libGet(id); return [!!r.pub, r.beat.bpm === 60 + n, n > 2]; }""", ids[0])
+        check("making the share file while something else is saved loses nothing", got == [True, True, True], str(got))
+        got = page.evaluate("""async ([id, other]) => { const b = { name: 'B', blob: new Blob(['x']), sep: false };
+            await Promise.all([libUpdate(id, { lyrics: [{ t: 2, text: 'both' }] }), libAddBacking(id, 'B', b.blob, false), libUpdate(id, { view: { lo: 40, hi: 60 } })]);
+            const l = await libListLight(), s = await libGet(id); const a = [s.lyrics[0].text, backsOf(s).some(x => x.name === 'B'), s.view.lo];
+            const order = ['One!', 'Two', 'Three'].map(x => l.find(y => y.name === x));
+            await Promise.all([saveSongOrder(order), libUpdate(id, { beat: { bpm: 99 } }), libUpdate(other, { beat: { bpm: 98 } })]);
+            const r = await libGet(id), o = await libGet(other); return [...a, r.ord, r.beat.bpm, o.beat.bpm]; }""", [ids[0], ids[2]])
+        check("backings, order and edits at the same moment all stay", got == ["both", True, 40, 0, 99, 98], str(got))
+        page.evaluate("libListLight().then(l => saveSongOrder(['Two', 'Three', 'One!'].map(n => l.find(x => x.name === n))))")
+
         # close and open the app
         page.reload()
         ready(page)

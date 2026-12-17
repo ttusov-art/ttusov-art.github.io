@@ -93,7 +93,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/state.js` | The app's shared state, used by every module |
-| `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
+| `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), messages and dialogs (`messages.js`) |
 | `css/piano.css` | Styles of the full-screen piano |
 | `js/target.js` | The target line: which note belongs where, and how close a voice is to it |
 | `js/time.js` | Where the song is now |

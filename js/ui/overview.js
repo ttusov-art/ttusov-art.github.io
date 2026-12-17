@@ -4,6 +4,7 @@ import { beatSegs } from '../beat.js';
 import { visTime } from '../time.js';
 import { colOf, laneDpr } from './colors.js';
 import { draw } from './graph.js';
+import { stopGlide } from './flick.js';
 import { tapFollow } from './lyric-editor.js';
 
 // ===== song overview bar =====
@@ -120,7 +121,7 @@ function ovTime(e) {
 // and an up or down swipe is left to the page, so landing on the song map while scrolling does not move the song
 let ovTouch = null;
 function ovStart(e) {
-  app.stopGlide();
+  stopGlide();
   ovDrag = { resume: S.playing };
   if (S.playing) app.stop();
   try {

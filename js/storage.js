@@ -204,14 +204,11 @@ export const sortSongs = (a) => a.sort((x, y) => songKey(x) - songKey(y) || (y.c
 export async function saveSongOrder(list) {
   for (let k = 0; k < list.length; k++) {
     const x = list[k];
-    if (x.ord !== k) {
-      x.ord = k;
-      const full = x.light ? await libGet(x.id) : x;
-      if (full) {
-        full.ord = k;
-        await libPutRaw(full);
-      }
-    }
+    if (x.ord === k) continue;
+    x.ord = k;
+    await libChange(x.id, (s) => {
+      s.ord = k;
+    });
   }
 }
 export const libPut = (rec) => {
@@ -235,41 +232,46 @@ export function backsOf(s) {
   if (s.backBlob) return [{ name: s.backName || 'Backing', blob: s.backBlob }];
   return [];
 }
-export async function libSetBacks(id, backs, sel) {
-  const s = await libGet(id);
-  if (!s) return;
+const setBacks = (s, backs, sel) => {
   s.backs = backs;
   s.backSel = sel;
   delete s.backBlob;
   delete s.backName;
-  await libPut(s);
-}
+};
+export const libSetBacks = (id, backs, sel) => libChange(id, (s) => setBacks(s, backs, sel), { edit: true });
 export async function libAddBacking(id, name, blob, sep) {
-  const s = await libGet(id);
-  if (!s) return null;
-  const backs = backsOf(s).slice();
-  let i = backs.findIndex((b) => !b.sep && !sep && b.name === name);
-  if (i >= 0) backs[i] = { name, blob, sep: !!sep };
-  else {
-    backs.push({ name, blob, sep: !!sep });
-    i = backs.length - 1;
-  }
-  await libSetBacks(id, backs, i);
-  return { backs, sel: i };
+  let out = null;
+  await libChange(
+    id,
+    (s) => {
+      const backs = backsOf(s).slice();
+      let i = backs.findIndex((b) => !b.sep && !sep && b.name === name);
+      if (i < 0) i = backs.length;
+      backs[i] = { name, blob, sep: !!sep };
+      setBacks(s, backs, i);
+      out = { backs, sel: i };
+    },
+    { edit: true },
+  );
+  return out;
 }
-// saves to one song run one after another, so two quick saves (say lyrics and pitch line) can't overwrite each other
-let libUpdQ = Promise.resolve();
-// quiet: true = something the app found by itself, not an edit: the song keeps its "updated" date
-export function libUpdate(id, patch, { quiet = false } = {}) {
-  const run = libUpdQ.then(async () => {
+// Every change of a saved song goes through here: one after another, each on a freshly read copy. Reading a song, changing it
+// and writing it back by hand would undo whatever else was saved in between.
+// change(song) changes the copy (at once, no await inside); edit: true = a change members should get (a new "updated" date)
+let changes = Promise.resolve();
+export function libChange(id, change, { edit = false } = {}) {
+  const run = changes.then(async () => {
     const s = await libGet(id);
     if (!s) return;
-    Object.assign(s, patch);
-    await (quiet ? libPutRaw(s) : libPut(s));
+    change(s);
+    await (edit ? libPut(s) : libPutRaw(s));
   });
-  libUpdQ = run.catch(() => {});
+  changes = run.catch(() => {});
   return run;
 }
+// quiet: true = something the app found by itself, not an edit: the song keeps its "updated" date
+export const libUpdate = (id, patch, { quiet = false } = {}) =>
+  libChange(id, (s) => Object.assign(s, patch), { edit: !quiet });
 export const fileGet = (k) => idbDo('files', 'readonly', (st) => st.get(k)).catch(() => null);
 export const filePut = (k, v) => idbDo('files', 'readwrite', (st) => st.put(v, k)).catch(() => {});
 

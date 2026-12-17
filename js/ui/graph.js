@@ -347,6 +347,20 @@ export function draw() {
   drawKeys(g, v);
 }
 
+// zoom: how many seconds of the song are on screen
+export function setWin(w, save) {
+  S.win = Math.max(0.5, Math.min(30, w));
+  $('#zoom').value = String(Math.round(S.win * 2) / 2);
+  $('#zoomV').textContent =
+    (S.win < 10 ? S.win.toFixed(S.win < 2 ? 2 : 1).replace(/\.?0+$/, '') : Math.round(S.win)) + ' s';
+  draw();
+  if (save) {
+    try {
+      localStorage.setItem('pc-win', String(S.win));
+    } catch (x) {}
+  }
+}
+
 // called once at the start
 export function initGraph() {
   new ResizeObserver(() => {

@@ -4,7 +4,7 @@ import { draw } from './graph.js';
 import { esc } from '../lib/format.js';
 import { toF32, lineDiff, lyricDiff, diffCount } from '../lib/diff.js';
 import { sugChanges, ownWhat } from '../lib/changes.js';
-import { libGet, libListLight, libPutRaw, libUpdate } from '../storage.js';
+import { libGet, libListLight, libUpdate } from '../storage.js';
 import { directUrl, getShared, remoteFile } from '../share.js';
 import { openZip } from '../lib/zip.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
@@ -34,7 +34,7 @@ async function ownPub(rec) {
     dl: true,
   };
   rec.pub = pub;
-  await libPutRaw(rec).catch(() => {});
+  await libUpdate(rec.id, { pub }, { quiet: true }).catch(() => {});
   return pub;
 }
 export async function openOwnEdits(name) {

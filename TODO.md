@@ -8,13 +8,13 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`), sound and microphone (`js/sound.js`, `js/mic.js`),
   the note and lyric editors (`js/ui/edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`),
   the beat grid and the key (`js/beat.js`, `js/ui/beat-editor.js`, `js/lib/key.js`, `js/ui/key-view.js`).
-  drawing (`js/ui/graph*.js`, `overview.js`, `colors.js`, `js/target.js`, `js/time.js`).
-  Next: touching the graph (drag, pinch, loop handles, flick, wheel), then the metronome, the lyrics sheet or voice recording.
+  drawing (`js/ui/graph*.js`, `overview.js`, `colors.js`, `js/target.js`, `js/time.js`),
+  touching the graph (`js/ui/graph-touch.js`, `key-column.js`, `flick.js`).
+  Next: playing (Play, speed, loop, metronome), then the lyrics sheet or voice recording.
 
 ## To check by hand
-- Phone: play a song with the microphone on, zoom with two fingers, turn the phone, switch to dark mode: the graph and the song map look as before (since 3.0.14).
-- Phone: Tap tempo along with a real song, then Beat 1 here and ▶ a few times with Click on (since 3.0.13).
-- Phone: the key window: two fingers, sliding, the pedal (since 3.0.13).
+- Phone: zoom with two fingers while a song plays (it must play on), flick, drag a loop handle to the edge, hold to set a loop (since 3.0.15).
+- iPhone: the same, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
@@ -33,6 +33,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.0.15: touching the graph is in its own files, with a test; four bugs fixed. Changes to one song at the same moment no longer overwrite each other.
+- Checked on the phone (17/12/2026): 3.0.13 and 3.0.14 work nicely.
 - 3.0.14: the pitch graph and the song map are in their own files, with a test; three drawing bugs fixed.
 - 3.0.13: the beat grid and the key are in their own files, with a test; six bugs fixed, tempo and key changes count as not published.
 - 3.0.12: the old Analyse code and unused names removed.

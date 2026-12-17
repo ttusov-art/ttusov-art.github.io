@@ -30,17 +30,21 @@ each file is for: `README.md`. Open work: `TODO.md`.
   a `const` further down does not exist yet at that moment and the app does not start.
 - Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
   from the database after an edit? `await flushEdits()` first.
+- A saved song is changed only with `libUpdate(id, patch)` or `libChange(id, (song) => …)` (`js/storage.js`): they wait for each
+  other and read a fresh copy. Never `libGet`, change, `libPutRaw`: that undoes what was saved in between (3.0.15).
 - The beat grid is read through `js/beat.js` and changed only in `js/ui/beat-editor.js` (`beatEdited()` saves and repaints).
   Something the app found by itself (a key) is saved with `libUpdate(id, patch, { quiet: true })`: no edit, no update for members.
 - Drawing: `draw()` in `js/ui/graph.js` paints the graph and the song map. The still parts are kept as saved pieces
   (`graph-tiles.js`): changed the target line? `S.stripTok++` and `S.ovwImg = null` (`targetEdited()` does it), or the old picture stays.
+- Touching the graph: `js/ui/graph-touch.js` decides in `onDown()` what a press is (its header lists them all); the keys on the
+  left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`).
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`
   (`js/ui/edits.js`); both can say no.
 
 ## Before every push
-1. `python3 tests/all.py` (about 9 minutes, everything must pass).
+1. `python3 tests/all.py` (about 10 minutes, everything must pass).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).

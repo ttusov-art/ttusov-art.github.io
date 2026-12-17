@@ -10,6 +10,7 @@ import {
   libMeta,
   metaChanged,
   libPutRaw,
+  libChange,
   sortSongs,
   saveSongOrder,
   backsOf,
@@ -54,8 +55,11 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       let s = await libGet(s0.id);
       if (!s) continue;
       if (!s.uid) {
-        s.uid = newUid();
-        await libPutRaw(s);
+        const uid = newUid();
+        s.uid = uid;
+        await libChange(s.id, (r) => {
+          r.uid = uid;
+        });
       }
       s0.uid = s.uid;
       const dir = 'songs/' + s.uid + '/',
@@ -99,18 +103,19 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       });
       man.songs.push(m);
       if (sharePart) {
-        if (s.base || s.sentHash || s.sent) {
-          delete s.base;
-          delete s.sentHash;
-          delete s.sent;
-        } // you make the share file: these songs are yours
-        if (s.contour)
-          s.pub = {
-            at: man.created,
-            contour: Float32Array.from(toF32(s.contour)),
-            lyrics: (s.lyrics || []).map((l) => ({ t: l.t, text: l.text })),
-          }; // what the choir gets: "your own edits" are compared with it
-        await libPutRaw(s);
+        // what the choir gets: "your own edits" are compared with it
+        const pub = s.contour && {
+          at: man.created,
+          contour: Float32Array.from(toF32(s.contour)),
+          lyrics: (s.lyrics || []).map((l) => ({ t: l.t, text: l.text })),
+        };
+        await libChange(s.id, (r) => {
+          if (pub) r.pub = pub;
+          // you make the share file: these songs are yours
+          delete r.base;
+          delete r.sentHash;
+          delete r.sent;
+        });
       }
     }
     if (sharePart) man.order = sortSongs(songs.slice()).map((x) => x.uid);
@@ -318,12 +323,14 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
                 ? new Float32Array(await (await z.get(m.files.contour)).arrayBuffer())
                 : null;
           if (c0) {
-            cur.base = {
+            const base = {
               updated: m.updated || m.created,
               contour: Float32Array.from(c0),
               lyrics: (same ? cur.lyrics : m.lyrics || []).map((l) => ({ t: l.t, text: l.text })),
             };
-            await libPutRaw(cur);
+            await libChange(cur.id, (r) => {
+              r.base = base;
+            });
           }
         }
         continue;
@@ -384,9 +391,11 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       if (cur && !force && verOf(cur) >= (m.updated || m.created)) {
         // nothing newer in the file, only a backing is missing here: bring that back and leave the rest (your edits) alone
         const own = old.filter((o) => !rec.backs.some((b) => b.name === o.name && b.sep === !!o.sep));
-        const mine = { ...cur };
-        delete mine.delBacks;
-        await libPutRaw({ ...mine, backs: rec.backs.concat(own), backSel: rec.backSel });
+        await libChange(cur.id, (r) => {
+          delete r.delBacks;
+          r.backs = rec.backs.concat(own);
+          r.backSel = rec.backSel;
+        });
         updated++;
         updIds.push(cur.id);
         continue;

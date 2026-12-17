@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.0.15 (17/12/2026)
+- **Fixed:** zooming with two fingers while a song plays often left it paused. Now it plays on.
+- **Fixed:** a second finger on the graph took over while you dragged a loop handle, a selection or a lyric label. Now the first finger keeps it.
+- **Fixed:** a changed note range (the keys on the left) could be lost when you opened the song again or left the app right away.
+- **Fixed:** Esc during a right-button drag in the editor caused an error.
+- **Fixed:** when two things were saved in one song at the same moment (an edit and a new backing, a new song order, a sent suggestion, making the share file), one of them could be lost. For the moderator this showed as "Nothing to compare with" under "your own edits". Now all changes to a song are saved one after another.
+- Inside: touching the graph is in `js/ui/graph-touch.js`, the keys on the left in `js/ui/key-column.js`, gliding and page scrolling in `js/ui/flick.js`. New test `tests/test_touch.py` with real touch events.
+
 ## 3.0.14 (17/12/2026)
 - **Fixed:** after loading or removing a backing that is longer or shorter than the voice, the song map below the graph kept its old width, so the playhead did not match the melody.
 - **Fixed:** zoomed out, the label of a tempo change ("90 BPM") was sometimes cut off.
