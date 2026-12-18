@@ -65,6 +65,7 @@ const APP_FILES = [
   'js/ui/key-view.js',
   'js/ui/last-run.js',
   'js/ui/library.js',
+  'js/ui/open-song.js',
   'js/ui/line-tools.js',
   'js/ui/live-voice.js',
   'js/ui/loop.js',

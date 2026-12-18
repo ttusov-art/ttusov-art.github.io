@@ -45,6 +45,10 @@ await test('times and sizes as text', () => {
   assert.equal(fmtT(61.9), '1:01');
   assert.equal(fmtT(-3), '0:00');
   assert.equal(fmtT1(61.25), '1:01.3');
+  assert.equal(fmtT1(59.96), '1:00.0');
+  assert.equal(fmtT1(9.96), '0:10.0');
+  assert.equal(fmtT1(0), '0:00.0');
+  assert.equal(fmtT1(125.04), '2:05.0');
   assert.equal(fmtMB(12e6), '12 MB');
   assert.equal(fmtMB(2.4e9), '2.4 GB');
   assert.equal(fmtLeft(90), '2 min');

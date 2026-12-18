@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.1.7 (18/12/2026)
+- **Fixed:** times with tenths showed 0:60.0 for 59.96 s and 0:010.0 for 9.96 s (for example "Beat 1 is set at …" in the set-up guide). Now 1:00.0 and 0:10.0.
+- If the app cannot remember which song was open last (storage full), it now says so.
+- Inside: opening a song and its backings (choose, save to downloads, delete) are in `js/ui/open-song.js`. Every step shows the same as before (compared step by step). New test `tests/test_open_song.py`.
+
 ## 3.1.6 (18/12/2026)
 - If the list of parts, the chosen part, or a renamed part's share link cannot be kept (storage full), the app now says so.
 - Inside: the song library and the parts are in `js/ui/library.js` (part list, new / rename / delete part, the song list, the moderator's song order, move to and copy to another part). Every screen shows the same as before (compared step by step). New test `tests/test_library.py`. Opening a song and the backings stay in `index.html` for now.

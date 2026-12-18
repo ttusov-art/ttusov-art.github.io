@@ -1,6 +1,6 @@
 // The song library on the screen: the parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor), the song list,
 // deleting a song, the moderator's song list (order, move to and copy to another part) and the storage line.
-// Opening a song stays in index.html for now (openLibSong, reached through app).
+// Opening a song is in open-song.js (openLibSong, reached through app).
 import { S, $, app } from '../state.js';
 import { readText, save, saveJSON } from '../prefs.js';
 import {
