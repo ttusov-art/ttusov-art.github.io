@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.9 (18/12/2026)
+- Inside: separating a new song is in `js/ui/separate.js`; turning sound into MP3 and library format is in `js/encode.js`. Every step shows the same as before (compared step by step). New test `tests/test_separate.py`, the first test of separating: it uses a stand-in model and engine, so nothing is downloaded. Nothing changes on the screen.
+- Cleanup: three imports `index.html` no longer needs, and an old section title.
+
 ## 3.1.8 (18/12/2026)
 - Inside: the moderator's set-up guide for a newly separated song is in `js/ui/setup-guide.js`. Every step shows the same as before (compared step by step). New test `tests/test_setup_guide.py`. Nothing changes on the screen.
 - Cleanup: three imports `index.html` no longer needs, and two old comments that described nothing any more.

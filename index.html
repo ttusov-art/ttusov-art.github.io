@@ -1165,6 +1165,8 @@ import { initWarmup, openWarmup } from './js/ui/warmup.js';
 import { copySongTo, deletePart, ensurePart, initParts, newPart, partOf, partsSave, renamePart, renderLib, renderParts, setPart } from './js/ui/library.js';
 import { blobExt, curSongName, initOpenSong, openLibSong, renderBackPick } from './js/ui/open-song.js';
 import { initSetupGuide, paintSetup, setupActive, setupGo, setupMark, setupPulse, setupSave, setupSteps } from './js/ui/setup-guide.js';
+import { initSeparate } from './js/ui/separate.js';
+import { LIB_SR, encodeMp3, loadScript, toInt16 } from './js/encode.js';
 import { yinTrack, contourOf } from './js/lib/pitch.js';
 import { beatP, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
@@ -1183,19 +1185,19 @@ import { initMedia, screenOn } from './js/ui/media.js';
 import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { readZip } from './js/lib/zip.js';
-import { pct, fmtT, fmtLeft, esc } from './js/lib/format.js';
+import { pct, fmtT, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
 import { sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf } from './js/share.js';
-import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, fileGet, filePut, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
+import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
 Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,rangeKey,renderBackPick,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,songReady,updateDur});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.8';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1288,131 +1290,6 @@ function computeView(){
   S.view={lo,hi};
 }
 
-
-// ===== song library (IndexedDB) =====
-const LIB_SR=24000;
-async function encodeMp3(buf,kbps,onProg,mono=true){
-  if(!window.lamejs) await loadScript('lib/lame.min.js');
-  const sr=buf.sampleRate, n=buf.length; let chs;
-  if(mono||buf.numberOfChannels<2){ const a=buf.getChannelData(0); if(buf.numberOfChannels>1){ const b=buf.getChannelData(1), m=new Float32Array(n); for(let i=0;i<n;i++) m[i]=0.5*(a[i]+b[i]); chs=[m]; } else chs=[a]; }
-  else chs=[buf.getChannelData(0),buf.getChannelData(1)];
-  const nc=chs.length;
-  const enc=new lamejs.Mp3Encoder(nc,sr,kbps), parts=[], step=1152*16;
-  const toI=(x,a,b)=>{ const o=new Int16Array(b-a); for(let i=a;i<b;i++){ const v=Math.max(-1,Math.min(1,x[i])); o[i-a]=v<0?v*32768:v*32767; } return o; };
-  for(let i=0;i<n;i+=step){
-    const j=Math.min(n,i+step), L=toI(chs[0],i,j), mp=nc===2?enc.encodeBuffer(L,toI(chs[1],i,j)):enc.encodeBuffer(L);
-    if(mp.length) parts.push(new Uint8Array(mp));
-    if((i/step)%40===0){ onProg&&onProg(i/n); await new Promise(r=>setTimeout(r,0)); }
-  }
-  const end=enc.flush(); if(end.length) parts.push(new Uint8Array(end));
-  return new Blob(parts,{type:'audio/mpeg'});
-}
-
-function loadScript(url){ return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=url; sc.onload=res; sc.onerror=()=>rej(new Error('could not load '+url)); document.head.appendChild(sc); }); }
-async function toInt16(buf,sr){
-  const len=Math.max(1,Math.ceil(buf.duration*sr)), oc=new OfflineAudioContext(1,len,sr);
-  const s=oc.createBufferSource(); s.buffer=buf; s.connect(oc.destination); s.start();
-  const x=(await oc.startRendering()).getChannelData(0);
-  let peak=1e-6; for(let i=0;i<x.length;i++){ const a=Math.abs(x[i]); if(a>peak) peak=a; }
-  const g=Math.min(4,0.9/peak), out=new Int16Array(x.length);
-  for(let i=0;i<x.length;i++){ const v=Math.max(-1,Math.min(1,x[i]*g)); out[i]=v<0?v*32768:v*32767; }
-  return out;
-}
-
-// ===== vocal separation (MDX-Net Voc_FT, runs in a worker) =====
-const ORT_URL='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.webgpu.min.js';
-const ORT_DIR='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
-const MODEL_PARTS=5, MODEL_KEY='voc_ft_v1', MODEL_BYTES=66762490;
-S.sep={worker:null,token:0};
-function sepUI(text,p){ $('#sepText').textContent=text; $('#sepFill').style.width=(p==null?0:Math.round(p*100))+'%'; }
-const MODEL_URLS=[
-  'https://huggingface.co/masszhou/mdxnet/resolve/main/UVR-MDX-NET-Voc_FT.onnx',
-  'https://huggingface.co/Politrees/UVR_resources/resolve/main/models/MDXNet/UVR-MDX-NET-Voc_FT.onnx'
-];
-async function fetchWithProgress(url,my,total){
-  const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
-  const rd=r.body.getReader(), ch=[]; let got=0;
-  for(;;){ const {done,value}=await rd.read(); if(done) break; ch.push(value); got+=value.length;
-    if(my===S.sep.token) sepUI('Downloading the separation model… '+Math.round(got/1e6)+' of '+Math.round(total/1e6)+' MB (only the first time)',got/total); }
-  return new Blob(ch);
-}
-async function getModel(my){
-  const cached=await fileGet(MODEL_KEY); if(cached&&cached.size===MODEL_BYTES) return cached;
-  let m=null, lastErr=null;
-  for(const u of MODEL_URLS){ try{ const b=await fetchWithProgress(u,my,MODEL_BYTES); if(b.size===MODEL_BYTES){ m=b; break; } lastErr=new Error('unexpected file size'); }catch(e){ lastErr=e; } if(my!==S.sep.token) return null; }
-  if(!m){ // fallback: model parts uploaded next to the page
-    try{ const blobs=[]; for(let i=0;i<MODEL_PARTS;i++){ blobs.push(await fetchWithProgress('voc_ft.part'+i+'.wasm',my,MODEL_BYTES/MODEL_PARTS)); } const b=new Blob(blobs); if(b.size===MODEL_BYTES) m=b; }catch(e){}
-  }
-  if(!m) throw new Error('the separation model could not be downloaded ('+((lastErr&&lastErr.message)||'network error')+'). Check the internet connection and try again');
-  filePut(MODEL_KEY,m); return m;
-}
-async function separateSong(file){
-  if(S.sep.worker||reviewBlocks()||!(await leaveEditor('changing songs'))) return;
-  stop(); const my=++S.sep.token, name=file.name.replace(/\.(mp3|m4a|wav|ogg|aac|flac)$/i,'').replace(/_/g,' ');
-  $('#leadPanel').open=true; $('#sepBox').hidden=false; $('#sepName').textContent=name; $('#engine').hidden=true; $('#sepCancel').hidden=false; $('#sepFile').disabled=true;
-  let wake=null, wurl=null;
-  try{ if(navigator.wakeLock) wake=await navigator.wakeLock.request('screen'); }catch(e){}
-  try{
-    try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
-    sepUI('Reading the song…',0);
-    const mix=await decode(await file.arrayBuffer()); if(my!==S.sep.token) return;
-    const model=await getModel(my); if(!model||my!==S.sep.token) return;
-    sepUI('Preparing the audio…',0);
-    const sr=44100, len=Math.ceil(mix.duration*sr), oc=new OfflineAudioContext(2,len,sr);
-    const s=oc.createBufferSource(); s.buffer=mix; s.connect(oc.destination); s.start();
-    const st=await oc.startRendering(); if(my!==S.sep.token) return;
-    const L=st.getChannelData(0).slice(), R=st.getChannelData(1).slice();
-    const mbuf=await model.arrayBuffer();
-    wurl=URL.createObjectURL(new Blob([document.getElementById('sepWorkerSrc').textContent],{type:'text/javascript'}));
-    const w=new Worker(wurl); S.sep.worker=w;
-    sepUI('Starting the separation engine…',0);
-    let t0=performance.now();
-    const res=await new Promise((resolve,reject)=>{
-      w.onmessage=e=>{ const d=e.data;
-        if(d.type==='mode'){ const el=$('#engine'); el.hidden=false; el.textContent=d.mode==='gpu'?'Using graphics card':'Using processor only'; el.classList.toggle('gpu',d.mode==='gpu'); t0=performance.now(); sepUI('Separating vocals… 0%',0); }
-        else if(d.type==='progress'){ const el=(performance.now()-t0)/1000; sepUI('Separating vocals… '+Math.round(d.p*100)+'% · about '+fmtLeft(el/d.p*(1-d.p))+' left',d.p); }
-        else if(d.type==='done') resolve(d); else if(d.type==='error') reject(new Error(d.msg)); };
-      w.onerror=e=>{ e.preventDefault&&e.preventDefault(); reject(new Error(e.message||'the separation engine could not start')); };
-      w.postMessage({model:mbuf,ortUrl:ORT_URL,ortDir:ORT_DIR,L:L.buffer,R:R.buffer,preferGpu:true},[mbuf,L.buffer,R.buffer]);
-    });
-    w.terminate(); S.sep.worker=null; if(my!==S.sep.token) return;
-    sepUI('Finding the pitch line…',1);
-    const VL=new Float32Array(res.VL), VR=new Float32Array(res.VR), n=VL.length;
-    const oL=st.getChannelData(0), oR=st.getChannelData(1);
-    const voc=new AudioBuffer({numberOfChannels:1,length:n,sampleRate:sr}), vm=new Float32Array(n);
-    for(let i=0;i<n;i++) vm[i]=0.5*(VL[i]+VR[i]); voc.copyToChannel(vm,0);
-    const back=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:sr}), bl=new Float32Array(n), br=new Float32Array(n);
-    for(let i=0;i<n;i++){ bl[i]=oL[i]-VL[i]; br[i]=oR[i]-VR[i]; } back.copyToChannel(bl,0); back.copyToChannel(br,1);
-    const pl=await pitchLineOf(voc,p=>sepUI('Finding the pitch line… '+Math.round(p*100)+'%',1),rangeKey(S.part));
-    S.guideBuf=voc; S.backBuf=back; $('#backName').textContent='Backing from the separation (this time only)'; $('#backClear').hidden=false;
-    S.curBackBlob=null; S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
-    S.beat=null; S.beatTok++;
-    setTarget(pl.tt,pl.mm); songReady(name,name+' (separated vocals)');
-    let note='';
-    if($('#keepLib').checked){
-      sepUI('Saving to the library…',1);
-      try{
-        const pcm=await toInt16(voc,LIB_SR);
-        const id=await libPut({name,part:S.part,created:Date.now(),dur:voc.duration,sr:LIB_SR,pcm:pcm.buffer,contour:pl.mm,hop:pl.hop,t0:pl.t0});
-        S.cur={libId:id,fromFile:false}; $('#addLib').hidden=true; note=' Saved in the library.'; S.setup={}; setupSave(); unpubMark(S.part,name,'new song');
-        try{ const bb=await encodeMp3(back,96,p=>sepUI('Saving the backing track to the library… '+Math.round(p*100)+'%',1)); S.curBacks=[{name:name+' backing',blob:bb,sep:true}]; S.curBackSel=0; await libSetBacks(id,S.curBacks,0); S.curBackBlob=bb; renderBackPick(); note=' Vocals and backing saved in the library.'; }
-        catch(e){ note=' Vocals saved in the library (the backing could not be saved).'; }
-        await renderLib();
-      }catch(err){ note=' It could not be saved in the library (the browser storage may be full).'; }
-    }
-    S.sep.last={voc,name};
-    sepUI('Done in '+fmtLeft((performance.now()-t0)/1000)+'.'+note,1); $('#sepCancel').hidden=true;
-    setStatus('Ready. The separated vocals are the guide and the rest of the song is the backing.'+(S.setup?' Next: add the lyrics (see Set up this song in Admin).':' Press Play.'));
-    if(S.setup){ paintSetup(); setTimeout(()=>{ const b=$('#setupBox'); if(b&&!b.hidden) b.scrollIntoView({block:'start',behavior:'smooth'}); },300); }
-  }catch(err){
-    if(my!==S.sep.token) return;
-    if(S.sep.worker){ S.sep.worker.terminate(); S.sep.worker=null; }
-    sepUI('Separation stopped: '+((err&&err.message)||'unknown error')+'.',null); $('#sepCancel').hidden=true;
-  }finally{
-    if(wurl) URL.revokeObjectURL(wurl); try{ wake&&wake.release(); }catch(e){} $('#sepFile').disabled=false;
-  }
-}
-function cancelSeparation(){ S.sep.token++; if(S.sep.worker){ S.sep.worker.terminate(); S.sep.worker=null; } sepUI('Cancelled.',null); $('#sepCancel').hidden=true; $('#sepFile').disabled=false; }
 
 // the "choir parts" feature was tried and taken out again (2026-11-10): once per phone, remove its stored tracks and settings
 setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
@@ -1532,6 +1409,7 @@ $('#wipeBtn').addEventListener('click',wipeAll);
 initWarmup();
 initOpenSong();
 initSetupGuide();
+initSeparate();
 $('#reportBtn').addEventListener('click',reportSpot);
 initMedia();
 // ----- the phone's Back button: closes an open window or menu first; on the main screen it asks for a second press before leaving the app -----
@@ -1781,8 +1659,6 @@ $('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part
 $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
 $('#addLib').addEventListener('click',e=>addCurrentToLib(e.currentTarget));
-$('#sepFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) separateSong(f).finally(()=>e.target.value=''); });
-$('#sepCancel').addEventListener('click',cancelSeparation);
 initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute, ? all shortcuts.</p>');
 var LANE_HINT=$('#laneHint').innerHTML;

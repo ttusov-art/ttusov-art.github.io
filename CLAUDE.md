@@ -54,6 +54,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   `saveJSON` with the words for what is saved): a failed save is then said once. Older modules still call `localStorage` themselves.
 - Set-up guide (`js/ui/setup-guide.js`): `S.setup` = which steps are done, saved with the song; a finished step calls `setupMark(k)`
   (through `app` from other modules), which goes on to the next step by itself.
+- Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
+  Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`
