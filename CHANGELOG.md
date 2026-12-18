@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.1.10 (18/12/2026)
+- Inside: loading a vocals file, a Nail the Pitch session or a backing file, Remove, and Add to library are in `js/ui/load-files.js`. Every step shows the same as before (compared step by step). New test `tests/test_load_files.py`. Nothing changes on the screen.
+- With this the planned split of `index.html` is done: its script is down to about 690 lines.
+- Cleanup: seven imports `index.html` no longer needs.
+
 ## 3.1.9 (18/12/2026)
 - Inside: separating a new song is in `js/ui/separate.js`; turning sound into MP3 and library format is in `js/encode.js`. Every step shows the same as before (compared step by step). New test `tests/test_separate.py`, the first test of separating: it uses a stand-in model and engine, so nothing is downloaded. Nothing changes on the screen.
 - Cleanup: three imports `index.html` no longer needs, and an old section title.

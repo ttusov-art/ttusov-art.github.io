@@ -19,10 +19,12 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
   opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`),
-  separating a song (`js/ui/separate.js`, `js/encode.js`).
-  Next: adding a song from a file (`addCurrentToLib` and loading a guide or backing file, around `#addLib`).
+  separating a song (`js/ui/separate.js`, `js/encode.js`), loading a song from files (`js/ui/load-files.js`).
+  The planned steps are done (3.1.10): the page's script is about 690 lines, mostly the pitch line (`setTarget`, `pitchLineOf`),
+  `songReady` and the buttons' wiring. Decide whether moving those is worth it before starting.
 
 ## To check by hand
+- Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
 - Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9).
 - Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
 - Phone: open two songs from the library, switch the backing, save one to downloads and delete one (since 3.1.7).
@@ -41,6 +43,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Loading a vocals file keeps the backing that was there, also the warm-up's ("Warm-up chords", 3½ minutes) under a short new song.
+  Clear it when the old backing belonged to another song? Found while moving the code (3.1.10, `tests/test_load_files.py` shows it).
 - Practice lists: "Delete list" deletes at once; a toast with Undo would be safer.
 - Lyrics sheet from typed lyrics: section names (a line like `[Chorus]`) as coloured sections and in the Jump menu.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
@@ -55,6 +59,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.10: loading a song from files is in its own file, with a test; the planned split of `index.html` is done.
 - 3.1.9: separating a song is in its own files, with its first test; nothing changes on the screen.
 - 3.1.8: the set-up guide is in its own file, with a test; nothing changes on the screen.
 - 3.1.7: opening a song and its backings are in their own file, with a test; times like 0:60.0 fixed.

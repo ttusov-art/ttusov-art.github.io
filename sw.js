@@ -68,6 +68,7 @@ const APP_FILES = [
   'js/ui/open-song.js',
   'js/ui/setup-guide.js',
   'js/ui/separate.js',
+  'js/ui/load-files.js',
   'js/encode.js',
   'js/ui/line-tools.js',
   'js/ui/live-voice.js',

@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
-        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_updates.py", "test_sound.py", "test_piano.py", "test_editor.py", "test_beat.py", "test_graph.py", "test_touch.py", "test_play.py", "test_sheet.py", "test_takes.py", "test_checkup.py", "test_practice.py", "test_warmup.py", "test_library.py", "test_open_song.py", "test_setup_guide.py", "test_separate.py",
+        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_updates.py", "test_sound.py", "test_piano.py", "test_editor.py", "test_beat.py", "test_graph.py", "test_touch.py", "test_play.py", "test_sheet.py", "test_takes.py", "test_checkup.py", "test_practice.py", "test_warmup.py", "test_library.py", "test_open_song.py", "test_setup_guide.py", "test_separate.py", "test_load_files.py",
          "test_app.py", "test_offline.py")]
 # Keys shares js/lib/music.js; its tests expect the repository on port 8765
 RUNS += [["node", "../keys/tests/unit.mjs"], [sys.executable, "../keys/tests/ui_test.py"], [sys.executable, "../keys/tests/marks_test.py"]]

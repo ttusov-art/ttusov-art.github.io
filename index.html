@@ -1138,10 +1138,10 @@ import { showLinkBox, mbTxt, addFromLink, chooseSongHintOff, fetchLinks, initLin
 import { checkShared, initUpdates } from './js/ui/updates.js';
 import { canReport, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
-import { unpubGet, unpubMark, unpubClear, paintUnpub } from './js/ui/unpublished.js';
-import { ensureCtx, applyGains, normalize, decode, keyVol, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
+import { unpubGet, unpubClear, paintUnpub } from './js/ui/unpublished.js';
+import { ensureCtx, applyGains, normalize, keyVol, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
 import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
-import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, leaveEditor, paintRedo, dropLyricSteps, initEdits } from './js/ui/edits.js';
+import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, paintRedo, dropLyricSteps, initEdits } from './js/ui/edits.js';
 import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop } from './js/ui/note-editor.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
 import { RANGES } from './js/lib/ranges.js';
@@ -1166,7 +1166,8 @@ import { copySongTo, deletePart, ensurePart, initParts, newPart, partOf, partsSa
 import { blobExt, curSongName, initOpenSong, openLibSong, renderBackPick } from './js/ui/open-song.js';
 import { initSetupGuide, paintSetup, setupActive, setupGo, setupMark, setupPulse, setupSave, setupSteps } from './js/ui/setup-guide.js';
 import { initSeparate } from './js/ui/separate.js';
-import { LIB_SR, encodeMp3, loadScript, toInt16 } from './js/encode.js';
+import { initLoadFiles } from './js/ui/load-files.js';
+import { loadScript } from './js/encode.js';
 import { yinTrack, contourOf } from './js/lib/pitch.js';
 import { beatP, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
@@ -1184,22 +1185,20 @@ import { stopTone, startTone } from './js/ui/guide-tone.js';
 import { initMedia, screenOn } from './js/ui/media.js';
 import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
-import { readZip } from './js/lib/zip.js';
 import { pct, fmtT, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
 import { sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf } from './js/share.js';
-import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libSetBacks, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
+import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
 Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,rangeKey,renderBackPick,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,songReady,updateDur});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
-const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 // ===== guide loading =====
 function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; newOnsets(); S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.redo=[]; paintRedo(); S.sel=null; updateSelInfo(); S.viewManual=false; computeView(); }
@@ -1232,40 +1231,6 @@ function songReady(name,label){
   $('#songName').textContent=name; $('#guideName').textContent=label||name;
   S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
   if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop(); renderTakes();
-}
-async function loadGuide(file){ if(reviewBlocks()||!(await leaveEditor('changing songs'))) return;
-  stop(); setStatus('Loading '+file.name+'…');
-  try{
-    const ab=await file.arrayBuffer(); const head=new Uint8Array(ab,0,4);
-    if(head[0]===0x50&&head[1]===0x4b){
-      const files=await readZip(ab);
-      const man=JSON.parse(new TextDecoder().decode(files['manifest.json']));
-      if(!man.pitchData||!man.timestamps) throw new Error('no pitch data in this session');
-      const n=man.pitchData.length, tt=new Float32Array(n), mm=new Float32Array(n);
-      for(let i=0;i<n;i++){ tt[i]=man.timestamps[i]-NTP_LAG; const v=man.pitchData[i]; mm[i]=v>0?v+21:NaN; }
-      const rec=files[man.recording||'recording.wav'];
-      S.guideBuf=rec?await decode(rec.buffer.slice(rec.byteOffset,rec.byteOffset+rec.byteLength)):null;
-      setTarget(tt,mm);
-    }else{
-      const buf=await decode(ab); S.guideBuf=buf;
-      const pl=await pitchLineOf(buf,p=>setStatus('Finding the pitch line… '+Math.round(p*100)+'%'),rangeKey(S.part));
-      setTarget(pl.tt,pl.mm);
-    }
-    normalize(); S.stretch=null; S.stretchHQ=null; S.beat=null; S.beatTok++; S.mkey=null; S.mkeyTok++; renderKeyBtn(); S.cur={libId:null,fromFile:true}; S.curPart=S.part; RT.cm=null; S.sheet=null; S.curBacks=[]; S.curBackSel=-1; renderBackPick(); $('#addLib').hidden=false; S.lyrics=[];
-    checkupEnd(); paintRibbon(); renderSheetBtns(); closeSheet(); forgetPdf(); S.lyrTextHist=[]; renderLyrics(true);
-    $('#songName').textContent=file.name.replace(/\.(ntpsession|mp3|m4a|wav|ogg)$/i,'').replace(/_/g,' '); renderTakes();
-    $('#guideName').textContent=file.name;
-    updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); draw(); updateTime();
-    setStatus(S.backBuf? 'Ready. Press Play and sing along.' : 'Ready. Load the backing track too if you have it, then press Play.');
-  }catch(err){ setStatus('Could not load this file: '+((err&&err.message)||'unknown error')+'.',true); }
-}
-async function loadBack(file){
-  stop(); setStatus('Loading '+file.name+'…');
-  try{ S.backBuf=await decode(await file.arrayBuffer()); if(!S.beat||S.beat.auto){ S.beat=null; setTimeout(()=>scheduleBeatDetect(false),50); } if(!S.mkey||S.mkey.auto){ S.mkey=null; setTimeout(()=>scheduleKeyDetect(false),400); } normalize(); S.stretch=null; S.stretchHQ=null; S.curBackBlob=file; $('#backName').textContent=file.name; $('#backClear').hidden=false; updateDur(); updateTime();
-    let msg='Backing loaded. Press Play and sing along.';
-    if(S.cur.libId!=null){ try{ const r=await libAddBacking(S.cur.libId,file.name.replace(/\.[a-z0-9]+$/i,''),file,false); if(r){ S.curBacks=r.backs; S.curBackSel=r.sel; renderBackPick(); } await renderLib(); msg=S.curBacks.length>1?'Backing added to this song. Switch between its '+S.curBacks.length+' backings in the Kept backings menu.':'Backing loaded and kept with this song in the library.'; }catch(e){ msg='Backing loaded, but it could not be saved in the library (storage may be full).'; } }
-    setStatus(msg); }
-  catch(err){ setStatus('Could not read this audio file. Try an MP3, M4A or WAV file.',true); }
 }
 function updateDur(){
   const tEnd=S.tT&&S.tT.length?S.tT[S.tT.length-1]:0;
@@ -1310,24 +1275,6 @@ function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classLis
 startLiveVoice(); initCheckup();
 // ===== controls =====
 initSpeed();
-async function addCurrentToLib(btn){
-  if(!S.guideBuf||!S.tT) return;
-  btn.disabled=true; const old=btn.textContent; btn.textContent='Saving…';
-  try{
-    const name=$('#songName').textContent.trim()||'Song';
-    const pcm=await toInt16(S.guideBuf,LIB_SR);
-    const id=await libPut({name,part:S.part,created:Date.now(),dur:S.guideBuf.duration,sr:LIB_SR,pcm:pcm.buffer,contour:Float32Array.from(S.tM),contourOrig:Float32Array.from(S.tMorig),tt:Float32Array.from(S.tT),beat:S.beat?{...S.beat}:null,musicKey:S.mkey?{...S.mkey}:null,view:S.viewManual?{...S.view}:null,sheet:S.sheet||null,lyrics:S.lyrics.map(l=>({t:l.t,text:l.text}))}); unpubMark(S.part,name,'new song');
-    let note='Added to the library.';
-    if(S.backBuf){
-      try{ const bb=S.curBackBlob||await encodeMp3(S.backBuf,96,p=>setStatus('Saving the backing track… '+Math.round(p*100)+'%'));
-        const bn=((S.curBackBlob&&S.curBackBlob.name)||($('#backName').textContent||'Backing').replace(/ \((this time only|from library)\)$/,'')).replace(/\.[a-z0-9]+$/i,'');
-        S.curBacks=[{name:bn,blob:bb,sep:!S.curBackBlob}]; S.curBackSel=0; await libSetBacks(id,S.curBacks,0); note='Added to the library with its backing track.'; }
-      catch(e){ note='Added to the library (the backing could not be saved).'; }
-    }
-    S.cur={libId:id,fromFile:false}; btn.hidden=true; renderBackPick(); await renderLib(); setStatus(note);
-  }catch(err){ setStatus('Could not add it to the library: '+((err&&err.message)||'storage may be full')+'.',true); }
-  finally{ btn.disabled=false; btn.textContent=old; }
-}
 function setGuideMuted(m){ S.guideMuted=m; { const v=$('#sheetVoice'); if(v){ v.setAttribute('aria-pressed',String(!m)); v.setAttribute('aria-label','Guide voice '+(m?'off':'on')); } } const b=$('#guideBtn'); b.setAttribute('aria-pressed',String(!m)); b.classList.toggle('guide-on',!m); b.textContent='Voice'; b.title='Guide voice: '+(m?'off':'on')+' (tap to turn '+(m?'on':'off')+')'; applyGains(); try{localStorage.setItem('pc-guide-muted',m?'1':'0')}catch(x){} }
 $('#guideBtn').addEventListener('click',()=>{ setGuideMuted(!S.guideMuted); setStatus(S.guideMuted?'Guide voice off. Sing the part on your own.':'Guide voice on.'); });
 $('#sheetVoice').addEventListener('click',()=>$('#guideBtn').click());   // the same switch in the lyrics sheet's bottom bar
@@ -1410,6 +1357,7 @@ initWarmup();
 initOpenSong();
 initSetupGuide();
 initSeparate();
+initLoadFiles();
 $('#reportBtn').addEventListener('click',reportSpot);
 initMedia();
 // ----- the phone's Back button: closes an open window or menu first; on the main screen it asks for a second press before leaving the app -----
@@ -1658,7 +1606,6 @@ $('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part
   catch(err){ t.textContent='Restore failed: '+((err&&err.message)||'unknown error')+'.'; } finally{ await busyHide(null); } });
 $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
-$('#addLib').addEventListener('click',e=>addCurrentToLib(e.currentTarget));
 initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute, ? all shortcuts.</p>');
 var LANE_HINT=$('#laneHint').innerHTML;
@@ -1739,9 +1686,6 @@ function closeGuideMenu(){ $('#guideMenu').hidden=true; $('#guidePick').setAttri
 $('#guidePick').addEventListener('click',e=>{ e.stopPropagation(); chooseSongHintOff(); if($('#guideMenu').hidden) openGuideMenu(); else closeGuideMenu(); });
 document.addEventListener('click',e=>{ if(!$('#guideMenu').hidden&&!e.target.closest('.pick-wrap')) closeGuideMenu(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#guideMenu').hidden){ closeGuideMenu(); $('#guidePick').focus(); } });
-$('#guideFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadGuide(f).finally(()=>e.target.value=''); });
-$('#backFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadBack(f).finally(()=>e.target.value=''); });
-$('#backClear').addEventListener('click',()=>{ stop(); S.backBuf=null; S.curBackBlob=null; S.curBackSel=-1; renderBackPick(); S.stretch=null; S.stretchHQ=null; $('#backName').textContent='None loaded.'; $('#backClear').hidden=true; updateDur(); updateTime(); });
 $('#volGuide').addEventListener('input',e=>{ $('#volGuideV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volguide',e.target.value)}catch(x){} });
 $('#volBack').addEventListener('input',e=>{ $('#volBackV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volback',e.target.value)}catch(x){} });
 $('#volTone').addEventListener('input',e=>{ if(S.key) S.key.out.gain.setTargetAtTime(keyVol()*(S.key.mul||1),S.ctx.currentTime,0.02); const v=+e.target.value; $('#volToneV').textContent=v?pct(v):'off'; S.toneMuted=v<=0; try{localStorage.setItem('pc-voltone',String(v))}catch(x){} try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){} paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); });
