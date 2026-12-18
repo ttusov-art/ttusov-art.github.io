@@ -16,10 +16,12 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`),
   recording and the delays (`js/ui/takes.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
   the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
-  bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`).
-  Next: the warm-up, then the song library and parts, then separating a song.
+  bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
+  the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`).
+  Next: the song library and parts, then separating a song.
 
 ## To check by hand
+- Phone: open the warm-up and change the Warm-up voice while it plays (since 3.1.5).
 - Phone: change a delay and the lyrics sheet's text size, close and reopen the app: both are kept (since 3.1.4).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
@@ -47,6 +49,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.5: the warm-up is in its own files, with a test; it sounds exactly as before.
 - 3.1.4: one `js/prefs.js` for small device storage, which says when a save fails; shared test helpers in `tests/helpers.py`.
 - 3.1.3: bookmarks and practice lists are in their own files, with a test; nine bugs fixed.
 - 3.1.2: the check-up and the on-time score are in their own files, with a test; eight bugs fixed.

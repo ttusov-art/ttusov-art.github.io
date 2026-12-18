@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.5 (18/12/2026)
+- If the Warm-up voice cannot be kept (storage full), the app now says so.
+- Inside: the warm-up is in its own files: what is sung when in `js/lib/warmup.js`, its sound and opening it in `js/ui/warmup.js`. It sounds exactly as before (compared in 12 versions: 4 parts × 3 voices). New test `tests/test_warmup.py`.
+
 ## 3.1.4 (18/12/2026)
 - If the phone's storage is full, the app now says what it could not keep: the delays, the lyrics sheet's columns, text size and print choice, a check-up's result, practice lists and where you stopped practising. Before, these were lost without a word.
 - Cleanup: one file, `js/prefs.js`, reads and saves everything small the device remembers for bookmarks, the lyrics sheet, the delays and the check-up. The stored names and values are the same, so nothing is lost.
