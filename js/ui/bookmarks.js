@@ -1,5 +1,6 @@
 // Bookmarks on the screen: making, opening, renaming and deleting one, its row in a menu, and the number on the ribbon.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { curSongName, openLibSong } from './open-song.js';
 import { bookmarks, bookmarksHere, changeBookmark, isHere, isSongOf } from '../bookmarks.js';
 import { onBookmarksChanged, phraseEnd, saveBookmarks } from '../bookmarks.js';
 import { esc, fmtT } from '../lib/format.js';
@@ -61,7 +62,7 @@ export async function addBookmark() {
     id: newSugId(),
     uid: (rec && rec.uid) || '',
     libId: S.cur.libId,
-    song: app.curSongName(),
+    song: curSongName(),
     name: nameAt(a),
     a,
     b: loop ? S.loop.b : null,
@@ -88,7 +89,7 @@ async function openBookmark(bm) {
       setStatus('The song of this bookmark is not on this phone any more.', true);
       return;
     }
-    if (!(await app.openLibSong(song.id))) return;
+    if (!(await openLibSong(song.id))) return;
   }
   setWin(bm.win || S.win, false);
   if (bm.b != null) setPracticeLoop(bm.a, bm.b);

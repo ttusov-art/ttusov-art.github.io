@@ -1,6 +1,7 @@
 // The warm-up on the screen: its sound (the voice in three kinds and the chords on Backing), opening it like a song,
 // and the Warm-up voice in Settings. What is sung when: js/lib/warmup.js.
 import { S, $, app } from '../state.js';
+import { renderBackPick } from './open-song.js';
 import { readText, save } from '../prefs.js';
 import { warmSyl, warmupPlan } from '../lib/warmup.js';
 import { m2f } from '../lib/pitch.js';
@@ -264,7 +265,7 @@ export async function openWarmup(auto) {
     S.sheet = null;
     S.curBacks = [];
     S.curBackSel = -1;
-    app.renderBackPick();
+    renderBackPick();
     $('#addLib').hidden = true;
     S.beat = { bpm: w.bpm, offset: w.lead, auto: false, bar: w.lead, bpb: 4 };
     S.beatTok++;

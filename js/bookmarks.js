@@ -1,7 +1,7 @@
 // Bookmarks (a passage with its loop and zoom) and practice lists, as this device remembers them. No page access.
 // A bookmark: { id, uid or libId: its song, song, name, a, b: end of the loop or null, pe: end of the phrase when b is null, win }
 // A practice list: { id, name, def: repeats, gap: pause in s, items: [{ id: of the bookmark, rep: own repeats or null }] }
-import { S, app } from './state.js';
+import { S, partOf } from './state.js';
 import { forget, readJSON, readText, save, saveJSON } from './prefs.js';
 
 // ----- bookmarks -----
@@ -34,7 +34,7 @@ export const bookmarksHere = () =>
 export function bookmarksOfPart(songs) {
   return bookmarks()
     .map((bm) => ({ bm, s: songs.findLast((s) => isSongOf(bm, s)) }))
-    .filter((x) => x.s && app.partOf(x.s) === S.part)
+    .filter((x) => x.s && partOf(x.s) === S.part)
     .sort((p, q) => (p.s.name + '').localeCompare(q.s.name + '') || p.bm.a - q.bm.a);
 }
 // a bookmark without a loop plays its phrase: up to where the next lyric line starts

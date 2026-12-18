@@ -57,3 +57,8 @@ export const S = {
   wake: null,
   lastYou: NaN,
 };
+
+// the part a song belongs to (older songs have none: the part chosen now, else the first one)
+export function partOf(x) {
+  return x.part || S.part || S.parts[0];
+}

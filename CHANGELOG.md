@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.1.11 (18/12/2026)
+- Cleanup: modules now import 16 functions straight from the module that has them (opening a song, the library and parts, the set-up guide, `loadScript`), instead of borrowing them through `app` (60 places in 23 files). `app` keeps only the 22 functions still in `index.html`. `partOf` (which part a song belongs to) moved to `js/state.js`, so modules without a page can use it. Nine imports `index.html` no longer needs are gone. Nothing changes on the screen.
+
 ## 3.1.10 (18/12/2026)
 - Inside: loading a vocals file, a Nail the Pitch session or a backing file, Remove, and Add to library are in `js/ui/load-files.js`. Every step shows the same as before (compared step by step). New test `tests/test_load_files.py`. Nothing changes on the screen.
 - With this the planned split of `index.html` is done: its script is down to about 690 lines.

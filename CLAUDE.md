@@ -29,8 +29,9 @@ each file is for: `README.md`. Open work: `TODO.md`.
   Examples: `tests/test_warmup.py`, `tests/test_library.py`. Afterwards `check_code.py` warns about imports `index.html` no longer needs.
 - `S` is the shared state object, `$` is `document.querySelector`; both come from `js/state.js`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
-  calls through `app` (`app.openLibSong()`), filled once at the top of the page's script. Only list real `function`s there:
-  a `const` further down does not exist yet at that moment and the app does not start.
+  calls through `app` (`app.setTarget()`), filled once at the top of the page's script. Only list real `function`s there:
+  a `const` further down does not exist yet at that moment and the app does not start. `app` holds only what is still
+  defined in `index.html` (22 since 3.1.11); a function that lives in a module is imported from that module.
 - Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
   from the database after an edit? `await flushEdits()` first.
 - A saved song is changed only with `libUpdate(id, patch)` or `libChange(id, (song) => …)` (`js/storage.js`): they wait for each
@@ -52,8 +53,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Recordings (`js/ui/takes.js`) belong to one song: `ofThisSong(take)` before playing or scoring one. `S.review` = listening to one now.
 - Small things the device remembers (`pc-…` keys in localStorage) go through `js/prefs.js` (`readJSON`, `readText`, `save`,
   `saveJSON` with the words for what is saved): a failed save is then said once. Older modules still call `localStorage` themselves.
-- Set-up guide (`js/ui/setup-guide.js`): `S.setup` = which steps are done, saved with the song; a finished step calls `setupMark(k)`
-  (through `app` from other modules), which goes on to the next step by itself.
+- Set-up guide (`js/ui/setup-guide.js`): `S.setup` = which steps are done, saved with the song; a finished step calls `setupMark(k)`,
+  which goes on to the next step by itself.
 - Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
@@ -72,6 +73,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 
 ## Traps that cost time
+- A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
+  screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
   `tests/check_code.py` looks for it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script

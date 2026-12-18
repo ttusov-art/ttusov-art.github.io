@@ -1,6 +1,7 @@
 // Tools for the whole pitch line or the selection: Smooth, Align to grid, moving it in time, Sensitivity, and finding the
 // line again.
 import { S, app } from '../state.js';
+import { setupMark } from './setup-guide.js';
 import { stop } from './player.js';
 import { draw } from './graph.js';
 import { beatP, curT, gridAt, segAt, snapT } from '../beat.js';
@@ -153,7 +154,7 @@ export function edShiftLine(dir) {
 }
 export function edAlign() {
   if (!S.tT || !S.tM) return;
-  if (S.beat && !selRange()) setTimeout(() => app.setupMark('align'), 0);
+  if (S.beat && !selRange()) setTimeout(() => setupMark('align'), 0);
   if (!S.beat) {
     setStatus('This song has no beat grid yet. Detect it or use Tap tempo first.', true);
     return;
@@ -265,7 +266,7 @@ export function edSmooth() {
   S.smoothKeyMsg = S.mkey
     ? ' Notes lean to the key of ' + keyName(S.mkey) + '.'
     : ' (No key known: set it with the Key button for better notes.)';
-  if (!selRange()) setTimeout(() => app.setupMark('smooth'), 0);
+  if (!selRange()) setTimeout(() => setupMark('smooth'), 0);
   const T = S.tT,
     M = S.tM,
     r = selRange(),

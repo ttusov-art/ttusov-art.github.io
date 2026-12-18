@@ -1125,7 +1125,7 @@ h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12p
 
 <script type="module">
 // The app. Calculations that need no page live in js/lib/ (tested by tests/unit.mjs); the rest moves out step by step.
-import { S, $, app } from './js/state.js';
+import { S, $, app, partOf } from './js/state.js';
 import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messages.js';
 import { initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
@@ -1162,12 +1162,11 @@ import { initPractice, startPractice } from './js/ui/practice.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { initWarmup, openWarmup } from './js/ui/warmup.js';
-import { copySongTo, deletePart, ensurePart, initParts, newPart, partOf, partsSave, renamePart, renderLib, renderParts, setPart } from './js/ui/library.js';
-import { blobExt, curSongName, initOpenSong, openLibSong, renderBackPick } from './js/ui/open-song.js';
-import { initSetupGuide, paintSetup, setupActive, setupGo, setupMark, setupPulse, setupSave, setupSteps } from './js/ui/setup-guide.js';
+import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, renderParts, setPart } from './js/ui/library.js';
+import { curSongName, initOpenSong, openLibSong } from './js/ui/open-song.js';
+import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
 import { initSeparate } from './js/ui/separate.js';
 import { initLoadFiles } from './js/ui/load-files.js';
-import { loadScript } from './js/encode.js';
 import { yinTrack, contourOf } from './js/lib/pitch.js';
 import { beatP, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
@@ -1193,11 +1192,11 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf } from '
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,computeView,curRange,curSongName,edLaneClass,endTipHide,endTipMaybe,ensurePart,installTip,loadScript,okToDownload,openLibSong,paintAdmin,paintMemberTips,paintMic,paintSetup,partOf,partsSave,pitchLineOf,rangeKey,renderBackPick,renderLib,savePos,setEdFold,setEditMode,setMuteAll,setTarget,setupActive,setupGo,setupMark,setupPulse,setupSave,setupSteps,songReady,updateDur});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,curRange,edLaneClass,endTipHide,endTipMaybe,installTip,okToDownload,paintAdmin,paintMemberTips,paintMic,pitchLineOf,rangeKey,savePos,setEdFold,setEditMode,setMuteAll,setTarget,songReady,updateDur});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.11';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

@@ -1,6 +1,7 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
 import { renderSheetBtns } from './sheet.js';
 import { S, $, app } from '../state.js';
+import { setupActive, setupPulse, setupSave } from './setup-guide.js';
 import { stop, play, seek } from './player.js';
 import { updateLoopUI } from './loop.js';
 import { idxAt } from '../target.js';
@@ -286,11 +287,11 @@ export function autoPlace(silent) {
 }
 // tap-to-time
 export function startTap() {
-  if (app.setupActive() && !S.setup.tapped) {
+  if (setupActive() && !S.setup.tapped) {
     S.setup.tapped = true;
-    app.setupSave();
+    setupSave();
   }
-  setTimeout(app.setupPulse, 0);
+  setTimeout(setupPulse, 0);
   edSnapTake();
   if (lyrTextDiffers()) {
     applyLyricText();
@@ -344,7 +345,7 @@ export function stopTap() {
   S.tap = null;
   S.stripTok = (S.stripTok || 0) + 1;
   app.edLaneClass();
-  setTimeout(app.setupPulse, 0);
+  setTimeout(setupPulse, 0);
   $('#edLyrBox').hidden = true;
   $('#lyrUndo').hidden = true;
   $('#lyrSkip').hidden = true;

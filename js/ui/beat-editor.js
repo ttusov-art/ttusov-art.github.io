@@ -1,5 +1,7 @@
 // The Beats row under the editor: finding the beat, Tap tempo, BPM, beat 1 and tempo sections; and the tempo menu.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { curSongName } from './open-song.js';
+import { paintSetup } from './setup-guide.js';
 import { spdPaint } from './speed.js';
 import { play } from './player.js';
 import { songTime } from '../time.js';
@@ -255,10 +257,10 @@ function beatEdited() {
   S.beat.auto = false;
   S.beatTok++; // a search still running must not replace what you set
   saveBeat();
-  if (S.cur.libId != null) unpubMark(S.curPart, app.curSongName(), 'tempo and beats');
+  if (S.cur.libId != null) unpubMark(S.curPart, curSongName(), 'tempo and beats');
   renderBeatInfo();
   draw();
-  app.paintSetup();
+  paintSetup();
 }
 function setBpm(bpm) {
   if (!S.beat || !(bpm >= 30 && bpm <= 240)) return;

@@ -1,5 +1,6 @@
 // Moderator, "your own edits": step through what changed in a song since the last share file and put single changes back.
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
+import { openLibSong } from './open-song.js';
 import { draw } from './graph.js';
 import { esc } from '../lib/format.js';
 import { toF32, lineDiff, lyricDiff, diffCount } from '../lib/diff.js';
@@ -15,7 +16,7 @@ import { sugGo, reviewDone, reviewBlocks } from './review.js';
 // the published version: the copy saved when the share file was made, or else the uploaded share file (downloaded once)
 async function ownPub(rec) {
   if (rec.pub && rec.pub.contour) return rec.pub;
-  const sh = getShared().find((x) => x.part === app.partOf(rec));
+  const sh = getShared().find((x) => x.part === partOf(rec));
   if (!sh) return null;
   const rf = await remoteFile(directUrl(sh.url));
   if (!rf) return null;
@@ -40,7 +41,7 @@ async function ownPub(rec) {
 export async function openOwnEdits(name) {
   if (reviewBlocks()) return;
   const part = S.part,
-    l0 = (await libListLight()).find((x) => x.name === name && app.partOf(x) === part),
+    l0 = (await libListLight()).find((x) => x.name === name && partOf(x) === part),
     rec0 = l0 ? await libGet(l0.id) : null;
   if (!rec0) {
     setStatus('That song is not in ' + part + ' any more.', true);
@@ -67,7 +68,7 @@ export async function openOwnEdits(name) {
     });
     return;
   }
-  const ok = await app.openLibSong(rec0.id);
+  const ok = await openLibSong(rec0.id);
   if (!ok) {
     await busyHide(null);
     return;

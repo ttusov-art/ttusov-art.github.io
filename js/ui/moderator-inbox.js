@@ -1,5 +1,8 @@
 // The moderator's inbox: suggestions and reports from the choir, and "Apply all approved".
 import { S, $, app } from '../state.js';
+import { renderLib } from './library.js';
+
+import { curSongName, openLibSong } from './open-song.js';
 import { stop } from './player.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { diffText } from '../lib/diff.js';
@@ -296,7 +299,7 @@ export async function applyApproved() {
         }
         continue;
       } // all declined: nothing to put in
-      if (!(S.cur && S.cur.libId === byU[it.songUid].id) && !(await app.openLibSong(byU[it.songUid].id, true))) {
+      if (!(S.cur && S.cur.libId === byU[it.songUid].id) && !(await openLibSong(byU[it.songUid].id, true))) {
         left.push([it, 'the song could not be opened']);
         stuck.add(it.songUid);
         continue;
@@ -344,7 +347,7 @@ export async function applyApproved() {
       if (acc.length) {
         unpubMark(
           S.curPart,
-          app.curSongName(),
+          curSongName(),
           'approved suggestion from ' +
             new Date(it.received).toLocaleDateString() +
             ' (' +
@@ -361,12 +364,12 @@ export async function applyApproved() {
       }
       done.push([it, acc.length]);
     }
-    if (prev != null && !(S.cur && S.cur.libId === prev)) await app.openLibSong(prev, true);
+    if (prev != null && !(S.cur && S.cur.libId === prev)) await openLibSong(prev, true);
   } finally {
     S.sug = null;
     $('#sugBar').hidden = true;
     paintSugBtn();
-    app.renderLib();
+    renderLib();
     if (done.length) reviewDone();
   }
   await busyHide(done.length ? 'Done' : null);

@@ -3,6 +3,7 @@
 // While it is open nothing is saved; Finish saves, Cancel puts the song back as it was.
 import { newOnsets } from '../timing.js';
 import { S, $, app } from '../state.js';
+import { curSongName, openLibSong } from './open-song.js';
 import { stop, play, seek, updateTime } from './player.js';
 import { idxAt } from '../target.js';
 import { draw } from './graph.js';
@@ -49,7 +50,7 @@ export function paintSugBtn() {
   }
 }
 export async function startReview(it, libId, mode) {
-  const ok = await app.openLibSong(libId);
+  const ok = await openLibSong(libId);
   if (!ok) return;
   const ch = sugChanges(it);
   S.sug = {
@@ -277,7 +278,7 @@ async function sugFinish() {
     if (acc && S.cur.libId != null) {
       unpubMark(
         S.curPart,
-        app.curSongName(),
+        curSongName(),
         'accepted suggestion from ' +
           new Date(s.it.received).toLocaleDateString() +
           ' (' +

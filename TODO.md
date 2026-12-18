@@ -49,7 +49,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
-- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`); the list gets shorter with every part that moves out.
+- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 22 since 3.1.11, all defined in `index.html`; the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - Dialogs keep the Tab key inside and give the focus back when they close.
@@ -58,6 +58,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.11: `app` holds only what is still in `index.html`; modules import the rest directly.
 - 3.1.10: loading a song from files is in its own file, with a test; the planned split of `index.html` is done.
 - 3.1.9: separating a song is in its own files, with its first test; nothing changes on the screen.
 - 3.1.8: the set-up guide is in its own file, with a test; nothing changes on the screen.

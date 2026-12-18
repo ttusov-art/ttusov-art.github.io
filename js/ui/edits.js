@@ -3,6 +3,8 @@
 import { newOnsets } from '../timing.js';
 import { forgetShapes } from './sheet-shapes.js';
 import { S, $, app } from '../state.js';
+import { curSongName } from './open-song.js';
+import { paintSetup } from './setup-guide.js';
 import { draw } from './graph.js';
 import { toF32, diffCount, sentRec, newDiff, diffText } from '../lib/diff.js';
 import { esc } from '../lib/format.js';
@@ -133,7 +135,7 @@ export function targetEdited(msg) {
   draw();
   if (msg) setStatus(msg);
   if (S.cur.libId != null && !S.sug) {
-    unpubMark(S.curPart, app.curSongName());
+    unpubMark(S.curPart, curSongName());
     saveSoon(S.cur.libId, { contour: Float32Array.from(S.tM), contourOrig: Float32Array.from(S.tMorig) });
   }
 }
@@ -149,7 +151,7 @@ export function edUndo() {
 }
 export function saveLyrics() {
   if (S.cur.libId == null || S.sug) return;
-  unpubMark(S.curPart, app.curSongName()); // while reviewing a suggestion, nothing is saved until Finish is confirmed
+  unpubMark(S.curPart, curSongName()); // while reviewing a suggestion, nothing is saved until Finish is confirmed
   saveSoon(S.cur.libId, { lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })) });
 }
 export function lyrChanged() {
@@ -158,7 +160,7 @@ export function lyrChanged() {
   draw();
   paintSuggest();
   lyrPendingCheck(false);
-  app.paintSetup();
+  paintSetup();
 }
 // leaving the editor with edits not sent yet (members' songs from a share link): suggest them, cancel them, or keep editing
 // before leaving the editor or lyric timing: edits not sent yet are suggested or cancelled first; false = keep working

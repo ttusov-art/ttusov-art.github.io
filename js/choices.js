@@ -1,6 +1,6 @@
 // What this device remembers about songs and sharing: which parts are the moderator's own, deleted and left-out songs,
 // deleted backings, the names and links of share files. Only lists in localStorage; the songs are in js/storage.js.
-import { S, $, app } from './state.js';
+import { S, $, partOf } from './state.js';
 import { backsOf } from './storage.js';
 import { sugKey } from './inbox.js';
 
@@ -78,7 +78,7 @@ const sameBack = (o, b) =>
 export const wantsBacksBack = (c, m) =>
   !!c &&
   restoreBacks() &&
-  !isOwnerPart(app.partOf(c)) &&
+  !isOwnerPart(partOf(c)) &&
   ((c.delBacks || []).length > 0 || (!!m && (m.backs || []).some((b) => !backsOf(c).some((o) => sameBack(o, b)))));
 export function memberBase(c, part) {
   return c && c.base && part && !isOwnerPart(part) ? c.base : null;

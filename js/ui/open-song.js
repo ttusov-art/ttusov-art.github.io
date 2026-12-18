@@ -2,7 +2,7 @@
 // Anything that opens a song goes through openLibSong(): it asks reviewBlocks() and leaveEditor() first (both can say no),
 // shows "Loading…" while it works, and returns true when the song is open.
 // What it still needs from index.html (setTarget, songReady, updateDur) it calls through app.
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
 import { save } from '../prefs.js';
 import { backsOf, libChange, libGet, libSetBacks, metaNow } from '../storage.js';
 import { decode, ensureCtx, normalize } from '../sound.js';
@@ -14,7 +14,7 @@ import { chooseSongHintOff } from './share-links.js';
 import { stopPractice } from './practice.js';
 import { stop, updateTime } from './player.js';
 import { scheduleKeyDetect } from './key-view.js';
-import { partOf, renderLib } from './library.js';
+import { renderLib } from './library.js';
 
 // the backing list: shown only for a library song that has backings
 export function renderBackPick() {

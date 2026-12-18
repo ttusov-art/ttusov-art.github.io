@@ -1,6 +1,7 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
+import { curSongName, openLibSong } from './open-song.js';
 import { stop, updateTime } from './player.js';
 import { loopActive, updateLoopUI } from './loop.js';
 import { draw, setWin } from './graph.js';
@@ -40,7 +41,7 @@ export async function reportSpot() {
   }
   if (S.playing) stop();
   const sp = repSpot(),
-    name = app.curSongName();
+    name = curSongName();
   const r = await dlg({
     title: 'Something sounds off here',
     html:
@@ -88,7 +89,7 @@ export async function reportSpot() {
     await sugPost(sugUrl(), {
       action: 'report',
       id,
-      part: app.partOf(rec),
+      part: partOf(rec),
       songUid: rec.uid,
       songName: rec.name,
       a: sp.a,
@@ -118,7 +119,7 @@ export async function openReport(rp, fix) {
     return false;
   }
   if (S.playing) stop();
-  if (!(S.cur && S.cur.libId === x.id) && !(await app.openLibSong(x.id))) return false;
+  if (!(S.cur && S.cur.libId === x.id) && !(await openLibSong(x.id))) return false;
   S.loop.a = Math.max(0, rp.a - 0.5);
   S.loop.b = Math.min(S.dur, rp.b + 0.5);
   S.loop.on = true;

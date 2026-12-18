@@ -1,6 +1,6 @@
 // Songs through a link: the link box, what is new in a shared file, adding its songs, left-out songs, and the links the
 // moderator sends to the choir.
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
 import { fmtT, fmtMB } from '../lib/format.js';
 import { toF32 } from '../lib/diff.js';
 import { openZip } from '../lib/zip.js';
@@ -61,7 +61,7 @@ export async function sharedChanges(url, bg) {
   }
   let reordered = false;
   if (Array.isArray(man.order) && man.part) {
-    const mine = sortSongs(local.filter((x) => app.partOf(x) === man.part))
+    const mine = sortSongs(local.filter((x) => partOf(x) === man.part))
         .map((x) => x.uid)
         .filter((u) => man.order.includes(u)),
       theirs = man.order.filter((u) => mine.includes(u));
@@ -512,7 +512,7 @@ export function initLinks() {
         if (ent.part && isOwnerPart(ent.part)) {
           // the moderator's own part: shared from here. On a new phone or browser (no songs of it yet) it is downloaded like for a member
           libMeta().then((m) => {
-            if (!m.some((x) => app.partOf(x) === ent.part)) openSharedLink(ent.url, slugOf(short), ent.part);
+            if (!m.some((x) => partOf(x) === ent.part)) openSharedLink(ent.url, slugOf(short), ent.part);
             else
               setStatus(
                 ent.part +

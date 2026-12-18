@@ -1,7 +1,8 @@
 // The song library on the screen: the parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor), the song list,
 // deleting a song, the moderator's song list (order, move to and copy to another part) and the storage line.
-// Opening a song is in open-song.js (openLibSong, reached through app).
-import { S, $, app } from '../state.js';
+// Opening a song is in open-song.js (openLibSong).
+import { S, $, app, partOf } from '../state.js';
+import { openLibSong } from './open-song.js';
 import { readText, save, saveJSON } from '../prefs.js';
 import {
   backsOf,
@@ -43,9 +44,6 @@ export async function showStorage() {
 export function partsSave() {
   saveJSON('pc-parts', S.parts, 'the list of parts');
   save('pc-part', S.part, 'which part is chosen');
-}
-export function partOf(x) {
-  return x.part || S.part || S.parts[0];
 }
 export async function initParts() {
   const songs = await libMeta();
@@ -212,7 +210,7 @@ export async function renderLib() {
       row.appendChild(b);
       return b;
     };
-    mk('Practise', () => app.openLibSong(s.id), 'primary');
+    mk('Practise', () => openLibSong(s.id), 'primary');
     mk('Delete', (b) => {
       if (b.dataset.armed) {
         forgetSong(s);

@@ -1,5 +1,6 @@
 // The key of the song: the Key button, finding the key, and the window with two octaves of piano.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { curSongName } from './open-song.js';
 import { SCALE_STEPS, keyName, keyShort, relKey, scaleSpelling } from '../lib/music.js';
 import { audioChroma, lineChroma, keyScores, combineChroma } from '../lib/key.js';
 import { libUpdate } from '../storage.js';
@@ -331,7 +332,7 @@ export function initKeyView() {
     S.mkey = { ...S.kvKey, auto: false };
     S.mkeyTok++; // a search still running must not replace your choice
     saveKey();
-    if (S.cur.libId != null) unpubMark(S.curPart, app.curSongName(), 'key');
+    if (S.cur.libId != null) unpubMark(S.curPart, curSongName(), 'key');
     renderKeyBtn();
     renderKeyView();
     setStatus('Key set to ' + keyName(S.mkey) + ' for this song.');

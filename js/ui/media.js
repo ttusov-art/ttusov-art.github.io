@@ -3,7 +3,8 @@ import { prepareTempo } from './speed.js';
 import { play, seek, stop } from './player.js';
 import { setStatus } from './messages.js';
 import { libMeta, sortSongs } from '../storage.js';
-import { S, $, app } from '../state.js';
+import { S, $, partOf } from '../state.js';
+import { openLibSong } from './open-song.js';
 import { curT } from '../beat.js';
 // silent media element + media session: lock-screen controls and keeps Android treating the page as playing media.
 // Chrome on Android shows the media controls only for media of 5 seconds or longer, so the silent loop is 20 s long
@@ -120,7 +121,7 @@ function mediaMeta(title, paused) {
 S.skip = null;
 async function mediaSkip(dir) {
   const part = S.curPart || S.part,
-    list = sortSongs((await libMeta()).filter((x) => app.partOf(x) === part));
+    list = sortSongs((await libMeta()).filter((x) => partOf(x) === part));
   if (!list.length) return;
   const sk =
     S.skip ||
@@ -159,7 +160,7 @@ async function mediaSkipRun() {
   const rate = S.rate;
   try {
     if (!(S.cur && S.cur.libId === id)) {
-      if (!(await app.openLibSong(id, true))) {
+      if (!(await openLibSong(id, true))) {
         if (sk.id !== id) {
           sk.t = setTimeout(mediaSkipRun, 0);
           return;

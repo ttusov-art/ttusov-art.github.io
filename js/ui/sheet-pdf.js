@@ -1,5 +1,8 @@
 // Lyrics from a PDF: reading its table, using one of its columns as the lyric lines, and rebuilding a chopped sheet.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { loadScript } from '../encode.js';
+import { curSongName } from './open-song.js';
+import { setupActive, setupGo } from './setup-guide.js';
 import { setStatus } from './messages.js';
 import { saveSoon } from './edits.js';
 import { unpubMark } from './unpublished.js';
@@ -29,7 +32,7 @@ export function renderLyrSnap() {
 // the PDF reader is big (1.4 MB), so it is loaded only when someone picks a PDF
 async function pdfJs() {
   if (!window.pdfjsLib) {
-    await app.loadScript('lib/pdf.min.js');
+    await loadScript('lib/pdf.min.js');
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   }
   return window.pdfjsLib;
@@ -98,7 +101,7 @@ function saveSheet() {
   forgetShapes();
   if (!S.cur || S.cur.libId == null) return;
   saveSoon(S.cur.libId, { sheet: S.sheet });
-  unpubMark(S.curPart, app.curSongName());
+  unpubMark(S.curPart, curSongName());
 }
 function sheetChanged() {
   saveSheet();
@@ -137,7 +140,7 @@ export function initSheetPdf() {
     const ok = await importLyricsPdf(f);
     e.target.value = '';
     $('#lyrPanel').open = true;
-    if (ok && app.setupActive() && S.lyrics.length) setTimeout(() => app.setupGo(), 600);
+    if (ok && setupActive() && S.lyrics.length) setTimeout(() => setupGo(), 600);
     else setTimeout(() => $('#lyrPanel').scrollIntoView({ block: 'start', behavior: 'smooth' }), 100);
   });
   $('#lyrPdfCol').addEventListener('change', () => useColumn(true));

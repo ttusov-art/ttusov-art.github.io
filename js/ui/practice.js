@@ -1,6 +1,7 @@
 // The playthrough: chosen bookmarks one after another, from any song, each looped a number of times, with a pause in between.
 // S.prac = the one that is running: { items: [{ bm, s: song, rep }], i: which one, k: repeats done, gap, listId, busy: opening one }
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { openLibSong } from './open-song.js';
 import { changeBookmark, endOf, forgetProgress, isHere, practiceTime, repeatTime, saveProgress } from '../bookmarks.js';
 import { esc, fmtDur, fmtT } from '../lib/format.js';
 import { setStatus } from './messages.js';
@@ -60,7 +61,7 @@ async function prepare(P, { bm, s }) {
   const rate = P.rate;
   if (!isHere(bm)) {
     paintPractice('Opening ' + s.name + '…');
-    if (!(await app.openLibSong(s.id))) return false;
+    if (!(await openLibSong(s.id))) return false;
     if (S.prac !== P) return false;
   }
   if (bm.win) setWin(bm.win, false);

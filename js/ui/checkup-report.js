@@ -1,7 +1,8 @@
 // The report after a check-up (or after any run): the sections to work on, in words, with Listen, Loop and Save as practice
 // list; what was remembered last time; and the colours in the lyrics sheet.
 import { bookmarks, practiceLists, saveBookmarks, savePracticeLists, setCurrentList } from '../bookmarks.js';
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
+import { curSongName } from './open-song.js';
 import { readJSON, saveJSON } from '../prefs.js';
 import { FB } from '../target.js';
 import { gradeOf, judge } from '../judge.js';
@@ -169,7 +170,7 @@ function listen(x) {
 }
 function savePractice(weak, btn) {
   if (!S.cur || S.cur.libId == null) return;
-  const song = app.curSongName(),
+  const song = curSongName(),
     day = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   const marks = weak.map((x) => ({
     id: newSugId(),

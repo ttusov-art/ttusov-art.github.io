@@ -1,5 +1,5 @@
 // The Update button: looks for new songs and changes behind the remembered links and fetches them.
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
 import { libMeta } from '../storage.js';
 import { getShared, setShared } from '../share.js';
 import { setStatus } from './messages.js';
@@ -52,7 +52,7 @@ async function runUpdates() {
 export async function checkShared(manual) {
   if (!manual) await app.bgIdle();
   const lib0 = await libMeta().catch(() => []),
-    hasPart = (p) => (lib0 || []).some((x) => app.partOf(x) === p);
+    hasPart = (p) => (lib0 || []).some((x) => partOf(x) === p);
   const list = getShared().filter((x) => !(x.part && isOwnerPart(x.part) && hasPart(x.part))); // your own parts are not updated from Dropbox, unless this phone has none of their songs yet
   if (!list.length) {
     S.updReady = [];

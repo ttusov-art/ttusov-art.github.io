@@ -6,7 +6,8 @@ import { mediaOff } from './media.js';
 import { isWholeLoop, loopWholeSong, updateLoopUI } from './loop.js';
 import { draw } from './graph.js';
 import { libMeta, sortSongs } from '../storage.js';
-import { S, $, app } from '../state.js';
+import { S, $, partOf } from '../state.js';
+import { openLibSong } from './open-song.js';
 // playback mode, cycled by the repeat button: off → repeat song → play part → repeat part → shuffle part
 const PMODES = ['off', 'song', 'part', 'partloop', 'shuffle'];
 const PM_INFO = {
@@ -96,7 +97,7 @@ async function playPrevSong() {
 export async function playNextSong(manual, dir) {
   dir = dir || 1;
   const part = S.curPart || S.part,
-    list = sortSongs((await libMeta()).filter((x) => app.partOf(x) === part));
+    list = sortSongs((await libMeta()).filter((x) => partOf(x) === part));
   if (!list.length) return;
   const curId = S.cur && S.cur.libId != null ? S.cur.libId : null,
     cur = list.findIndex((x) => x.id === curId);
@@ -136,7 +137,7 @@ export async function playNextSong(manual, dir) {
   const rate = S.rate;
   if (was) S.keepMedia = true; // keep the lock-screen controls (and the page awake) while the next song opens
   try {
-    if (!(await app.openLibSong(next, true))) {
+    if (!(await openLibSong(next, true))) {
       S.keepMedia = false;
       if (was) mediaOff(); // refused: the lock screen shows that it is paused
       return;

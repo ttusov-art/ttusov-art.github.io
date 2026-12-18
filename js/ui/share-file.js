@@ -1,6 +1,9 @@
 // Share files and backups (zip): making one, and putting the songs of one into the library.
 import { bookmarks, saveBookmarks } from '../bookmarks.js';
-import { S, $, app } from '../state.js';
+import { S, $, app, partOf } from '../state.js';
+import { ensurePart, partsSave, renderLib } from './library.js';
+import { blobExt, openLibSong } from './open-song.js';
+import { paintSetup, setupActive, setupSave, setupSteps } from './setup-guide.js';
 import { stop } from './player.js';
 import { fmtT, fmtMB, esc } from '../lib/format.js';
 import { toF32, hasUnsent } from '../lib/diff.js';
@@ -46,7 +49,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
   try {
     await flushEdits(); // the edit made just now belongs in the file
     const sharePart = fixedName ? S.part : null;
-    const songs = (await libListLight()).filter((x) => !sharePart || app.partOf(x) === sharePart); // read in full one at a time below
+    const songs = (await libListLight()).filter((x) => !sharePart || partOf(x) === sharePart); // read in full one at a time below
     if (!songs.length) {
       txt.textContent = sharePart ? 'There are no songs in ' + sharePart + ' yet.' : 'The library is empty.';
       return;
@@ -67,7 +70,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       const dir = 'songs/' + s.uid + '/',
         m = {
           uid: s.uid,
-          part: app.partOf(s),
+          part: partOf(s),
           beat: s.beat || null,
           musicKey: s.musicKey || null,
           view: s.view || null,
@@ -99,7 +102,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
         m.files.tt = dir + 'times.f32';
       }
       m.backs = backsOf(s).map((b, i) => {
-        const f = dir + 'backing' + i + '.' + app.blobExt(b.blob, b.name);
+        const f = dir + 'backing' + i + '.' + blobExt(b.blob, b.name);
         entries.push({ name: f, data: b.blob });
         return { name: b.name, sep: !!b.sep, type: b.blob.type || '', size: b.blob.size, file: f };
       });
@@ -170,13 +173,13 @@ export async function backupLibrary(fixedName, btn0, txt0) {
         : '');
     if (
       sharePart &&
-      app.setupActive() &&
+      setupActive() &&
       (S.curPart || S.part) === sharePart &&
-      !app.setupSteps().some((x) => !x.done)
+      !setupSteps().some((x) => !x.done)
     ) {
       S.setup.shared = true;
-      app.setupSave();
-      app.paintSetup();
+      setupSave();
+      paintSetup();
     } // guide finished: stop pulsing
   } catch (err) {
     txt.textContent = 'Backup failed: ' + ((err && err.message) || 'unknown error') + '.';
@@ -284,7 +287,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     if (shared && !force && !only) {
       const fresh = man.songs.filter((m) => !byUid[m.uid] && !skipDeleted(m, man) && !isSkipped(m.uid));
       if (fresh.length) {
-        const first = !existing.some((x) => app.partOf(x) === man.part),
+        const first = !existing.some((x) => partOf(x) === man.part),
           pick = await pickSongs(fresh, z, man, first);
         if (pick === null) {
           txt.textContent = 'Nothing downloaded. Tap again when you want to choose your songs.';
@@ -340,7 +343,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       const rd = async (f) => (f ? await (await z.get(f)).arrayBuffer() : null);
       const samePcm = cur && cur.pcm && cur.sr === m.sr && Math.abs((cur.dur || 0) - (m.dur || 0)) < 0.01;
       const part = m.part || man.part || (cur && cur.part) || S.part;
-      app.ensurePart(part);
+      ensurePart(part);
       const rec = {
         uid: m.uid,
         part,
@@ -447,7 +450,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       // the sharer's running order
       const all = await libListLight(),
         part = man.part,
-        mine = sortSongs(all.filter((x) => app.partOf(x) === part)),
+        mine = sortSongs(all.filter((x) => partOf(x) === part)),
         byU = {};
       mine.forEach((x) => {
         if (x.uid) byU[x.uid] = x;
@@ -462,15 +465,15 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     } // only a real change of order is reported
     if (man.part && out) {
       S.part = man.part;
-      app.partsSave();
+      partsSave();
     }
     metaChanged();
     await libMeta();
-    await app.renderLib();
+    await renderLib();
     if (S.cur && updIds.includes(S.cur.libId)) {
       if (S.playing) stop();
       const ed = S.editMode;
-      await app.openLibSong(S.cur.libId, true);
+      await openLibSong(S.cur.libId, true);
       if (ed) app.setEditMode(true);
     } // the open song was replaced: show the new version (never save the old one over it)
     const parts = [];
