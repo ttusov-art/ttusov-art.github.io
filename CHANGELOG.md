@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.1.12 (18/12/2026)
+- **Fixed:** just after an update the app could fail to start with "Something went wrong" until Reload (seen with 3.1.11: GitHub still handed out an old `index.html` for a few minutes, next to the new files). Now the app notices this, throws its saved copies away and loads once more by itself. If that fails too, the usual banner shows. The piano sounds stay saved. New test `tests/test_mixed_update.py`.
+
 ## 3.1.11 (18/12/2026)
 - Cleanup: modules now import 16 functions straight from the module that has them (opening a song, the library and parts, the set-up guide, `loadScript`), instead of borrowing them through `app` (60 places in 23 files). `app` keeps only the 22 functions still in `index.html`. `partOf` (which part a song belongs to) moved to `js/state.js`, so modules without a page can use it. Nine imports `index.html` no longer needs are gone. Nothing changes on the screen.
 

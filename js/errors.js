@@ -15,6 +15,27 @@
   // Normal refusals (no internet, microphone not allowed, playback interrupted): noted, but no banner
   const QUIET = /Failed to fetch|NetworkError|Load failed|AbortError|NotAllowedError|interrupted by/i;
 
+  // Old and new files mixed (just after an update, GitHub still hands out some old copies for a few minutes): the app
+  // cannot start ("does not provide an export named …"). Then throw the saved copies away and load once more, fresh.
+  // Only once per few minutes (sessionStorage survives the reload), only online; otherwise the banner as usual.
+  const MIXED = /provide an export named|Importing a module script failed|dynamically imported module|ambiguous indirect export/i;
+  const RETRY = 'pc-fresh-reload';
+
+  function freshReload(msg) {
+    if (window.pcVersion || !MIXED.test(msg) || !navigator.onLine) return false;
+    try {
+      const last = +sessionStorage.getItem(RETRY) || 0;
+      if (Date.now() - last < 3 * 60e3) return false;   // tried already: show the banner
+      sessionStorage.setItem(RETRY, String(Date.now()));
+    } catch (e) { return false; }
+    const go = () => setTimeout(() => location.reload(), 1500);   // a moment for the new files to arrive everywhere
+    if (window.caches) {
+      // only the app's own copies: the piano sounds (pc-grand-…) stay
+      caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pc-app-')).map((k) => caches.delete(k)))).then(go, go);
+    } else go();
+    return true;
+  }
+
   function version() {
     return window.pcVersion || 'app did not start';
   }
@@ -33,6 +54,7 @@
       where: clean((err && err.stack) || where).slice(0, 600)
     });
     try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch (e) { /* full: skip */ }
+    if (freshReload(msg)) return;
     if (!QUIET.test(name + ' ' + msg)) showBanner();
   }
 

@@ -24,6 +24,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   `songReady` and the buttons' wiring. Decide whether moving those is worth it before starting.
 
 ## To check by hand
+- Phone: after the next upload, open the app within a few minutes: it should start, at most after a short second load (since 3.1.12).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
 - Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9; the model is now kept by `js/storage.js`).
 - Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
@@ -42,6 +43,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- `sw.js`: keep whole sets of files per version, so old and new files are never mixed in one start (also on a weak
+  signal, where a file slower than 4 s comes from the saved copy). Since 3.1.12 the app loads once more by itself when
+  it happens; this would stop it happening at all. Chosen 18/12/2026 for a next session.
 - Loading a vocals file keeps the backing that was there, also the warm-up's ("Warm-up chords", 3½ minutes) under a short new song.
   Clear it when the old backing belonged to another song? Found while moving the code (3.1.10, `tests/test_load_files.py` shows it).
 - Practice lists: "Delete list" deletes at once; a toast with Undo would be safer.
@@ -58,6 +62,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.12: a start with old and new files mixed loads once more by itself.
 - 3.1.11: `app` holds only what is still in `index.html`; modules import the rest directly.
 - 3.1.10: loading a song from files is in its own file, with a test; the planned split of `index.html` is done.
 - 3.1.9: separating a song is in its own files, with its first test; nothing changes on the screen.

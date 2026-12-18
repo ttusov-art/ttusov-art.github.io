@@ -73,6 +73,9 @@ each file is for: `README.md`. Open work: `TODO.md`.
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 
 ## Traps that cost time
+- Just after an upload GitHub still hands out old copies of some files for a few minutes, so a phone can get the old
+  `index.html` next to new modules (3.1.11: "does not provide an export named 'partOf'"). `js/errors.js` then loads once more
+  by itself (3.1.12). Moving a name between modules is still fine, but expect it.
 - A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
   screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
