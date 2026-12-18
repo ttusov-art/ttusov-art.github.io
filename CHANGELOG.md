@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.8 (18/12/2026)
+- Inside: the moderator's set-up guide for a newly separated song is in `js/ui/setup-guide.js`. Every step shows the same as before (compared step by step). New test `tests/test_setup_guide.py`. Nothing changes on the screen.
+- Cleanup: three imports `index.html` no longer needs, and two old comments that described nothing any more.
+
 ## 3.1.7 (18/12/2026)
 - **Fixed:** times with tenths showed 0:60.0 for 59.96 s and 0:010.0 for 9.96 s (for example "Beat 1 is set at …" in the set-up guide). Now 1:00.0 and 0:10.0.
 - If the app cannot remember which song was open last (storage full), it now says so.

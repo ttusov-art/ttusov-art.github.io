@@ -18,10 +18,11 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
-  opening a song and its backings (`js/ui/open-song.js`).
-  Next: the set-up guide (`setupSteps`, `paintSetup` …), then separating a song (`separateSong`, `getModel`).
+  opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`).
+  Next: separating a song (`separateSong`, `getModel`), then adding a song from a file (the code around `addLib`).
 
 ## To check by hand
+- Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
 - Phone: open two songs from the library, switch the backing, save one to downloads and delete one (since 3.1.7).
 - Moderator device: rename a part and check that its share link is still there (since 3.1.6).
 - Phone: open the warm-up and change the Warm-up voice while it plays (since 3.1.5).
@@ -52,6 +53,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.8: the set-up guide is in its own file, with a test; nothing changes on the screen.
 - 3.1.7: opening a song and its backings are in their own file, with a test; times like 0:60.0 fixed.
 - 3.1.6: the song library and parts are in their own file, with a test; every screen shows the same as before.
 - 3.1.5: the warm-up is in its own files, with a test; it sounds exactly as before.

@@ -140,6 +140,12 @@ async function deleteBacking(btn) {
   setStatus('Deleted ' + gone + ' from this song.');
 }
 
+// the open song's name in the library, or null (a song from a file, the warm-up)
+export function curSongName() {
+  const m = metaNow() && S.cur && metaNow().find((x) => x.id === S.cur.libId);
+  return m ? m.name : null;
+}
+
 // "Loading…" while a song opens: on the pitch lane and on the Choose song button
 function songLoading(on, name) {
   const ov = $('#laneLoading');

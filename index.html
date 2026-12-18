@@ -1163,9 +1163,10 @@ import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { initWarmup, openWarmup } from './js/ui/warmup.js';
 import { copySongTo, deletePart, ensurePart, initParts, newPart, partOf, partsSave, renamePart, renderLib, renderParts, setPart } from './js/ui/library.js';
-import { blobExt, initOpenSong, openLibSong, renderBackPick } from './js/ui/open-song.js';
+import { blobExt, curSongName, initOpenSong, openLibSong, renderBackPick } from './js/ui/open-song.js';
+import { initSetupGuide, paintSetup, setupActive, setupGo, setupMark, setupPulse, setupSave, setupSteps } from './js/ui/setup-guide.js';
 import { yinTrack, contourOf } from './js/lib/pitch.js';
-import { beatP, hasBars, stepGrid } from './js/beat.js';
+import { beatP, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
 import { targetAt, FBL } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
@@ -1179,10 +1180,10 @@ import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
 import { initMetronome } from './js/ui/metronome.js';
 import { stopTone, startTone } from './js/ui/guide-tone.js';
 import { initMedia, screenOn } from './js/ui/media.js';
-import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, markBeatOne, initBeatEditor } from './js/ui/beat-editor.js';
+import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, initBeatEditor } from './js/ui/beat-editor.js';
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { readZip } from './js/lib/zip.js';
-import { pct, fmtT, fmtT1, fmtLeft, esc } from './js/lib/format.js';
+import { pct, fmtT, fmtLeft, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
 import { sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
@@ -1194,7 +1195,7 @@ Object.assign(app,{bgIdle,bgIdleSoon,bgRun,blobExt,computeView,curRange,curSongN
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.7';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.8';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 const NTP_LAG=0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -1307,61 +1308,6 @@ async function encodeMp3(buf,kbps,onProg,mono=true){
   return new Blob(parts,{type:'audio/mpeg'});
 }
 
-// ===== storage info, backup and restore =====
-// the moderator's device (it makes the share files, or has the review key) is the source: its songs are never treated as members' copies
-// ----- set-up guide for a newly separated song (moderator): lyrics → smooth → align → tempo & beat 1 → time lyrics → clean up -----
-S.setup=null;
-function setupSave(){ if(S.cur&&S.cur.libId!=null&&S.setup) libUpdate(S.cur.libId,{setup:{...S.setup}}).catch(()=>{}); }
-function setupMark(k){ if(!S.setup||S.setup[k]) return; const was=setupSteps().findIndex(x=>!x.done); S.setup[k]=true; setupSave(); paintSetup();
-  const st=setupSteps(); if(was>=0&&st[was].k===k&&st[was].done) setTimeout(setupGo,350); }   // the step just finished: go on to the next one
-function setupActive(){ return !!(S.setup&&!S.setup.hidden&&S.cur&&S.cur.libId!=null&&isOwnerPart(S.curPart||S.part)); }
-const scrollC=el=>{ if(el) setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),150); };
-function openTools(){ setEdFold(true); }
-function setupSteps(){ const st=S.setup||{}, timed=S.lyrics.length>0&&S.lyrics.every(l=>l.t!=null);
-  return [
-    {k:'lyrics',title:'Add the lyrics',done:S.lyrics.length>0,help:'Tap Import from PDF and choose the lyrics PDF: the column for this part is picked and its lines are used straight away (pick another column in the Lyrics editor if it is the wrong one). No PDF? Paste the lines in the Lyrics editor, one per sung phrase, and tap Use these lines.',
-      btns:[['Import from PDF',()=>$('#lyrPdf').click()],['Open the Lyrics editor',()=>{ $('#lyrPanel').open=true; $('#lyrPanel').scrollIntoView({block:'start',behavior:'smooth'}); setTimeout(()=>$('#lyrText').focus({preventScroll:true}),400); }]],
-      go:()=>{ $('#lyrPanel').open=true; }, pulse:()=>lyrTextDiffers&&$('#lyrText').value.trim()&&lyrTextDiffers()?$('#lyrApply'):$('#lyrPdf').parentElement},
-    {k:'cleanup',title:'Remove lines from other parts',done:!!st.cleanup,help:'Other parts singing in the background leave stray bits in the pitch line. Lower Pitch line sensitivity (under the editor buttons) until the stray bits disappear but your part stays. Anything left over: select it in the editor and tap Remove. Then tap Other parts removed ✓ under the slider.',
-      btns:[['Sensitivity',()=>{ openTools(); scrollC($('#gateIn')); }],['Open the editor',()=>{ setEdFold(true); setEditMode(true); window.scrollTo({top:0,behavior:'smooth'}); }],['Done ✓',()=>setupMark('cleanup'),'done']],
-      go:openTools, pulse:()=>+$('#gateIn').value>=100?$('#gateIn').closest('.field'):$('#gateDone')},
-    {k:'smooth',title:'Smooth the pitch line',done:!!st.smooth,help:'Turns the wobbly sung line into clean piano-style notes.',btns:[['Smooth',()=>{ edSmooth(); }]],go:openTools,pulse:()=>$('#edSmooth')},
-    {k:'tempo',title:'Confirm the tempo and beat 1',done:!!st.tempo&&hasBars(),help:'Turn on Click and play: the clicks should sit on the beat (adjust BPM, ◀ ▶ or Tap tempo under the editor buttons if not). Then put the playhead on the first beat of a bar and tap Beat 1 here; Tempo is right ✓ then appears next to it.'+(hasBars()?' Beat 1 is set'+(S.beat&&S.beat.bar!=null?' at '+fmtT1(S.beat.bar):'')+'.':''),
-      btns:[['Click on/off',()=>$('#metBtn').click()],['Beat 1 here',()=>markBeatOne(),'beat1'],['Tempo is right ✓',()=>{ if(!hasBars()){ setStatus('Set beat 1 first: playhead on the first beat of a bar, then Beat 1 here.',true); return; } setupMark('tempo'); },'done']],
-      go:openTools, pulse:()=>hasBars()?$('#tempoOk'):$('#bOne')},
-    {k:'align',title:'Align to the grid',done:!!st.align,help:'Moves every note start and end onto the beat grid you just checked.',btns:[['Align to grid',()=>{ edAlign(); }]],go:openTools,pulse:()=>$('#edAlign')},
-    {k:'timed',title:'Play through: time the lyrics, fix the notes',done:timed&&!!st.timed,help:'Play the song from the start with Time lyrics and place every line where it starts (the automatic places are only a rough guess). Hear a wrong note on the way? Pause, fix it with Edit target line, and carry on. When you have been through the whole song, tap Play-through done ✓ next to Time lyrics.',
-      btns:[['Time lyrics',()=>{ if(!S.lyrics.length){ setStatus('Add the lyrics first.',true); return; } setEdFold(true); startTap(); }],['Done ✓',()=>{ if(!timed){ setStatus('Some lyric lines have no time yet.',true); return; } setupMark('timed'); },'done']],
-      go:openTools, pulse:()=>S.tap?null:timed&&st.tapped?$('#playDone'):$('#edTimeBtn')}
-  ]; }
-// the next button to tap pulses gently, wherever it is
-function setupPulse(){ document.querySelectorAll('.setup-pulse').forEach(e=>e.classList.remove('setup-pulse','next-step'));
-  const act=setupActive(), steps=act?setupSteps():[], n=steps.find(x=>!x.done);
-  // the step's "done" button sits right next to its control
-  $('#gateDoneRow').hidden=!(n&&n.k==='cleanup'); $('#tempoOk').hidden=!(n&&n.k==='tempo'&&hasBars()); $('#playDone').hidden=!(n&&n.k==='timed'&&S.setup.tapped&&!S.tap&&S.lyrics.length&&S.lyrics.every(l=>l.t!=null));
-  if(!act) return;
-  const el=n?n.pulse&&n.pulse():S.setup.shared?null:$('#shareMake'); if(!el) return; el.classList.add('setup-pulse','next-step');
-  // tucked away? the way to it pulses too: the editor (pencil) button or the closed panel's title
-  const add=e=>e&&e.classList.add('setup-pulse','next-step');
-  if(el.closest('#edFold')&&$('#edFold').hidden) add($('#edToggle'));
-  const d=el.closest('details'); if(d&&!d.open) add(d.querySelector('summary')); }
-// show the next step's controls and bring its pulsing button into view
-function setupGo(){ if(!setupActive()) return; const n=setupSteps().find(x=>!x.done); if(n&&n.go) n.go(); setupPulse();
-  const el=document.querySelector('.setup-pulse'); if(el&&el.offsetParent) scrollC(el); else if(!n){ $('#leadPanel').open=true; scrollC($('#shareMake')); } }
-function paintSetup(){ const box=$('#setupBox'); if(!box) return; const own=S.cur&&S.cur.libId!=null&&isOwnerPart(S.curPart||S.part);
-  if(!own||!S.setup||S.setup.hidden){ box.hidden=true; setupPulse(); return; } box.hidden=false; $('#setupName').textContent=curSongName()||'this song';
-  const steps=setupSteps(), next=steps.findIndex(x=>!x.done), ol=$('#setupSteps'); ol.innerHTML='';
-  steps.forEach((x,i)=>{ const li=document.createElement('li'); li.className=x.done?'done':i===next?'next':'';
-    li.innerHTML='<div class="st-head"><span class="st-n">'+(x.done?'✓':i+1)+'</span><span></span></div><div class="st-body"><span class="small"></span><div class="row"></div></div>';
-    li.querySelector('.st-head span:last-child').textContent=x.title; li.querySelector('.st-body .small').textContent=x.help;
-    x.btns.forEach(([lab,fn,tag],j)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lab; if(j===0) b.className='primary'; if(tag==='beat1') b.dataset.beat1='1'; if(tag&&i===next) b.dataset.sk=tag; b.addEventListener('click',fn); li.querySelector('.st-body .row').appendChild(b); });
-    if(x.done){ li.addEventListener('click',()=>{ li.classList.toggle('next'); }); }
-    ol.appendChild(li); });
-  if(next<0){ const sh=!!S.setup.shared, li=document.createElement('li'); li.className='next'; li.innerHTML='<div class="st-head"><span class="st-n">'+(sh?'✓':'★')+'</span><span>'+(sh?'Share file made':'All set: share it')+'</span></div><div class="st-body"><span class="small">'+(sh?'Last step: upload the file to Dropbox and replace the old one of the same name. The choir\'s link stays the same and their apps offer the update.':'Make the share file for this part and upload it, so the choir gets the song.')+'</span><div class="row"><button type="button"'+(sh?'':' class="primary"')+'>Go to sharing</button></div></div>';
-    li.querySelector('button').addEventListener('click',()=>$('#shareMake').scrollIntoView({block:'center',behavior:'smooth'})); ol.appendChild(li); }
-  setupPulse(); }
-function setupStart(){ if(!S.cur||S.cur.libId==null){ setStatus('Open a song from the library first.',true); return; } S.setup={...(S.setup||{}),hidden:false}; setupSave(); paintSetup(); $('#leadPanel').open=true; $('#setupBox').scrollIntoView({block:'start',behavior:'smooth'}); }
-function curSongName(){ const m=metaNow()&&S.cur&&metaNow().find(x=>x.id===S.cur.libId); return m?m.name:null; }
 function loadScript(url){ return new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src=url; sc.onload=res; sc.onerror=()=>rej(new Error('could not load '+url)); document.head.appendChild(sc); }); }
 async function toInt16(buf,sr){
   const len=Math.max(1,Math.ceil(buf.duration*sr)), oc=new OfflineAudioContext(1,len,sr);
@@ -1585,6 +1531,7 @@ $('#apCheck').addEventListener('click',()=>apFetch(true));
 $('#wipeBtn').addEventListener('click',wipeAll);
 initWarmup();
 initOpenSong();
+initSetupGuide();
 $('#reportBtn').addEventListener('click',reportSpot);
 initMedia();
 // ----- the phone's Back button: closes an open window or menu first; on the main screen it asks for a second press before leaving the app -----
@@ -1721,9 +1668,6 @@ document.addEventListener('keydown',e=>{
   e.preventDefault(); openShortcuts();
 });
 $('#keysBtn').addEventListener('click',openShortcuts);
-$('#gateDone').addEventListener('click',()=>setupMark('cleanup'));
-$('#tempoOk').addEventListener('click',()=>setupMark('tempo'));
-$('#playDone').addEventListener('click',()=>setupMark('timed'));
 $('#endTipX').addEventListener('click',endTipHide);
 $('#endTipOff').addEventListener('click',()=>{ try{ localStorage.setItem('pc-endtip-off','1'); }catch(e){} endTipHide(); });
 $('#endTipGo').addEventListener('click',()=>{ endTipHide(); setEdFold(true); const t=$('#edToggle'); t.scrollIntoView({block:'center',behavior:'smooth'}); [t,$('#editBtn'),$('#edTimeBtn')].forEach(b=>{ b.classList.add('next-step'); setTimeout(()=>b.classList.remove('next-step'),6000); }); });
@@ -1751,7 +1695,6 @@ $('#lyrPlace').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPro
 document.addEventListener('keydown',e=>{ if(S.tap&&e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); tapSkip(); return; } if(S.tap&&e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); tapBack(); return; } if(S.tap&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); tapUndo(); return; } if(S.tap&&e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); tapNow(); } });
 try{ if(localStorage.getItem('pc-lyr')==='0'){ S.lyrShow=false; $('#lyrShow').checked=false; } }catch(x){}
 try{ const o=localStorage.getItem('pc-lyr-open'); if(o==='1') $('#lyrPanel').open=true; }catch(x){}
-document.addEventListener('toggle',()=>setupPulse(),true);   // a panel opened or closed: move the set-up pulse
 $('#lyrPanel').addEventListener('toggle',e=>{ try{localStorage.setItem('pc-lyr-open',e.target.open?'1':'0')}catch(x){} });
 renderLyrics(true);
 { const ib=$('#edInfoBtn'), set=on=>{ $('#selInfo').hidden=!on; ib.textContent=on?'Hide info':'Show info'; ib.setAttribute('aria-expanded',String(on)); };
@@ -1837,8 +1780,6 @@ $('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part
   catch(err){ t.textContent='Restore failed: '+((err&&err.message)||'unknown error')+'.'; } finally{ await busyHide(null); } });
 $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
-$('#setupShow').addEventListener('click',setupStart);
-$('#setupHide').addEventListener('click',()=>{ if(S.setup){ S.setup.hidden=true; setupSave(); paintSetup(); setStatus('Set-up guide hidden. The Set-up guide button in the moderator tools under the editor buttons (pencil) brings it back.'); } });
 $('#addLib').addEventListener('click',e=>addCurrentToLib(e.currentTarget));
 $('#sepFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) separateSong(f).finally(()=>e.target.value=''); });
 $('#sepCancel').addEventListener('click',cancelSeparation);
