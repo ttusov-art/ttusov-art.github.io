@@ -3,6 +3,10 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
+- Cleanup first (agreed 18/12/2026): one `js/prefs.js` for reading and saving device storage, which reports a failed save
+  (`mobile.md` §4). Today `js/bookmarks.js`, `ui/sheet.js`, `ui/delays.js` and `ui/checkup-report.js` each have their own; keys and values stay the same.
+- Cleanup: the helpers repeated in `tests/test_sheet.py`, `test_takes.py`, `test_checkup.py` and `test_practice.py` (`press`, `open_song`, `say`)
+  move to `tests/helpers.py`.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
   `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`),
   sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`), sound and microphone (`js/sound.js`, `js/mic.js`),
