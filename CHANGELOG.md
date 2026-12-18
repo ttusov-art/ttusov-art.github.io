@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.6 (18/12/2026)
+- If the list of parts, the chosen part, or a renamed part's share link cannot be kept (storage full), the app now says so.
+- Inside: the song library and the parts are in `js/ui/library.js` (part list, new / rename / delete part, the song list, the moderator's song order, move to and copy to another part). Every screen shows the same as before (compared step by step). New test `tests/test_library.py`. Opening a song and the backings stay in `index.html` for now.
+
 ## 3.1.5 (18/12/2026)
 - If the Warm-up voice cannot be kept (storage full), the app now says so.
 - Inside: the warm-up is in its own files: what is sung when in `js/lib/warmup.js`, its sound and opening it in `js/ui/warmup.js`. It sounds exactly as before (compared in 12 versions: 4 parts × 3 voices). New test `tests/test_warmup.py`.

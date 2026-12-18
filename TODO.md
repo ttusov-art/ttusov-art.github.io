@@ -17,10 +17,11 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   recording and the delays (`js/ui/takes.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
   the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
-  the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`).
-  Next: the song library and parts, then separating a song.
+  the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`).
+  Next: opening a song and its backings (`openLibSong`, `useBacking`, `deleteBacking`), then the set-up guide, then separating a song.
 
 ## To check by hand
+- Moderator device: rename a part and check that its share link is still there (since 3.1.6).
 - Phone: open the warm-up and change the Warm-up voice while it plays (since 3.1.5).
 - Phone: change a delay and the lyrics sheet's text size, close and reopen the app: both are kept (since 3.1.4).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
@@ -46,9 +47,11 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - `fmtT1` shows 0:60.0 for 59.96 s (should be 1:00.0).
 - Dialogs keep the Tab key inside and give the focus back when they close.
 - Save the PDF reader for offline use too (marked `later:` in sw.js).
+- Parts: the two `prompt()` boxes (new part, rename part) are now in `js/ui/library.js`; replace them with the app's own dialog.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.6: the song library and parts are in their own file, with a test; every screen shows the same as before.
 - 3.1.5: the warm-up is in its own files, with a test; it sounds exactly as before.
 - 3.1.4: one `js/prefs.js` for small device storage, which says when a save fails; shared test helpers in `tests/helpers.py`.
 - 3.1.3: bookmarks and practice lists are in their own files, with a test; nine bugs fixed.
