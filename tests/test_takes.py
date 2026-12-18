@@ -11,6 +11,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
+from helpers import actions
 from test_offline import ROOT, Site, check, failed, ready
 
 FAKE = """(() => {
@@ -59,16 +60,10 @@ def main():
         text = lambda sel: js("(s) => $(s).textContent", sel)
         near = lambda a, b, d: abs(a - b) <= d
 
-        def press(sel):
-            js("(s) => document.querySelector(s).click()", sel)
+        press, _, open_song = actions(js, wait, ids)
 
         def take_btn(row, name):
             js("([r, n]) => [...document.querySelectorAll('#takeList .take')[r].querySelectorAll('button')].find(b => b.textContent === n).click()", [row, name])
-
-        def open_song(name):
-            js("(id) => openLibSong(id)", ids[name])
-            js("S.beat = { bpm: 120, offset: 0, bar: 0, bpb: 4, auto: false }; S.mkey = { tonic: 0, mode: 'major', auto: false }")
-            wait(150)
 
         def sing(at, secs):
             js("(t) => seek(t)", at)

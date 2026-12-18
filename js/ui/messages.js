@@ -1,5 +1,6 @@
 // Telling the singer something: the status line, the dialog (title, content, buttons) and the waiting circle.
 import { $ } from '../state.js';
+import { onSaveFailed } from '../prefs.js';
 
 export const setStatus = (t, warn) => {
   const el = $('#status');
@@ -54,6 +55,7 @@ export async function busyHide(okText) {
 }
 // called once at the start: a tap beside the dialog or Esc closes it
 export function initMessages() {
+  onSaveFailed((what) => setStatus('Couldn’t save ' + what + ' on this device. Free some storage, then try again.', true));
   $('#dlgView').addEventListener('click', (e) => {
     if (e.target.id === 'dlgView' && $('#dlgView')._done) $('#dlgView')._done(null);
   });

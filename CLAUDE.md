@@ -47,6 +47,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Bookmarks and practice lists are read and saved only through `js/bookmarks.js`. `S.prac` = a playthrough that is running;
   opening songs one at a time is `goTo()`'s job (`js/ui/practice.js`): two `openLibSong()` at once end in the wrong song.
 - Recordings (`js/ui/takes.js`) belong to one song: `ofThisSong(take)` before playing or scoring one. `S.review` = listening to one now.
+- Small things the device remembers (`pc-…` keys in localStorage) go through `js/prefs.js` (`readJSON`, `readText`, `save`,
+  `saveJSON` with the words for what is saved): a failed save is then said once. Older modules still call `localStorage` themselves.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`

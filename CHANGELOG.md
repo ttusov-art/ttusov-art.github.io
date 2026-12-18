@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.1.4 (18/12/2026)
+- If the phone's storage is full, the app now says what it could not keep: the delays, the lyrics sheet's columns, text size and print choice, a check-up's result, practice lists and where you stopped practising. Before, these were lost without a word.
+- Cleanup: one file, `js/prefs.js`, reads and saves everything small the device remembers for bookmarks, the lyrics sheet, the delays and the check-up. The stored names and values are the same, so nothing is lost.
+- Cleanup: the test steps `press`, `say` and `open_song` are in `tests/helpers.py` instead of four copies.
+
 ## 3.1.3 (17/12/2026)
 - **Fixed:** a bookmark without a loop jumped back to the loop that was on before when you pressed Play.
 - **Fixed:** opening a bookmark during "Practise bookmarks" left the playthrough running and offered to overwrite a bookmark with the wrong loop. Now it ends the playthrough.

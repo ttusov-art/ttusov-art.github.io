@@ -10,6 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
+from helpers import actions
 from test_offline import ROOT, Site, check, failed, ready
 from test_offline import song as song_file
 
@@ -96,12 +97,7 @@ def main():
         loop = lambda: js("[S.loop.a, S.loop.b, S.loop.on]")
         is_open = lambda: js("!document.querySelector('#sheetView').hidden")
 
-        def press(sel):
-            js("(s) => document.querySelector(s).click()", sel)
-
-        def open_song(name):
-            js("(id) => openLibSong(id)", ids[name])
-            wait(150)
+        press, _, open_song = actions(js, wait, ids, steady=False)
 
         def pick_pdf(pdf, sel="#lyrPdf"):
             page.set_input_files(sel, {"name": "sheet.pdf", "mimeType": "application/pdf", "buffer": pdf})
@@ -221,6 +217,11 @@ def main():
         check("bigger and smaller", size() == "16px" and js("JSON.parse(localStorage.getItem('pc-sheettype')).fs") == 16, size())
         page.select_option("#sheetFont", "atkinson")
         check("another font", "Atkinson" in js("$('#sheetTable').style.getPropertyValue('--sheet-font')") and js("!!document.getElementById('atkFont')"))
+        # storage full: the size still changes now, and the status line says it was not kept
+        js("() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'pc-sheettype') throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; window.ROOM = () => { Storage.prototype.setItem = set; }; }")
+        press("#sheetBigger")
+        check("storage full: says the text size was not saved", "Couldn’t save the text size and font" in status() and js("JSON.parse(localStorage.getItem('pc-sheettype')).fs") == 16, status())
+        js("ROOM()")
         press("#sheetMore")
         check("the options fold away", js("$('.sheet-bar').classList.contains('compact') && $('#sheetMore').getAttribute('aria-expanded') === 'false' && localStorage.getItem('pc-sheetcompact') === '1'"))
         press("#sheetMore")

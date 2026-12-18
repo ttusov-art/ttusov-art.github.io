@@ -1,23 +1,16 @@
 // The two delay settings. Delay compensation: your voice reaches the app late (headphones + microphone), so it is moved back.
 // Picture delay: the sound reaches your ears late (headphones), so the picture waits for it.
 import { S, $ } from '../state.js';
+import { readText, save } from '../prefs.js';
 import { ensureCtx } from '../sound.js';
 import { setStatus } from './messages.js';
 import { draw } from './graph.js';
 
 const inSteps = (ms, max) => Math.max(0, Math.min(max, Math.round(ms / 10) * 10));
-function remember(key, ms) {
-  try {
-    localStorage.setItem(key, String(ms));
-  } catch (e) {}
-}
+// a stored delay in ms, or null when none was saved
 function recall(key) {
-  try {
-    const v = localStorage.getItem(key);
-    return v ? +v : null;
-  } catch (e) {
-    return null;
-  }
+  const v = readText(key);
+  return v ? +v : null;
 }
 function showDelay(ms) {
   S.delay = ms / 1000;
@@ -28,16 +21,16 @@ function showDelay(ms) {
 export function setDelay(ms) {
   ms = Math.max(0, Math.min(ms, 1500)); // like the slider in Settings
   showDelay(ms);
-  remember('pc-delay', ms);
+  save('pc-delay', String(ms), 'the delay compensation');
   return ms;
 }
-export function setPictureDelay(ms, save = true) {
+export function setPictureDelay(ms, keep = true) {
   ms = inSteps(ms, 600);
   S.pdelay = ms / 1000;
   $('#pdelay').value = String(ms);
   $('#pdelayV').textContent = ms + ' ms';
   $('#pdV').textContent = ms + ' ms';
-  if (save) remember('pc-pdelay', ms);
+  if (keep) save('pc-pdelay', String(ms), 'the picture delay');
   paintHint();
   draw();
 }

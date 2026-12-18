@@ -3,10 +3,8 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- Cleanup first (agreed 18/12/2026): one `js/prefs.js` for reading and saving device storage, which reports a failed save
-  (`mobile.md` §4). Today `js/bookmarks.js`, `ui/sheet.js`, `ui/delays.js` and `ui/checkup-report.js` each have their own; keys and values stay the same.
-- Cleanup: the helpers repeated in `tests/test_sheet.py`, `test_takes.py`, `test_checkup.py` and `test_practice.py` (`press`, `open_song`, `say`)
-  move to `tests/helpers.py`.
+- Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
+  `grep -rln localStorage js`), so every failed save is said.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
   `js/state.js`, the full-screen piano (`js/ui/piano*.js`, `css/piano.css`), reviewing (`js/ui/review.js` and its neighbours), suggesting (`js/ui/suggest.js`, `approver-request.js`),
   sharing (`js/ui/share-file.js`, `share-links.js`, `updates.js`, `js/choices.js`), sound and microphone (`js/sound.js`, `js/mic.js`),
@@ -22,6 +20,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   Next: the warm-up, then the song library and parts, then separating a song.
 
 ## To check by hand
+- Phone: change a delay and the lyrics sheet's text size, close and reopen the app: both are kept (since 3.1.4).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Laptop: separate a song once (its model file is now kept by `js/storage.js`).
@@ -48,6 +47,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.4: one `js/prefs.js` for small device storage, which says when a save fails; shared test helpers in `tests/helpers.py`.
 - 3.1.3: bookmarks and practice lists are in their own files, with a test; nine bugs fixed.
 - 3.1.2: the check-up and the on-time score are in their own files, with a test; eight bugs fixed.
 - 3.1.1: recording and the delays are in their own files, with a test; twelve bugs fixed.

@@ -18,6 +18,7 @@ const APP_FILES = [
   'js/inbox.js',
   'js/judge.js',
   'js/mic.js',
+  'js/prefs.js',
   'js/share.js',
   'js/sound.js',
   'js/state.js',

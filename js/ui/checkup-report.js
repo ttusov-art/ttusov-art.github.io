@@ -2,6 +2,7 @@
 // list; what was remembered last time; and the colours in the lyrics sheet.
 import { bookmarks, practiceLists, saveBookmarks, savePracticeLists, setCurrentList } from '../bookmarks.js';
 import { S, $, app } from '../state.js';
+import { readJSON, saveJSON } from '../prefs.js';
 import { FB } from '../target.js';
 import { gradeOf, judge } from '../judge.js';
 import { esc, fmtT } from '../lib/format.js';
@@ -16,20 +17,12 @@ import { foldButton, numbersHome } from './last-run.js';
 // ----- earlier check-ups of this song (the last 6): [{ at, a, b, solid, total, full, ph: [{ t, e, s: score }] }] -----
 const HISTORY = 'pc-checkups';
 const songKey = () => S.curUid || (S.cur && S.cur.libId != null ? 'id' + S.cur.libId : '');
-function allHistory() {
-  try {
-    return JSON.parse(localStorage.getItem(HISTORY)) || {};
-  } catch (e) {
-    return {};
-  }
-}
+const allHistory = () => readJSON(HISTORY, {});
 const history = () => allHistory()[songKey()] || [];
 function remember(run) {
   const key = songKey();
   if (!key) return;
-  try {
-    localStorage.setItem(HISTORY, JSON.stringify({ ...allHistory(), [key]: [...history(), run].slice(-6) }));
-  } catch (e) {}
+  saveJSON(HISTORY, { ...allHistory(), [key]: [...history(), run].slice(-6) }, 'this check-up’s result');
 }
 
 // ----- the report -----

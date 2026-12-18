@@ -17,6 +17,7 @@ import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
 import { phraseEnd, practiceTime } from '../js/bookmarks.js';
+import { forget, onSaveFailed, readJSON, readText, save, saveJSON } from '../js/prefs.js';
 import { newOnsets, scoreOnsets } from '../js/timing.js';
 import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
@@ -456,6 +457,42 @@ await test('bookmarks: where a phrase ends, and how long practising takes', () =
   const bm = (uid, a, b) => ({ bm: { uid, a, b }, rep: 2 });
   assert.equal(practiceTime([bm('x', 0, 5), bm('x', 5, 10), bm('y', 0, 5)], 2), 60 + 4 + 3); // passages, pauses, one other song
   S.rate = 1;
+});
+
+await test('device storage: reads, saves, and says when a save fails', () => {
+  const box = new Map();
+  let full = false;
+  globalThis.localStorage = {
+    getItem: (k) => (box.has(k) ? box.get(k) : null),
+    setItem: (k, v) => {
+      if (full) throw new Error('QuotaExceededError');
+      box.set(k, String(v));
+    },
+    removeItem: (k) => box.delete(k),
+  };
+  const told = [];
+  onSaveFailed((what) => told.push(what));
+  assert.deepEqual(readJSON('pc-x', []), []);
+  assert.equal(readText('pc-x'), null);
+  assert.ok(saveJSON('pc-x', [1, 2], 'the list'));
+  assert.equal(box.get('pc-x'), '[1,2]'); // the same text as before prefs.js
+  assert.deepEqual(readJSON('pc-x', []), [1, 2]);
+  assert.deepEqual(readJSON('pc-x', {}), {}); // wrong shape
+  box.set('pc-y', '{broken');
+  assert.deepEqual(readJSON('pc-y', {}), {});
+  assert.ok(save('pc-d', '140', 'the delay'));
+  assert.equal(readText('pc-d'), '140');
+  full = true;
+  assert.equal(save('pc-d', '200', 'the delay'), false);
+  assert.equal(readText('pc-d'), '140');
+  assert.deepEqual(told, ['the delay']);
+  forget('pc-d');
+  assert.equal(readText('pc-d'), null);
+  globalThis.localStorage = { getItem: () => { throw new Error('denied'); } };
+  assert.equal(readText('pc-d'), null);
+  assert.deepEqual(readJSON('pc-d', []), []);
+  delete globalThis.localStorage;
+  onSaveFailed(() => {});
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

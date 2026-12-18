@@ -2,33 +2,16 @@
 // A bookmark: { id, uid or libId: its song, song, name, a, b: end of the loop or null, pe: end of the phrase when b is null, win }
 // A practice list: { id, name, def: repeats, gap: pause in s, items: [{ id: of the bookmark, rep: own repeats or null }] }
 import { S, app } from './state.js';
-
-function recall(key, empty) {
-  try {
-    const v = JSON.parse(localStorage.getItem(key));
-    return v && Array.isArray(v) === Array.isArray(empty) ? v : empty;
-  } catch (e) {
-    return empty;
-  }
-}
-// true = stored
-function store(key, value) {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
+import { forget, readJSON, readText, save, saveJSON } from './prefs.js';
 
 // ----- bookmarks -----
 let changed = () => {};
 export function onBookmarksChanged(fn) {
   changed = fn;
 }
-export const bookmarks = () => recall('pc-bookmarks', []);
+export const bookmarks = () => readJSON('pc-bookmarks', []);
 export function saveBookmarks(list) {
-  const ok = store('pc-bookmarks', JSON.stringify(list));
+  const ok = saveJSON('pc-bookmarks', list, 'the bookmarks');
   changed();
   return ok;
 }
@@ -75,29 +58,19 @@ export function phraseEnd(a, lyrics, dur) {
 export const endOf = (bm) => (bm.b != null ? bm.b : bm.pe != null ? bm.pe : bm.a + 15);
 
 // ----- practice lists -----
-export const practiceLists = () => recall('pc-prac-lists', []);
-export const savePracticeLists = (lists) => store('pc-prac-lists', JSON.stringify(lists));
-export function currentListId() {
-  try {
-    return localStorage.getItem('pc-prac-cur') || '';
-  } catch (e) {
-    return '';
-  }
-}
-export const setCurrentList = (id) => store('pc-prac-cur', id);
+export const practiceLists = () => readJSON('pc-prac-lists', []);
+export const savePracticeLists = (lists) => saveJSON('pc-prac-lists', lists, 'the practice list');
+export const currentListId = () => readText('pc-prac-cur') || '';
+export const setCurrentList = (id) => save('pc-prac-cur', id, 'which practice list is chosen');
 export const gapOf = (list) => (list && list.gap != null ? list.gap : 2);
 
 // where a playthrough of a list was stopped, kept for two weeks: { listId, ids, reps, i, at }
 export function practiceProgress() {
-  const p = recall('pc-prac-progress', {});
+  const p = readJSON('pc-prac-progress', {});
   return p.at && Date.now() - p.at < 14 * 864e5 ? p : null;
 }
-export const saveProgress = (p) => store('pc-prac-progress', JSON.stringify({ ...p, at: Date.now() }));
-export function forgetProgress() {
-  try {
-    localStorage.removeItem('pc-prac-progress');
-  } catch (e) {}
-}
+export const saveProgress = (p) => saveJSON('pc-prac-progress', { ...p, at: Date.now() }, 'where you stopped practising');
+export const forgetProgress = () => forget('pc-prac-progress');
 
 // ----- how long practising takes, in seconds, at the speed chosen now -----
 const SONG_CHANGE = 3; // opening another song

@@ -10,6 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
+from helpers import actions
 from test_offline import ROOT, Site, check, failed, ready
 
 
@@ -41,17 +42,7 @@ def main():
         badge = lambda: js("$('#bmCount').hidden ? '' : $('#bmCount').textContent")
         menu = lambda m="#secMenu": js("(m) => [...document.querySelectorAll(m + ' > button, ' + m + ' .pm-bm, ' + m + ' .pm-empty')].map(b => [...b.querySelectorAll('span')].map(s => s.textContent).join(' | ') || b.textContent)", m)
 
-        def press(sel):
-            js("(s) => document.querySelector(s).click()", sel)
-
-        def say(name):
-            js("(n) => [...document.querySelectorAll('#dlgBtns button')].find(b => b.textContent === n).click()", name)
-            wait(120)
-
-        def open_song(name):
-            js("(id) => openLibSong(id)", ids[name])
-            js("S.beat = { bpm: 120, offset: 0, bar: 0, bpb: 4, auto: false }; S.mkey = { tonic: 0, mode: 'major', auto: false }; S.pdelay = 0")
-            wait(150)
+        press, say, open_song = actions(js, wait, ids, after_open="S.pdelay = 0", say_pause=120)
 
         def pick(text, m="#secMenu"):
             js("([m, t]) => [...document.querySelectorAll(m + ' button')].find(b => b.textContent.includes(t)).click()", [m, text])

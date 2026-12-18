@@ -10,6 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
+from helpers import actions
 from test_offline import ROOT, Site, check, failed, ready
 from test_takes import FAKE, SOUNDING
 
@@ -55,16 +56,7 @@ def main():
         loop = lambda: js("[S.loop.a, S.loop.b, S.loop.on]")
         hist = lambda: js("JSON.parse(localStorage.getItem('pc-checkups') || '{}')")
 
-        def press(sel):
-            js("(s) => document.querySelector(s).click()", sel)
-
-        def say(name):
-            js("(n) => [...document.querySelectorAll('#dlgBtns button')].find(b => b.textContent === n).click()", name)
-
-        def open_song(name):
-            js("(id) => openLibSong(id)", ids[name])
-            js("S.beat = { bpm: 120, offset: 0, bar: 0, bpb: 4, auto: false }; S.mkey = { tonic: 0, mode: 'major', auto: false }")
-            wait(150)
+        press, say, open_song = actions(js, wait, ids)
 
         def run(ranges, a=0, b=60, full=True):
             js("([r, a, b]) => sung(r, a, b)", [ranges, a, b])

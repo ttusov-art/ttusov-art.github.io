@@ -102,6 +102,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/mic.js` | Choosing, starting and stopping the microphone, and the pitch it hears |
 | `js/beat.js` | The beat grid: where beats and bars are, and what snaps to them |
 | `js/bookmarks.js` | Bookmarks and practice lists as this device remembers them |
+| `js/prefs.js` | Small things the device remembers (settings, lists): reads them, saves them, and says when a save fails |
 | `js/choices.js` | What a device remembers about its songs: own parts, left-out and deleted songs, names and links of share files |
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
 | `js/share.js` | Share links and downloads from Dropbox |

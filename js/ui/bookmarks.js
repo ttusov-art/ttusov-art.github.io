@@ -75,10 +75,7 @@ export async function addBookmark() {
     return;
   }
   if (r.name) bm.name = r.name;
-  if (!saveBookmarks([...bookmarks(), bm])) {
-    setStatus('Couldn’t save the bookmark on this device. Free some storage, then try again.', true);
-    return;
-  }
+  if (!saveBookmarks([...bookmarks(), bm])) return; // prefs.js has said so
   setStatus('★ Bookmarked “' + bm.name + '” (' + span(bm) + '). Open it from Bookmarks, or from Choose song.');
 }
 async function openBookmark(bm) {

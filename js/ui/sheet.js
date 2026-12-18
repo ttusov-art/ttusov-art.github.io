@@ -2,6 +2,7 @@
 // following the song, and printing. Melody shapes: sheet-shapes.js; phrases and loops: sheet-loop.js; the PDF: sheet-pdf.js.
 import { sheetColours } from './checkup-report.js';
 import { S, $ } from '../state.js';
+import { readJSON, readText, save, saveJSON } from '../prefs.js';
 import { stop, play } from './player.js';
 import { dlg } from './messages.js';
 import { songTime } from '../time.js';
@@ -11,20 +12,6 @@ import { initSheetLoop, sheetLoopMark } from './sheet-loop.js';
 import { initSheetPdf, renderLyrSnap } from './sheet-pdf.js';
 
 const part = () => S.curPart || S.part;
-// what this device remembers; a value that cannot be read counts as not there
-function recall(key, empty) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || empty;
-  } catch (e) {
-    return empty;
-  }
-}
-function remember(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch (e) {}
-}
-
 export const sheetIsOpen = () => !$('#sheetView').hidden;
 const hasPdf = () => !!(S.sheet && S.sheet.rows && S.sheet.rows.length);
 // the buttons that open the sheet are there when the song has a PDF's table or lyric lines (the warm-up has only syllables)
@@ -47,8 +34,8 @@ export function songSections() {
 
 // ----- hidden columns: each song keeps its own choice; a song opened for the first time hides the columns whose names
 // you have hidden anywhere (a shared list that only loses a name when you show that column again) -----
-const hiddenNames = () => recall('pc-sheethide', []);
-const hiddenBySong = () => recall('pc-sheethide-song', {});
+const hiddenNames = () => readJSON('pc-sheethide', []);
+const hiddenBySong = () => readJSON('pc-sheethide-song', {});
 const nameKey = (n) => String(n).trim().toLowerCase().replace(/\s+/g, ' ');
 const songKey = () => S.curUid || (S.cur && S.cur.libId != null ? 'lib' + S.cur.libId : '');
 function hiddenCols(cols) {
@@ -65,10 +52,10 @@ function toggleCol(name, cols) {
   else if (h.length < cols.length - 1) h.push(name);
   else return; // one column always stays
   const k = songKey();
-  if (k) remember('pc-sheethide-song', JSON.stringify({ ...hiddenBySong(), [k]: h }));
+  if (k) saveJSON('pc-sheethide-song', { ...hiddenBySong(), [k]: h }, 'which columns show');
   const names = hiddenNames().filter((x) => nameKey(x) !== nameKey(name));
   if (hide) names.push(name);
-  remember('pc-sheethide', JSON.stringify(names));
+  saveJSON('pc-sheethide', names, 'which columns show');
 }
 
 // ----- the table -----
@@ -227,7 +214,7 @@ const FONTS = {
 };
 const textSize = (px) => Math.max(11, Math.min(30, px));
 function sheetType() {
-  const t = recall('pc-sheettype', {});
+  const t = readJSON('pc-sheettype', {});
   return {
     fs: textSize(+t.fs || (innerWidth < 480 ? 14 : 15)),
     font: FONTS[t.font] ? t.font : 'app',
@@ -248,7 +235,7 @@ function applySheetType(t = sheetType()) {
 }
 function setSheetType(change) {
   const t = { ...sheetType(), ...change };
-  remember('pc-sheettype', JSON.stringify(t));
+  saveJSON('pc-sheettype', t, 'the text size and font');
   applySheetType(t);
 }
 function setCompact(on) {
@@ -258,7 +245,7 @@ function setCompact(on) {
   b.setAttribute('aria-expanded', String(!on));
   b.title = t;
   b.setAttribute('aria-label', t);
-  remember('pc-sheetcompact', on ? '1' : '0');
+  save('pc-sheetcompact', on ? '1' : '0', 'the folded options');
 }
 
 // ----- following the song: the line at the playhead is marked and kept in view -----
@@ -315,10 +302,7 @@ function scrollToLine(td, force) {
 
 async function printSheet() {
   if (S.playing) stop();
-  let light = false;
-  try {
-    light = localStorage.getItem('pc-printlight') === '1';
-  } catch (e) {}
+  let light = readText('pc-printlight') === '1';
   const r = await dlg({
     title: 'Print the lyrics',
     html: '<p class="kv-sub">Full colour keeps the coloured sections. The lighter version uses much less ink: white background, thin grey lines and shapes.</p>',
@@ -330,7 +314,7 @@ async function printSheet() {
   });
   if (!r.value) return;
   light = r.value === 'light';
-  remember('pc-printlight', light ? '1' : '0');
+  save('pc-printlight', light ? '1' : '0', 'the print choice');
   document.body.classList.toggle('print-light', light);
   setTimeout(() => window.print(), 50);
 }
@@ -352,7 +336,7 @@ export function initSheet() {
   $('#sheetPrint').addEventListener('click', printSheet);
   $('#sheetPlay').addEventListener('click', () => (S.playing || S.review ? stop() : play()));
   $('#sheetMore').addEventListener('click', () => setCompact(!$('.sheet-bar').classList.contains('compact')));
-  if (recall('pc-sheetcompact', 0) === 1) setCompact(true);
+  if (readText('pc-sheetcompact') === '1') setCompact(true);
   $('#sheetSmaller').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs - 1) }));
   $('#sheetBigger').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs + 1) }));
   $('#sheetFont').addEventListener('change', (e) => setSheetType({ font: e.target.value }));
