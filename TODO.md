@@ -25,7 +25,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## To check by hand
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
-- Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9).
+- Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9; the model is now kept by `js/storage.js`).
 - Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
 - Phone: open two songs from the library, switch the backing, save one to downloads and delete one (since 3.1.7).
 - Moderator device: rename a part and check that its share link is still there (since 3.1.6).
@@ -33,7 +33,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: change a delay and the lyrics sheet's text size, close and reopen the app: both are kept (since 3.1.4).
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
-- Laptop: separate a song once (its model file is now kept by `js/storage.js`).
 - Moderator device: Check inbox once (since 3.0.4).
 - Phone: sing a passage, then Voice only, With backing and Like the choir (since 3.1.1).
 - Phone with headphones: Measure delay once, and close it once with Back (since 3.1.1).

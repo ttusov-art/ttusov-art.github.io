@@ -64,7 +64,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 ## Before every push
 1. `python3 tests/all.py` (about 16 minutes, everything must pass).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
-   page for that text to find updates. Never go below 3.0.0 (older phones compare versions as text).
+   page for that text to find updates. Never go below 3.0.0: versions before it ("2026-12-17 a") compare as text, and only "3…" looks newer to them.
+   Since 3.0.0 versions are compared number by number (`js/lib/version.js`), so 3.1.10 is newer than 3.1.9.
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).
 4. Update CHANGELOG, TODO and README together with the code. Afterwards check the "pages build and deployment" run.
 
