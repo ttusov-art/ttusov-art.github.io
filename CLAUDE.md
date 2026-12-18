@@ -24,6 +24,9 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Only `js/storage.js` touches the song database. Only `js/inbox.js` talks to the inbox. `js/lib/` never touches the page.
 - **Moving code:** first a test that describes today's behaviour and passes on the old code, then move without
   changing anything, then compare. Bugs found on the way get their own line in the CHANGELOG.
+  How (since 3.1.5): `git worktree add /tmp/pc-old HEAD`, copy the new test there and run it with `PRINT=1` twice (tests
+  serve their own folder, so the old copy runs while you edit); the printouts must be equal, then equal to the new code's.
+  Examples: `tests/test_warmup.py`, `tests/test_library.py`. Afterwards `check_code.py` warns about imports `index.html` no longer needs.
 - `S` is the shared state object, `$` is `document.querySelector`; both come from `js/state.js`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.openLibSong()`), filled once at the top of the page's script. Only list real `function`s there:
