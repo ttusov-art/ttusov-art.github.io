@@ -78,6 +78,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.4: less empty space; a more compact bar at the bottom.
 - 3.2.3: long lyric lines come in parts on one line; Part Coach, version and song share one row with the buttons.
 - 3.2.2: Play sits just above the tabs, the graph fits the screen, the status line shows one line (tap for all).
 - 3.2.1: the tab bar no longer disappears when you tap the mic on a phone.

@@ -179,7 +179,7 @@ def main():
         # a review is open: the editor cannot close, so the tab stays
         tab(page, "editor")
         press("#editBtn")
-        js("S.sug = { fake: true }")
+        js("S.sug = { fake: true, changes: [] }")  # a stand-in review: the graph draws its (empty) list of changes
         tab(page, "listen", wait=False)
         wait(500)
         check("during a review the tab stays in Editor", mode() == "editor" and js("S.editMode") and "reviewing" in page.inner_text("#status"), f"{mode()} {page.inner_text('#status')}")

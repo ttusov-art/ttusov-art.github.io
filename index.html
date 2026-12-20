@@ -29,7 +29,7 @@
   --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
   --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --tabbar-h:56px;
+  --tabbar-h:48px;
   --dock-h:124px;   /* the play row and the tabs; measured by js/ui/modes.js */
   color-scheme:light;
 }
@@ -48,7 +48,7 @@
 html,body{margin:0}
 html{overflow-x:clip}   /* a menu near the edge must never widen the page */
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--dock-h)}
-.wrap{max-width:1120px;margin:0 auto;padding-block:20px 16px;padding-inline:16px;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:1120px;margin:0 auto;padding-block:8px 8px;padding-inline:12px;display:flex;flex-direction:column;gap:8px}
 header{display:flex;align-items:center;gap:8px}
 .mute-btn{padding:6px 9px;border-radius:8px;color:var(--fg)}
 .mute-btn .ic-off,.mute-btn .mute-lbl{display:none}
@@ -122,7 +122,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 
 .readout b{font-family:var(--font-mono);font-size:clamp(18px,4.2vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 .readout span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-@media (max-width:560px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}.readout>div{padding:8px 10px}.readout>div:nth-child(n+4){border-top:1px solid var(--line)}.readout>div:nth-child(4){border-left:0}#rTargetBox{border-radius:8px 0 0 0}#rKeyBox{border-radius:0 8px 0 0}}
+@media (max-width:560px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}.readout>div{padding:5px 10px 6px}.readout>div:nth-child(n+4){border-top:1px solid var(--line)}.readout>div:nth-child(4){border-left:0}#rTargetBox{border-radius:8px 0 0 0}#rKeyBox{border-radius:0 8px 0 0}}
 .c-good{color:var(--good)}.c-near{color:var(--near)}.c-off{color:var(--off)}
 
 .lane{overflow:hidden;position:relative}
@@ -223,7 +223,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .ed-fold[open] summary::before{content:"▾"}
 .ed-fold[open]{gap:8px;align-items:center;flex-wrap:wrap}
 #edTimeBtn[aria-pressed="true"],#editBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.lane-foot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.lane-foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:6px 12px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .sw{display:inline-block;width:18px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
 
@@ -501,16 +501,18 @@ body[data-mode="listen"] [data-tab]:not([data-tab~="listen"]),body[data-mode="pr
 body:not([data-mode="practise"]) .readout{grid-template-columns:repeat(3,minmax(0,1fr))}   /* the score cells are only in Practise */
 body:not([data-mode="listen"]) .tr-play{grid-template-columns:1fr 1.7fr 1fr 1fr}   /* the Repeat song button is only in Listen */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line)}
-.dock .tr-play{max-width:560px;margin:0 auto;padding:8px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+.dock .tr-play{max-width:560px;margin:0 auto;gap:8px;padding:6px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
+@media (pointer:coarse){ .dock .tr-play>button{min-height:0;height:48px;padding-top:0;padding-bottom:0} }
 
 .tabbar{display:flex;justify-content:center;padding:0 max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px))}
-.tabbar button{flex:1 1 0;max-width:360px;min-height:var(--tabbar-h);flex-direction:column;justify-content:center;gap:2px;padding:6px 8px;border:0;border-radius:0;background:none;color:var(--muted);font-size:13px;font-weight:500}
+.tabbar button{flex:1 1 0;max-width:360px;min-height:var(--tabbar-h);flex-direction:column;justify-content:center;gap:1px;padding:3px 8px;border:0;border-radius:0;background:none;color:var(--muted);font-size:12px;font-weight:500;line-height:1.25}
+.tabbar button svg{width:22px;height:22px}
 .tabbar button svg{flex:none}
 .tabbar button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
 body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (mobile.md section 1) */
 .hd-btns{display:flex;gap:8px}
 header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:center}   /* the three header buttons are one size */
-.hd-btn{padding:8px 10px;line-height:0;position:relative}
+.hd-btn{padding:6px 8px;line-height:0;position:relative}
 .hd-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
 .hd-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
 /* Songs and Settings: a full screen over any tab, with its own Close button */
@@ -1237,7 +1239,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.3';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.4';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

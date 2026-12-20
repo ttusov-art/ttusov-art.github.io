@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.4 (20/12/2026)
+- **Tighter screen (your wish):** less empty space between and inside the panels (top edge, gaps, readout, the row under the graph), smaller header buttons, and a more compact bar at the bottom (play buttons and tabs 48 points high on a phone, the smallest the phone standard allows). On a Pixel 7-sized screen the graph gains about 60 points of height. On a laptop the play buttons stay compact as before.
+- Test fix: `tests/test_modes.py` stood in for a review without its list of changes; since the graph redraws when the page changes height (3.2.2), a redraw during that moment could fail in 2 of 4 runs. The stand-in now has an empty list. Real reviews always have one.
+
 ## 3.2.3 (20/12/2026)
 - **Lyrics on one line (your wish):** a lyric line too long for the bar comes in parts, each on one line: the first part while its notes are sung, then the next. The part waiting below shows what comes next. The bar no longer grows to two lines, so the graph keeps its height.
 - **Compact header (your wish):** Part Coach, the version and the song share one row with the mute, Songs and Settings buttons; a long song name ends in "…". The graph gets the room that is freed.
