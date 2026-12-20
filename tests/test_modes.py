@@ -366,6 +366,17 @@ def main():
         pos = pjs("S.pos")
         check("phone: a tap just below the song map's drawing still jumps there", abs(pos - 0.7 * m["dur"]) < 0.5, f"{pos} of {m['dur']}")
         check("phone: and the status line did not open from it", pjs("$('#status').getAttribute('aria-expanded')") == "false")
+        # ---------- the sound switches are pills without frames, and the time stays inside the card (3.2.12) ----------
+        phone.tap("#tabListen")
+        pwait(300)
+        SND = "(() => { const t = $('#time').getBoundingClientRect(), f = $('.lane-foot').getBoundingClientRect(); return [Math.round(t.right), Math.round(f.right), getComputedStyle($('#toneBtn')).borderTopWidth, getComputedStyle($('#toneBtn')).borderTopLeftRadius]; })()"
+        for w, h in ((412, 839), (360, 740)):
+            phone.set_viewport_size({"width": w, "height": h})
+            pwait(400)
+            r = pjs(SND)
+            check(f"phone {w} wide: Voice, Backing, Tone, Click are pills without frames, and the time fits beside them", r[0] <= r[1] and r[2] == "0px" and r[3] == "999px", str(r))
+        phone.set_viewport_size({"width": 412, "height": 839})
+        pwait(300)
         # ---------- Settings → Help (3.2.5: it was "Expand for info" under the graph) ----------
         phone.tap("#settingsBtn")
         pwait(400)

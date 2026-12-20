@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.12 (20/12/2026)
+- **Lighter sound switches (your wish):** Voice, Backing, Tone and Click are rounded pills without frames: soft grey when off, solid teal when on (like Repeat song). The time still fits beside them, also on a narrow phone (360 points).
+- **Lighter note arrows:** the ⌃ ⌄ arrows on the note column have no frame, with a see-through fill like the graph's other buttons; they keep their small size.
+
 ## 3.2.11 (20/12/2026)
 - **Lighter readout row (your wish):** no tinted cells and no lines between them; the target note and the key are teal text with their icon and get a soft fill while pressed. The microphone is a round button like the play row: soft when off, teal when on.
 - **Lighter tabs (your wish):** the current tab's icon sits in a soft pill instead of a line on top of the tab.

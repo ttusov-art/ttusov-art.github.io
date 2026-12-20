@@ -571,6 +571,11 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 .tabbar button[aria-current="page"]{box-shadow:none}
 .tabbar button svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
+/* the sound switches and the note arrows, lighter (3.2.12): pills without frames; off soft grey, on solid teal */
+.snd-btns button{border:0;border-radius:999px;background:var(--soft);color:var(--muted);padding-left:11px;padding-right:11px}
+.snd-btns button[aria-pressed="true"],.snd-btns button.guide-on{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:400px){ .snd-btns button{padding-left:8px;padding-right:8px} }   /* a narrow phone: the time still fits */
+.kb-arrow{border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);border-radius:8px;opacity:1}
 </style>
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
@@ -1291,7 +1296,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.11';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.12';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
