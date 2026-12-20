@@ -25,9 +25,10 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
-- Phone: after the next upload, open the app within a few minutes: it should start, at most after a short second load (since 3.1.12).
+- Phone: right after an upload, open the app within a few minutes: it should start straight away, with no second load (since 3.1.13; 3.1.13 itself checked 20/12/2026).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
 - Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9; the model is now kept by `js/storage.js`).
 - Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
