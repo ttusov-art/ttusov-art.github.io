@@ -25,6 +25,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: tap Click while a song plays: on (beat 1 higher), tap again: off (since 3.1.16).
 - Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
@@ -47,6 +48,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
 - Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).
 - One set of files per version (3.1.13) could go into `mobile.md` §7 for every phone app, once it has worked on the phones for a while.
 - `setPartRange` (`js/ui/library.js`) still saves with `localStorage` itself; move it onto `js/prefs.js`.
@@ -66,6 +68,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.16: the Click button is a simple on/off switch, every beat with beat 1 accented (your wish).
 - 3.1.15: the admin panel, member tips and usage count are in their own files, with a test.
 - 3.1.14: a flick's speed is measured with the touches' own times; the flick test no longer depends on a calm test machine.
 - Checked on the phone (20/12/2026): 3.1.13 starts online and offline with the right version.

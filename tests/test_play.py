@@ -120,13 +120,12 @@ def main():
 
         got = clicks("all")
         check("click on every beat, beat 1 higher", got[:4] == [[20.5, 1400], [21, 1400], [21.5, 1400], [22, 2200]], str(got))
-        got = clicks("back")
-        check("click on 2 and 4", got[:2] == [[20.5, 1400], [21.5, 1400]], str(got))
-        got = clicks("one")
-        check("click on beat 1 only", got[:1] == [[22, 2200]], str(got))
-        while js("S.met.mode") != "off":
-            press("#metBtn")
+        press("#metBtn")
+        check("one tap turns it off", js("[S.met.mode, $('#metBtn').getAttribute('aria-pressed')]") == ["off", "false"])
         check("off: silence", clicks("off") == [])
+        press("#metBtn")
+        check("the next tap turns it on again", js("S.met.mode") == "all")
+        press("#metBtn")
 
         # ---------- the guide tone ----------
         js("seek(10.6); play()")
@@ -250,6 +249,12 @@ def main():
               and line() == "Paused · Morning",
               str([js("!!S.skip"), js("navigator.mediaSession.playbackState")]))
         js("S.skip = null; S.keepMedia = false; stop()")
+
+        # a phone that had a retired click mode saved starts with the click on
+        js("localStorage.setItem('pc-met', 'back')")
+        page.reload()
+        ready(page)
+        check("an old saved mode (2 & 4) now means on", page.evaluate("[S.met.mode, S.met.on, $('#metBtn').getAttribute('aria-pressed')]") == ["all", True, "true"])
 
         check("no page errors", not errors, str(errors))
         browser.close()

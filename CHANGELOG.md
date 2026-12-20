@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.16 (20/12/2026)
+- **Changed (your wish):** the Click button is now a simple on/off switch: off, or a click on every beat with beat 1 accented. The 2·4 and beat-1-only choices are gone for now. A phone that had one of them saved starts with the click on.
+- Tests: `tests/test_play.py` checks the switch and an old saved choice.
+
 ## 3.1.15 (20/12/2026)
 - Inside: the admin panel (unlocking as moderator or approver, locking again, a moderator phone switching over to a member's) and the member tips are in `js/ui/admin.js`; the usage count is in `js/ui/usage.js`. Everything gives the same results as before (compared). New test `tests/test_admin.py` with a pretend inbox. `app` holds 14 functions now; the page's script is about 615 lines. Nothing changes on the screen.
 - Cleanup: ten imports `index.html` no longer needs, and `app` in three modules that no longer use it.

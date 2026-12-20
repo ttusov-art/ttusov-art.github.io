@@ -4,20 +4,11 @@ import { pct } from '../lib/format.js';
 import { loopActive } from './loop.js';
 import { S, $ } from '../state.js';
 import { applyGains } from '../sound.js';
-import { barPos, beatsIn, beatsPerBar, curT, segAt } from '../beat.js';
+import { barPos, beatsIn, curT, segAt } from '../beat.js';
 // ===== metronome: clicks on the beat grid, scheduled slightly ahead =====
-// modes: all beats (beat 1 accented) → backbeat (2 and 4) → beat 1 only → off
-const MET_MODES = ['off', 'all', 'back', 'one'],
-  MET_LABEL = { off: 'off', all: 'all beats', back: '2 & 4', one: 'beat 1' };
+// A simple toggle: off, or a click on every beat with beat 1 accented (3.1.16).
+// The old 2·4 and beat-1-only modes are in git history before 3.1.16; a phone that had one saved now gets 'all'.
 S.met = { on: false, mode: 'off', k: null, epoch: null, nodes: [] };
-function metWants(pos) {
-  const n = beatsPerBar(),
-    m = S.met.mode;
-  if (m === 'all') return true;
-  if (m === 'one') return pos === 0;
-  if (m === 'back') return n === 3 ? pos !== 0 : n === 6 ? pos === 3 : pos % 2 === 1;
-  return false;
-}
 function metClick(at, strong) {
   const c = S.ctx,
     o = c.createOscillator(),
@@ -64,29 +55,27 @@ export function metSchedule(now) {
     last = t;
     const at = S.startAt + (t - S.pos0) / S.rate,
       pos = barPos(k, s);
-    if (at >= S.ctx.currentTime && metWants(pos)) metClick(at, pos === 0 && S.met.mode !== 'back');
+    if (at >= S.ctx.currentTime) metClick(at, pos === 0);
   });
   S.met.k = last != null ? last : from;
 }
 function setMetMode(m) {
-  S.met.mode = m;
-  S.met.on = m !== 'off';
+  S.met.mode = m === 'off' ? 'off' : 'all';
+  S.met.on = S.met.mode === 'all';
   const b = $('#metBtn');
   b.setAttribute('aria-pressed', String(S.met.on));
   b.classList.toggle('guide-on', S.met.on);
-  b.innerHTML =
-    'Click' + ({ back: '<span class="met-mode"> 2·4</span>', one: '<span class="met-mode"> 1</span>' }[m] || '');
-  b.title = 'Click: ' + MET_LABEL[m] + ' (tap for the next choice)';
+  b.title = S.met.on ? 'Click on every beat: on (tap to turn off)' : 'Click on every beat: off (tap to turn on)';
   metCancel();
   try {
-    localStorage.setItem('pc-met', m);
+    localStorage.setItem('pc-met', S.met.mode);
   } catch (x) {}
 }
 
 // called once at the start
 export function initMetronome() {
   $('#metBtn').addEventListener('click', () => {
-    const m = MET_MODES[(MET_MODES.indexOf(S.met.mode) + 1) % MET_MODES.length];
+    const m = S.met.on ? 'off' : 'all';
     setMetMode(m);
     const bpm = S.beat ? Math.round(segAt(curT()).ref.bpm * S.rate) : 0,
       noBar =
@@ -96,12 +85,9 @@ export function initMetronome() {
     setStatus(
       !S.beat && m !== 'off'
         ? 'Metronome on. It starts clicking once the beat grid for this song is found.'
-        : {
-            off: 'Metronome off.',
-            all: 'Click on every beat, beat 1 accented (' + bpm + ' BPM).' + noBar,
-            back: 'Click on the backbeat (2 and 4).' + noBar,
-            one: 'Click on beat 1 of each bar only.' + noBar,
-          }[m],
+        : m === 'off'
+          ? 'Metronome off.'
+          : 'Click on every beat, beat 1 accented (' + bpm + ' BPM).' + noBar,
     );
   });
   $('#volMet').addEventListener('input', (e) => {
@@ -118,9 +104,9 @@ export function initMetronome() {
       $('#volMetV').textContent = Math.round(+v * 100) + '%';
     }
     {
+      // '1' (very old), 'all', and the retired 'back' and 'one' all mean on
       const mv = localStorage.getItem('pc-met');
-      if (mv === '1') setMetMode('all');
-      else if (MET_MODES.includes(mv)) setMetMode(mv);
+      if (mv && mv !== 'off') setMetMode('all');
     }
   } catch (x) {}
 }

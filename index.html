@@ -204,7 +204,7 @@ html:has(.key-view:not([hidden])),html:has(.sheet-view:not([hidden])),html:has(.
 .snd button{padding:7px 9px;font-size:14px}
 .snd-btns{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%}   /* Voice, Backing, Tone, Click always on one row */
 .snd-btns button{flex:0 1 auto;min-width:0;white-space:nowrap;justify-content:center}
-@media (max-width:400px){.snd-btns{gap:4px}.snd-btns button{padding:7px 7px;font-size:13.5px}.met-mode{display:none}.row.snd{gap:4px}}
+@media (max-width:400px){.snd-btns{gap:4px}.snd-btns button{padding:7px 7px;font-size:13.5px}.row.snd{gap:4px}}
 .icon-btn{padding:8px 12px;line-height:0}
 .play-btn{padding:8px 20px}
 .tempo-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -1196,7 +1196,7 @@ Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,edLaneClass,installTip,ok
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.16';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
