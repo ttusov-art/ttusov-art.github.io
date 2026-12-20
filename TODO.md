@@ -26,8 +26,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
-- Phone, after uploading 3.1.13: open the app twice online, then in flight mode; the number under the title is 3.1.13 every time.
-  After the next upload: open it within a few minutes; it should start straight away, with no second load (since 3.1.13).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
 - Phone: after the next upload, open the app within a few minutes: it should start, at most after a short second load (since 3.1.12).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
@@ -67,6 +65,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- Checked on the phone (20/12/2026): 3.1.13 starts online and offline with the right version.
 - 3.1.13: one set of files per version, so a start never mixes versions; the pitch line and voice ranges are in their own file, with a test.
 - 3.1.12: a start with old and new files mixed loads once more by itself.
 - 3.1.11: `app` holds only what is still in `index.html`; modules import the rest directly.
