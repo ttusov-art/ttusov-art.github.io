@@ -265,7 +265,8 @@ export function initSpeed() {
       !e.altKey &&
       !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') &&
       $('#dlgView').hidden &&
-      !S.editMode
+      !S.editMode &&
+      S.mode !== 'listen' // the speed button is not in Listen (3.2.6)
     ) {
       e.preventDefault();
       spdOpen();

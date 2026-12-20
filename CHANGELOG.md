@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.6 (20/12/2026)
+- **Header (your wish):** mute, Songs and Settings are one group of three, with thin lines between them.
+- **Readout (your wish):** the target note and the key are as high as the microphone button.
+- **Listen is calmer (your wish):** the speed button and the pitch-line switch are only in Practise and Editor; their keys (S and L) do nothing in Listen. A speed you set stays when you go to Listen; an open speed slider closes.
+
 ## 3.2.5 (20/12/2026)
 - **One card (your wish):** the target note, your pitch and the key sit on top of the graph in one card, without the gap between them. Their titles (Target note, You, Key) are gone from the screen (screen readers still say them); the scores in Practise keep theirs.
 - **The time is in the sound row**, at its right end, and Voice, Backing, Tone and Click are lower (36 points to the eye, still 44 to tap).

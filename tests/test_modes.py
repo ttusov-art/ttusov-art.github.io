@@ -15,10 +15,10 @@ from test_sharing import SONG
 from test_takes import FAKE
 
 # which tab shows which control (the rest of the page is in every tab)
-EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#spdBtn", "#trailBtn", "#rTargetBox", "#rKeyBox", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
+EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rKeyBox", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
 LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
-PRACTISE = ["#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn"]
-EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
+PRACTISE = ["#spdBtn", "#trailBtn", "#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn"]
+EDITOR = ["#spdBtn", "#trailBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
 SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
@@ -59,6 +59,7 @@ def main():
         open_song("Morning")
         wait(500)
         if js("$('#trailBtn').getAttribute('aria-pressed')") != "true":
+            tab(page, "practise")  # the pitch-line switch is in Practise and Editor (3.2.6)
             press("#trailBtn")  # the score cells only show when the pitch line is on
         for m in ("listen", "practise", "editor"):
             tab(page, m)
@@ -312,6 +313,24 @@ def main():
         phone.tap("#status")
         pwait(300)
         check("phone: a second tap folds it to one line", pjs("$('#status').getBoundingClientRect().height") <= one + 1)
+        # ---------- Listen has no speed or pitch-line buttons, and their keys do nothing there (3.2.6) ----------
+        phone.tap("#tabListen")
+        pwait(300)
+        before = pjs("[S.showTrail, $('#spdPop').hidden]")
+        phone.keyboard.press("s")
+        phone.keyboard.press("l")
+        pwait(200)
+        check("phone, listen: S and L leave speed and the pitch line alone", pjs("[S.showTrail, $('#spdPop').hidden]") == before and before[1], str(before))
+        phone.tap("#tabPractise")
+        pwait(300)
+        phone.tap("#spdBtn")
+        pwait(200)
+        phone.tap("#tabListen")
+        pwait(300)
+        check("phone: an open speed slider closes when you go to Listen", pjs("$('#spdPop').hidden"))
+        # the header buttons are one group, and the note and key are as high as the mic button
+        g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTarget'), h('#rKey'), h('#micLbl'), getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
+        check("phone: target note, key and mic button are the same height; the header buttons share one frame", g[0] == g[1] == g[2] and g[3] == "1px" and g[4] == "0px", str(g))
         # ---------- a phone: the header is one row, a long lyric line comes in parts on one line (3.2.3) ----------
         hd = pjs("(() => { const h = $('header').getBoundingClientRect(), s = $('#songName').getBoundingClientRect(), b = $('#settingsBtn').getBoundingClientRect(); return [h.height, s.top < b.bottom && s.bottom > b.top]; })()")
         check("phone: the app name, version, song and buttons share one row", hd[0] <= 60 and hd[1], str(hd))

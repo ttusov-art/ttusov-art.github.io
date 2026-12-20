@@ -42,7 +42,7 @@ Press `?` in the app for the same list.
 |---|---|
 | `Space` | Play or pause |
 | `← →` | One beat back or forward |
-| `S` | Speed |
+| `S` | Speed (Practise, Editor) |
 | `L` | Show or hide my pitch line and scores |
 | `M` | Mute or unmute |
 | `Esc` | Close what is open |
