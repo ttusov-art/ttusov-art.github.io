@@ -13,6 +13,7 @@ import { paintReq } from './approver-request.js';
 import { isOwnerPart, skipGet, isSkipped, skipDeleted, wantsBacksBack, memberBase, shareLinks } from '../choices.js';
 import { neededBytes, restoreLibrary } from './share-file.js';
 import { checkShared } from './updates.js';
+import { paintMemberTips } from './admin.js';
 
 export function showLinkBox(url, shared) {
   if (!shared) S.pendingSlug = null;
@@ -277,7 +278,7 @@ export async function fetchLinks() {
       try {
         localStorage.setItem('pc-sugurl', j._suggest.trim());
       } catch (e) {}
-      app.paintMemberTips();
+      paintMemberTips();
       paintReq();
     }
     return j && typeof j === 'object' ? j : null;

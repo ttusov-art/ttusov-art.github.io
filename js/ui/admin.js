@@ -1,0 +1,193 @@
+// The admin panel (in the settings): unlocking as moderator or approver and locking again, a moderator phone switching
+// over to a member's, and the tips members see (the tip after a song). Moved out of index.html in 3.1.15.
+import { S, $ } from '../state.js';
+import { sugKey, appKey, sugUrl, sugGet, sugList, devTag } from '../inbox.js';
+import { ownerParts, shareLinks } from '../choices.js';
+import { getShared, setShared, slugOf } from '../share.js';
+import { setStatus, dlg } from './messages.js';
+import { paintReq, paintReqAdmin, reqFetch } from './approver-request.js';
+import { sugFetchInbox } from './moderator-inbox.js';
+import { apFetch } from './approver.js';
+import { paintSugBtn } from './review.js';
+import { paintUnpub } from './unpublished.js';
+import { checkShared } from './updates.js';
+import { refreshCurBase } from './suggest.js';
+import { curSongName } from './open-song.js';
+import { usageFetch } from './usage.js';
+
+export function memberTips() {
+  return !sugKey() && !!sugUrl();
+}
+export function paintMemberTips() {
+  const on = memberTips();
+  document.querySelectorAll('.member-tip').forEach((e) => (e.hidden = !on));
+  if (!on) $('#endTip').hidden = true;
+}
+function endTipOff() {
+  try {
+    return localStorage.getItem('pc-endtip-off') === '1' || sugList().length > 0;
+  } catch (e) {
+    return false;
+  }
+}
+// a song played to the end: a quiet moment for the tip (once per opened song; never after a first suggestion or Don't show again)
+export function endTipMaybe() {
+  if (!memberTips() || (S.cur && S.cur.warmup) || endTipOff() || S.endTipShown === (curSongName() || '?')) return;
+  S.endTipShown = curSongName() || '?';
+  $('#endTip').hidden = false;
+  const t = $('#edToggle');
+  t.classList.add('next-step');
+  clearTimeout(t._tip);
+  t._tip = setTimeout(() => t.classList.remove('next-step'), 8000);
+}
+export function endTipHide() {
+  $('#endTip').hidden = true;
+  const t = $('#edToggle');
+  clearTimeout(t._tip);
+  t.classList.remove('next-step');
+}
+export function paintAdmin() {
+  const ok = !!sugKey(),
+    ap = !ok && !!appKey();
+  paintReq();
+  if (!ok) {
+    S.reqs = [];
+    paintReqAdmin();
+  }
+  $('#adminLock').hidden = ok || ap;
+  $('#apBox').hidden = !ap;
+  if (ap) $('#apParts').textContent = S.parts.join(', ');
+  $('#adminTools').hidden = !ok;
+  $('#lockUrlRow').hidden = !!sugUrl();
+  paintAdminTools();
+  paintMemberTips();
+  const own = ok ? [] : ownerParts().filter((x) => S.parts.includes(x));
+  $('#ownerBox').hidden = !own.length;
+  if (own.length) $('#ownerParts').textContent = own.join(', ');
+}
+// moderator tools that live next to what they work on: lyrics tools in the Lyrics editor, pitch line / beat tools under the editor buttons
+export function paintAdminTools() {
+  const ok = !!sugKey();
+  $('#lyrTools').hidden = !ok;
+  $('#pitchTools').hidden = !ok || $('#edFold').hidden;
+}
+export async function unlockAdmin() {
+  const key = $('#sugKeyIn').value,
+    lu = $('#lockUrl').value.trim(),
+    t = $('#lockText');
+  if (lu) {
+    try {
+      localStorage.setItem('pc-sugurl', lu);
+    } catch (x) {}
+    $('#sugUrlIn').value = lu;
+  }
+  const url = sugUrl();
+  if (!url) {
+    t.textContent = 'Paste the inbox address first.';
+    return;
+  }
+  if (!key) {
+    t.textContent = 'Type your review key.';
+    return;
+  }
+  t.textContent = 'Checking…';
+  try {
+    await sugGet(url, { action: 'list', key });
+    try {
+      localStorage.setItem('pc-sugkey', key);
+    } catch (x) {}
+    $('#sugKeyIn').value = '';
+    t.textContent = '';
+    paintAdmin();
+    sugFetchInbox(false);
+    reqFetch();
+    usageFetch();
+    setStatus('Admin unlocked on this device.');
+  } catch (e) {
+    if (!/wrong review key/.test(e.message || '')) {
+      t.textContent = 'Could not check the key: ' + e.message + '.';
+      return;
+    }
+    try {
+      await sugGet(url, { action: 'alist', key, parts: S.parts.join(','), dev: devTag() });
+      try {
+        localStorage.setItem('pc-appkey', key);
+      } catch (x) {}
+      $('#sugKeyIn').value = '';
+      t.textContent = '';
+      paintAdmin();
+      apFetch(true);
+      setStatus('Approving is unlocked on this phone. Suggestions to check appear as To approve next to Play.');
+    } catch (e2) {
+      t.textContent = /wrong approver key/.test(e2.message || '')
+        ? 'That key is not right.'
+        : 'Could not check the key: ' + e2.message + '.';
+    }
+  }
+}
+// a locked moderator phone that should now work like a member's: forget which parts were "yours", so edits become suggestions again
+export async function ownerRelease() {
+  const r = await dlg({
+    title: 'Use this phone like a member?',
+    html: '<p class="kv-sub">The songs stay on this phone. From now on they are treated like a member\'s copy: Update brings the moderator\'s new versions, and your edits can be sent as suggestions. To work as the moderator again, unlock admin with the review key.</p>',
+    buttons: [
+      { label: 'Switch over', value: 'go', primary: true },
+      { label: 'Cancel', value: null },
+    ],
+  });
+  if (r.value !== 'go') return;
+  const parts = ownerParts(),
+    L = shareLinks();
+  try {
+    localStorage.removeItem('pc-owner-parts');
+    localStorage.removeItem('pc-unpub');
+  } catch (e) {}
+  parts.forEach((p) => {
+    if (L[p] && !getShared().some((x) => x.part === p)) setShared(L[p], p, slugOf(p));
+  }); // follow each part's own share link for updates
+  paintAdmin();
+  paintUnpub();
+  setStatus("This phone now works like a member's. Checking the shared versions…");
+  try {
+    await checkShared(false);
+  } catch (e) {}
+  await refreshCurBase(); // remembers the shared version of each song, so edits can be compared and suggested
+  setStatus("Done: this phone works like a member's. Edits you make (or made) can be sent with Suggest my edits.");
+}
+
+// the panel's buttons (called once from the page's script)
+export function initAdmin() {
+  $('#adminUnlock').addEventListener('click', unlockAdmin);
+  $('#sugKeyIn').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      unlockAdmin();
+    }
+  });
+  $('#apCheck').addEventListener('click', () => apFetch(true));
+  $('#apLock').addEventListener('click', () => {
+    try {
+      localStorage.removeItem('pc-appkey');
+    } catch (x) {}
+    S.apInbox = [];
+    paintSugBtn();
+    paintAdmin();
+    setStatus('Approving is locked on this phone.');
+  });
+  $('#ownerRelease').addEventListener('click', ownerRelease);
+  $('#adminLockBtn').addEventListener('click', () => {
+    try {
+      localStorage.removeItem('pc-sugkey');
+    } catch (x) {}
+    S.inbox = [];
+    paintSugBtn();
+    paintAdmin();
+    setStatus('Admin locked on this device.');
+  });
+  $('#endTipOff').addEventListener('click', () => {
+    try {
+      localStorage.setItem('pc-endtip-off', '1');
+    } catch (e) {}
+    endTipHide();
+  });
+}

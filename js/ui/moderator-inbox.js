@@ -1,5 +1,5 @@
 // The moderator's inbox: suggestions and reports from the choir, and "Apply all approved".
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
 import { renderLib } from './library.js';
 
 import { curSongName, openLibSong } from './open-song.js';
@@ -15,6 +15,7 @@ import { unpubMark } from './unpublished.js';
 import { REP_KIND, openReport, repHandle, repLine } from './reports.js';
 import { stopTap } from './lyric-editor.js';
 import { leaveEditor } from './edits.js';
+import { paintAdmin } from './admin.js';
 
 S.inbox = [];
 export async function sugFetchInbox(manual) {
@@ -67,7 +68,7 @@ export async function sugFetchInbox(manual) {
       } catch (x) {}
       S.inbox = [];
       paintSugBtn();
-      app.paintAdmin();
+      paintAdmin();
     }
     if (manual) t.textContent = 'Could not read the inbox: ' + e.message + '.';
   }

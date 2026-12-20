@@ -20,10 +20,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
   opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`),
   separating a song (`js/ui/separate.js`, `js/encode.js`), loading a song from files (`js/ui/load-files.js`).
-  The planned steps are done (3.1.10); the pitch line and voice ranges followed (`js/ranges.js`, 3.1.13). Left in the page's
-  script (about 670 lines): `songReady` and the view, the admin panel, the usage count, backup and restore, install notes,
-  the boot screen and the buttons' wiring. Candidates for one session each: admin and usage (`js/ui/admin.js`),
-  install, storage and updates (`js/ui/app-life.js`).
+  The planned steps are done (3.1.10); the pitch line and voice ranges (3.1.13) and the admin panel and usage count (3.1.15)
+  followed. Left in the page's script (about 615 lines): `songReady` and the view, backup and restore, install notes, the boot
+  screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
@@ -57,7 +56,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
-- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 18 since 3.1.13, all defined in `index.html`; the list gets shorter with every part that moves out.
+- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 14 since 3.1.15, all defined in `index.html`; the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - Dialogs keep the Tab key inside and give the focus back when they close.
@@ -66,6 +65,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.15: the admin panel, member tips and usage count are in their own files, with a test.
 - 3.1.14: a flick's speed is measured with the touches' own times; the flick test no longer depends on a calm test machine.
 - Checked on the phone (20/12/2026): 3.1.13 starts online and offline with the right version.
 - 3.1.13: one set of files per version, so a start never mixes versions; the pitch line and voice ranges are in their own file, with a test.

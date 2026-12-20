@@ -1,9 +1,10 @@
 // Becoming an approver: a member asks, the moderator says yes, the member's app receives the key.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
 import { esc } from '../lib/format.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugPost, sugGet } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { apFetch } from './approver.js';
+import { paintAdmin } from './admin.js';
 
 function reqGet() {
   try {
@@ -88,7 +89,7 @@ export async function reqPoll() {
         localStorage.setItem('pc-appkey', j.key);
       } catch (e) {}
       reqSave(null);
-      app.paintAdmin();
+      paintAdmin();
       apFetch(false);
       dlg({
         title: 'You are now an approver',

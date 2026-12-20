@@ -1,5 +1,5 @@
 // Approvers: trusted members decide on other members' suggestions for their part; the moderator applies them with one tap.
-import { S, $, app } from '../state.js';
+import { S, $ } from '../state.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { diffText } from '../lib/diff.js';
 import { sugWhat } from '../lib/changes.js';
@@ -8,6 +8,7 @@ import { sugUrl, appKey, devTag, sugList, sugPost, sugGet } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { startReview, sugRestore, paintSugBtn } from './review.js';
 import { repSent, openReport, repHandle, repLine } from './reports.js';
+import { paintAdmin } from './admin.js';
 
 S.apInbox = [];
 export async function apFetch(manual) {
@@ -43,7 +44,7 @@ export async function apFetch(manual) {
       } catch (x) {}
       S.apInbox = [];
       paintSugBtn();
-      app.paintAdmin();
+      paintAdmin();
       setStatus('The approver key was changed by the moderator, so approving is locked on this phone.', true);
     } else if (manual && t) t.textContent = 'Could not check: ' + e.message + '.';
   }

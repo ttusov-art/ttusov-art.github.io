@@ -24,11 +24,12 @@ import { ensureCtx } from '../sound.js';
 import { micPitch, startMic } from '../mic.js';
 import { median, noteName } from '../lib/pitch.js';
 import { fmtT } from '../lib/format.js';
+import { endTipHide, endTipMaybe } from './admin.js';
 // ===== playback =====
 export async function play() {
   S.dotS = null;
   S.playYou = null;
-  if (!$('#endTip').hidden) app.endTipHide();
+  if (!$('#endTip').hidden) endTipHide();
   if (S.playing) return;
   if (!S.guideBuf && !S.backBuf) {
     setStatus('Load a song first.', true);
@@ -307,7 +308,7 @@ export function step() {
     stop();
     S.pos = S.dur;
     updateTime();
-    app.endTipMaybe();
+    endTipMaybe();
     if (
       (S.pmode === 'part' || S.pmode === 'partloop' || S.pmode === 'shuffle') &&
       !(S.editMode || S.tap || S.sug || S.prac)

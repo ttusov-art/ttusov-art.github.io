@@ -31,7 +31,7 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.setTarget()`), filled once at the top of the page's script. Only list real `function`s there:
   a `const` further down does not exist yet at that moment and the app does not start. `app` holds only what is still
-  defined in `index.html` (18 since 3.1.13); a function that lives in a module is imported from that module.
+  defined in `index.html` (14 since 3.1.15); a function that lives in a module is imported from that module.
 - Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
   from the database after an edit? `await flushEdits()` first.
 - A saved song is changed only with `libUpdate(id, patch)` or `libChange(id, (song) => …)` (`js/storage.js`): they wait for each
@@ -58,6 +58,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   which goes on to the next step by itself.
 - Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
+- The admin panel and member tips: `js/ui/admin.js` (`paintAdmin()` after any key or part change); the usage count:
+  `js/ui/usage.js` (members only, after a yes). `tests/test_admin.py` has a pretend inbox with the keys MODKEY and APPKEY.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
   only with `setTarget()` (`js/ui/note-editor.js`).

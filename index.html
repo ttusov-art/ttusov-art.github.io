@@ -1127,23 +1127,25 @@ h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12p
 // The app. Calculations that need no page live in js/lib/ (tested by tests/unit.mjs); the rest moves out step by step.
 import { S, $, app, partOf } from './js/state.js';
 import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messages.js';
-import { initReview, paintSugBtn, reviewBlocks } from './js/ui/review.js';
+import { initReview, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
 import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, refreshCurBase, initSuggest } from './js/ui/suggest.js';
-import { paintReq, reqSend, reqPoll, reqFetch, paintReqAdmin } from './js/ui/approver-request.js';
-import { ownerParts, isOwnerPart, restoreBacks, shareFileName, saveShareName, shareLinks } from './js/choices.js';
+import { reqSend, reqPoll, reqFetch } from './js/ui/approver-request.js';
+import { isOwnerPart, restoreBacks, shareFileName, saveShareName, shareLinks } from './js/choices.js';
 import { f32buf, backupLibrary, restoreLibrary } from './js/ui/share-file.js';
 import { showLinkBox, mbTxt, addFromLink, chooseSongHintOff, fetchLinks, initLinks } from './js/ui/share-links.js';
 import { checkShared, initUpdates } from './js/ui/updates.js';
 import { canReport, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
-import { unpubGet, unpubClear, paintUnpub } from './js/ui/unpublished.js';
+import { unpubGet, unpubClear } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, keyVol, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
 import { startMic, listMics, stopMic, micPitch, initMic } from './js/mic.js';
 import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, dropLyricSteps, initEdits } from './js/ui/edits.js';
 import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, setTarget } from './js/ui/note-editor.js';
 import { partRanges, defaultRange, rangeKey, curRange, pitchLineOf } from './js/ranges.js';
+import { initAdmin, paintAdmin, paintAdminTools, endTipMaybe, endTipHide } from './js/ui/admin.js';
+import { initUsage, usageHello, usageNote, usageFetch } from './js/ui/usage.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
 import { renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
@@ -1162,7 +1164,7 @@ import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { initWarmup, openWarmup } from './js/ui/warmup.js';
 import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, setPart, setPartRange } from './js/ui/library.js';
-import { curSongName, initOpenSong, openLibSong } from './js/ui/open-song.js';
+import { initOpenSong, openLibSong } from './js/ui/open-song.js';
 import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
 import { initSeparate } from './js/ui/separate.js';
 import { initLoadFiles } from './js/ui/load-files.js';
@@ -1185,16 +1187,16 @@ import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView
 import { pct, fmtT, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
 import { hasUnsent } from './js/lib/diff.js';
-import { sugUrl, sugKey, appKey, devTag, sugList, sugListSave, sugQueue, sugQueueSave, sugPost, sugGet, flushSugQueue } from './js/inbox.js';
-import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf } from './js/share.js';
+import { sugUrl, sugKey, appKey, sugList, sugListSave, sugQueue, sugQueueSave, flushSugQueue } from './js/inbox.js';
+import { directUrl, fetchBlob, remoteFile, getShared, setShared } from './js/share.js';
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,edLaneClass,endTipHide,endTipMaybe,installTip,okToDownload,paintAdmin,paintMemberTips,paintMic,savePos,setEdFold,setEditMode,setMuteAll,songReady,updateDur});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,edLaneClass,installTip,okToDownload,paintMic,savePos,setEdFold,setEditMode,setMuteAll,songReady,updateDur});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.14';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1307,28 +1309,8 @@ document.addEventListener('keydown',e=>{ if((e.key==='m'||e.key==='M')&&!e.ctrlK
 $('#sugUrlIn').value=sugUrl();
 // Admin opens only with the right review key (checked with the inbox once, then remembered on this device)
 // members: encourage fixes, without getting in the way of practice
-function memberTips(){ return !sugKey()&&!!sugUrl(); }
-function paintMemberTips(){ const on=memberTips(); document.querySelectorAll('.member-tip').forEach(e=>e.hidden=!on); if(!on) $('#endTip').hidden=true; }
-function endTipOff(){ try{ return localStorage.getItem('pc-endtip-off')==='1'||sugList().length>0; }catch(e){ return false; } }
-// a song played to the end: a quiet moment for the tip (once per opened song; never after a first suggestion or Don't show again)
-function endTipMaybe(){ if(!memberTips()||(S.cur&&S.cur.warmup)||endTipOff()||S.endTipShown===(curSongName()||"?")) return; S.endTipShown=curSongName()||"?"; $('#endTip').hidden=false;
-  const t=$('#edToggle'); t.classList.add('next-step'); clearTimeout(t._tip); t._tip=setTimeout(()=>t.classList.remove('next-step'),8000); }
-function endTipHide(){ $('#endTip').hidden=true; const t=$('#edToggle'); clearTimeout(t._tip); t.classList.remove('next-step'); }
-function paintAdmin(){ const ok=!!sugKey(), ap=!ok&&!!appKey(); paintReq(); if(!ok){ S.reqs=[]; paintReqAdmin(); } $('#adminLock').hidden=ok||ap; $('#apBox').hidden=!ap; if(ap) $('#apParts').textContent=S.parts.join(', '); $('#adminTools').hidden=!ok; $('#lockUrlRow').hidden=!!sugUrl(); paintAdminTools(); paintMemberTips();
-  const own=ok?[]:ownerParts().filter(x=>S.parts.includes(x)); $('#ownerBox').hidden=!own.length; if(own.length) $('#ownerParts').textContent=own.join(', '); }
-// moderator tools that live next to what they work on: lyrics tools in the Lyrics editor, pitch line / beat tools under the editor buttons
-function paintAdminTools(){ const ok=!!sugKey(); $('#lyrTools').hidden=!ok; $('#pitchTools').hidden=!ok||$('#edFold').hidden; }
-async function unlockAdmin(){ const key=$('#sugKeyIn').value, lu=$('#lockUrl').value.trim(), t=$('#lockText');
-  if(lu){ try{ localStorage.setItem('pc-sugurl',lu); }catch(x){} $('#sugUrlIn').value=lu; }
-  const url=sugUrl(); if(!url){ t.textContent='Paste the inbox address first.'; return; } if(!key){ t.textContent='Type your review key.'; return; }
-  t.textContent='Checking…'; try{ await sugGet(url,{action:'list',key}); try{ localStorage.setItem('pc-sugkey',key); }catch(x){} $('#sugKeyIn').value=''; t.textContent=''; paintAdmin(); sugFetchInbox(false); reqFetch(); usageFetch(); setStatus('Admin unlocked on this device.'); }
-  catch(e){ if(!/wrong review key/.test(e.message||'')){ t.textContent='Could not check the key: '+e.message+'.'; return; }
-    try{ await sugGet(url,{action:'alist',key,parts:S.parts.join(','),dev:devTag()}); try{ localStorage.setItem('pc-appkey',key); }catch(x){} $('#sugKeyIn').value=''; t.textContent=''; paintAdmin(); apFetch(true); setStatus('Approving is unlocked on this phone. Suggestions to check appear as To approve next to Play.'); }
-    catch(e2){ t.textContent=/wrong approver key/.test(e2.message||'')?'That key is not right.':'Could not check the key: '+e2.message+'.'; } } }
-$('#adminUnlock').addEventListener('click',unlockAdmin);
+initAdmin();
 $('#reqSend').addEventListener('click',reqSend);
-$('#sugKeyIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); unlockAdmin(); } });
-$('#apCheck').addEventListener('click',()=>apFetch(true));
 $('#wipeBtn').addEventListener('click',wipeAll);
 initWarmup();
 initOpenSong();
@@ -1372,18 +1354,6 @@ function bgIdle(){ return new Promise(res=>{ const t=()=>bgBusy()?setTimeout(t,1
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); });
 setInterval(()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); },30*60e3);
 $('#reqName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); reqSend(); } });
-$('#apLock').addEventListener('click',()=>{ try{ localStorage.removeItem('pc-appkey'); }catch(x){} S.apInbox=[]; paintSugBtn(); paintAdmin(); setStatus('Approving is locked on this phone.'); });
-// a locked moderator phone that should now work like a member's: forget which parts were "yours", so edits become suggestions again
-async function ownerRelease(){ const r=await dlg({title:'Use this phone like a member?',html:'<p class="kv-sub">The songs stay on this phone. From now on they are treated like a member\'s copy: Update brings the moderator\'s new versions, and your edits can be sent as suggestions. To work as the moderator again, unlock admin with the review key.</p>',
-    buttons:[{label:'Switch over',value:'go',primary:true},{label:'Cancel',value:null}]}); if(r.value!=='go') return;
-  const parts=ownerParts(), L=shareLinks();
-  try{ localStorage.removeItem('pc-owner-parts'); localStorage.removeItem('pc-unpub'); }catch(e){}
-  parts.forEach(p=>{ if(L[p]&&!getShared().some(x=>x.part===p)) setShared(L[p],p,slugOf(p)); });   // follow each part's own share link for updates
-  paintAdmin(); paintUnpub(); setStatus('This phone now works like a member\'s. Checking the shared versions…');
-  try{ await checkShared(false); }catch(e){} await refreshCurBase();   // remembers the shared version of each song, so edits can be compared and suggested
-  setStatus('Done: this phone works like a member\'s. Edits you make (or made) can be sent with Suggest my edits.'); }
-$('#ownerRelease').addEventListener('click',ownerRelease);
-$('#adminLockBtn').addEventListener('click',()=>{ try{ localStorage.removeItem('pc-sugkey'); }catch(x){} S.inbox=[]; paintSugBtn(); paintAdmin(); setStatus('Admin locked on this device.'); });
 paintAdmin();
 $('#sugUrlIn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-sugurl',e.target.value.trim()); }catch(x){} });
 $('#sugCheck').addEventListener('click',()=>{ try{ localStorage.setItem('pc-sugurl',$('#sugUrlIn').value.trim()); }catch(x){} sugFetchInbox(true); });
@@ -1472,7 +1442,6 @@ document.addEventListener('keydown',e=>{
 });
 $('#keysBtn').addEventListener('click',openShortcuts);
 $('#endTipX').addEventListener('click',endTipHide);
-$('#endTipOff').addEventListener('click',()=>{ try{ localStorage.setItem('pc-endtip-off','1'); }catch(e){} endTipHide(); });
 $('#endTipGo').addEventListener('click',()=>{ endTipHide(); setEdFold(true); const t=$('#edToggle'); t.scrollIntoView({block:'center',behavior:'smooth'}); [t,$('#editBtn'),$('#edTimeBtn')].forEach(b=>{ b.classList.add('next-step'); setTimeout(()=>b.classList.remove('next-step'),6000); }); });
 $('#sharePartSel').addEventListener('change',e=>{ setPart(e.target.value); setStatus('Sharing '+e.target.value+': the share file will contain its songs.'); });
 $('#installBtn').addEventListener('click',()=>installHelp(false));
@@ -1522,26 +1491,7 @@ $('#partNew').addEventListener('click',newPart);
 $('#partRen').addEventListener('click',renamePart);
 $('#partDel').addEventListener('click',deletePart);
 $('#partRange').addEventListener('change',e=>setPartRange(e.target.value));
-// ----- usage count: once a day this phone sends its random tag and the date to the inbox (members only; can be switched off) -----
-function usageOn(){ try{ return localStorage.getItem('pc-usage')==='1'; }catch(e){ return false; } }   // only after a yes
-function dayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-async function usageHello(){ const url=sugUrl(); if(!url||sugKey()||!usageOn()) return; const day=dayStr();
-  try{ if(localStorage.getItem('pc-hello')===day) return; }catch(e){}
-  try{ await sugPost(url,{action:'hello',dev:devTag(),day}); localStorage.setItem('pc-hello',day); }catch(e){} }
-function usageNote(){ if(!sugUrl()||sugKey()) return; try{ if(localStorage.getItem('pc-usage')!=null) return; }catch(e){ return; }   // asked until answered
-  setTimeout(()=>{ $('#useNote').hidden=false; },3000); }
-async function usageFetch(){ const url=sugUrl(), key=sugKey(), box=$('#useAdmin'); if(!url||!key){ box.hidden=true; return; }
-  let j; try{ j=await sugGet(url,{action:'usage',key,today:dayStr()}); }catch(e){ box.hidden=true; return; }   // an older inbox script: nothing to show
-  box.hidden=false; const today=new Date(), list=[];
-  for(let k=29;k>=0;k--){ const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()-k); list.push(j.days[dayStr(d)]||0); }
-  const mx=Math.max(1,...list), ph=n=>n+' phone'+(n===1?'':'s');
-  $('#useText').textContent=(j.phonesAll?ph(list[29])+' today · '+ph(j.phones7)+' in the last 7 days · '+ph(j.phones30)+' in the last 30 days · '+ph(j.phonesAll)+' in all.':'No phones counted yet.')+' Your own phone is not counted. A phone is counted once a day when the app is opened.';
-  $('#useBars').innerHTML=list.map((n,i)=>'<i'+(n?'':' class="z"')+' style="height:'+Math.max(4,Math.round(n/mx*100))+'%" title="'+n+'"></i>').join(''); }
-$('#usageOn').checked=usageOn();
-$('#usageOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-usage',e.target.checked?'1':'0'); }catch(x){} $('#useNote').hidden=true; setStatus(e.target.checked?'This phone is counted once a day. Thank you!':'This phone is not counted.'); if(e.target.checked) usageHello(); });
-function useAnswer(yes){ $('#useNote').hidden=true; try{ localStorage.setItem('pc-usage',yes?'1':'0'); }catch(e){} $('#usageOn').checked=yes; setStatus(yes?'Thank you! This phone is counted once a day.':'OK, this phone is not counted.'); if(yes) usageHello(); }
-$('#useNoteOk').addEventListener('click',()=>useAnswer(true));
-$('#useNoteNo').addEventListener('click',()=>useAnswer(false));
+initUsage();
 $('#restoreBacksOn').checked=restoreBacks();
 $('#restoreBacksOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-restore-backs',e.target.checked?'1':'0'); }catch(x){} setStatus(e.target.checked?'Deleted songs and backings come back with the next update (tap Update when it appears).':'Songs and backings you delete now stay deleted after updates.'); if(e.target.checked&&getShared().length) setTimeout(()=>checkShared(false),300); });
 $('#admAddVocals').addEventListener('click',()=>$('#guideFile').click());
@@ -1783,7 +1733,7 @@ function restorePos(){ try{ const r=JSON.parse(localStorage.getItem('pc-lastpos'
   await bootFinish(bt);
 })();
 // only on a local test server: what the automatic tests in tests/ use (names inside a module are hidden from the page)
-if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTCUTS,play,stop,seek,songTime,prepareTempo,pitchLineOf,setTarget,rangeKey,curRange,setPartRange,partRanges,defaultRange,openLibSong,libGet,libPut,libList,backsOf,partOf,f32buf,
+if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTCUTS,play,stop,seek,songTime,prepareTempo,pitchLineOf,endTipMaybe,endTipHide,paintAdmin,usageHello,setTarget,rangeKey,curRange,setPartRange,partRanges,defaultRange,openLibSong,libGet,libPut,libList,backsOf,partOf,f32buf,
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,

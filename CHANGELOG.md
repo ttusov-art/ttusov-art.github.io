@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.15 (20/12/2026)
+- Inside: the admin panel (unlocking as moderator or approver, locking again, a moderator phone switching over to a member's) and the member tips are in `js/ui/admin.js`; the usage count is in `js/ui/usage.js`. Everything gives the same results as before (compared). New test `tests/test_admin.py` with a pretend inbox. `app` holds 14 functions now; the page's script is about 615 lines. Nothing changes on the screen.
+- Cleanup: ten imports `index.html` no longer needs, and `app` in three modules that no longer use it.
+
 ## 3.1.14 (20/12/2026)
 - **Fixed:** a quick flick on the graph could stop dead instead of gliding on when the phone was busy at that moment (drawing, loading). The speed of a flick is now measured with the times the finger actually moved, not the times the app got round to it.
 - Tests: `tests/test_touch.py` gives every touch its own time, so a slow moment on the test machine cannot fail the flick check any more (it did once on 20/12/2026); a new check flicks while the page is busy for 300 ms.
