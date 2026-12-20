@@ -20,7 +20,7 @@ Useful things to try:
 - **Key** opens a playable piano keyboard (several fingers at once, with a sustain pedal).
 - **Check-up**: sing a song (or a section) once; afterwards you get the sections to work on (and the hardest line in each), in words, with Listen and Loop, and one tap saves them as a practice list. Your lyrics sheet is coloured by the result.
 - **Warm-up**: a short session of scales, arpeggios and sirens in your part's range.
-- **Lyrics** follow along, with a countdown before each entry after a long rest. **Lyrics sheet** shows them all on one page (from a PDF or typed by hand): tap a line for the shape of its melody, hold it to loop it, or print the sheet.
+- **Lyrics** follow along on one line (a long line comes in parts), with a countdown before each entry after a long rest. **Lyrics sheet** shows them all on one page (from a PDF or typed by hand): tap a line for the shape of its melody, hold it to loop it, or print the sheet.
 
 **Found a mistake?** Open the **Editor** tab. You can fix a wrong note (**Edit target line**) or the timing of a lyric line (**Time lyrics**) and send it as a suggestion. If you can hear that something is off but don't know what, tap **⚑ Sounds off** to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.
 
@@ -119,7 +119,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/storage.js` | The song library on the device: the only file that reads or writes it |
 | `js/share.js` | Share links and downloads from Dropbox |
 | `js/inbox.js` | Talks to the suggestions inbox and keeps what waits for a connection |
-| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, finding note starts, finding claps, WAV files, reading a lyrics table from a PDF, matching the lyrics sheet to the lines, finding the key, keys and chords, speed change, zip files, times and sizes, version numbers |
+| `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, finding note starts, finding claps, WAV files, reading a lyrics table from a PDF, splitting a long lyric line into parts that fit, matching the lyrics sheet to the lines, finding the key, keys and chords, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, one complete set per version, so it opens without internet and a start never mixes two versions |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
 | `tests/` | Automatic checks: `python3 tests/all.py` runs them all |

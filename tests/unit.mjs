@@ -23,6 +23,7 @@ import { newOnsets, scoreOnsets } from '../js/timing.js';
 import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
 import { wavBytes } from '../js/lib/wav.js';
+import { partAt, partStarts, splitToFit } from '../js/lib/lyric-parts.js';
 import { bestColumn, cleanCell, fitRows, isSung, linesInCell, sectionsOf, sectionType, sheetColumns, sheetMap } from '../js/lib/lyric-sheet.js';
 
 let count = 0;
@@ -517,6 +518,27 @@ await test('warm-up: syllables of the day and the plan for low and high voices',
   assert.equal(low.BG.length, 1 + 9 + 9 + 4); // the app's part: the drone, two lines of nine notes, four chords
   const beats = low.P.reduce((a, x) => a + (x.rest != null ? x.rest : x.b), 0);
   assert.ok(190 < 2 + beats * 0.5 && 2 + beats * 0.5 < 240); // about 3½ minutes at 120 bpm
+});
+
+await test('lyrics bar: a long line in parts that fit, and when each part starts', () => {
+  const fits = (n) => (t) => t.length <= n; // "fits" here: at most n letters
+  assert.deepEqual(splitToFit('Oh oh lonely water', fits(30)), ['Oh oh lonely water']);
+  assert.deepEqual(splitToFit("Won't you let us go down to the river", fits(22)), ["Won't you let us go", 'down to the river']);
+  const three = splitToFit('one two three four five six seven eight nine', fits(16));
+  assert.equal(three.length, 3);
+  assert.ok(three.every((p) => p.length <= 16));
+  assert.equal(three.join(' '), 'one two three four five six seven eight nine'); // no word lost or moved
+  assert.deepEqual(splitToFit('Supercalifragilistic word', fits(10)), ['Supercalifragilistic', 'word']); // a long word stays whole
+  assert.deepEqual(splitToFit('  ', fits(10)), ['']);
+  // 2 parts of 2 words over 8 notes: the second part starts at the 5th note
+  const notes = [10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 20];
+  const starts = partStarts(['a b', 'c d'], 10, 14, notes);
+  assert.deepEqual(starts, [10, 12]);
+  assert.equal(partAt(starts, 11.9), 0);
+  assert.equal(partAt(starts, 12), 1);
+  assert.equal(partAt(starts, 30), 1);
+  // too few notes: the time is shared by the words
+  assert.deepEqual(partStarts(['a b c', 'd'], 0, 8, [0]), [0, 6]);
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

@@ -9,6 +9,7 @@ import { songTime } from '../time.js';
 import { beatP, beatsPerBar, curT, gridAt, segAt, snapDiv, snapStep } from '../beat.js';
 import { alignLines } from '../lib/diff.js';
 import { fmtT1 } from '../lib/format.js';
+import { splitToFit, partStarts, partAt } from '../lib/lyric-parts.js';
 import { isOwnerPart } from '../choices.js';
 import { ensureCtx } from '../sound.js';
 import { paintSuggest } from './suggest.js';
@@ -482,7 +483,6 @@ export function tapUndo() {
 function fitTapLine() {
   const el = $('#lyrNow');
   el.style.fontSize = '';
-  $('#lyrBar').classList.toggle('oneline', !!S.editMode && !S.tap);
   if (!S.tap && !S.editMode) return;
   let fs = parseFloat(getComputedStyle(el).fontSize);
   while (el.scrollWidth > el.clientWidth + 1 && fs > 14) {
@@ -492,7 +492,43 @@ function fitTapLine() {
 }
 window.addEventListener('resize', () => {
   if (S.tap || S.editMode) fitTapLine();
+  barBox = null; // the bar's width and font change with the screen: measure again
+  S.lyrBarKey = null;
 });
+
+// ----- a long lyric line in parts, so the bar keeps one line (3.2.3) -----
+let barBox = null; // the bar's font and width, measured once (reading them every frame would slow drawing down)
+let measure = null; // a canvas that measures text without touching the page
+const PARTS = new Map();
+function partsOf(text) {
+  const el = $('#lyrNow');
+  if (!barBox) {
+    if (!el.clientWidth) return [text || '']; // the bar is hidden: nothing to measure yet
+    barBox = { w: el.clientWidth - 2, font: getComputedStyle(el).font };
+  }
+  const key = barBox.font + '|' + barBox.w + '|' + text;
+  let parts = PARTS.get(key);
+  if (!parts) {
+    measure = measure || document.createElement('canvas').getContext('2d');
+    measure.font = barBox.font;
+    parts = splitToFit(text, (t) => measure.measureText(t).width <= barBox.w);
+    if (PARTS.size > 500) PARTS.clear();
+    PARTS.set(key, parts);
+  }
+  return parts;
+}
+// when each part of line i starts, worked out once per line (and again when the notes change)
+let partsMemo = { key: '' };
+function startsOf(i, cur, nxt, j, parts) {
+  const key = i + '|' + cur.t + '|' + (nxt ? nxt.t : '') + '|' + parts.join('/');
+  if (partsMemo.key !== key || partsMemo.onsets !== S.onsets) {
+    let end = nxt ? lineGap(cur, nxt, j) : cur.t + 8; // the end of the phrase: where its singing stops
+    if (!(end > cur.t)) end = nxt ? nxt.t : cur.t + 8;
+    const notes = (S.onsets || []).map((o) => o.t);
+    partsMemo = { key, onsets: S.onsets, starts: partStarts(parts, cur.t, end, notes) };
+  }
+  return partsMemo.starts;
+}
 // where the singing before a lyric line stops (end of the pitch line of the phrase before it), cached per line
 function lineGap(cur, nxt, j) {
   const c = S.lyrGap || (S.lyrGap = {}),
@@ -555,7 +591,7 @@ export function updateLyricBar(now) {
       nextTxt = '';
     } else if (!cur) {
       key = 'pre' + j + '-' + secs;
-      nowTxt = nxt ? nxt.text : '';
+      nowTxt = nxt ? partsOf(nxt.text)[0] : '';
       nextTxt = nxt && nxt.t - now < 60 ? startsIn : '';
       waiting = true;
     } else if (
@@ -567,14 +603,18 @@ export function updateLyricBar(now) {
       // the phrase is sung (its pitch line ended): the line goes, the coming line waits
       const long = lyrLongRest(cur, nxt, j);
       key = 'w' + j + (long ? '-' + secs : '');
-      nowTxt = nxt.text;
-      nextTxt = long ? startsIn : '';
+      const parts = partsOf(nxt.text);
+      nowTxt = parts[0];
+      nextTxt = long ? startsIn : parts[1] || '';
       waiting = true;
     } // a long rest: "starts in … s", as before the first line
     else {
-      key = 'l' + i + '-' + j;
-      nowTxt = cur.text;
-      nextTxt = nxt ? nxt.text : '';
+      // a line too long for the bar comes in parts; the next part (or the next line) waits below it
+      const parts = partsOf(cur.text);
+      const k = parts.length > 1 ? partAt(startsOf(i, cur, nxt, j, parts), now) : 0;
+      key = 'l' + i + '-' + j + '-' + k + '/' + parts.length;
+      nowTxt = parts[k];
+      nextTxt = k + 1 < parts.length ? parts[k + 1] : nxt ? partsOf(nxt.text)[0] : '';
     }
   }
   if (key === S.lyrBarKey) return;

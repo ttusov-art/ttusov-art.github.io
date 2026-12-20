@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.3 (20/12/2026)
+- **Lyrics on one line (your wish):** a lyric line too long for the bar comes in parts, each on one line: the first part while its notes are sung, then the next. The part waiting below shows what comes next. The bar no longer grows to two lines, so the graph keeps its height.
+- **Compact header (your wish):** Part Coach, the version and the song share one row with the mute, Songs and Settings buttons; a long song name ends in "…". The graph gets the room that is freed.
+- Inside: `js/lib/lyric-parts.js` splits a line at spaces into parts that fit and works out when each part starts (from the note starts of the line); unit tested. `js/ui/lyric-editor.js` measures the bar once and remembers the parts.
+
 ## 3.2.2 (20/12/2026)
 - **Play is always in sight (your wish):** Play, previous, next, Repeat song and start over sit in the bar at the bottom, just above the tabs, in every tab.
 - **The graph fits the screen:** it takes the room the rest of the tab leaves (at least 220 and at most 460 points high, as before at most), so Listen and Practise fit on a phone without scrolling. Long extras (the info text, the last run, your recordings, the editors' panels) may still scroll below.

@@ -49,15 +49,14 @@ html,body{margin:0}
 html{overflow-x:clip}   /* a menu near the edge must never widen the page */
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--dock-h)}
 .wrap{max-width:1120px;margin:0 auto;padding-block:20px 16px;padding-inline:16px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
-.hd-left{display:flex;align-items:center;gap:12px}
+header{display:flex;align-items:center;gap:8px}
 .mute-btn{padding:6px 9px;border-radius:8px;color:var(--fg)}
 .mute-btn .ic-off,.mute-btn .mute-lbl{display:none}
 .mute-btn[aria-pressed="true"]{background:var(--warm);border-color:var(--warm);color:#fff}
 .mute-btn[aria-pressed="true"] .ic-on{display:none}
 .mute-btn[aria-pressed="true"] .ic-off{display:block}
 .mute-btn[aria-pressed="true"] .mute-lbl{display:inline;font-weight:600;font-size:14px}
-h1{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0}
+h1{font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1.2;margin:0;white-space:nowrap}
 #linkBox,#linkText{scroll-margin-top:16px;scroll-margin-bottom:110px}
 html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-view:not([hidden])),html:has(.sheet-view:not([hidden])),html:has(.busy-view:not([hidden])),html:has(.boot-view:not([hidden])),body:has(.key-view:not([hidden])),body:has(.sheet-view:not([hidden])),body:has(.busy-view:not([hidden])),body:has(.boot-view:not([hidden])){overflow:hidden;overscroll-behavior:none}   /* a pop-up is open: swipes don't scroll the page behind it */
 .key-view *{overscroll-behavior:contain} .pick-menu{overscroll-behavior:contain}
@@ -102,7 +101,8 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .dlg-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dlg-item .row{display:flex;gap:6px;align-items:center}
 #verMark{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--muted);margin-left:3px;vertical-align:super;letter-spacing:0}
-.song{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.hd-title{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.song{font-weight:700;font-size:17px;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .small{font-size:13px;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 
@@ -361,7 +361,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .pick-menu,.lyr-list,.take-info{overflow-wrap:anywhere}
 .song-row button{padding:7px 12px}
 .danger{color:var(--off);border-color:var(--off)}
-.lyr{padding:10px 10px 8px 14px;border-bottom:1px solid var(--line);min-height:62px;display:flex;align-items:center;gap:10px;background:var(--surface)}
+.lyr{padding:8px 10px 6px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--surface)}
 .lyr-text{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .lyr-sheet{flex:none;flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;color:var(--muted)}
 .lyr-sheet:hover{color:var(--fg)}
@@ -373,9 +373,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .lyr-now.waiting{color:var(--muted)}
 .lyr-prev{opacity:.75}
 /* while timing, every line stays on one row (long lines shrink, then end in …), so the bar keeps its height and the buttons below the graph stay put */
-.lyr.tap .lyr-now,.lyr.tap .lyr-next,.lyr.oneline .lyr-now,.lyr.oneline .lyr-next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-.lyr.tap .lyr-now,.lyr.oneline .lyr-now{height:calc(clamp(18px,3.6vw,24px)*1.3);line-height:calc(clamp(18px,3.6vw,24px)*1.3);min-height:0}
-.lyr.tap .lyr-next,.lyr.oneline .lyr-next{height:20px;line-height:20px;min-height:0}
+.lyr .lyr-now,.lyr .lyr-next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.lyr .lyr-now{height:calc(clamp(18px,3.6vw,24px)*1.3);line-height:calc(clamp(18px,3.6vw,24px)*1.3);min-height:0}
+.lyr .lyr-next{height:20px;line-height:20px;min-height:0}
 .lyr-next{font-size:14px;color:var(--muted);min-height:1.4em;overflow-wrap:anywhere}
 .lyr.tap{background:var(--accent-soft);border-bottom-color:var(--accent);user-select:none;-webkit-user-select:none}
 .lyr.tap .lyr-now{color:var(--accent)}
@@ -480,8 +480,7 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px;max-width:75ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 /* the version sits under the title, in the gap, so it takes no room from the song name */
-h1{position:relative} #verMark{position:absolute;left:1px;top:100%;font-size:12px;line-height:1;white-space:nowrap;vertical-align:baseline;margin:0}
-@media (max-width:380px){header{row-gap:14px}}
+#verMark{font-size:11px;vertical-align:baseline;margin-left:6px}
 /* keyboard shortcut list */
 .sc-h{font-size:14px;margin:14px 0 6px} .sc-list{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0;font-size:14px;align-items:baseline} .sc-list dd{margin:0}
 .sc-list kbd{font-family:var(--font-mono);font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
@@ -509,7 +508,8 @@ body:not([data-mode="listen"]) .tr-play{grid-template-columns:1fr 1.7fr 1fr 1fr}
 .tabbar button svg{flex:none}
 .tabbar button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
 body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (mobile.md section 1) */
-.hd-btns{display:flex;gap:8px;margin-left:auto}
+.hd-btns{display:flex;gap:8px}
+header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:center}   /* the three header buttons are one size */
 .hd-btn{padding:8px 10px;line-height:0;position:relative}
 .hd-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
 .hd-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
@@ -614,9 +614,10 @@ body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (
 </div>
 <div class="wrap">
   <header>
-    <div class="hd-left"><h1>Part Coach<sup id="verMark" title="App version"></sup></h1><button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button></div>
+    <!-- one row: the app, its version and the open song on the left, the buttons on the right (3.2.3) -->
+    <div class="hd-title"><h1>Part Coach<sup id="verMark" title="App version"></sup></h1><div class="song" id="songName">Warm-up</div></div>
+    <button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button>
     <div class="hd-btns"><button id="songsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="songsScreen" aria-label="Songs" title="Songs: your library, and loading a song"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="hd-n" id="libN" hidden></span></button><button id="settingsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsScreen" aria-label="Settings" title="Settings and Admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
-    <div class="song" id="songName">Warm-up</div>
   </header>
 
   <section class="panel readout" aria-live="off">
@@ -1236,7 +1237,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.3';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

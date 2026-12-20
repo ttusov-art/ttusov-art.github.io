@@ -49,6 +49,7 @@ const APP_FILES = [
   'js/lib/format.js',
   'js/lib/key.js',
   'js/lib/lyric-sheet.js',
+  'js/lib/lyric-parts.js',
   'js/lib/music.js',
   'js/lib/onsets.js',
   'js/lib/pdf-table.js',
