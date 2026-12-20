@@ -89,6 +89,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
   does the first; `tests/test_file_sets.py` shows the second.
 - A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
   screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
+- `tests/test_file_sets.py` compares with an old `sw.js` from git history (`git show 934c6c4:sw.js`): in a shallow clone
+  (`--depth 1`) it fails with "the 3.1.12 service worker is there to compare". Run `git fetch --depth=200 origin main` first (20/12/2026).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
   `tests/check_code.py` looks for it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script
