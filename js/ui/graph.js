@@ -291,7 +291,7 @@ function drawVoice(v) {
     prev = p;
   }
 }
-// where each lyric line starts, along the bottom (while editing: the top)
+// where each lyric line starts: shown at the top while editing or timing the lyrics
 function drawLyrics(v) {
   const { w, h, xOf } = v;
   const LY =
@@ -300,7 +300,8 @@ function drawLyrics(v) {
       : { tick: h - 22, box: h - 20, txt: h - 6, top: false };
   S.lyrTop = LY.top;
   S.lyrHits = []; // where a label can be grabbed; also emptied when none are shown
-  if (S.lyrShow && S.lyrics.length) {
+  // only while editing or timing (at the top, to drag): otherwise the lyrics bar above the graph shows them (3.2.14)
+  if (S.lyrShow && S.lyrics.length && (S.editMode || S.tap)) {
     g.font = '500 12px ' + colOf('--font-body');
     g.textAlign = 'left';
     g.textBaseline = 'bottom';

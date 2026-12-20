@@ -572,6 +572,9 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 .lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:var(--accent);color:var(--accent-ink)}
 body[data-mode="listen"] .lane-sheet{bottom:calc(12px + var(--h-btn))}
 .lane-wrap.editing .lane-snd{display:none}
+.lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent)}   /* on: teal, still a little see-through over the graph */
+/* the row under the status line is empty in Listen and Practise (unless the end tip shows): no line, no room (3.2.14) */
+body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){display:none}
 /* the status line with the song time at its right end */
 .st-row{display:flex;align-items:baseline;gap:12px;padding:0 12px} .lane .st-row .status{padding:0;flex:1 1 auto;min-width:0}
 .st-row .time{flex:none;color:var(--muted);font-size:13px;white-space:nowrap}
@@ -1286,7 +1289,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.13';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.14';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

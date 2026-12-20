@@ -96,7 +96,11 @@ def main():
 
         # ---------- lyrics on the graph ----------
         js("S.lyrics = [{ t: 9, text: 'first line of words' }, { t: 12, text: 'second' }, { t: 12.2, text: 'close' }]; draw()")
+        # since 3.2.14 the labels show only while editing or timing (to drag them); the lyrics bar shows the words otherwise
+        check("while playing, no lyric labels on the graph", js("S.lyrHits.length") == 0, str(js("S.lyrHits")))
+        js("S.editMode = true; draw()")
         hits = js("S.lyrHits.map(h => [h.i, h.x, h.x1])")
+        js("S.editMode = false; draw()")
         check("each lyric line starts at its time", [h[0] for h in hits] == [0, 1, 2] and close([h[1] for h in hits], js("[T.x(9), T.x(12), T.x(12.2)]")), str(hits))
         check("its label fits before the next line", hits[0][2] < hits[1][1] + 1 and hits[1][2] <= hits[2][1] + 1, str(hits))
         js("seek(4)")

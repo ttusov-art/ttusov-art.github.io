@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.14 (20/12/2026)
+- **No lyric labels along the bottom of the graph (your wish):** the lyrics bar above the graph shows the words. While editing or timing the lyrics, the labels still show at the top of the graph, where you drag them.
+- **No empty row under the status line (your wish):** in Listen and Practise the row below it was empty since 3.2.13 and only showed its dividing line; it is gone (it still shows in the Editor and when the end tip appears).
+- **Switches on the graph stay a little see-through when on (your wish).**
+
 ## 3.2.13 (20/12/2026)
 - **Sound switches on the graph (your wish):** Voice, Backing, Tone and Click are round picture buttons in the graph's bottom right corner (a singing person, music notes, a tuning fork, a metronome): see-through when off, teal when on. Their names are in the tooltip and for screen readers. The lyrics sheet button moved up above them.
 - **The time sits at the right end of the status line;** the row under the graph is gone, so the graph gets that room.

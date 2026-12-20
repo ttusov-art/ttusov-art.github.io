@@ -81,6 +81,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.14: no lyric labels at the bottom of the graph (still at the top while editing or timing); no empty row under the status line; see-through switches when on.
 - 3.2.13: the sound switches as pictures on the graph; the time beside the status line.
 - 3.2.12: lighter sound switches (pills) and note arrows.
 - 3.2.11: lighter readout row (round mic) and tabs (a soft pill on the current one).

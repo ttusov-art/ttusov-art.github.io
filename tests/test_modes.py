@@ -380,6 +380,10 @@ def main():
                   r[0] and r[1] and r[2] and r[3] == "50%" and r[4] <= 3, str(r))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
+        # 3.2.14: an "on" switch stays a little see-through; under the status line there is no empty row with a line
+        on = pjs("getComputedStyle($('#backBtn')).backgroundColor")
+        check("phone: a switch that is on is still a little see-through", "color(srgb" in on or "rgba(" in on, on)
+        check("phone, listen: no empty row with a line under the status line", pjs("getComputedStyle($('.lane-foot')).display") == "none")
         for b in ("#guideBtn", "#backBtn", "#toneBtn", "#metBtn"):
             was = pjs(f"$('{b}').getAttribute('aria-pressed')")
             phone.tap(b)
