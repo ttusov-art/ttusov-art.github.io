@@ -30,6 +30,8 @@
   --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --tabbar-h:48px;   /* = --h-main */
+  --h-main:48px; --h-btn:40px;   /* the two button heights (mobile.md section 2) */
+  --soft:color-mix(in srgb,var(--fg) 8%,transparent);   /* the fill of a button that is off (docs/STYLE.md) */
   --dock-h:124px;   /* the play row and the tabs; measured by js/ui/modes.js */
   color-scheme:light;
 }
@@ -109,11 +111,10 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 /* the readout (3.2.8): four equal cells on top (note, your pitch, key, mic), the three scores below them in Practise */
 .readout{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:0}
 .readout>div{grid-column:span 3;min-height:var(--h-main);box-sizing:border-box;justify-content:center}
-.readout>.rd-score{grid-column:span 4;border-top:1px solid var(--line);min-height:0} .readout>.rd-score:nth-child(5){border-left:0}
+.readout>.rd-score{grid-column:span 4;border-top:1px solid var(--line);min-height:0}
 .panel.readout{border-bottom:0;border-radius:10px 10px 0 0} .panel.lane{border-radius:0 0 10px 10px;margin-top:-8px}   /* one card: the readout on top of the graph */
 .lane .status{padding:0 12px}
 .readout>div{padding:6px 10px;display:flex;flex-direction:column;min-width:0}
-.readout>div+div{border-left:1px solid var(--line)}
 .readout.no-score>.rd-score{display:none}   /* pitch line off: no scores either */
 #rTargetBox{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:9px 0 0 0}
 /* the two pressable boxes: the value sits in a pill with an icon, so it reads as a button */
@@ -121,10 +122,10 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .rd-pill::after{content:'';flex:none;width:.7em;height:.7em;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .rd-hear{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .rd-keys{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4h20v16H2z M4 6v12h3v-5H6V6z M9 6v7H8v5h4v-5h-1V6z M13 6v7h-1v5h4v-5h-1V6z M17 6v7h-1v5h4V6z' fill-rule='evenodd'/%3E%3C/svg%3E")}
-#rTargetBox,#rKeyBox{background:var(--accent-soft);justify-content:center;transition:background .12s,color .12s}   /* the whole cell is the button */
+#rTargetBox,#rKeyBox{background:none;justify-content:center;transition:background .12s,color .12s}   /* the whole cell is the button */
 #rTargetBox:focus-visible,#rKeyBox:focus-visible{outline-offset:-3px}
-#rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft))}
-#rTargetBox.on,#rKeyBox:active{background:var(--accent)} #rTargetBox.on .rd-pill,#rKeyBox:active .rd-pill{color:var(--accent-ink)}
+#rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:var(--soft)}
+#rTargetBox.on,#rKeyBox:active{background:var(--accent-soft)}
 #rKeyBox{cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:0}
 
 .readout b{font-family:var(--font-mono);font-size:clamp(18px,4.2vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
@@ -178,7 +179,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .cal-res div{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .cal-res span{font-size:12px;color:var(--muted)} .cal-res b{font-size:22px} .cal-res small{font-size:12px;color:var(--muted)}
 .busy-ok{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
-.kb-arrow{position:absolute;left:3px;width:38px;height:26px;padding:0;justify-content:center;border-radius:6px;background:var(--surface);opacity:.92;touch-action:manipulation}
+.kb-arrow{position:absolute;left:3px;width:38px;height:26px;padding:0;justify-content:center;border:0;border-radius:8px;background:color-mix(in srgb,var(--surface) 75%,transparent);touch-action:manipulation}
 #kbUp{top:3px}
 #kbDown{bottom:4px}
 #ovw{display:block;width:100%;height:34px;box-sizing:content-box;padding-bottom:10px;background:var(--label-bg) content-box;touch-action:pan-y;cursor:pointer;border-top:1px solid var(--line)}   /* 10 points below the drawing still take a tap: a thumb that lands a bit low still hits the map (3.2.9) */
@@ -230,14 +231,13 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .transport{display:flex;flex-direction:column;gap:12px;padding:12px 14px}
 /* playback · where you are and how fast · tools: one job per row, all on the same grid */
 .tr-notice{display:flex;gap:8px} .tr-notice>button{flex:1 1 0;justify-content:center} .tr-notice:not(:has(>button:not([hidden]))){display:none}
-.tr-play{display:grid;grid-template-columns:1fr 1.7fr 1fr 1fr 1fr;gap:10px} .tr-play>button{width:100%;justify-content:center;padding-left:0;padding-right:0}
 .tr-row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch} .tr-row2 .rec-btn{order:1} .tr-row2 #warmBtn{order:2} .tr-row2 #checkBtn{order:3}   /* REC · Warm-up · Check-up (speed is in the graph's corner) */ .tempo-grp[hidden]{display:none}
 .tr-row2 .tempo-grp{gap:6px;min-width:0} .tr-row2 #tempo{flex:1;min-width:0;width:100%;text-overflow:ellipsis;padding-left:10px;padding-right:6px}
 .tr-row2>button,.tr-row2>label{width:100%;justify-content:center;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
 /* bookmarks: a ribbon in the top right corner of the pitch lane */
 .lane-wrap.editing .lane-bm,.lane-wrap.editing .lane-sheet{display:none}
-.lane-sheet{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;align-items:center;justify-content:center;padding:7px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--accent)} .lane-sheet[hidden]{display:none} .lane-sheet:hover{background:var(--accent-soft)}   /* lyrics sheet: bottom right of the graph */
-.pick-wrap.lane-bm{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:6px;align-items:flex-start} .lane-bm .trail-btn[aria-pressed="false"]{opacity:.55} .lane-bm .trail-btn[aria-pressed="true"]{color:var(--accent)} .lane-bm .sec-btn{padding:7px 8px;background:color-mix(in srgb,var(--surface) 88%,transparent);opacity:.95;gap:4px} .lane-bm .bm-txt{display:none}
+.lane-sheet{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;align-items:center;justify-content:center;padding:7px 8px;border-radius:10px;border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--accent)} .lane-sheet[hidden]{display:none} .lane-sheet:hover{background:var(--accent-soft)}   /* lyrics sheet: bottom right of the graph */
+.pick-wrap.lane-bm{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:6px;align-items:flex-start} .lane-bm .trail-btn[aria-pressed="false"]{opacity:.55} .lane-bm .trail-btn[aria-pressed="true"]{color:var(--accent)} .lane-bm .sec-btn{padding:7px 8px;border:0;border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent);opacity:.95;gap:4px} .lane-bm .bm-txt{display:none}
 .lane-bm .spd-v{font:600 12px/1 var(--font-mono,monospace)} .lane-bm .spd-btn.slow{color:var(--accent);opacity:1}
 .spd-pop{position:absolute;top:calc(100% + 6px);right:0;width:min(300px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;z-index:6;display:flex;flex-direction:column;gap:10px}
 .spd-head{display:flex;align-items:baseline;gap:8px} .spd-head b{font-size:18px} .spd-row{display:flex;align-items:center;gap:8px} .spd-row input{flex:1;min-width:0;accent-color:var(--accent);height:28px} .spd-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -246,7 +246,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .tr-tools .pick-wrap>button{gap:5px}
 .tr-tools .pick-wrap{min-width:0} .tr-tools .sec-btn span:not(.bm-n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:370px){ .tr-tools>button,.tr-tools>label,.tr-tools .pick-wrap>button{font-size:14px} }
-@media (min-width:900px){ .transport{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px} .tr-notice{flex:1 1 100%} .tr-play{flex:0 0 330px} .tr-row2{flex:1 1 420px;max-width:520px;margin-left:auto} }
+@media (min-width:900px){ .transport{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px} .tr-notice{flex:1 1 100%} .tr-row2{flex:1 1 420px;max-width:520px;margin-left:auto} }
 button,.btn{font:inherit;font-weight:500;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
 button:hover,.btn:hover{border-color:var(--lane-c)}
 button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -258,11 +258,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .mic-btn{gap:6px}
 .you-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .you-row b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.readout>.mic-cell{padding:0;border-radius:0 9px 0 0;overflow:hidden}   /* the mic button fills its cell (3.2.8) */
-.readout .mic-btn{flex:1;width:100%;position:relative;padding:0;box-sizing:border-box;border:0;border-radius:0;background:transparent;color:var(--muted)}
+.readout>.mic-cell{padding:0;align-items:center;justify-content:center}   /* the mic: a round button in its own cell */
+.readout .mic-btn{flex:none;width:var(--h-btn);height:var(--h-btn);position:relative;padding:0;box-sizing:border-box;border:0;border-radius:50%;background:var(--soft);color:var(--muted)}
 .readout .mic-btn:focus-within{outline-offset:-3px}   /* the focus ring inside the cell, not across the frame */
 .readout .mic-btn svg{width:18px;height:18px}
-.readout .mic-btn .dot{position:absolute;top:6px;right:8px;width:7px;height:7px}
+.readout .mic-btn .dot{position:absolute;top:1px;right:1px;width:7px;height:7px}
 .readout .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
 .rec-btn{gap:7px;padding:8px 12px;font-weight:700;letter-spacing:.06em;font-size:14px}
 .rec-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
@@ -273,8 +273,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rec-btn:focus-within{outline:none}
 .rec-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .mic-btn.guide-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.mic-btn.guide-on.mic-wait{background:transparent;color:var(--accent);border-style:dashed}
-.readout .mic-btn.guide-on.mic-wait{border-style:solid;background:var(--accent-soft)}   /* on, waiting for the microphone */
+.mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
 .mic-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .mic-btn .ic-off{display:none}
 .mic-btn:not(.guide-on) .ic-on{display:none}
@@ -499,21 +498,18 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 }
 /* the three tabs: a control with data-tab="listen practise" shows only in those tabs; no data-tab = every tab (js/ui/modes.js) */
 body[data-mode="listen"] [data-tab]:not([data-tab~="listen"]),body[data-mode="practise"] [data-tab]:not([data-tab~="practise"]),body[data-mode="editor"] [data-tab]:not([data-tab~="editor"]){display:none!important}
-body:not([data-mode="listen"]) .tr-play{grid-template-columns:1fr 1.7fr 1fr 1fr}   /* the Repeat song button is only in Listen */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-top:1px solid var(--line)}
 .dock .tabbar{border-top:1px solid var(--line)}
-.dock .tr-play{max-width:560px;margin:0 auto;gap:8px;padding:6px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
-@media (pointer:coarse){ .dock .tr-play>button{min-height:0;height:var(--h-main);padding-top:0;padding-bottom:0} }
+.dock .tr-play{max-width:560px;margin:0 auto;display:flex;justify-content:space-evenly;align-items:center;padding:6px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
 
 .tabbar{display:flex;justify-content:center;padding:0 max(8px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{flex:1 1 0;max-width:360px;min-height:var(--tabbar-h);flex-direction:column;justify-content:center;gap:1px;padding:3px 8px;border:0;border-radius:0;background:none;color:var(--muted);font-size:12px;font-weight:500;line-height:1.25}
-.tabbar button svg{width:22px;height:22px}
-.tabbar button svg{flex:none}
-.tabbar button[aria-current="page"]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
+.tabbar button svg{flex:none;width:22px;height:22px;box-sizing:content-box;padding:2px 16px;border-radius:999px}   /* the current tab's icon sits in a soft pill */
+.tabbar button[aria-current="page"]{color:var(--accent);font-weight:700}
 body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (mobile.md section 1) */
-.hd-btns{display:flex;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface)}   /* one group (3.2.6) */
-.hd-btns>button{border:0;border-radius:0;background:transparent} .hd-btns>button+button{border-left:1px solid var(--line)}
-.hd-btns>button:first-child{border-radius:9px 0 0 9px} .hd-btns>button:last-child{border-radius:0 9px 9px 0}
+.hd-btns{display:flex;flex:none;border-radius:12px;background:var(--soft)}   /* one group, no frame */
+.hd-btns>button{border:0;border-radius:0;background:transparent}
+.hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child{border-radius:0 12px 12px 0}
 header .mute-btn,header .hd-btn{justify-content:center}   /* the three header buttons are one size */
 .hd-btn{padding:6px 8px;line-height:0;position:relative}
 .hd-n{position:absolute;top:-8px;right:3px;z-index:1;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
@@ -532,47 +528,25 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 /* One size scale for the main screen (3.2.8): 48 for the main rows (the readout, the play row, the tabs), 40 for every
    other button (the header group, the graph's corner buttons, the lyrics sheet, Voice, Backing, Tone, Click).
    On a touch screen a 40 button is still tapped on 44: an invisible ::after around it (mobile.md section 2). */
-:root{--h-main:48px;--h-btn:40px}
 .hd-btns>button,.lane-snd button,.lane-bm .sec-btn,.lane-sheet{height:var(--h-btn);min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0}
 .hd-btns>button{min-width:48px} .lane-bm .sec-btn,.lane-sheet{min-width:var(--h-btn)}
 @media (pointer:coarse){
   .hd-btns>button,.lane-snd button,.lane-bm .sec-btn,.lane-sheet{min-height:0}
   .hd-btns>button::after,.lane-snd button::after,.lane-bm .sec-btn::after,.lane-sheet::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
-/* Lighter buttons (3.2.10, after the Claude app): no frames, a soft fill, and a round play row with even space
-   between the buttons instead of stretching them across the width. Heights stay on the size scale above. */
-:root{--soft:color-mix(in srgb,var(--fg) 8%,transparent)}
-.dock .tr-play{display:flex;justify-content:space-evenly;align-items:center;gap:0}
-.dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;border:0;border-radius:50%;background:var(--soft)}
+/* The play row (3.2.10, after the Claude app): round buttons without frames on a soft fill, evenly spaced; Play is
+   the one big button. The rest of the look is in docs/STYLE.md. */
+.dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:50%;background:var(--soft)}
 .dock .tr-play>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}   /* Repeat song on */
 .dock .tr-play>#play{width:56px;height:56px;background:var(--accent);color:var(--accent-ink)}   /* Play: the one big button */
 @media (pointer:fine){ .dock .tr-play>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
-.hd-btns{border:0;border-radius:12px;background:var(--soft)} .hd-btns>button+button{border-left:0}
-.hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child{border-radius:0 12px 12px 0}
-.lane-bm .sec-btn,.lane-sheet{border:0;border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent)}   /* over the graph: see-through, no frame */
-/* the readout row, lighter (3.2.11): no tinted cells or lines between them; the mic is a round button like the play row */
-.readout>div+div{border-left:0}
-#rTargetBox,#rKeyBox{background:none}
-#rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:var(--soft)}
-#rTargetBox.on,#rKeyBox:active{background:var(--accent-soft)} #rTargetBox.on .rd-pill,#rKeyBox:active .rd-pill{color:var(--accent)}
-.readout>.mic-cell{align-items:center;justify-content:center}
-.readout .mic-btn{flex:none;width:var(--h-btn);height:var(--h-btn);border-radius:50%;background:var(--soft);color:var(--muted)}
-.readout .mic-btn.guide-on{background:var(--accent);color:var(--accent-ink)}
-.readout .mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
-.readout .mic-btn .dot{top:1px;right:1px}
-/* the tabs, lighter: the current tab's icon sits in a soft pill instead of a line on top */
-.tabbar button[aria-current="page"]{box-shadow:none}
-.tabbar button svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
-/* the sound switches and the note arrows, lighter (3.2.12): pills without frames; off soft grey, on solid teal */
-.kb-arrow{border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);border-radius:8px;opacity:1}
 /* the sound switches as pictures on the graph, bottom right (3.2.13); the lyrics sheet button moves up above them */
 .lane-snd{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;gap:6px}
 .lane-snd button{width:var(--h-btn);min-width:0;padding:0;justify-content:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted)}
-.lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:var(--accent);color:var(--accent-ink)}
+.lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent);color:var(--accent-ink)}   /* on: teal, still a little see-through over the graph */
 body[data-mode="listen"] .lane-sheet{bottom:calc(12px + var(--h-btn))}
 .lane-wrap.editing .lane-snd{display:none}
-.lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent)}   /* on: teal, still a little see-through over the graph */
 /* the row under the status line is empty in Listen and Practise (unless the end tip shows): no line, no room (3.2.14) */
 body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){display:none}
 /* the status line with the song time at its right end */
@@ -1289,7 +1263,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.14';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

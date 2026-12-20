@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.15 (20/12/2026)
+- Cleanup: the "lighter buttons" rules of 3.2.10 to 3.2.14 are folded into the original rules instead of overriding them (26 lines fewer; the two heights and the soft fill are tokens in `:root`). Nothing changes on the screen: the computed styles of every visible element on all five screens (phone dark and light, laptop), and the pressed, waiting and on states, were compared before and after.
+- `tests/check_code.py` names a syntax error as such ("the code reads").
+- New `docs/STYLE.md`: how the app looks, and why.
+
 ## 3.2.14 (20/12/2026)
 - **No lyric labels along the bottom of the graph (your wish):** the lyrics bar above the graph shows the words. While editing or timing the lyrics, the labels still show at the top of the graph, where you drag them.
 - **No empty row under the status line (your wish):** in Listen and Practise the row below it was empty since 3.2.13 and only showed its dividing line; it is gone (it still shows in the Editor and when the end tip appears).
