@@ -332,6 +332,13 @@ def main():
         # since 3.2.7 the note and key cells are the buttons themselves (no frame inside a frame), and the mic fills its part
         g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTargetBox'), h('#rKeyBox'), h('#micLbl'), getComputedStyle($('#rTarget')).borderTopWidth, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
         check("phone: note, key and mic fill one row with no frame of their own; the header buttons share one frame", g[0] == g[1] and abs(g[2] - g[0]) <= 1 and g[3] == g[4] == "0px" and g[5] == "1px" and g[6] == "0px", str(g))
+        # one size scale (3.2.8): 48 for the main rows, 40 for every other button; four equal cells on top, the mic last
+        sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
+          const w = [...document.querySelectorAll('.readout > div:not(.rd-score)')].map(e => Math.round(e.getBoundingClientRect().width));
+          return { main: [...h('.readout > div:not(.rd-score)'), ...h('.dock .tr-play > button'), ...h('#tabBar button')], small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3')],
+            widths: w, micLast: document.querySelector('.readout > div:nth-child(4)').contains($('#micLbl')) }; })()""")
+        check("phone: main rows are 48 high, every other button 40", set(sc["main"]) == {48} and set(sc["small"]) == {40}, str(sc))
+        check("phone: the readout has four equal cells, the mic last", max(sc["widths"]) - min(sc["widths"]) <= 1 and len(sc["widths"]) == 4 and sc["micLast"], str(sc))
         badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
         check("phone: the song count on Songs stays clear of the dividing lines", badge[0] and badge[1] and badge[2] == "1", str(badge))
         pjs("$('#libN').hidden = true")

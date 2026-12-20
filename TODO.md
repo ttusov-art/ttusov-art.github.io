@@ -55,6 +55,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - `tests/check_code.py` does not parse the page's own script: a missing `)` in `index.html` (found while building 3.2.5) only showed when the app did not start. Let it check the module's syntax (e.g. `node --check` on the extracted script).
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
@@ -79,6 +80,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.8: four equal readout cells with the mic last; one size scale (48 main rows, 40 other buttons).
 - 3.2.7: the song count clear of the lines; note, key and mic cells are the buttons themselves.
 - 3.2.6: header buttons in one group; note and key as high as the mic; no speed or pitch-line button in Listen.
 - 3.2.5: readout and graph in one card without titles; the time in the sound row; Help in Settings; see-through bar.

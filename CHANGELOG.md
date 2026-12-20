@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.8 (20/12/2026)
+- **Readout in four equal cells (your wish):** target note, your pitch, key, microphone, in that order (the mic and the key changed places). In Practise the three scores share the row below equally.
+- **The focus ring after tapping the mic stays inside its cell** instead of crossing the card's frame.
+- **One size scale (your wish):** the main rows (the readout, the play row, the tabs) are 48 points high; every other button on the main screen is 40 (the header group, the graph's corner buttons, the lyrics sheet button, Voice, Backing, Tone, Click). On a phone the 40-point buttons are still tapped on 44. Two sizes are set once at the end of the styles (`--h-main`, `--h-btn`).
+
 ## 3.2.7 (20/12/2026)
 - **Song count:** the number on the Songs button sits on the group's top edge, clear of the dividing lines (it crossed one in 3.2.6).
 - **Readout (your wish):** no button inside a frame any more. The target note and the key cells are the buttons themselves (tinted, darker while pressed), and the microphone button fills the right part of its cell, edge to edge.
