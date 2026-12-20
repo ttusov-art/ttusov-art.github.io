@@ -29,6 +29,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
 - Phone, moderator: Settings → Admin at the bottom works as before (unlock, separate one song, the set-up guide in the Editor tab) (since 3.2.0).
+- Phone: the new look from 3.2.4 to 3.2.14 in light mode too (soft fills, round play row, picture switches on the graph, the readout's four cells); TalkBack names the picture buttons Voice, Backing, Tone, Click.
 - Phone: a song with long lyric lines: each part on one line, and the next part comes in time with its notes; the header in one row (since 3.2.3).
 - Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
 - Phone: Editor tab, make one edit, tap Listen: it asks about the edit; during a review the tab stays in Editor (since 3.2.0).

@@ -6,6 +6,16 @@ old page** (his choice: it would only make things more complicated). **Step 1 is
 Why: Tõnis uses the app in three ways: listening to playthroughs, practising, and editing or marking up. Each tab
 shows the controls for one of them, so the page is shorter and calmer.
 
+## Changed while building (3.2.1 to 3.2.14, 20/12/2026, Tõnis's wishes from his phone)
+
+- Play, previous, next, Repeat song and start over sit in a bar just above the tabs (round, Play bigger); the graph
+  takes the room the rest of the tab leaves (`laneH()` in `js/ui/graph.js`).
+- The readout and the graph are one card; the readout is four equal cells without titles: note, your pitch, key, mic.
+- **Speed and the pitch-line switch are only in Practise and Editor** (not in every tab, as first planned); S and L do nothing in Listen.
+- Voice, Backing, Tone and Click are round picture buttons on the graph (Listen); the time sits beside the status line.
+- "Expand for info" became **Settings → Help**. Lyric labels show on the graph only while editing or timing.
+- Two button heights: 48 for the main rows, 40 for the rest; buttons have no frames (soft fill), see the CHANGELOG.
+
 ## The screen
 
 - **Always visible:** the top bar, the readout (target note, you with the **microphone button**, key), the pitch
