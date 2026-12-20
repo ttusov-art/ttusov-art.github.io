@@ -41,7 +41,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Drawing: `draw()` in `js/ui/graph.js` paints the graph and the song map. The still parts are kept as saved pieces
   (`graph-tiles.js`): changed the target line? `S.stripTok++` and `S.ovwImg = null` (`targetEdited()` does it), or the old picture stays.
 - Touching the graph: `js/ui/graph-touch.js` decides in `onDown()` what a press is (its header lists them all); the keys on the
-  left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`).
+  left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`). Speeds (a flick) are measured
+  with the events' own `e.timeStamp`, never `performance.now()` in the handler; `Hand` gives each touch its time (`up(quick=True)` for a flick).
 - Playing: `js/ui/player.js` has one frame loop, started only through `startTicking()`. Never call `requestAnimationFrame(tick)`
   yourself: two loops do everything twice (3.0.16). The screen lock is only in `media.js` (`screenOn()`, `screenOff()`).
 - Lyrics sheet: `openSheet()` in `js/ui/sheet.js` draws the whole table again; never keep a cell (`td`) across it. Something that takes long

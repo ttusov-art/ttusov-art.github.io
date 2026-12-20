@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
 - Phone: after the next upload, open the app within a few minutes: it should start, at most after a short second load (since 3.1.12).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
@@ -46,7 +47,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
-- `tests/test_touch.py`, "a flick glides on and comes to rest": failed once in a full run (20/12/2026, the flick was too slow to glide), then passed 6 of 6 on the old and the new code. It measures real speed with four quick moves; give the swipe fixed timestamps so a slow moment cannot fail it.
+- Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).
 - One set of files per version (3.1.13) could go into `mobile.md` §7 for every phone app, once it has worked on the phones for a while.
 - `setPartRange` (`js/ui/library.js`) still saves with `localStorage` itself; move it onto `js/prefs.js`.
 - Loading a vocals file keeps the backing that was there, also the warm-up's ("Warm-up chords", 3½ minutes) under a short new song.
@@ -65,6 +66,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.14: a flick's speed is measured with the touches' own times; the flick test no longer depends on a calm test machine.
 - Checked on the phone (20/12/2026): 3.1.13 starts online and offline with the right version.
 - 3.1.13: one set of files per version, so a start never mixes versions; the pitch line and voice ranges are in their own file, with a test.
 - 3.1.12: a start with old and new files mixed loads once more by itself.

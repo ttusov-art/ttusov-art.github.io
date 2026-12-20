@@ -5,6 +5,7 @@ Fingers are real touch events sent through the browser, not calls into the app.
 """
 import functools
 import threading
+import time
 from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
@@ -14,12 +15,17 @@ from test_offline import ROOT, Site, check, failed, ready
 
 
 class Hand:
-    """Fingers on the screen: {number: (x, y)}."""
+    """Fingers on the screen: {number: (x, y)}.
+    Each touch carries its own time (the app measures a flick with the events' times, 3.1.14): the steps of a move are
+    `wait` ms apart and a quick lift comes right after the last step, even when Chrome was busy in between. A slow
+    moment on the test machine can then no longer turn a flick into a slow drag."""
     def __init__(self, page):
-        self.page, self.cdp, self.at = page, page.context.new_cdp_session(page), {}
+        self.page, self.cdp, self.at, self.last = page, page.context.new_cdp_session(page), {}, 0.0
 
-    def send(self, kind):
-        self.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": n} for n, (x, y) in self.at.items()]})
+    def send(self, kind, t=None):
+        self.last = max(time.time(), self.last + 0.001) if t is None else t
+        self.cdp.send("Input.dispatchTouchEvent", {"type": kind, "timestamp": self.last,
+                                                   "touchPoints": [{"x": x, "y": y, "id": n} for n, (x, y) in self.at.items()]})
 
     def down(self, x, y, n=0):
         self.at[n] = (x, y)
@@ -27,14 +33,17 @@ class Hand:
 
     def move(self, x, y, n=0, steps=6, wait=16):
         x0, y0 = self.at[n]
+        t = max(time.time(), self.last + 0.008)
         for k in range(1, steps + 1):
             self.at[n] = (x0 + (x - x0) * k / steps, y0 + (y - y0) * k / steps)
-            self.send("touchMove")
+            self.send("touchMove", t)
+            t += max(wait, 8) / 1000
             self.page.wait_for_timeout(wait)
 
-    def up(self, n=0):
+    def up(self, n=0, quick=False):
+        """quick: the finger leaves while still moving (a flick), 8 ms after the last step"""
         del self.at[n]
-        self.send("touchEnd")
+        self.send("touchEnd", self.last + 0.008 if quick else None)
         self.page.wait_for_timeout(30)
 
 
@@ -101,13 +110,24 @@ def main():
 
         reset()
         hand.down(box["x"] + 370, y(0.3))
-        hand.move(box["x"] + 90, y(0.3), steps=4, wait=0)
-        hand.up()
+        hand.move(box["x"] + 90, y(0.3), steps=4, wait=16)   # 280 px in about 50 ms
+        hand.up(quick=True)
         gliding, p1 = js("!!S.glide"), js("S.pos")
         page.wait_for_timeout(300)
         p2 = js("S.pos")
         page.wait_for_timeout(2200)
         check("a flick glides on and comes to rest", gliding and p2 > p1 + 0.3 and not js("!!S.glide"), str([gliding, p1, p2]))
+
+        # the same flick while the page is busy for 300 ms (a phone drawing or decoding): the touches wait in a queue
+        reset()
+        js("setTimeout(() => { const t = performance.now(); while (performance.now() - t < 300) {} }, 0)")
+        hand.down(box["x"] + 370, y(0.3))
+        hand.move(box["x"] + 90, y(0.3), steps=4, wait=16)
+        hand.up(quick=True)
+        page.wait_for_timeout(2600)
+        drag_end = 10 + 280 * js("S.win") / (box["width"] - 44)   # where the drag alone leaves the playhead
+        rest = js("S.pos")
+        check("a flick still glides when the phone is busy", rest > drag_end + 0.3 and not js("!!S.glide"), str([round(drag_end, 2), rest]))
 
         reset()
         hand.down(box["x"] + 250, y(0.7))

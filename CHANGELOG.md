@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.1.14 (20/12/2026)
+- **Fixed:** a quick flick on the graph could stop dead instead of gliding on when the phone was busy at that moment (drawing, loading). The speed of a flick is now measured with the times the finger actually moved, not the times the app got round to it.
+- Tests: `tests/test_touch.py` gives every touch its own time, so a slow moment on the test machine cannot fail the flick check any more (it did once on 20/12/2026); a new check flicks while the page is busy for 300 ms.
+
 ## 3.1.13 (20/12/2026)
 - **Fixed for good:** one start never mixes old and new app files any more. Every file of a start is now asked for with the page's version number in its address, so GitHub cannot hand out an old copy next to a new page (what broke 3.1.11), and on a weak signal a slow file waits for its own version instead of taking a saved copy of another one. The phone keeps one complete set of the app's code per version; with no internet the app opens from the newest complete set, all of it. Fonts and pictures are saved once and not downloaded again with every update. Files are still asked for from the network first, so updates arrive as before. The loading once more of 3.1.12 stays as a safety net. New test `tests/test_file_sets.py`.
 - **Fixed:** after Reload, Chrome could take a script from its own memory instead of asking the app's service worker (it trusted GitHub's "keep for 10 minutes"). Files from the service worker now say "ask again".

@@ -301,7 +301,7 @@ function startDrag(e) {
     isMouse: e.pointerType === 'mouse',
     long: false, // held long enough to select or to set the loop
     t: laneTimeAt(e.clientX),
-    samples: [[performance.now(), e.clientX]],
+    samples: [[e.timeStamp, e.clientX]], // the event's own time: when the finger was there, not when this code ran
   };
   drag = d;
   canvas.setPointerCapture(e.pointerId);
@@ -345,26 +345,26 @@ function moveDrag(e) {
     sweepSel(d.sweep, laneTimeAt(e.clientX));
     return;
   }
-  d.samples.push([performance.now(), e.clientX]);
+  d.samples.push([e.timeStamp, e.clientX]);
   if (d.samples.length > 8) d.samples.shift();
   if (d.long || !d.moved || S.playing || S.review) return;
   goTo(d.pos - (e.clientX - d.x) / pxPerSec());
 }
-// how fast the finger was when it left, in pixels per ms
-function flickSpeed(d) {
-  const now = performance.now(),
-    recent = d.samples.filter((x) => now - x[0] < 90);
+// how fast the finger was when it left, in pixels per ms. Measured with the events' own times (end: when it left),
+// so a busy moment on the phone, when this code runs late, does not make a quick flick look slow (3.1.14).
+function flickSpeed(d, end) {
+  const recent = d.samples.filter((x) => end - x[0] < 90);
   if (recent.length < 2) return 0;
   const a = recent[0],
     b = recent[recent.length - 1];
   return (b[1] - a[1]) / Math.max(1, b[0] - a[0]);
 }
-function dropDrag(tapped) {
+function dropDrag(tapped, end) {
   const d = drag;
   drag = null;
   clearTimeout(d.timer);
   if (!d.isMouse && d.moved && !d.long && !S.review) {
-    const v = flickSpeed(d); // touch only; a mouse drag stops where you let go
+    const v = flickSpeed(d, end); // touch only; a mouse drag stops where you let go
     if (Math.abs(v) > 0.6) {
       startGlide((-v * 1000) / pxPerSec(), !!d.resume);
       return;
@@ -463,7 +463,7 @@ function onUp(e) {
   }
   const released = e.type === 'pointerup';
   if (drag.edit) dropSelect(e, released);
-  else dropDrag(released);
+  else dropDrag(released, e.timeStamp);
 }
 
 // ===== wheel and trackpad =====
