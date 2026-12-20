@@ -140,6 +140,10 @@ export function initOverview() {
   new ResizeObserver(() => {
     S.ovwW = ovw.clientWidth;
   }).observe(ovw);
+  // A click listener makes the map a tap target in Chrome's eyes. Without it, Chrome's touch adjustment moved a tap that
+  // landed near the map's lower edge onto the status line below, which does listen for clicks (3.2.9). The work is
+  // done by the pointer events below; this listener only says "taps belong here".
+  ovw.addEventListener('click', () => {});
   ovw.addEventListener('pointerdown', (e) => {
     if (!S.dur || S.review) return;
     if (e.pointerType === 'touch') {

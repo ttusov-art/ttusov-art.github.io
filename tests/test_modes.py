@@ -354,6 +354,16 @@ def main():
         pwait(400)
         second = pjs("[$('#lyrNow').textContent, $('#lyrNow').scrollWidth <= $('#lyrNow').clientWidth]")
         check("phone: at its notes, the next part of the line takes over", second[0] == first[1] and second[1], str([first, second]))
+        # ---------- the song map takes a tap that lands a little below its drawing (3.2.9: the status line took it) ----------
+        phone.tap("#tabListen")
+        pwait(300)
+        m = pjs("(() => { const r = $('#ovw').getBoundingClientRect(); return { x: r.left + r.width * 0.7, drawn: r.top + 1 + 34, dur: S.dur }; })()")
+        pjs("S.pos = 0")
+        phone.touchscreen.tap(m["x"], m["drawn"] + 6)
+        pwait(400)
+        pos = pjs("S.pos")
+        check("phone: a tap just below the song map's drawing still jumps there", abs(pos - 0.7 * m["dur"]) < 0.5, f"{pos} of {m['dur']}")
+        check("phone: and the status line did not open from it", pjs("$('#status').getAttribute('aria-expanded')") == "false")
         # ---------- Settings → Help (3.2.5: it was "Expand for info" under the graph) ----------
         phone.tap("#settingsBtn")
         pwait(400)

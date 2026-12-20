@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.9 (20/12/2026)
+- **Fixed:** a tap near the lower edge of the song map did nothing; it opened the status line instead (found by Tõnis). Chrome on a phone moves a tap to the nearest thing that looks tappable, and since 3.2.5 the status line, which you can tap, sits right under the map. The map now counts as tappable too, and 10 points below its drawing take a tap as well.
+- Test: `tests/test_modes.py` taps 6 points below the map on a touch phone; it fails on 3.2.8 and passes now.
+
 ## 3.2.8 (20/12/2026)
 - **Readout in four equal cells (your wish):** target note, your pitch, key, microphone, in that order (the mic and the key changed places). In Practise the three scores share the row below equally.
 - **The focus ring after tapping the mic stays inside its cell** instead of crossing the card's frame.

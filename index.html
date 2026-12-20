@@ -111,7 +111,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .readout>div{grid-column:span 3;min-height:var(--h-main);box-sizing:border-box;justify-content:center}
 .readout>.rd-score{grid-column:span 4;border-top:1px solid var(--line);min-height:0} .readout>.rd-score:nth-child(5){border-left:0}
 .panel.readout{border-bottom:0;border-radius:10px 10px 0 0} .panel.lane{border-radius:0 0 10px 10px;margin-top:-8px}   /* one card: the readout on top of the graph */
-.lane .status{padding:4px 12px 0}
+.lane .status{padding:0 12px}
 .readout>div{padding:6px 10px;display:flex;flex-direction:column;min-width:0}
 .readout>div+div{border-left:1px solid var(--line)}
 .readout.no-score>.rd-score{display:none}   /* pitch line off: no scores either */
@@ -181,7 +181,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .kb-arrow{position:absolute;left:3px;width:38px;height:26px;padding:0;justify-content:center;border-radius:6px;background:var(--surface);opacity:.92;touch-action:manipulation}
 #kbUp{top:3px}
 #kbDown{bottom:4px}
-#ovw{display:block;width:100%;height:34px;touch-action:pan-y;cursor:pointer;border-top:1px solid var(--line);background:var(--label-bg)}
+#ovw{display:block;width:100%;height:34px;box-sizing:content-box;padding-bottom:10px;background:var(--label-bg) content-box;touch-action:pan-y;cursor:pointer;border-top:1px solid var(--line)}   /* 10 points below the drawing still take a tap: a thumb that lands a bit low still hits the map (3.2.9) */
 .sec-btn{padding:7px 10px;gap:6px}
 .sec-btn.has-bm .bm-ic path{fill:var(--accent);stroke:var(--accent)}
 .sec-btn .bm-n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
@@ -1266,7 +1266,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.8';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
