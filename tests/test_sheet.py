@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
-from helpers import actions
+from helpers import actions, tab
 from test_offline import ROOT, Site, check, failed, ready
 from test_offline import song as song_file
 
@@ -314,6 +314,7 @@ def main():
 
         # ---------- sections and the last check-up ----------
         press("#sheetClose")
+        tab(page, "listen")  # the lyrics editor above brought the Editor tab forward; the bookmark menu is in Listen
         press("#secBtn")
         page.locator("#secMenu >> text=Sections of the song").click()
         wait(50)
@@ -380,12 +381,14 @@ def main():
         check("the sections follow the new PDF", "Bridge" not in js("JSON.stringify(S.secCache && S.secCache.list)"))
         js("(t) => { S.lyrics.forEach((l, i) => { l.t = t[i]; }); lyrChanged(); }", TIMES)
         # the same number of rows and the same lines, only another name for a section
+        tab(page, "listen")  # importing a PDF brings the Editor tab forward; the Jump menu is in Listen
         page.locator("#secBtn").click()
         page.locator("#secMenu >> text=Sections of the song").click()
         page.locator("#secBtn").click()
         pick_pdf(table_pdf([("Refrain" if r[0] == "Chorus" else r[0], r[1], r[2]) for r in ROWS]))
         page.wait_for_function("window.READ === 3")
         wait(500)
+        tab(page, "listen")  # importing a PDF brings the Editor tab forward; the Jump menu is in Listen
         page.locator("#secBtn").click()
         page.locator("#secMenu >> text=Sections of the song").click()
         wait(50)
@@ -394,6 +397,7 @@ def main():
         page.locator("#secBtn").click()
         # another column, and back
         js("(t) => { S.lyrics.forEach((l, i) => { l.t = t[i]; }); lyrChanged(); }", TIMES)
+        tab(page, "editor")  # the column choice is in the Lyrics editor
         page.select_option("#lyrPdfCol", label="BASS (6 lines)")
         js("$('#lyrTextUndo').click()")
         check("Undo after picking another column brings the timing back too", js("S.lyrics.map(l => [l.text, l.t])") == [list(x) for x in zip(MINE, TIMES)], str(js("S.lyrics")))

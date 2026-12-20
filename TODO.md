@@ -3,7 +3,7 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- **Three tabs (Listen · Practise · Editor), version 3.2.0:** agreed plan in `docs/PLAN-tabs.md` (20/12/2026). Start with step 1 (groundwork) in a fresh session. Do it before more splitting of `index.html`.
+- **Three tabs (Listen · Practise · Editor):** plan in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in: the Editor's tool choice, Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
 - Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
   `grep -rln localStorage js`), so every failed save is said.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
@@ -26,6 +26,10 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
+- Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
+- Phone, moderator: Settings → Admin at the bottom works as before (unlock, separate one song, the set-up guide in the Editor tab) (since 3.2.0).
+- Phone: Editor tab, make one edit, tap Listen: it asks about the edit; during a review the tab stays in Editor (since 3.2.0).
 - Phone: tap Click while a song plays: on (beat 1 higher), tap again: off (since 3.1.16).
 - Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
@@ -49,6 +53,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
+- Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
+- The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0; remove them from phones once, later.
 - Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
 - Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).
 - One set of files per version (3.1.13) could go into `mobile.md` §7 for every phone app, once it has worked on the phones for a while.
@@ -69,6 +76,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.0: Listen, Practise and Editor tabs at the bottom; Songs and Settings open from the top bar (step 1 of the tabs plan).
 - 3.1.16: the Click button is a simple on/off switch, every beat with beat 1 accented (your wish).
 - 3.1.15: the admin panel, member tips and usage count are in their own files, with a test.
 - 3.1.14: a flick's speed is measured with the touches' own times; the flick test no longer depends on a calm test machine.

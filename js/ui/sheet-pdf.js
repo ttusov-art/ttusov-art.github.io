@@ -5,6 +5,7 @@ import { curSongName } from './open-song.js';
 import { setupActive, setupGo } from './setup-guide.js';
 import { setStatus } from './messages.js';
 import { saveSoon } from './edits.js';
+import { showEditor } from './modes.js';
 import { unpubMark } from './unpublished.js';
 import { applyLyricText, lyrPendingCheck, lyrSnapping } from './lyric-editor.js';
 import { readPdfTable } from '../lib/pdf-table.js';
@@ -139,6 +140,7 @@ export function initSheetPdf() {
     if (!f) return;
     const ok = await importLyricsPdf(f);
     e.target.value = '';
+    showEditor();
     $('#lyrPanel').open = true;
     if (ok && setupActive() && S.lyrics.length) setTimeout(() => setupGo(), 600);
     else setTimeout(() => $('#lyrPanel').scrollIntoView({ block: 'start', behavior: 'smooth' }), 100);

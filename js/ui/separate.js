@@ -13,6 +13,7 @@ import { fmtLeft } from '../lib/format.js';
 import { setStatus } from './messages.js';
 import { reviewBlocks } from './review.js';
 import { leaveEditor } from './edits.js';
+import { openScreen } from './modes.js';
 import { stop } from './player.js';
 import { renderBackPick } from './open-song.js';
 import { renderLib } from './library.js';
@@ -111,7 +112,7 @@ async function separateSong(file) {
   stop();
   const my = ++S.sep.token;
   const name = file.name.replace(/\.(mp3|m4a|wav|ogg|aac|flac)$/i, '').replace(/_/g, ' ');
-  $('#leadPanel').open = true;
+  openScreen('settings');
   $('#sepBox').hidden = false;
   $('#sepName').textContent = name;
   $('#engine').hidden = true;

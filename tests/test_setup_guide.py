@@ -27,7 +27,7 @@ SHOWN = """() => ({
     [...li.querySelectorAll('.st-body button')].map(b => b.textContent + (b.className ? ' .' + b.className : '') + (b.dataset.sk ? ' sk=' + b.dataset.sk : ''))]),
   pulse: [...document.querySelectorAll('.setup-pulse')].map(e => e.id || e.tagName + ' ' + e.textContent.trim().slice(0, 30)),
   extra: [$('#gateDoneRow').hidden, $('#tempoOk').hidden, $('#playDone').hidden], fold: $('#edFold').hidden,
-  open: ['lyrPanel', 'leadPanel'].map(id => $('#' + id).open), status: $('#status').textContent, setup: S.setup,
+  open: [$('#lyrPanel').open, !$('#settingsScreen').hidden], status: $('#status').textContent, setup: S.setup,
 })"""
 
 

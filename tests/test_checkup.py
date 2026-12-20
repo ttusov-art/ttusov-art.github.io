@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
-from helpers import actions
+from helpers import actions, tab
 from test_offline import ROOT, Site, check, failed, ready
 from test_takes import FAKE, SOUNDING
 
@@ -63,6 +63,7 @@ def main():
             js("([a, b, f]) => checkReport(a, b, f)", [a, b, full])
 
         open_song("Morning")
+        tab(page, "practise")  # the last run and the check-up's report are in the Practise tab
         js("S.delay = 0.08; S.pdelay = 0; S.fbLevel = 'normal'")
         # ---------- note starts ----------
         on = js("S.onsets.map(o => [Math.round(o.t * 100) / 100, o.m, o.kind])")

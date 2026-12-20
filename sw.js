@@ -94,6 +94,7 @@ const APP_FILES = [
   'js/ui/messages.js',
   'js/ui/metronome.js',
   'js/ui/moderator-inbox.js',
+  'js/ui/modes.js',
   'js/ui/note-editor.js',
   'js/ui/overview.js',
   'js/ui/own-edits.js',

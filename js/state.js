@@ -56,6 +56,7 @@ export const S = {
   ignoreOct: false,
   wake: null,
   lastYou: NaN,
+  mode: 'listen', // the tab: listen, practise or editor (js/ui/modes.js)
 };
 
 // the part a song belongs to (older songs have none: the part chosen now, else the first one)

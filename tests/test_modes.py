@@ -1,0 +1,258 @@
+"""The three tabs (Listen, Practise, Editor) and the Songs and Settings screens.
+
+Run from the repository folder:  python3 tests/test_modes.py   (needs: pip install playwright)
+Made-up songs; the microphone is a pretend one (a steady C3). Nothing is sent anywhere.
+"""
+import functools
+import threading
+from http.server import ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+
+from helpers import actions, screen, tab
+from test_offline import ROOT, Site, check, failed, ready
+from test_sharing import SONG
+from test_takes import FAKE
+
+# which tab shows which control (the rest of the page is in every tab)
+EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#spdBtn", "#trailBtn", "#rTargetBox", "#rKeyBox", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
+LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn", "#hintBtn"]
+PRACTISE = ["#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn"]
+EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
+ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
+
+SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
+# what must not change when the tab changes: the song, the loop, the speed, the sound and the microphone
+STATE = """() => { const tr = window.MIC ? window.MIC.stream.getAudioTracks()[0] : null;
+  return { song: S.cur.libId, name: $('#songName').textContent, loop: [S.loop.a, S.loop.b, S.loop.on], rate: S.rate, stretch: !!S.stretch, hq: !!S.stretchHQ, tempo: $('#tempo').value,
+    mic: S.mic === window.M0, micOn: $('#micOn').checked, track: tr && tr.readyState, playing: S.playing, guide: $('#guideBtn').getAttribute('aria-pressed') }; }"""
+
+
+def main():
+    srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://localhost:{srv.server_port}/"
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        errors = []
+        page = browser.new_context(viewport={"width": 1000, "height": 900}).new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.add_init_script(FAKE)
+        page.goto(base)
+        ready(page)
+        js, wait = page.evaluate, page.wait_for_timeout
+        js("S.toneSound = 'tone'; localStorage.setItem('pc-owner-parts', '[\"Tenor\"]')")
+        for k, name in enumerate(("Morning", "Evening")):
+            js(SONG, [name, 2 * k])
+        ids = js("libMeta().then(l => Object.fromEntries(l.map(x => [x.name, x.id])))")
+        press, say, open_song = actions(js, wait, ids)
+        mode = lambda: js("document.body.dataset.mode")
+        seen = lambda sel: js(SHOWN, sel)
+        current = lambda: js("[...document.querySelectorAll('#tabBar [aria-current]')].map(b => b.dataset.go)")
+        key = lambda k: (page.keyboard.press(k), wait(250))
+
+        # ---------- a new phone starts in Listen ----------
+        check("a new phone starts in Listen", mode() == "listen" and current() == ["listen"] and js("S.mode") == "listen", f"{mode()} {current()}")
+        check("the tab buttons say their key", js("[...document.querySelectorAll('#tabBar button')].map(b => b.title)") == ["Listen (1)", "Practise (2)", "Editor (3)"])
+
+        # ---------- each tab shows its controls and hides the others ----------
+        open_song("Morning")
+        wait(500)
+        if js("$('#trailBtn').getAttribute('aria-pressed')") != "true":
+            press("#trailBtn")  # the score cells only show when the pitch line is on
+        for m in ("listen", "practise", "editor"):
+            tab(page, m)
+            wait(150)
+            bad = [s for s in EVERY if not seen(s)]
+            check(f"{m}: the always-there controls are shown", not bad, str(bad))
+            check(f"{m}: its own controls are shown", all(seen(s) for s in ONLY[m]), str([s for s in ONLY[m] if not seen(s)]))
+            others = [s for n, sels in ONLY.items() if n != m for s in sels if s not in ONLY[m]]
+            check(f"{m}: the other tabs' controls are hidden", not any(seen(s) for s in others), str([s for s in others if seen(s)]))
+            check(f"{m}: only its own tab button is current", current() == [m], str(current()))
+        # the rule behind it: every control with data-tab is hidden exactly in the tabs it does not list
+        wrong = js("""() => { const bad = []; for (const m of ['listen', 'practise', 'editor']) { document.body.dataset.mode = m;
+            for (const e of document.querySelectorAll('[data-tab]')) { const tabs = e.dataset.tab.split(' ');
+              if (!tabs.includes(m) && getComputedStyle(e).display !== 'none') bad.push(m + ' ' + (e.id || e.className)); } }
+            document.body.dataset.mode = S.mode; return bad; }""")
+        check("every data-tab control is hidden in the tabs it does not list", not wrong, str(wrong))
+        check("the running bars have no data-tab (they show in every tab)", js("['#checkBar', '#pracBar', '#sugBar', '#repOffer'].every(s => !document.querySelector(s).hasAttribute('data-tab'))"))
+        check("the pencil is gone", js("!document.querySelector('#edToggle')"))
+        tab(page, "listen")
+
+        # ---------- keys 1 2 3 ----------
+        key("2")
+        check("2 opens Practise", mode() == "practise")
+        key("3")
+        check("3 opens Editor", mode() == "editor")
+        key("1")
+        check("1 opens Listen", mode() == "listen")
+        page.keyboard.press("Control+2")
+        wait(200)
+        check("Ctrl+2 does nothing", mode() == "listen")
+        tab(page, "editor")
+        page.locator("#lyrPanel > summary").click()
+        page.locator("#lyrText").focus()
+        page.keyboard.type("1 2 3")
+        check("typing in a text field: the keys type, the tab stays", mode() == "editor" and js("$('#lyrText').value").endswith("1 2 3"), js("$('#lyrText').value"))
+        js("$('#lyrText').blur()")
+        key("?")
+        key("1")
+        check("with a dialog open the keys do nothing", mode() == "editor")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#dlgView", state="hidden")
+        check("the keys are in the ? list", js("SHORTCUTS.flatMap(g => g[1]).filter(r => ['1', '2', '3'].includes(r[0])).map(r => r[1])") == ["Listen", "Practise", "Editor"])
+        tab(page, "listen")
+
+        # ---------- switching keeps the song, loop, speed, sound and microphone ----------
+        js("S.loop.a = 2; S.loop.b = 5; S.loop.on = true; seek(1)")
+        js("""() => { const s = $('#tempo'); if (![...s.options].some(o => +o.value === 0.8)) s.append(new Option('80%', '0.8')); s.value = '0.8'; s.dispatchEvent(new Event('change')); }""")
+        page.wait_for_function("S.rate === 0.8 && (S.stretch || S.stretchHQ)", timeout=60000)
+        js("$('#micOn').checked || $('#micOn').click()")
+        js("void startMic()")
+        page.wait_for_function("S.mic", timeout=8000)
+        js("window.M0 = S.mic")
+        press("#play")
+        wait(700)
+        before = js(STATE)
+        check("the starting point: song open, loop and speed set, microphone on, playing", before["mic"] and before["track"] == "live" and before["playing"] and before["loop"] == [2, 5, True] and before["rate"] == 0.8 and (before["stretch"] or before["hq"]), str(before))
+        for m in ("practise", "editor", "listen", "editor", "practise", "listen"):
+            tab(page, m)
+            wait(150)
+        after = js(STATE)
+        check("six switches later: song, loop, speed, microphone and sound are as they were", after == before, f"{before} -> {after}")
+        press("#play")
+        wait(200)
+
+        # ---------- Listen: your line is drawn, the scores are not shown ----------
+        tab(page, "listen")
+        js("S.pts = []; seek(0.5)")
+        press("#play")
+        wait(1500)
+        live = js("({ pts: S.pts.length, you: $('#rYou').textContent, mic: S.mic === window.M0, scores: [...document.querySelectorAll('.rd-score')].some(e => e.getClientRects().length) })")
+        check("Listen with the microphone on: your pitch is read and drawn", live["pts"] > 10 and live["you"] != "–" and live["mic"], str(live))
+        check("…and no score cells are shown", not live["scores"])
+        tab(page, "practise")
+        check("Practise shows the score cells while the run goes on", js("[...document.querySelectorAll('.rd-score')].every(e => e.getClientRects().length)"))
+        press("#play")
+        check("the microphone was never touched by the switches", js("S.mic === window.M0") and js("window.MIC.stream.getAudioTracks()[0].readyState") == "live")
+
+        # ---------- a running check-up goes on in every tab ----------
+        tab(page, "practise")
+        js("S.loop.a = S.loop.b = null; S.loop.on = false; void checkupStart(1, 9, 'the test', false)")
+        page.wait_for_function("S.check && S.playing", timeout=8000)
+        for m in ("listen", "editor", "practise"):
+            tab(page, m)
+            wait(300)
+            running = js("({ check: !!S.check, playing: S.playing, bar: $('#checkBar').getClientRects().length > 0, mic: S.mic === window.M0 })")
+            check(f"the check-up keeps running in {m}, its bar stays", running["check"] and running["playing"] and running["bar"] and running["mic"], str(running))
+        press("#checkCancel")
+        wait(300)
+        check("Cancel ends it", js("!S.check && $('#checkBar').hidden"))
+        if js("S.playing"):
+            press("#play")
+
+        # ---------- leaving Editor closes the editor ----------
+        tab(page, "editor")
+        press("#editBtn")
+        check("the editor is open in the Editor tab", js("S.editMode") and seen("#editBar"))
+        tab(page, "listen")
+        check("leaving Editor closes it", mode() == "listen" and not js("S.editMode || !!S.tap") and not seen("#editBar"), mode())
+        tab(page, "editor")
+        check("coming back: the editor's buttons are there, nothing is open", seen("#edFold") and not js("S.editMode") and not seen("#editBar"))
+        # an edit that is not sent yet: the question comes, and Keep working keeps you in Editor
+        js("S.edSnap = null")
+        press("#editBtn")
+        js("S.sel = { a: 2.5, b: 3.495, m: null }; updateSelInfo()")
+        press("#edUp")
+        tab(page, "listen", wait=False)
+        page.wait_for_selector("#dlgView:not([hidden])")
+        asked = page.inner_text("#dlgView")
+        check("an edit not sent yet: it asks before leaving Editor", "before leaving the Editor tab" in asked, asked[:200])
+        page.locator("#dlgView").get_by_role("button", name="Keep working", exact=True).click()
+        wait(400)
+        check("Keep working: the tab does not change, the editor stays open", mode() == "editor" and js("S.editMode") and current() == ["editor"], mode())
+        tab(page, "listen", wait=False)
+        page.wait_for_selector("#dlgView:not([hidden])")
+        page.locator("#dlgView").get_by_role("button", name="Cancel my edits", exact=True).click()
+        page.wait_for_function("document.body.dataset.mode === 'listen'")
+        check("Cancel my edits: then it leaves and the editor is closed", not js("S.editMode"))
+        # a review is open: the editor cannot close, so the tab stays
+        tab(page, "editor")
+        press("#editBtn")
+        js("S.sug = { fake: true }")
+        tab(page, "listen", wait=False)
+        wait(500)
+        check("during a review the tab stays in Editor", mode() == "editor" and js("S.editMode") and "reviewing" in page.inner_text("#status"), f"{mode()} {page.inner_text('#status')}")
+        js("S.sug = null")
+        press("#editBtn")
+        tab(page, "listen")
+
+        # ---------- the tab is remembered ----------
+        tab(page, "practise")
+        check("the tab is saved on this device", js("localStorage.getItem('pc-mode')") == "practise")
+        page.reload()
+        ready(page)
+        check("after a reload the phone is in the same tab", mode() == "practise" and current() == ["practise"], mode())
+        js("localStorage.setItem('pc-mode', 'nonsense')")
+        page.reload()
+        ready(page)
+        check("a damaged saved value starts in Listen", mode() == "listen")
+        tab(page, "editor")
+        page.reload()
+        ready(page)
+        check("Editor is remembered too, with its buttons", mode() == "editor" and seen("#edFold") and seen("#editBtn"))
+        fresh = browser.new_context(viewport={"width": 1000, "height": 900}).new_page()
+        fresh.goto(base)
+        ready(fresh)
+        check("another new phone starts in Listen", fresh.evaluate("document.body.dataset.mode") == "listen" and fresh.evaluate("localStorage.getItem('pc-mode')") is None)
+        fresh.close()
+        tab(page, "listen")
+
+        # ---------- Songs and Settings ----------
+        for name, other in (("songs", "settings"), ("settings", "songs")):
+            box, opener = f"#{name}Screen", f"#{name}Btn"
+            check(f"{name}: closed at the start", not seen(box) and js("(s) => document.querySelector(s).getAttribute('aria-expanded')", opener) == "false")
+            page.locator(opener).click()
+            check(f"{name}: opens full screen", seen(box) and js("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight; }", box))
+            check(f"{name}: the focus is on its heading", js("document.activeElement.id") == f"{name}Title")
+            check(f"{name}: the page behind cannot be reached with Tab", js("$('.wrap').inert && $('#tabBar').inert"))
+            check(f"{name}: the page behind does not scroll", js("getComputedStyle(document.documentElement).overflow") == "hidden")
+            check(f"{name}: it has a Close button with a word", page.inner_text(f"#{name}Close") == "Close" and js("(s) => document.querySelector(s).getAttribute('aria-expanded')", opener) == "true")
+            page.keyboard.press("Escape")
+            wait(200)
+            check(f"{name}: Esc closes it and the focus goes back to its button", not seen(box) and js("document.activeElement.id") == f"{name}Btn" and js("!$('.wrap').inert && !$('#tabBar').inert"))
+            page.locator(opener).click()
+            page.locator(f"#{name}Close").click()
+            check(f"{name}: the Close button closes it", not seen(box))
+            page.locator(opener).click()
+            page.go_back()
+            wait(400)
+            check(f"{name}: the phone's Back closes it and the app stays", not seen(box) and not seen("#backToast") and page.url.startswith(base))
+            for m in ("practise", "editor", "listen"):
+                tab(page, m)
+                page.locator(opener).click()
+                ok = seen(box)
+                page.keyboard.press("Escape")
+                check(f"{name}: opens over {m}", ok and not seen(box))
+        # in the Songs screen: its contents, and opening a song closes it
+        screen(page, "songs")
+        check("Songs holds the part list, the song list, Choose song and Load backing", all(seen(s) for s in ("#partSel", "#songList", "#guidePick", "#songPanel", "#libPanel")))
+        check("the Songs button shows how many songs", js("$('#libN').textContent") == "2" and seen("#libN"))
+        rows = js("[...document.querySelectorAll('#songList .song-row b')].map(b => b.textContent)")
+        check("both songs are listed", sorted(rows) == ["Evening", "Morning"], str(rows))
+        js("[...document.querySelectorAll('#songList .song-row')].find(r => r.querySelector('b').textContent === 'Evening').querySelector('button').click()")
+        page.wait_for_function("$('#songName').textContent === 'Evening'")
+        check("opening a song closes the Songs screen", not seen("#songsScreen") and mode() == "listen")
+        # in the Settings screen: Settings, then Admin at the bottom
+        screen(page, "settings")
+        order = js("(() => { const a = $('#setPanel'), b = $('#leadPanel'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
+        check("Settings holds the settings and, below them, Admin", seen("#volGuide") and order and js("$('#leadPanel').querySelector('.screen-h').textContent").startswith("Admin"))
+        screen(page, "settings", False)
+        check("no page errors", not errors, "; ".join(errors[:3]))
+        browser.close()
+    print("\nEverything passed." if not failed else f"\nFailed: {', '.join(failed)}")
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

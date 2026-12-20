@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
+from helpers import screen, tab
 from test_offline import ROOT, Site, check, failed, ready
 
 # Everything visible that can be tapped, with a tap area under 44 px (an invisible ::after counts)
@@ -42,16 +43,22 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(base)
             ready(page)
-            for name, js in (("main screen", ""),
-                             ("all panels open", "document.querySelectorAll('details').forEach(d => d.open = true)"),
-                             ("editor", "$('#edToggle').click(); $('#editBtn').click()")):
-                if js:
-                    page.evaluate(js)
-                    page.wait_for_timeout(300)
+            # the three tabs, the editor open, and both screens with every fold-out open
+            steps = (("Listen tab", lambda: None),
+                     ("Practise tab", lambda: tab(page, "practise")),
+                     ("Editor tab", lambda: tab(page, "editor")),
+                     ("editor open", lambda: page.evaluate("document.querySelectorAll('#lyrPanel').forEach(d => d.open = true); $('#editBtn').click()")),
+                     ("Songs screen", lambda: screen(page, "songs")),
+                     ("Settings screen", lambda: (screen(page, "songs", False), screen(page, "settings"),
+                                                  page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"))))
+            for name, go in steps:
+                go()
+                page.wait_for_timeout(300)
                 small = page.evaluate(SMALL, "body")
                 check(f"{width} px, {name}: tap areas at least 44 px", not small, str(small))
                 over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
                 check(f"{width} px, {name}: no sideways scrolling", over <= 0, str(over))
+            screen(page, "settings", False)
             page.evaluate("void pnoOpen()")
             page.wait_for_timeout(500)
             small = page.evaluate(SMALL, "#pnoView")
@@ -68,12 +75,15 @@ def main():
             page.evaluate("history.back()")
             page.wait_for_timeout(350)
 
-        page.locator("#edToggle").tap()
+        page.locator("#tabEditor").tap()
         page.locator("#editBtn").tap()
         back()
-        check("Back: ends editing, keeps the editor buttons", hidden("#editBar") and not hidden("#edFold") and hidden("#backToast"))
-        back()
-        check("Back: then closes the editor buttons", hidden("#edFold") and hidden("#backToast"))
+        check("Back: ends editing, stays in the Editor tab", hidden("#editBar") and not hidden("#edFold") and hidden("#backToast"))
+        for name in ("songs", "settings"):
+            page.locator(f"#{name}Btn").tap()
+            check(f"{name} screen opens", not hidden(f"#{name}Screen"))
+            back()
+            check(f"Back: closes the {name} screen and stays in the app", hidden(f"#{name}Screen") and hidden("#backToast"))
         page.locator("#spdBtn").tap()
         back()
         check("Back: closes the speed slider", hidden("#spdPop") and hidden("#backToast"))
@@ -100,6 +110,7 @@ def main():
         page.wait_for_timeout(500)
         check("Space plays when no dialog is open", page.evaluate("S.playing"))
         page.keyboard.press("Space")
+        tab(page, "editor")
         page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
         page.locator("#lyrText").focus()
         page.keyboard.type("Why?")

@@ -197,6 +197,8 @@ export async function renderLib() {
   list.innerHTML = '';
   $('#libEmpty').hidden = songs.length > 0;
   $('#libCount').textContent = ' · ' + S.part + (songs.length ? ' (' + songs.length + ')' : '');
+  $('#libN').hidden = !songs.length; // the number on the Songs button
+  $('#libN').textContent = songs.length;
   renderAdmSongs(songs);
   for (const s of songs) {
     const row = document.createElement('div');

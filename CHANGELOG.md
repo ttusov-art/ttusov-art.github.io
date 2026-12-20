@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.2.0 (20/12/2026)
+- **New: Listen, Practise and Editor tabs at the bottom; Songs and Settings open from the top bar.** Listen has the sound buttons (Voice, Backing, Tone, Click), Repeat song, bookmarks and the lyrics sheet. Practise has Warm-up, Check-up, REC, the scores, your last run and your recordings. Editor has everything for fixing a note or the lyric timing. On a laptop the keys `1` `2` `3` switch tabs. The phone remembers the tab you were in; a new phone starts in Listen.
+- **Changed:** the fold-out panels at the bottom of the page are gone. **Songs** (the library, choosing a song, loading a backing) and **Settings** (with Admin at the bottom) are full screens: tap the list or gear button at the top. Each has a Close button, closes with Esc and with the phone's Back button, and opening a song closes Songs. The pencil button is gone: the Editor tab does its job.
+- **Stays as it was:** switching tabs never touches the microphone, the song, the loop or the speed. A check-up, a bookmark playthrough or a review that is running keeps its bar in every tab. Leaving the Editor tab closes an open editor and asks about edits not sent yet; during a review it stays in Editor.
+- Inside: `js/ui/modes.js` has the tabs and the two screens; each control says where it belongs with `data-tab="…"` and one CSS rule hides the others. A new `pc-mode` key remembers the tab. Back closes Songs or Settings through the same guard as the other windows. New test `tests/test_modes.py`; the other tests now switch to the right tab or open the right screen first.
+- Two fixes on the way: a lyrics editor that was never closed in the page's HTML, and an extra closing tag after Admin.
+- Not yet (step 2 of `docs/PLAN-tabs.md`): the Editor's choice of tools, "Jump to" by the time, the tidied bookmark menu, the graph layers per tab and the empty-state lines.
+
 ## 3.1.16 (20/12/2026)
 - **Changed (your wish):** the Click button is now a simple on/off switch: off, or a click on every beat with beat 1 accented. The 2·4 and beat-1-only choices are gone for now. A phone that had one of them saved starts with the click on.
 - Tests: `tests/test_play.py` checks the switch and an old saved choice.

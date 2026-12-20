@@ -35,14 +35,14 @@ export function endTipMaybe() {
   if (!memberTips() || (S.cur && S.cur.warmup) || endTipOff() || S.endTipShown === (curSongName() || '?')) return;
   S.endTipShown = curSongName() || '?';
   $('#endTip').hidden = false;
-  const t = $('#edToggle');
+  const t = $('#tabEditor');
   t.classList.add('next-step');
   clearTimeout(t._tip);
   t._tip = setTimeout(() => t.classList.remove('next-step'), 8000);
 }
 export function endTipHide() {
   $('#endTip').hidden = true;
-  const t = $('#edToggle');
+  const t = $('#tabEditor');
   clearTimeout(t._tip);
   t.classList.remove('next-step');
 }

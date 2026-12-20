@@ -1,7 +1,7 @@
 # Plan: three tabs (Listen · Practise · Editor)
 
-Agreed with Tõnis on 20/12/2026 (changed the same day: mic, lyrics sheet and bookmarks also in Practise). Not built yet. It replaces today's one long page; there is **no setting to keep the
-old page** (his choice: it would only make things more complicated). It goes to everyone at once as **3.2.0**.
+Agreed with Tõnis on 20/12/2026 (changed the same day: mic, lyrics sheet and bookmarks also in Practise). It replaces today's one long page; there is **no setting to keep the
+old page** (his choice: it would only make things more complicated). **Step 1 is built and live on `main` as 3.2.0** (20/12/2026): nobody was using the app at the time, so the tabs went out before steps 2 and 3. Steps 2 and 3 come as 3.2.x.
 
 Why: Tõnis uses the app in three ways: listening to playthroughs, practising, and editing or marking up. Each tab
 shows the controls for one of them, so the page is shorter and calmer.
@@ -12,7 +12,8 @@ shows the controls for one of them, so the page is shorter and calmer.
   graph with the song map, Play / previous / next, the time, the status line. **Loop and speed** sit on the graph and
   work in every tab.
 - **Top bar:** two small icon buttons, **Songs** (library) and **Settings**. Each opens a full screen over any tab.
-  The fold-out panels at the bottom of today's page go away.
+  The fold-out panels at the bottom of today's page go away. **Admin sits at the bottom of Settings** (decided 20/12/2026);
+  Songs also holds today's Song panel (Choose song, Load backing).
 - **Tab bar:** fixed at the bottom of the screen, on the phone and on the laptop (one layout). Keys `1` `2` `3`.
 - **Starts in Listen** on a new phone; afterwards the phone remembers the last tab (new key `pc-mode`).
 
@@ -50,15 +51,15 @@ The same graph, different layers:
 
 ## Steps (about three sessions)
 
-1. **Groundwork:** `js/ui/modes.js` (current tab, the tab bar, keys 1–3, rules 1–4); each control gets the tab it
+1. **Groundwork (done, 3.2.0):** `js/ui/modes.js` (current tab, the tab bar, keys 1–3, rules 1–4); each control gets the tab it
    belongs to (`data-tab="listen"`, CSS hides the others); Songs and Settings as full screens from the top bar.
    New test `tests/test_modes.py`: each tab shows its controls; switching keeps song, loop, speed and the mic; a
    running check-up goes on in Listen; Listen draws your line without scores; leaving Editor closes the editor; keys 1–3.
 2. **Moving things in:** the Practise items, Jump to by the time, the tidied bookmark menu, the Editor's tool choice,
    the graph layers per tab, the empty-state lines.
-3. **Release 3.2.0:** README (new layout, keys 1–3), a one-time note "New: Listen, Practise and Editor at the bottom.",
-   screenshots of each tab on a phone size, first-visit check in a private window (how-i-build §7).
+3. **Release note (a 3.2.x version, since 3.2.0 went live with step 1):** a one-time note "New: Listen, Practise and Editor at the bottom.",
+   screenshots of each tab on a phone size for the README (the README text and keys 1–3 came with step 1), first-visit check in a private window (how-i-build §7).
 
 ## Still open (decide while building)
 
-- The icons for Songs and Settings, and whether the tab bar shows icons with the words.
+- (Decided 20/12/2026: the tab bar shows an icon and a word per tab: headphones, microphone, pencil; Songs is a list icon and Settings a gear.)

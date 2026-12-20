@@ -10,6 +10,7 @@ import { RT } from '../mic.js';
 import { setStatus } from './messages.js';
 import { reviewBlocks } from './review.js';
 import { flushEdits, leaveEditor } from './edits.js';
+import { closeScreen } from './modes.js';
 import { chooseSongHintOff } from './share-links.js';
 import { stopPractice } from './practice.js';
 import { stop, updateTime } from './player.js';
@@ -163,6 +164,7 @@ export async function openLibSong(id, auto) {
   if (reviewBlocks()) return false;
   // auto with the same song: only loaded again after an update
   if (!(auto && S.cur && S.cur.libId === id) && !(await leaveEditor('changing songs'))) return false;
+  closeScreen(); // chosen from the Songs screen: show the song
   chooseSongHintOff();
   if (S.prac && !S.prac.busy) stopPractice(true); // you chose another song: the practice playthrough ends
   const mi = metaNow() && metaNow().find((x) => x.id === id);

@@ -87,9 +87,9 @@ def main():
 
         # the tip after a song
         js("S.endTipShown = null; S.cur = S.cur || {}; S.cur.warmup = false; endTipMaybe()")
-        out["tip"] = [js("$('#endTip').hidden"), js("$('#edToggle').classList.contains('next-step')")]
+        out["tip"] = [js("$('#endTip').hidden"), js("$('#tabEditor').classList.contains('next-step')")]
         js("endTipMaybe(); endTipHide()")
-        out["tip"] += [js("$('#endTip').hidden"), js("$('#edToggle').classList.contains('next-step')")]
+        out["tip"] += [js("$('#endTip').hidden"), js("$('#tabEditor').classList.contains('next-step')")]
         js("S.endTipShown = null; localStorage.setItem('pc-endtip-off', '1'); endTipMaybe()")
         out["tip"].append(js("$('#endTip').hidden"))
         check("the tip after a song shows once, hides, and stays off after Don't show again", out["tip"] == [False, True, True, False, True], str(out["tip"]))

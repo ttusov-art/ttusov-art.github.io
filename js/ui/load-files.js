@@ -11,6 +11,7 @@ import { readZip } from '../lib/zip.js';
 import { setStatus } from './messages.js';
 import { reviewBlocks } from './review.js';
 import { leaveEditor } from './edits.js';
+import { closeScreen } from './modes.js';
 import { draw } from './graph.js';
 import { resetRun, stop, updateTime } from './player.js';
 import { updateLoopUI } from './loop.js';
@@ -33,6 +34,7 @@ const NTP_LAG = 0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
 async function loadGuide(file) {
   if (reviewBlocks() || !(await leaveEditor('changing songs'))) return;
+  closeScreen(); // chosen from the Songs screen: show the song
   stop();
   setStatus('Loading ' + file.name + '…');
   try {

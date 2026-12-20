@@ -2,8 +2,9 @@
 // lyrics → remove other parts → smooth → tempo and beat 1 → align → play through and time the lyrics → share.
 // S.setup holds which steps are done (saved with the song); null = this song has no guide.
 // The next button to tap pulses gently, wherever it is; nothing opens or jumps by itself except after a step is done.
-// What it still needs from index.html (setEdFold, setEditMode) it calls through app.
+// What it still needs from index.html (setEditMode) it calls through app; the editor's buttons come through showEditor().
 import { S, $, app } from '../state.js';
+import { openScreen, showEditor, wayTo } from './modes.js';
 import { libUpdate } from '../storage.js';
 import { isOwnerPart } from '../choices.js';
 import { hasBars } from '../beat.js';
@@ -39,7 +40,7 @@ const scrollC = (el) => {
   if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
 };
 function openTools() {
-  app.setEdFold(true);
+  showEditor();
 }
 
 // each step: k (its name in S.setup), title, done, help, btns ([label, action, tag]), go (show its controls), pulse (the button to tap next)
@@ -57,6 +58,7 @@ export function setupSteps() {
         [
           'Open the Lyrics editor',
           () => {
+            showEditor();
             $('#lyrPanel').open = true;
             $('#lyrPanel').scrollIntoView({ block: 'start', behavior: 'smooth' });
             setTimeout(() => $('#lyrText').focus({ preventScroll: true }), 400);
@@ -64,6 +66,7 @@ export function setupSteps() {
         ],
       ],
       go: () => {
+        showEditor();
         $('#lyrPanel').open = true;
       },
       pulse: () =>
@@ -85,7 +88,7 @@ export function setupSteps() {
         [
           'Open the editor',
           () => {
-            app.setEdFold(true);
+            showEditor();
             app.setEditMode(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           },
@@ -165,7 +168,7 @@ export function setupSteps() {
               setStatus('Add the lyrics first.', true);
               return;
             }
-            app.setEdFold(true);
+            showEditor();
             startTap();
           },
         ],
@@ -208,9 +211,9 @@ export function setupPulse() {
   const el = n ? n.pulse && n.pulse() : S.setup.shared ? null : $('#shareMake');
   if (!el) return;
   el.classList.add('setup-pulse', 'next-step');
-  // tucked away? the way to it pulses too: the editor (pencil) button or the closed panel's title
+  // tucked away? the way to it pulses too: its tab, the Songs or Settings button, or the closed panel's title
   const add = (e) => e && e.classList.add('setup-pulse', 'next-step');
-  if (el.closest('#edFold') && $('#edFold').hidden) add($('#edToggle'));
+  add(wayTo(el));
   const d = el.closest('details');
   if (d && !d.open) add(d.querySelector('summary'));
 }
@@ -224,7 +227,7 @@ export function setupGo() {
   const el = document.querySelector('.setup-pulse');
   if (el && el.offsetParent) scrollC(el);
   else if (!n) {
-    $('#leadPanel').open = true;
+    openScreen('settings');
     scrollC($('#shareMake'));
   }
 }
@@ -304,7 +307,7 @@ function setupStart() {
   S.setup = { ...(S.setup || {}), hidden: false };
   setupSave();
   paintSetup();
-  $('#leadPanel').open = true;
+  openScreen('settings');
   $('#setupBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
@@ -320,7 +323,7 @@ export function initSetupGuide() {
       setupSave();
       paintSetup();
       setStatus(
-        'Set-up guide hidden. The Set-up guide button in the moderator tools under the editor buttons (pencil) brings it back.',
+        'Set-up guide hidden. The Set-up guide button in the moderator tools in the Editor tab brings it back.',
       );
     }
   });

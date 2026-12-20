@@ -8,6 +8,7 @@ from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
+from helpers import tab
 from test_offline import ROOT, Site, check, failed, ready
 from test_sharing import SONG, STATE
 
@@ -262,7 +263,7 @@ def main():
             page.evaluate("(id) => void openLibSong(id)", ids[name])
 
         song = lambda: page.inner_text("#songName")
-        open_editor = lambda: page.evaluate("S.editMode || !!S.tap || !$('#edFold').hidden")
+        open_editor = lambda: page.evaluate("S.editMode || !!S.tap")   # the Editor tab itself stays; what closes is the editing
 
         def edit_note():
             page.evaluate("S.edSnap = null; setTimeout(() => {}, 0)")
@@ -274,12 +275,12 @@ def main():
         open_song("Morning")
         page.wait_for_timeout(600)
         orig = stored("Morning")
-        press("#edToggle", "#editBtn")
+        tab(page, "editor")
+        press("#editBtn")
         choose("Evening")
         check("nothing edited: no question, the editor closes", not asked() and song() == "Evening" and not open_editor(), song())
         choose("Morning")
         page.wait_for_timeout(600)
-        press("#edToggle")
         edit_note()
         choose("Evening")
         check("edited: choosing another song asks first", asked() and song() == "Morning" and "before changing songs" in page.inner_text("#dlgView"), page.inner_text("#dlgView")[:200])
@@ -312,7 +313,7 @@ def main():
             answer("Keep working")
             press("#edUndo", "#edUndo")
             page.evaluate("S.edSnap = null")
-            press("#edToggle")
+            press("#editBtn")   # ends the editing (nothing is left to send)
             page.wait_for_timeout(700)
             page.evaluate("for (let i = 250; i < 350; i++) S.tM[i] = " + str(orig[0][1]) + "; targetEdited()")
             page.wait_for_timeout(700)

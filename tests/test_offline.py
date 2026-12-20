@@ -18,6 +18,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from helpers import screen
+
 ROOT = Path(__file__).resolve().parent.parent
 MODE = {"now": "ok"}
 failed = []
@@ -151,6 +153,7 @@ def main():
         check("private link parts are not in the note", "secret" not in log, log)
         page.screenshot(path=str(Path(tempfile.gettempdir()) / "pc-banner.png"))
         page.get_by_role("button", name="Close", exact=True).last.click()
+        screen(page, "settings")
         page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
         page.wait_for_timeout(300)
         check("Settings shows the problem count", "1 problem" in page.inner_text("#errText"), page.inner_text("#errText"))

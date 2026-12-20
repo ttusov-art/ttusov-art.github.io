@@ -8,6 +8,8 @@ Part Coach is a single web page. There is nothing to install from an app store a
 
 ## For choir members
 
+The screen has three tabs at the bottom: **Listen** (the sound buttons, Repeat song, bookmarks, the lyrics sheet), **Practise** (Warm-up, Check-up, REC, your scores, last run and recordings) and **Editor** (fixing a note or the lyric timing). On a laptop the keys `1` `2` `3` switch between them. The graph, the target note, your pitch, Play and the time are in every tab, and so is anything that is running (a check-up, a bookmark playthrough, a review). Switching tabs never turns the microphone on or off and never stops the song. The phone remembers your last tab. At the top, the list button opens **Songs** (your library, choosing a song, loading a backing) and the gear opens **Settings** (with Admin at the bottom): each is a full screen with a Close button; Esc and the phone's Back button close it too.
+
 1. **Open the link** for your part that the moderator shared. The app downloads that part's songs to your phone (you can choose which ones).
 2. **Choose a song** and press **Play**. You hear the voice of your part and the backing, each with its own volume.
 3. **Turn on the microphone** to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.
@@ -20,7 +22,7 @@ Useful things to try:
 - **Warm-up**: a short session of scales, arpeggios and sirens in your part's range.
 - **Lyrics** follow along, with a countdown before each entry after a long rest. **Lyrics sheet** shows them all on one page (from a PDF or typed by hand): tap a line for the shape of its melody, hold it to loop it, or print the sheet.
 
-**Found a mistake?** Tap the pencil ✎. You can fix a wrong note (**Edit target line**) or the timing of a lyric line (**Time lyrics**) and send it as a suggestion. If you can hear that something is off but don't know what, tap **⚑ Sounds off** to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.
+**Found a mistake?** Open the **Editor** tab. You can fix a wrong note (**Edit target line**) or the timing of a lyric line (**Time lyrics**) and send it as a suggestion. If you can hear that something is off but don't know what, tap **⚑ Sounds off** to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.
 
 Updates: when the moderator publishes new or corrected songs, tap **Update**. When a new version of the app itself is out, a banner offers to reload.
 
@@ -29,6 +31,12 @@ Updates: when the moderator publishes new or corrected songs, tap **Update**. Wh
 ## Keyboard shortcuts
 
 Press `?` in the app for the same list.
+
+| Tabs | |
+|---|---|
+| `1` | Listen |
+| `2` | Practise |
+| `3` | Editor |
 
 | Practising | |
 |---|---|
@@ -93,6 +101,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 |---|---|
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/state.js` | The app's shared state, used by every module |
+| `js/ui/modes.js` | The three tabs (Listen, Practise, Editor), the tab bar and keys 1 to 3, and the Songs and Settings screens |
 | `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`), playing (`player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js` for the lock screen) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), the lyrics sheet (`sheet.js`, `sheet-shapes.js`, `sheet-loop.js`, `sheet-pdf.js`), the check-up (`checkup.js`, `checkup-report.js`) and the result after a run (`last-run.js`), bookmarks (`bookmarks.js`, `jump-menu.js`) and practising them (`practice-lists.js`, `practice.js`), the warm-up (`warmup.js`), the song library and parts (`library.js`), opening a song and its backings (`open-song.js`), the moderator's set-up guide (`setup-guide.js`), separating a new song (`separate.js`), loading a song from files (`load-files.js`), recordings (`takes.js`), the delays (`delays.js`, `calibration.js` for Measure delay), your voice while paused (`live-voice.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), the admin panel and member tips (`admin.js`), the usage count (`usage.js`), messages and dialogs (`messages.js`) |
 | `css/piano.css`, `css/sheet.css` | Styles of the full-screen piano and of the lyrics sheet (also when printed) |
 | `js/lib/warmup.js` | The warm-up's exercises for a low or a high voice, and the syllables of the day |
