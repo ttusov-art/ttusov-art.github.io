@@ -1,7 +1,8 @@
 """Finds mistakes by reading the code, without running the app.
 
 Run from the repository folder:  python3 tests/check_code.py   (needs Node; downloads ESLint through npx the first time)
-1. Names that are used but not defined or imported (easy to miss when code moves to a module).
+1. Syntax errors (a missing bracket stops the app from starting) and names that are used but not defined or
+   imported (easy to miss when code moves to a module).
 2. Code swallowed by a comment: two checks never ran for weeks because they ended up behind a // (found 17/12/2026).
 Unused names are listed as a hint for the next cleanup; they do not fail the check.
 """
@@ -48,7 +49,11 @@ def main():
             shutil.copy(f, tmp / (f.relative_to(ROOT / "js").as_posix().replace("/", "_")[:-3] + ".mjs"))
     (tmp / "eslint.config.mjs").write_text(CONFIG % json.dumps(GLOBALS), encoding="utf-8")
     r = subprocess.run(["npx", "--yes", "eslint@9", "."], cwd=tmp, capture_output=True, text=True, shell=sys.platform == "win32")
-    print(r.stdout.replace(str(tmp), "").strip() or r.stderr.strip())
+    out = r.stdout.replace(str(tmp), "").strip() or r.stderr.strip()
+    print(out)
+    # a syntax error (a missing bracket) stops the whole page from starting: name it as such (3.2.5 had one)
+    broken = "Parsing error" in out
+    print(("  FAIL " if broken else "  ok   ") + "the code reads (no syntax error)")
     print(("  ok   " if r.returncode == 0 else "  FAIL ") + "every name is defined")
     raise SystemExit(1 if bad or r.returncode else 0)
 

@@ -124,6 +124,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
 | `tests/` | Automatic checks: `python3 tests/all.py` runs them all |
 | `CHANGELOG.md`, `TODO.md`, `docs/STATUS.md` | What changed, what is planned, and what does not fit the phone standard yet |
+| `docs/STYLE.md` | How the app looks and why: colours, type, buttons, the main screen |
 | `CLAUDE.md` | Rules for working on the code with Claude |
 | `keys/` | Keys, the full-screen piano (has its own README) |
 | `fonts/` | The fonts, served with the app (with their licences) |

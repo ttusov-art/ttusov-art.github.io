@@ -2,7 +2,7 @@
 
 Follow `how-i-build` (level 1) and the phone standard `mobile.md` in `tusov-home/app-standards` (level 2), plus the
 rules here. Part Coach is older than both: `docs/STATUS.md` lists what does not fit yet. What the app does and what
-each file is for: `README.md`. Open work: `TODO.md`.
+each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 
 ## Be careful, people use this
 - About 50 choir members have it on their phones (Android and iPhone), with songs stored on the device.
@@ -82,6 +82,12 @@ each file is for: `README.md`. Open work: `TODO.md`.
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 
 ## Traps that cost time
+- **The graph takes the room the page leaves** (`laneH()` in `js/ui/graph.js`, with an `EXTRAS` list of what may scroll
+  below it), and it redraws whenever the page changes height. So anything new under the graph changes its size; a test
+  that makes the page longer puts its spacer inside an extra (`tests/test_touch.py`), and a stand-in object (`S.sug`)
+  needs every field the drawing reads (`changes`). Both cost a failed run on 20/12/2026.
+- After editing the page's script, run `tests/check_code.py` before single tests: a missing bracket stops the whole app,
+  and the single tests then fail with confusing errors (3.2.5).
 - Just after an upload GitHub still hands out old copies of some files for a few minutes (3.1.11: "does not provide an
   export named 'partOf'"). Since 3.1.13 `sw.js` asks for every file with the version in its address, so a start no longer
   mixes them; `js/errors.js` still loads once more by itself if it happens anyway (an old service worker, a first visit).

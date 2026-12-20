@@ -1,0 +1,55 @@
+# Part Coach: style (level 3)
+
+How Part Coach looks, and why. The values live at the top of the styles in `index.html` (`:root`); this file says
+what they are for. Behaviour and structure follow `mobile.md`; this is the part that is Part Coach's own (§13 there).
+Written 20/12/2026 after the tabs redesign (3.2.0 to 3.2.14), from Tõnis's screenshots and sketches.
+
+## Mood
+
+A quiet practice room: the pitch graph is the stage, everything else steps back. Calm, dark-first (Tõnis uses dark
+mode), no decoration that does not help singing.
+
+## Colours
+
+| Token | For |
+|---|---|
+| `--accent` (teal) | Things that are on or are the main action: Play, a switch that is on, the current tab, the target line |
+| `--accent-soft` | The same, quieter: a pressed note or key, the current tab's pill, the mic while it waits |
+| `--soft` | The fill of a button that is off: the text colour at 8 %, so it works in light and dark |
+| `--warm` (orange) | The playhead, the loop, Muted: things about time and attention |
+| `--good` `--near` `--off` | Scores only (Practise): on pitch, close, off. Never on their own: always with a number or word |
+| `--muted` | Secondary text, switches that are off, the status line, the time |
+
+## Type
+
+- **Bricolage Grotesque** for the app name and the lyrics bar (the words you sing are the biggest text).
+- **IBM Plex Sans** for everything else; **IBM Plex Mono** for numbers that change (notes, the time, scores), so
+  they do not jump sideways.
+- Small text 12 px or more; the app name is small (15 px), the song name 17 px: the header is one row.
+
+## Buttons (since 3.2.10, "lighter", after the Claude app)
+
+- **No frames.** A button is a soft fill (`--soft`) or nothing; on means solid teal. Frames make buttons look
+  bigger and busier than they are.
+- **Two heights** (`--h-main` 48, `--h-btn` 40, see `mobile.md` §2): the readout row, the play row and the tabs are
+  48; every other button is 40, tapped on 44.
+- **Round** where a button is a single picture (the play row, the mic, the sound switches on the graph); **pills**
+  for words; a 12 px corner for groups (the header's three buttons).
+- **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
+- **On the graph,** buttons are see-through (75 % surface when off, 72 % teal when on), so the graph shows through.
+- **Pictures, not words, on the graph:** Voice (a singing person), Backing (music notes), Tone (a tuning fork),
+  Click (a metronome). Each has its name as `aria-label` and in the tooltip.
+
+## The main screen, top to bottom
+
+1. Header, one row: Part Coach and the version, the song name; mute, Songs and Settings as one group.
+2. One card: the readout (four equal cells: note, your pitch, key, mic; no titles), the lyrics bar (always one line;
+   a long line comes in parts), the graph (takes the room that is left), the song map, the status line with the time.
+3. The dock: the round play row above the tabs (Listen, Practise, Editor), with a thin line between them.
+
+Speed and the pitch-line switch are on the graph in Practise and Editor only; Listen keeps the graph clean.
+
+## Words
+
+The glossary is in `CLAUDE.md` (*moderator*, *member*, *approver*, *part*, *backing*, *share file*, *suggestion*).
+Buttons say what happens; short, plain B1 English. No game words (stars, points).

@@ -17,4 +17,4 @@ This was not a check of every single rule.
 | 9 | Accessibility check (axe) | No serious findings on the main screen (by hand, not in the tests yet) |
 | 11 | Text at least 12 px | Partly: some labels in the piano and the lyrics sheet are 10 or 11 px |
 | 12 | Content security policy | No: needs the scripts moved out of `index.html` |
-| 13 | `docs/STYLE.md` | Missing |
+| 13 | `docs/STYLE.md` | Done (20/12/2026, after the tabs redesign) |

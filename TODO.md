@@ -58,7 +58,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 ## Ideas
 - The lighter look of 3.2.10 for the rest: REC, Warm-up and Check-up in Practise, and the Editor's buttons.
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
-- `tests/check_code.py` does not parse the page's own script: a missing `)` in `index.html` (found while building 3.2.5) only showed when the app did not start. Let it check the module's syntax (e.g. `node --check` on the extracted script).
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0; remove them from phones once, later.
