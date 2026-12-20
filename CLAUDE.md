@@ -31,7 +31,7 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.setTarget()`), filled once at the top of the page's script. Only list real `function`s there:
   a `const` further down does not exist yet at that moment and the app does not start. `app` holds only what is still
-  defined in `index.html` (22 since 3.1.11); a function that lives in a module is imported from that module.
+  defined in `index.html` (18 since 3.1.13); a function that lives in a module is imported from that module.
 - Edits are saved only through `js/ui/edits.js` (it copies the edit at once and writes it a moment later). Read a song
   from the database after an edit? `await flushEdits()` first.
 - A saved song is changed only with `libUpdate(id, patch)` or `libChange(id, (song) => …)` (`js/storage.js`): they wait for each
@@ -58,6 +58,12 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
+- Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
+  only with `setTarget()` (`js/ui/note-editor.js`).
+- Offline (`sw.js`, since 3.1.13): one set of code files per version (`pc-app-set-3.1.13`). The page is fetched past
+  GitHub's copies and its `APP_VERSION` decides the set; every code file is fetched as `file?v=<version>`. Fonts and pictures
+  are kept once (`pc-app-extra`), as are Keys, the PDF reader and `links.json`. `tests/test_file_sets.py` plays uploads,
+  GitHub's old copies and a weak signal; it shortens the wait before a set is filled by finding `fill(v, 20000)`.
 - `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`
   (`js/ui/edits.js`); both can say no.
@@ -73,9 +79,12 @@ each file is for: `README.md`. Open work: `TODO.md`.
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 
 ## Traps that cost time
-- Just after an upload GitHub still hands out old copies of some files for a few minutes, so a phone can get the old
-  `index.html` next to new modules (3.1.11: "does not provide an export named 'partOf'"). `js/errors.js` then loads once more
-  by itself (3.1.12). Moving a name between modules is still fine, but expect it.
+- Just after an upload GitHub still hands out old copies of some files for a few minutes (3.1.11: "does not provide an
+  export named 'partOf'"). Since 3.1.13 `sw.js` asks for every file with the version in its address, so a start no longer
+  mixes them; `js/errors.js` still loads once more by itself if it happens anyway (an old service worker, a first visit).
+- Chrome keeps scripts in its own memory and a reload in the same tab can take them from there, past the service worker.
+  `sw.js` answers with `Cache-Control: no-cache` (`askAgain`) for that. In a test, open a new page for "the next start"
+  right after a new service worker took over; `import()` from `page.evaluate` is no proof of which file a page runs.
 - A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
   screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;

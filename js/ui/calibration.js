@@ -10,13 +10,14 @@ import { clapDelay, findClaps } from '../lib/claps.js';
 import { setStatus } from './messages.js';
 import { stop } from './player.js';
 import { setDelay, setPictureDelay } from './delays.js';
+import { rangeKey } from '../ranges.js';
 
 const STEP = 0.75, // seconds per note
   COUNT = 4; // clicks (or dots) before the first note
 
 // ----- the piano: one octave up and back down, 15 notes -----
 function scaleNotes() {
-  const base = app.rangeKey(S.curPart || S.part) === 'high' ? 60 : 48,
+  const base = rangeKey(S.curPart || S.part) === 'high' ? 60 : 48,
     up = [0, 2, 4, 5, 7, 9, 11, 12];
   return [...up, ...up.slice(0, -1).reverse()].map((x) => base + x);
 }

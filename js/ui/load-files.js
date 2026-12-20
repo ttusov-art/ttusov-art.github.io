@@ -26,6 +26,8 @@ import { closeSheet, renderSheetBtns } from './sheet.js';
 import { forgetPdf } from './sheet-pdf.js';
 import { renderLyrics } from './lyric-editor.js';
 import { renderTakes } from './takes.js';
+import { pitchLineOf, rangeKey } from '../ranges.js';
+import { setTarget } from './note-editor.js';
 
 const NTP_LAG = 0.08; // Nail the Pitch pitch values trail the audio by ~80 ms
 
@@ -51,12 +53,12 @@ async function loadGuide(file) {
       }
       const rec = files[man.recording || 'recording.wav'];
       S.guideBuf = rec ? await decode(rec.buffer.slice(rec.byteOffset, rec.byteOffset + rec.byteLength)) : null;
-      app.setTarget(tt, mm);
+      setTarget(tt, mm);
     } else {
       const buf = await decode(ab);
       S.guideBuf = buf;
-      const pl = await app.pitchLineOf(buf, (p) => setStatus('Finding the pitch line… ' + Math.round(p * 100) + '%'), app.rangeKey(S.part));
-      app.setTarget(pl.tt, pl.mm);
+      const pl = await pitchLineOf(buf, (p) => setStatus('Finding the pitch line… ' + Math.round(p * 100) + '%'), rangeKey(S.part));
+      setTarget(pl.tt, pl.mm);
     }
     normalize();
     S.stretch = null;

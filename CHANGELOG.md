@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.1.13 (20/12/2026)
+- **Fixed for good:** one start never mixes old and new app files any more. Every file of a start is now asked for with the page's version number in its address, so GitHub cannot hand out an old copy next to a new page (what broke 3.1.11), and on a weak signal a slow file waits for its own version instead of taking a saved copy of another one. The phone keeps one complete set of the app's code per version; with no internet the app opens from the newest complete set, all of it. Fonts and pictures are saved once and not downloaded again with every update. Files are still asked for from the network first, so updates arrive as before. The loading once more of 3.1.12 stays as a safety net. New test `tests/test_file_sets.py`.
+- **Fixed:** after Reload, Chrome could take a script from its own memory instead of asking the app's service worker (it trusted GitHub's "keep for 10 minutes"). Files from the service worker now say "ask again".
+- Inside: the voice ranges and finding the pitch line in a recording are in `js/ranges.js`; setting a new target line (`setTarget`) is in `js/ui/note-editor.js`; choosing a part's range (`setPartRange`) is in `js/ui/library.js`. Everything gives the same results as before (compared). New test `tests/test_pitch_line.py`. `app` holds 18 functions now. Nothing changes on the screen.
+- Cleanup: seven imports `index.html` no longer needs, and two unused ones in modules.
+
 ## 3.1.12 (18/12/2026)
 - **Fixed:** just after an update the app could fail to start with "Something went wrong" until Reload (seen with 3.1.11: GitHub still handed out an old `index.html` for a few minutes, next to the new files). Now the app notices this, throws its saved copies away and loads once more by itself. If that fails too, the usual banner shows. The piano sounds stay saved. New test `tests/test_mixed_update.py`.
 

@@ -4,6 +4,7 @@ import { S, $, app } from './state.js';
 import { f2m } from './lib/pitch.js';
 import { setStatus } from './ui/messages.js';
 import { ensureCtx } from './sound.js';
+import { curRange } from './ranges.js';
 
 const REC_SRC = `class PcRec extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.t=0;}
 process(inp){const c=inp[0]&&inp[0][0];if(c){if(this.n===0)this.t=currentTime;this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage({t:this.t,d:this.b.slice(0,this.n)});this.n=0;}}return true;}}
@@ -251,7 +252,7 @@ export function micPitch(ref) {
   }
   const rms = Math.sqrt(e / n);
   if (rms < 0.004) return NaN;
-  const mr = app.curRange().mic,
+  const mr = curRange().mic,
     tauMin = Math.floor(fs / mr[1]),
     tauMax = Math.ceil(fs / mr[0]),
     W = n - tauMax - 2;

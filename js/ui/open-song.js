@@ -15,6 +15,7 @@ import { stopPractice } from './practice.js';
 import { stop, updateTime } from './player.js';
 import { scheduleKeyDetect } from './key-view.js';
 import { renderLib } from './library.js';
+import { setTarget } from './note-editor.js';
 
 // the backing list: shown only for a library song that has backings
 export function renderBackPick() {
@@ -224,7 +225,7 @@ async function openLibSongInner(id, auto) {
     renderBackPick();
     $('#addLib').hidden = true;
     S.lyrics = Array.isArray(s.lyrics) ? s.lyrics.map((l) => ({ t: l.t, text: l.text })) : [];
-    app.setTarget(tt, mm, s.contourOrig);
+    setTarget(tt, mm, s.contourOrig);
     if (s.view && s.view.hi > s.view.lo) {
       S.view = { lo: s.view.lo, hi: s.view.hi };
       S.viewManual = true;

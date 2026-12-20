@@ -20,10 +20,15 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
   opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`),
   separating a song (`js/ui/separate.js`, `js/encode.js`), loading a song from files (`js/ui/load-files.js`).
-  The planned steps are done (3.1.10): the page's script is about 690 lines, mostly the pitch line (`setTarget`, `pitchLineOf`),
-  `songReady` and the buttons' wiring. Decide whether moving those is worth it before starting.
+  The planned steps are done (3.1.10); the pitch line and voice ranges followed (`js/ranges.js`, 3.1.13). Left in the page's
+  script (about 670 lines): `songReady` and the view, the admin panel, the usage count, backup and restore, install notes,
+  the boot screen and the buttons' wiring. Candidates for one session each: admin and usage (`js/ui/admin.js`),
+  install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, after uploading 3.1.13: open the app twice online, then in flight mode; the number under the title is 3.1.13 every time.
+  After the next upload: open it within a few minutes; it should start straight away, with no second load (since 3.1.13).
+- Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
 - Phone: after the next upload, open the app within a few minutes: it should start, at most after a short second load (since 3.1.12).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
 - Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9; the model is now kept by `js/storage.js`).
@@ -43,9 +48,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
-- `sw.js`: keep whole sets of files per version, so old and new files are never mixed in one start (also on a weak
-  signal, where a file slower than 4 s comes from the saved copy). Since 3.1.12 the app loads once more by itself when
-  it happens; this would stop it happening at all. Chosen 18/12/2026 for a next session.
+- `tests/test_touch.py`, "a flick glides on and comes to rest": failed once in a full run (20/12/2026, the flick was too slow to glide), then passed 6 of 6 on the old and the new code. It measures real speed with four quick moves; give the swipe fixed timestamps so a slow moment cannot fail it.
+- One set of files per version (3.1.13) could go into `mobile.md` §7 for every phone app, once it has worked on the phones for a while.
+- `setPartRange` (`js/ui/library.js`) still saves with `localStorage` itself; move it onto `js/prefs.js`.
 - Loading a vocals file keeps the backing that was there, also the warm-up's ("Warm-up chords", 3½ minutes) under a short new song.
   Clear it when the old backing belonged to another song? Found while moving the code (3.1.10, `tests/test_load_files.py` shows it).
 - Practice lists: "Delete list" deletes at once; a toast with Undo would be safer.
@@ -53,7 +58,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
-- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 22 since 3.1.11, all defined in `index.html`; the list gets shorter with every part that moves out.
+- The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 18 since 3.1.13, all defined in `index.html`; the list gets shorter with every part that moves out.
 - Piano on an upright phone: the Intervals button is off the right edge (the bottom row scrolls sideways); wrap it onto a second row.
 - `js/storage.js` opens the database anew for every read and write; one shared connection would be lighter.
 - Dialogs keep the Tab key inside and give the focus back when they close.
@@ -62,6 +67,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.1.13: one set of files per version, so a start never mixes versions; the pitch line and voice ranges are in their own file, with a test.
 - 3.1.12: a start with old and new files mixed loads once more by itself.
 - 3.1.11: `app` holds only what is still in `index.html`; modules import the rest directly.
 - 3.1.10: loading a song from files is in its own file, with a test; the planned split of `index.html` is done.

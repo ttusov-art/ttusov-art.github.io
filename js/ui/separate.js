@@ -19,6 +19,8 @@ import { renderLib } from './library.js';
 
 import { unpubMark } from './unpublished.js';
 import { paintSetup, setupSave } from './setup-guide.js';
+import { pitchLineOf, rangeKey } from '../ranges.js';
+import { setTarget } from './note-editor.js';
 
 const ORT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.webgpu.min.js';
 const ORT_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
@@ -199,7 +201,7 @@ async function separateSong(file) {
     }
     back.copyToChannel(bl, 0);
     back.copyToChannel(br, 1);
-    const pl = await app.pitchLineOf(voc, (p) => sepUI('Finding the pitch line… ' + Math.round(p * 100) + '%', 1), app.rangeKey(S.part));
+    const pl = await pitchLineOf(voc, (p) => sepUI('Finding the pitch line… ' + Math.round(p * 100) + '%', 1), rangeKey(S.part));
     S.guideBuf = voc;
     S.backBuf = back;
     $('#backName').textContent = 'Backing from the separation (this time only)';
@@ -216,7 +218,7 @@ async function separateSong(file) {
     S.lyrics = [];
     S.beat = null;
     S.beatTok++;
-    app.setTarget(pl.tt, pl.mm);
+    setTarget(pl.tt, pl.mm);
     app.songReady(name, name + ' (separated vocals)');
     let note = '';
     if ($('#keepLib').checked) {

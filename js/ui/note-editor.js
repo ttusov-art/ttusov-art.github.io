@@ -8,7 +8,8 @@ import { segAt, snapStep, snapT } from '../beat.js';
 import { noteName, median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
 import { setStatus } from './messages.js';
-import { pushUndo, targetEdited } from './edits.js';
+import { pushUndo, targetEdited, paintRedo } from './edits.js';
+import { newOnsets } from '../timing.js';
 
 export function selRange() {
   if (!S.sel || !S.tT) return null;
@@ -245,4 +246,21 @@ export function selectFragmentAt(t) {
   S.sel = { a: S.tT[a], b: S.tT[b] };
   updateSelInfo();
   draw();
+}
+
+// a new target line (a song opened, a recording analysed): its editor starts afresh, the pictures and note starts are made again
+export function setTarget(times, midis, orig) {
+  S.ovwImg = null;
+  S.stripTok = (S.stripTok || 0) + 1;
+  S.tT = times;
+  S.tM = midis;
+  newOnsets();
+  S.tMorig = orig && orig.length === midis.length ? new Float32Array(orig) : Float32Array.from(midis);
+  S.undo = [];
+  S.redo = [];
+  paintRedo();
+  S.sel = null;
+  updateSelInfo();
+  S.viewManual = false;
+  app.computeView();
 }

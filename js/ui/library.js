@@ -1,7 +1,7 @@
 // The song library on the screen: the parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor), the song list,
 // deleting a song, the moderator's song list (order, move to and copy to another part) and the storage line.
 // Opening a song is in open-song.js (openLibSong).
-import { S, $, app, partOf } from '../state.js';
+import { S, $, partOf } from '../state.js';
 import { openLibSong } from './open-song.js';
 import { readText, save, saveJSON } from '../prefs.js';
 import {
@@ -21,6 +21,9 @@ import { forgetSong, shareFileName, shareLinks, shareNames } from '../choices.js
 import { shortUrlFor } from '../share.js';
 import { esc, fmtMB, fmtT } from '../lib/format.js';
 import { dlg, setStatus } from './messages.js';
+import { RANGES } from '../lib/ranges.js';
+import { partRanges, rangeKey } from '../ranges.js';
+import { RT } from '../mic.js';
 import { paintSkipList } from './share-links.js';
 import { paintUnpub, unpubMark } from './unpublished.js';
 import { sugStateFor } from './suggest.js';
@@ -105,7 +108,7 @@ export function renderParts(songs) {
   });
   sel.value = S.part;
   $('#partDel').disabled = S.parts.length < 2 || songs.some((x) => partOf(x) === S.part);
-  $('#partRange').value = app.rangeKey(S.part);
+  $('#partRange').value = rangeKey(S.part);
   renderParts._last = true;
   $('#shortEx').textContent = shortUrlFor(S.part);
   $('#sharePart').textContent = S.part;
@@ -402,4 +405,16 @@ export async function moveSong(id, dir) {
     const o = m.querySelector('[data-mv="' + id + ':' + -dir + '"]');
     if (o) o.focus({ preventScroll: true });
   }
+}
+
+// a part's voice range, chosen in the library; songs already analysed keep their pitch line
+export function setPartRange(v) {
+  const L = partRanges();
+  L[S.part] = v;
+  try {
+    localStorage.setItem('pc-partrange', JSON.stringify(L));
+  } catch (e) {}
+  if (!S.curPart || S.curPart === S.part) RT.cm = null;
+  renderParts._last && renderLib();
+  setStatus(S.part + ' now uses ' + RANGES[v].label.toLowerCase() + '. New pitch lines in this part use it; for an existing song use Find pitch line again in the editor.');
 }

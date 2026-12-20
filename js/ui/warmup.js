@@ -13,6 +13,8 @@ import { leaveEditor } from './edits.js';
 import { stopTap } from './lyric-editor.js';
 import { draw } from './graph.js';
 import { stop, play, updateTime } from './player.js';
+import { rangeKey } from '../ranges.js';
+import { setTarget } from './note-editor.js';
 
 function warmVoice() {
   const v = readText('pc-warmvoice');
@@ -251,7 +253,7 @@ export async function openWarmup(auto) {
     if (S.tap) stopTap();
     if (S.editMode) app.setEditMode(false);
     ensureCtx();
-    const rk = app.rangeKey(S.part);
+    const rk = rangeKey(S.part);
     if (!auto) setStatus('Making the warm-up…');
     const w = await makeWarmup(rk);
     S.guideBuf = w.buf;
@@ -272,7 +274,7 @@ export async function openWarmup(auto) {
     S.pendingKey = null;
     S.lyrics = w.lyrics;
     S.openRec = null;
-    app.setTarget(w.tt, w.mm);
+    setTarget(w.tt, w.mm);
     app.songReady('Warm-up (' + (rk === 'high' ? 'high' : 'low') + ' voice)', 'Warm-up');
     setStatus(
       (auto ? '' : 'Warm-up ready. ') +

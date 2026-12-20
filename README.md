@@ -97,6 +97,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `css/piano.css`, `css/sheet.css` | Styles of the full-screen piano and of the lyrics sheet (also when printed) |
 | `js/lib/warmup.js` | The warm-up's exercises for a low or a high voice, and the syllables of the day |
 | `js/target.js` | The target line: which note belongs where, and how close a voice is to it |
+| `js/ranges.js` | Voice ranges (low or high, per part) and finding the pitch line in a recording |
 | `js/timing.js`, `js/judge.js` | How late you came in, and the check-up's judgement: sections, scores and reasons in words |
 | `js/time.js` | Where the song is now |
 | `js/sound.js` | Volumes, decoding, and single notes: tone, simple piano, grand piano |
@@ -110,7 +111,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/share.js` | Share links and downloads from Dropbox |
 | `js/inbox.js` | Talks to the suggestions inbox and keeps what waits for a connection |
 | `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, finding note starts, finding claps, WAV files, reading a lyrics table from a PDF, matching the lyrics sheet to the lines, finding the key, keys and chords, speed change, zip files, times and sizes, version numbers |
-| `sw.js` | Saves the app's files on the device, so it opens without internet |
+| `sw.js` | Saves the app's files on the device, one complete set per version, so it opens without internet and a start never mixes two versions |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
 | `tests/` | Automatic checks: `python3 tests/all.py` runs them all |
 | `CHANGELOG.md`, `TODO.md`, `docs/STATUS.md` | What changed, what is planned, and what does not fit the phone standard yet |

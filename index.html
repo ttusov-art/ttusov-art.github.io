@@ -1140,11 +1140,11 @@ import { canReport, reportSpot } from './js/ui/reports.js';
 import { ownFinish, initOwnEdits } from './js/ui/own-edits.js';
 import { unpubGet, unpubClear, paintUnpub } from './js/ui/unpublished.js';
 import { ensureCtx, applyGains, normalize, keyVol, grandLoad, grandPrefetch, voiceOn, voiceOff } from './js/sound.js';
-import { startMic, listMics, stopMic, RT, micPitch, initMic } from './js/mic.js';
-import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, paintRedo, dropLyricSteps, initEdits } from './js/ui/edits.js';
-import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop } from './js/ui/note-editor.js';
+import { startMic, listMics, stopMic, micPitch, initMic } from './js/mic.js';
+import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, dropLyricSteps, initEdits } from './js/ui/edits.js';
+import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, setTarget } from './js/ui/note-editor.js';
+import { partRanges, defaultRange, rangeKey, curRange, pitchLineOf } from './js/ranges.js';
 import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from './js/ui/line-tools.js';
-import { RANGES } from './js/lib/ranges.js';
 import { renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
 import { initSheet, closeSheet, renderSheetBtns } from './js/ui/sheet.js';
@@ -1152,7 +1152,6 @@ import { initTakes, renderTakes } from './js/ui/takes.js';
 import { initDelays } from './js/ui/delays.js';
 import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
-import { newOnsets } from './js/timing.js';
 import { initCheckup, checkupStart, checkupEnd } from './js/ui/checkup.js';
 import { checkReport } from './js/ui/checkup-report.js';
 import { bookmarks, bookmarksOfPart } from './js/bookmarks.js';
@@ -1162,12 +1161,11 @@ import { initPractice, startPractice } from './js/ui/practice.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
 import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { initWarmup, openWarmup } from './js/ui/warmup.js';
-import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, renderParts, setPart } from './js/ui/library.js';
+import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, setPart, setPartRange } from './js/ui/library.js';
 import { curSongName, initOpenSong, openLibSong } from './js/ui/open-song.js';
 import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
 import { initSeparate } from './js/ui/separate.js';
 import { initLoadFiles } from './js/ui/load-files.js';
-import { yinTrack, contourOf } from './js/lib/pitch.js';
 import { beatP, stepGrid } from './js/beat.js';
 import { songTime, visTime } from './js/time.js';
 import { targetAt, FBL } from './js/target.js';
@@ -1192,34 +1190,14 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, slugOf } from '
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
 
 // what the modules need from this page
-Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,curRange,edLaneClass,endTipHide,endTipMaybe,installTip,okToDownload,paintAdmin,paintMemberTips,paintMic,pitchLineOf,rangeKey,savePos,setEdFold,setEditMode,setMuteAll,setTarget,songReady,updateDur});
+Object.assign(app,{bgIdle,bgIdleSoon,bgRun,computeView,edLaneClass,endTipHide,endTipMaybe,installTip,okToDownload,paintAdmin,paintMemberTips,paintMic,savePos,setEdFold,setEditMode,setMuteAll,songReady,updateDur});
 onListRefreshed(()=>renderLib());
 
 // ===== helpers =====
-const APP_VERSION='3.1.12';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.1.13';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
-function setTarget(times,midis,orig){ S.ovwImg=null; S.stripTok=(S.stripTok||0)+1; S.tT=times; S.tM=midis; newOnsets(); S.tMorig=orig&&orig.length===midis.length?new Float32Array(orig):Float32Array.from(midis); S.undo=[]; S.redo=[]; paintRedo(); S.sel=null; updateSelInfo(); S.viewManual=false; computeView(); }
-// voice ranges: where the pitch tracker looks for notes (file analysis and live microphone)
-function partRanges(){ try{ return JSON.parse(localStorage.getItem('pc-partrange')||'{}')||{}; }catch(e){ return {}; } }
-function defaultRange(part){ return /sopran|alt|mezzo|high|treble/i.test(part||'')?'high':'low'; }
-function rangeKey(part){ part=part||S.part; const r=partRanges()[part]; return RANGES[r]?r:defaultRange(part); }
-function curRange(){ return RANGES[rangeKey(S.curPart||S.part)]; }
-function setPartRange(v){ const L=partRanges(); L[S.part]=v; try{ localStorage.setItem('pc-partrange',JSON.stringify(L)); }catch(e){} if(!S.curPart||S.curPart===S.part) RT.cm=null; renderParts._last&&renderLib(); setStatus(S.part+' now uses '+RANGES[v].label.toLowerCase()+'. New pitch lines in this part use it; for an existing song use Find pitch line again in the editor.'); }
-async function pitchLineOf(buf,onProg,rk){
-  const R0=RANGES[rk]||curRange(), SR=R0.sr;
-  const len=Math.ceil(buf.duration*SR), oc=new OfflineAudioContext(1,len,SR);
-  const src=oc.createBufferSource(); src.buffer=buf;
-  const hp=oc.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=70;
-  const lp=oc.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=R0.lp;
-  src.connect(hp).connect(lp).connect(oc.destination); src.start();
-  const x=(await oc.startRendering()).getChannelData(0);
-  const tr=await yinTrack(x,SR,R0.fmin,R0.fmax,onProg);
-  const mm=contourOf(tr), tt=new Float32Array(tr.n);
-  for(let i=0;i<tr.n;i++) tt[i]=i*tr.hop+tr.t0;
-  return {tt,mm,hop:tr.hop,t0:tr.t0};
-}
 function songReady(name,label){
   checkupEnd();   // it was for the song before
   paintRibbon();
@@ -1763,8 +1741,11 @@ $('#errCopy').addEventListener('click',async()=>{ const ok=await pcErrors.copy()
 $('#errClear').addEventListener('click',()=>{ pcErrors.clear(); paintErrors(); });
 $('#errText').closest('details').addEventListener('toggle',paintErrors);
 paintErrors();
-// works without internet: sw.js keeps a copy of the app's files on the device (songs are in the library already)
-function startOffline(){ if(navigator.serviceWorker&&!S.wiping) navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+// works without internet: sw.js keeps one set of the app's files per version (songs are in the library already).
+// It is told which version this page runs, so files the page asks for later belong to the same version.
+function startOffline(){ const sw=navigator.serviceWorker; if(!sw||S.wiping) return; sw.register('sw.js').catch(()=>{});
+  const tell=()=>{ try{ if(sw.controller) sw.controller.postMessage({pcVersion:APP_VERSION}); }catch(e){} };
+  tell(); sw.addEventListener('controllerchange',tell); }
 // a newer index.html on the server? Checked when the app opens, when it comes back to the front, and every 30 minutes.
 // "reload" also refreshes the browser's stored copy, so Reload really opens the new version.
 async function checkAppVersion(){ if(!/^https?:/.test(location.protocol)) return; if(Date.now()-(S.verCheckAt||0)<60e3) return; S.verCheckAt=Date.now();
@@ -1802,7 +1783,7 @@ function restorePos(){ try{ const r=JSON.parse(localStorage.getItem('pc-lastpos'
   await bootFinish(bt);
 })();
 // only on a local test server: what the automatic tests in tests/ use (names inside a module are hidden from the page)
-if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTCUTS,play,stop,seek,songTime,prepareTempo,pitchLineOf,openLibSong,libGet,libPut,libList,backsOf,partOf,f32buf,
+if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTCUTS,play,stop,seek,songTime,prepareTempo,pitchLineOf,setTarget,rangeKey,curRange,setPartRange,partRanges,defaultRange,openLibSong,libGet,libPut,libList,backsOf,partOf,f32buf,
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,

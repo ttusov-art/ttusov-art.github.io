@@ -1,6 +1,6 @@
 // Tools for the whole pitch line or the selection: Smooth, Align to grid, moving it in time, Sensitivity, and finding the
 // line again.
-import { S, app } from '../state.js';
+import { S } from '../state.js';
 import { setupMark } from './setup-guide.js';
 import { stop } from './player.js';
 import { draw } from './graph.js';
@@ -12,7 +12,8 @@ import { libUpdate } from '../storage.js';
 import { setStatus } from './messages.js';
 import { pushUndo, targetEdited, flushEdits } from './edits.js';
 import { RANGES } from '../lib/ranges.js';
-import { selRange, updateSelInfo } from './note-editor.js';
+import { selRange, updateSelInfo, setTarget } from './note-editor.js';
+import { pitchLineOf, rangeKey } from '../ranges.js';
 
 // Smooth: turn the sung line into flat piano-style notes (selection, or whole song)
 // notes outside the song's key cost a little extra, so a slightly off singer lands on the key's note
@@ -489,7 +490,7 @@ export function applyGate(v) {
 }
 export async function edRefind(btn) {
   if (!S.guideBuf) return;
-  const rk = app.rangeKey(S.curPart || S.part);
+  const rk = rangeKey(S.curPart || S.part);
   if (!btn.dataset.armed) {
     btn.dataset.armed = '1';
     btn.textContent = 'Tap again: replaces all edits';
@@ -505,7 +506,7 @@ export async function edRefind(btn) {
   btn.disabled = true;
   stop();
   try {
-    const pl = await app.pitchLineOf(
+    const pl = await pitchLineOf(
       S.guideBuf,
       (p) => {
         btn.textContent = 'Reading… ' + Math.round(p * 100) + '%';
@@ -514,7 +515,7 @@ export async function edRefind(btn) {
     );
     const view = S.viewManual ? { ...S.view } : null;
     await flushEdits(); // an edit still waiting would be written over the new line
-    app.setTarget(pl.tt, pl.mm);
+    setTarget(pl.tt, pl.mm);
     if (view) {
       S.view = view;
       S.viewManual = true;
