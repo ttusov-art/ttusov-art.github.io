@@ -76,6 +76,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.1: the tab bar no longer disappears when you tap the mic on a phone.
 - 3.2.0: Listen, Practise and Editor tabs at the bottom; Songs and Settings open from the top bar (step 1 of the tabs plan).
 - 3.1.16: the Click button is a simple on/off switch, every beat with beat 1 accented (your wish).
 - 3.1.15: the admin panel, member tips and usage count are in their own files, with a test.

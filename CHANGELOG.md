@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.1 (20/12/2026)
+- **Fixed:** on a phone, turning the microphone off (or on) made the tab bar at the bottom disappear. The bar steps aside only for the keyboard, and the mic button counted as a text field. Now only fields you type into hide it (not a switch, a slider or a pick list). Found by Tõnis on his phone.
+- Test: `tests/test_modes.py` now also runs on a touch phone (Pixel 7): tapping the mic keeps the bar, typing hides it.
+
 ## 3.2.0 (20/12/2026)
 - **New: Listen, Practise and Editor tabs at the bottom; Songs and Settings open from the top bar.** Listen has the sound buttons (Voice, Backing, Tone, Click), Repeat song, bookmarks and the lyrics sheet. Practise has Warm-up, Check-up, REC, the scores, your last run and your recordings. Editor has everything for fixing a note or the lyric timing. On a laptop the keys `1` `2` `3` switch tabs. The phone remembers the tab you were in; a new phone starts in Listen.
 - **Changed:** the fold-out panels at the bottom of the page are gone. **Songs** (the library, choosing a song, loading a backing) and **Settings** (with Admin at the bottom) are full screens: tap the list or gear button at the top. Each has a Close button, closes with Esc and with the phone's Back button, and opening a song closes Songs. The pencil button is gone: the Editor tab does its job.

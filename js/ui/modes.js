@@ -103,8 +103,18 @@ export function closeScreen() {
 const ABOVE = '.key-view:not([hidden]), .sheet-view:not([hidden]), .pno:not([hidden]), .busy-view:not([hidden])';
 const MENUS = ['guideMenu', 'secMenu', 'spdPop'];
 
+// a field that opens the phone's keyboard; a checkbox (the mic button), a slider or a file button does not (3.2.1)
+const NO_KEYBOARD = ['checkbox', 'radio', 'range', 'file', 'button', 'submit', 'reset', 'color', 'image', 'hidden'];
+
 function typingIn(el) {
-  return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+  if (!el) return false;
+  if (el.tagName === 'INPUT') return !NO_KEYBOARD.includes(el.type);
+  return el.tagName === 'TEXTAREA' || el.isContentEditable;
+}
+
+// keys 1 to 3 are left alone while a pick list has the focus too (arrow keys and letters choose in it)
+function keysBusy(el) {
+  return typingIn(el) || (!!el && el.tagName === 'SELECT');
 }
 
 export function initModes() {
@@ -127,7 +137,7 @@ export function initModes() {
       }
       const i = ['1', '2', '3'].indexOf(e.key);
       const plain = !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey);
-      if (i < 0 || !plain || typingIn(document.activeElement) || dialog || openName()) return;
+      if (i < 0 || !plain || keysBusy(document.activeElement) || dialog || openName()) return;
       e.preventDefault();
       setMode(MODES[i]);
     },
