@@ -41,8 +41,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Drawing: `draw()` in `js/ui/graph.js` paints the graph and the song map. The still parts are kept as saved pieces
   (`graph-tiles.js`): changed the target line? `S.stripTok++` and `S.ovwImg = null` (`targetEdited()` does it), or the old picture stays.
 - Touching the graph: `js/ui/graph-touch.js` decides in `onDown()` what a press is (its header lists them all); the keys on the
-  left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`). Speeds (a flick) are measured
-  with the events' own `e.timeStamp`, never `performance.now()` in the handler; `Hand` gives each touch its time (`up(quick=True)` for a flick).
+  left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`). Speeds: `mobile.md` §2;
+  here `Hand` gives each touch its time (`up(quick=True)` for a flick).
 - Playing: `js/ui/player.js` has one frame loop, started only through `startTicking()`. Never call `requestAnimationFrame(tick)`
   yourself: two loops do everything twice (3.0.16). The screen lock is only in `media.js` (`screenOn()`, `screenOff()`).
 - Lyrics sheet: `openSheet()` in `js/ui/sheet.js` draws the whole table again; never keep a cell (`td`) across it. Something that takes long
@@ -85,9 +85,8 @@ each file is for: `README.md`. Open work: `TODO.md`.
 - Just after an upload GitHub still hands out old copies of some files for a few minutes (3.1.11: "does not provide an
   export named 'partOf'"). Since 3.1.13 `sw.js` asks for every file with the version in its address, so a start no longer
   mixes them; `js/errors.js` still loads once more by itself if it happens anyway (an old service worker, a first visit).
-- Chrome keeps scripts in its own memory and a reload in the same tab can take them from there, past the service worker.
-  `sw.js` answers with `Cache-Control: no-cache` (`askAgain`) for that. In a test, open a new page for "the next start"
-  right after a new service worker took over; `import()` from `page.evaluate` is no proof of which file a page runs.
+- Chrome's own memory copy on reload and which file a page really ran: `mobile.md` §7 and §14. Here `askAgain` in `sw.js`
+  does the first; `tests/test_file_sets.py` shows the second.
 - A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
   screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
