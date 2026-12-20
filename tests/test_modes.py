@@ -331,12 +331,12 @@ def main():
         # the header buttons are one group, and the note and key are as high as the mic button
         # since 3.2.7 the note and key cells are the buttons themselves (no frame inside a frame), and the mic fills its part
         g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTargetBox'), h('#rKeyBox'), h('#micLbl'), getComputedStyle($('#rTarget')).borderTopWidth, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
-        check("phone: note, key and mic fill one row with no frame of their own; the header buttons are one group without frames (3.2.10)", g[0] == g[1] and abs(g[2] - g[0]) <= 1 and g[3] == g[4] == g[5] == g[6] == "0px", str(g))
+        check("phone: note and key cells 48 high, the mic a 40 round button (3.2.11), no frames; the header buttons are one group without frames", g[0] == g[1] == 48 and g[2] == 40 and g[3] == g[4] == g[5] == g[6] == "0px", str(g))
         # one size scale (3.2.8): 48 for the main rows, 40 for every other button; four equal cells on top, the mic last
         sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
           const w = [...document.querySelectorAll('.readout > div:not(.rd-score)')].map(e => Math.round(e.getBoundingClientRect().width));
           return { main: [...h('.readout > div:not(.rd-score)'), ...h('.dock .tr-play > button:not(#play)'), ...h('#tabBar button')], play: h('#play')[0],
-            round: getComputedStyle($('#play')).borderRadius, frame: getComputedStyle($('#prevSong')).borderTopWidth, small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3')],
+            round: getComputedStyle($('#play')).borderRadius, frame: getComputedStyle($('#prevSong')).borderTopWidth, small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3'), ...h('#micLbl')],
             widths: w, micLast: document.querySelector('.readout > div:nth-child(4)').contains($('#micLbl')) }; })()""")
         check("phone: main rows are 48 high, every other button 40, Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and sc["play"] == 56, str(sc))
         check("phone: the play row is round and has no frames (3.2.10)", sc["round"] == "50%" and sc["frame"] == "0px", str(sc))

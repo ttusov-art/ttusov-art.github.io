@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.11 (20/12/2026)
+- **Lighter readout row (your wish):** no tinted cells and no lines between them; the target note and the key are teal text with their icon and get a soft fill while pressed. The microphone is a round button like the play row: soft when off, teal when on.
+- **Lighter tabs (your wish):** the current tab's icon sits in a soft pill instead of a line on top of the tab.
+
 ## 3.2.10 (20/12/2026)
 - **Lighter buttons (your wish, after the Claude app):** the play row is round buttons without frames on a soft fill, with even space between them; Play is the one big button (56 points). The header group and the graph's corner buttons lost their frames too (soft or see-through fill). On a laptop the play row stays compact (40, Play 42).
 - Not yet in the new look: REC, Warm-up and Check-up, and Voice, Backing, Tone and Click.

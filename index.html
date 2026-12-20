@@ -557,6 +557,20 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 .hd-btns{border:0;border-radius:12px;background:var(--soft)} .hd-btns>button+button{border-left:0}
 .hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child{border-radius:0 12px 12px 0}
 .lane-bm .sec-btn,.lane-sheet{border:0;border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent)}   /* over the graph: see-through, no frame */
+/* the readout row, lighter (3.2.11): no tinted cells or lines between them; the mic is a round button like the play row */
+.readout>div+div{border-left:0}
+#rTargetBox,#rKeyBox{background:none}
+#rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:var(--soft)}
+#rTargetBox.on,#rKeyBox:active{background:var(--accent-soft)} #rTargetBox.on .rd-pill,#rKeyBox:active .rd-pill{color:var(--accent)}
+.readout>.mic-cell{align-items:center;justify-content:center}
+.readout .mic-btn{flex:none;width:var(--h-btn);height:var(--h-btn);border-radius:50%;background:var(--soft);color:var(--muted)}
+.readout .mic-btn.guide-on{background:var(--accent);color:var(--accent-ink)}
+.readout .mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
+.readout .mic-btn .dot{top:1px;right:1px}
+/* the tabs, lighter: the current tab's icon sits in a soft pill instead of a line on top */
+.tabbar button[aria-current="page"]{box-shadow:none}
+.tabbar button svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
+.tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
 </style>
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
@@ -1277,7 +1291,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.11';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

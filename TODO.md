@@ -81,6 +81,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.11: lighter readout row (round mic) and tabs (a soft pill on the current one).
 - 3.2.10: lighter buttons: a round play row without frames, no frames in the header and on the graph.
 - 3.2.9: a tap near the song map's lower edge jumps there (it opened the status line).
 - 3.2.8: four equal readout cells with the mic last; one size scale (48 main rows, 40 other buttons).
