@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.10 (20/12/2026)
+- **Lighter buttons (your wish, after the Claude app):** the play row is round buttons without frames on a soft fill, with even space between them; Play is the one big button (56 points). The header group and the graph's corner buttons lost their frames too (soft or see-through fill). On a laptop the play row stays compact (40, Play 42).
+- Not yet in the new look: REC, Warm-up and Check-up, and Voice, Backing, Tone and Click.
+
 ## 3.2.9 (20/12/2026)
 - **Fixed:** a tap near the lower edge of the song map did nothing; it opened the status line instead (found by Tõnis). Chrome on a phone moves a tap to the nearest thing that looks tappable, and since 3.2.5 the status line, which you can tap, sits right under the map. The map now counts as tappable too, and 10 points below its drawing take a tap as well.
 - Test: `tests/test_modes.py` taps 6 points below the map on a touch phone; it fails on 3.2.8 and passes now.

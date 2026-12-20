@@ -546,6 +546,17 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
   .hd-btns>button,.snd-btns button,.lane-bm .sec-btn,.lane-sheet{min-height:0}
   .hd-btns>button::after,.snd-btns button::after,.lane-bm .sec-btn::after,.lane-sheet::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
+/* Lighter buttons (3.2.10, after the Claude app): no frames, a soft fill, and a round play row with even space
+   between the buttons instead of stretching them across the width. Heights stay on the size scale above. */
+:root{--soft:color-mix(in srgb,var(--fg) 8%,transparent)}
+.dock .tr-play{display:flex;justify-content:space-evenly;align-items:center;gap:0}
+.dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;border:0;border-radius:50%;background:var(--soft)}
+.dock .tr-play>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}   /* Repeat song on */
+.dock .tr-play>#play{width:56px;height:56px;background:var(--accent);color:var(--accent-ink)}   /* Play: the one big button */
+@media (pointer:fine){ .dock .tr-play>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
+.hd-btns{border:0;border-radius:12px;background:var(--soft)} .hd-btns>button+button{border-left:0}
+.hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child{border-radius:0 12px 12px 0}
+.lane-bm .sec-btn,.lane-sheet{border:0;border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent)}   /* over the graph: see-through, no frame */
 </style>
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
@@ -1266,7 +1277,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.9';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.10';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
