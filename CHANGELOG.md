@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.13 (20/12/2026)
+- **Sound switches on the graph (your wish):** Voice, Backing, Tone and Click are round picture buttons in the graph's bottom right corner (a singing person, music notes, a tuning fork, a metronome): see-through when off, teal when on. Their names are in the tooltip and for screen readers. The lyrics sheet button moved up above them.
+- **The time sits at the right end of the status line;** the row under the graph is gone, so the graph gets that room.
+- Fixed on the way: switching Voice, Backing or Tone wrote its word into the button and would have wiped the picture; it now sets the button's name instead.
+
 ## 3.2.12 (20/12/2026)
 - **Lighter sound switches (your wish):** Voice, Backing, Tone and Click are rounded pills without frames: soft grey when off, solid teal when on (like Repeat song). The time still fits beside them, also on a narrow phone (360 points).
 - **Lighter note arrows:** the ⌃ ⌄ arrows on the note column have no frame, with a see-through fill like the graph's other buttons; they keep their small size.

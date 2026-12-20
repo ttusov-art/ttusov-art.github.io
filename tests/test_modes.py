@@ -282,7 +282,7 @@ def main():
         pwait(800)
         FIT = """() => { const r = (s) => document.querySelector(s).getBoundingClientRect();
           return { ih: innerHeight, sh: document.documentElement.scrollHeight, play: r('#play').bottom, tabs: r('#tabBar').bottom, lane: r('#lane').height,
-            dock: r('#dock').top, status: r('#status').bottom, map: r('#ovw').bottom, snd: r('.row.snd').top, foot: r('.lane-foot').height }; }"""
+            dock: r('#dock').top, status: r('#status').bottom, map: r('#ovw').bottom, foot: r('.lane-foot').height }; }"""
         phone.tap("#tabPractise")
         pwait(600)
         f = pjs(FIT)
@@ -294,7 +294,6 @@ def main():
         f = pjs(FIT)
         check("phone, listen: the song map and the status line end above the bar, Play and the tabs are on the screen",
               f["map"] <= f["dock"] + 1 and f["status"] <= f["dock"] + 1 and f["play"] <= f["ih"] and f["tabs"] <= f["ih"] + 1 and f["lane"] >= 220, str(f))
-        check("phone, listen: the sound row is in sight or waits just behind the bar, one scroll away", f["snd"] <= f["dock"] + 12 and f["sh"] <= f["ih"] + f["foot"] + 2, str(f))
         phone.tap("#tabEditor")
         pwait(600)
         f = pjs(FIT)
@@ -366,17 +365,29 @@ def main():
         pos = pjs("S.pos")
         check("phone: a tap just below the song map's drawing still jumps there", abs(pos - 0.7 * m["dur"]) < 0.5, f"{pos} of {m['dur']}")
         check("phone: and the status line did not open from it", pjs("$('#status').getAttribute('aria-expanded')") == "false")
-        # ---------- the sound switches are pills without frames, and the time stays inside the card (3.2.12) ----------
+        # ---------- the sound switches are pictures on the graph, and the time sits beside the status line (3.2.13) ----------
         phone.tap("#tabListen")
         pwait(300)
-        SND = "(() => { const t = $('#time').getBoundingClientRect(), f = $('.lane-foot').getBoundingClientRect(); return [Math.round(t.right), Math.round(f.right), getComputedStyle($('#toneBtn')).borderTopWidth, getComputedStyle($('#toneBtn')).borderTopLeftRadius]; })()"
+        SND = """(() => { const t = $('#time').getBoundingClientRect(), card = $('.panel.lane').getBoundingClientRect(), g = $('.lane-wrap').getBoundingClientRect(),
+            sn = $('.lane-snd').getBoundingClientRect(), sh = $('#sheetOpen3').getBoundingClientRect();
+          return [t.right <= card.right, sn.bottom <= g.bottom && sn.right <= g.right && sn.left >= g.left, sh.bottom <= sn.top + 1,
+            getComputedStyle($('#toneBtn')).borderRadius, Math.round(Math.abs(t.top - $('#status').getBoundingClientRect().top))]; })()"""
         for w, h in ((412, 839), (360, 740)):
             phone.set_viewport_size({"width": w, "height": h})
             pwait(400)
             r = pjs(SND)
-            check(f"phone {w} wide: Voice, Backing, Tone, Click are pills without frames, and the time fits beside them", r[0] <= r[1] and r[2] == "0px" and r[3] == "999px", str(r))
+            check(f"phone {w} wide: the sound switches are round pictures inside the graph, the sheet button above them, the time beside the status line",
+                  r[0] and r[1] and r[2] and r[3] == "50%" and r[4] <= 3, str(r))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
+        for b in ("#guideBtn", "#backBtn", "#toneBtn", "#metBtn"):
+            was = pjs(f"$('{b}').getAttribute('aria-pressed')")
+            phone.tap(b)
+            pwait(200)
+            now = pjs(f"[$('{b}').getAttribute('aria-pressed'), !!$('{b} svg'), $('{b}').getAttribute('aria-label')]")
+            phone.tap(b)
+            pwait(200)
+            check(f"phone: {b} switches, keeps its picture and its name", now[0] != was and now[1] and now[2] in ("Voice", "Backing", "Tone", "Click"), str([was, now]))
         # ---------- Settings → Help (3.2.5: it was "Expand for info" under the graph) ----------
         phone.tap("#settingsBtn")
         pwait(400)

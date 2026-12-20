@@ -203,22 +203,15 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .edit-info{flex:1 1 auto;min-width:0;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
 .edit-info b{font-family:var(--font-mono)}
 .edit-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
-.snd{gap:6px;flex:1 1 100%}
 .sync{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
 .pd-row{gap:8px}
 .pd-row button{padding:5px 12px;flex:none}
 .sync .val{min-width:5ch;text-align:center}
 .sync button{padding:5px 10px}
-.snd button{padding:4px 10px;font-size:14px}
-.row.snd .time{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}   /* the song time at the end of the sound row (3.2.5) */
-.snd-btns{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%}   /* Voice, Backing, Tone, Click always on one row */
-.snd-btns button{flex:0 1 auto;min-width:0;white-space:nowrap;justify-content:center}
-@media (max-width:400px){.snd-btns{gap:4px}.snd-btns button{padding:4px 8px;font-size:13.5px}.row.snd{gap:4px}}
 .icon-btn{padding:8px 12px;line-height:0}
 .play-btn{padding:8px 20px}
 .tempo-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .guide-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.row.snd{flex-wrap:nowrap}
 #pitchTools .beat-row input[type=number]{flex:none;width:5.2em}
 #pitchTools .beat-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .lane-bm .sec-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
@@ -540,11 +533,11 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
    other button (the header group, the graph's corner buttons, the lyrics sheet, Voice, Backing, Tone, Click).
    On a touch screen a 40 button is still tapped on 44: an invisible ::after around it (mobile.md section 2). */
 :root{--h-main:48px;--h-btn:40px}
-.hd-btns>button,.snd-btns button,.lane-bm .sec-btn,.lane-sheet{height:var(--h-btn);min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.hd-btns>button,.lane-snd button,.lane-bm .sec-btn,.lane-sheet{height:var(--h-btn);min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0}
 .hd-btns>button{min-width:48px} .lane-bm .sec-btn,.lane-sheet{min-width:var(--h-btn)}
 @media (pointer:coarse){
-  .hd-btns>button,.snd-btns button,.lane-bm .sec-btn,.lane-sheet{min-height:0}
-  .hd-btns>button::after,.snd-btns button::after,.lane-bm .sec-btn::after,.lane-sheet::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .hd-btns>button,.lane-snd button,.lane-bm .sec-btn,.lane-sheet{min-height:0}
+  .hd-btns>button::after,.lane-snd button::after,.lane-bm .sec-btn::after,.lane-sheet::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 /* Lighter buttons (3.2.10, after the Claude app): no frames, a soft fill, and a round play row with even space
    between the buttons instead of stretching them across the width. Heights stay on the size scale above. */
@@ -572,10 +565,16 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 .tabbar button svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
 /* the sound switches and the note arrows, lighter (3.2.12): pills without frames; off soft grey, on solid teal */
-.snd-btns button{border:0;border-radius:999px;background:var(--soft);color:var(--muted);padding-left:11px;padding-right:11px}
-.snd-btns button[aria-pressed="true"],.snd-btns button.guide-on{background:var(--accent);color:var(--accent-ink)}
-@media (max-width:400px){ .snd-btns button{padding-left:8px;padding-right:8px} }   /* a narrow phone: the time still fits */
 .kb-arrow{border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);border-radius:8px;opacity:1}
+/* the sound switches as pictures on the graph, bottom right (3.2.13); the lyrics sheet button moves up above them */
+.lane-snd{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;gap:6px}
+.lane-snd button{width:var(--h-btn);min-width:0;padding:0;justify-content:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted)}
+.lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:var(--accent);color:var(--accent-ink)}
+body[data-mode="listen"] .lane-sheet{bottom:calc(12px + var(--h-btn))}
+.lane-wrap.editing .lane-snd{display:none}
+/* the status line with the song time at its right end */
+.st-row{display:flex;align-items:baseline;gap:12px;padding:0 12px} .lane .st-row .status{padding:0;flex:1 1 auto;min-width:0}
+.st-row .time{flex:none;color:var(--muted);font-size:13px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
@@ -683,7 +682,7 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 
   <section class="panel lane">
     <div class="lyr" id="lyrBar" hidden tabindex="-1"><div class="lyr-text"><div class="lyr-next lyr-prev" id="lyrPrev" hidden></div><div class="lyr-now" id="lyrNow"></div><div class="lyr-next" id="lyrNext"></div></div></div>
-    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" data-tab="listen practise" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" data-tab="practise editor" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" data-tab="practise editor" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" data-tab="practise editor" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for the check-up." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" data-tab="listen practise" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" data-tab="listen practise" role="menu" hidden></div></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
+    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" data-tab="listen practise" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="lane-snd" role="group" aria-label="Sound on or off" data-tab="listen"><button id="guideBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Voice" title="Guide voice"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 5.5c1.3 1.4 1.3 4.1 0 5.5"/><path d="M20 3c2.6 2.8 2.6 8.2 0 11"/></svg></button><button id="backBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Backing" title="Backing"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="toneBtn" type="button" aria-pressed="false" aria-label="Tone" title="Guide tone: a clean tone on the target note"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><path d="M12 13v8"/><path d="M9.5 21h5"/></svg></button><button id="metBtn" type="button" aria-pressed="false" aria-label="Click" title="Metronome click on every beat"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21L10 3h4l3 18z"/><path d="M8.2 15h7.6"/><path d="M12 15l5-9"/></svg></button></div><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" data-tab="practise editor" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" data-tab="practise editor" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" data-tab="practise editor" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for the check-up." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" data-tab="listen practise" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" data-tab="listen practise" role="menu" hidden></div></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
     <canvas id="ovw" aria-label="Whole song overview: tap or drag to jump"></canvas>
     <div class="rep-offer" id="repOffer" hidden role="status"></div>
     <div class="prac-bar" id="checkBar" hidden role="status"><span class="small" id="checkInfo"></span><div class="row"><button id="checkFinish" type="button" class="primary">Finish now</button><button id="checkCancel" type="button">Cancel</button></div></div>
@@ -716,17 +715,8 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
       <input id="snapOn" type="checkbox" checked hidden aria-hidden="true">
       <div class="ed-info-row"><span class="edit-info" id="selInfo">Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it.</span><button id="edInfoBtn" type="button" class="link-btn" aria-expanded="true" aria-controls="selInfo">Hide info</button></div>
     </div>
-    <div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div>
+    <div class="st-row"><div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div><span class="time" id="time">0:00 / 0:00</span></div>
     <div class="lane-foot">
-      <div class="row snd" role="group" aria-label="Sound on or off">
-        <span class="snd-btns" data-tab="listen">
-        <button id="guideBtn" type="button" aria-pressed="true" class="guide-on" title="Guide voice">Voice</button>
-        <button id="backBtn" type="button" aria-pressed="true" class="guide-on">Backing</button>
-        <button id="toneBtn" type="button" aria-pressed="false" title="Guide tone">Tone</button>
-        <button id="metBtn" type="button" aria-pressed="false" title="Metronome click on every beat">Click</button>
-        </span>
-        <span class="time" id="time">0:00 / 0:00</span>
-      </div>
       <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note with Edit target line, or the lyric timing with Time lyrics, then tap Suggest my edits. The moderator checks it and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
       <div class="ed-lyr" id="edLyrBox" data-tab="editor" hidden><div class="lyr-list" id="lyrList" hidden></div><span class="small" id="lyrHint"></span></div>
     <div class="share-box admin-tools" id="pitchTools" data-tab="editor" hidden>
@@ -1296,7 +1286,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.12';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.13';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1354,10 +1344,10 @@ function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classLis
 startLiveVoice(); initCheckup();
 // ===== controls =====
 initSpeed();
-function setGuideMuted(m){ S.guideMuted=m; { const v=$('#sheetVoice'); if(v){ v.setAttribute('aria-pressed',String(!m)); v.setAttribute('aria-label','Guide voice '+(m?'off':'on')); } } const b=$('#guideBtn'); b.setAttribute('aria-pressed',String(!m)); b.classList.toggle('guide-on',!m); b.textContent='Voice'; b.title='Guide voice: '+(m?'off':'on')+' (tap to turn '+(m?'on':'off')+')'; applyGains(); try{localStorage.setItem('pc-guide-muted',m?'1':'0')}catch(x){} }
+function setGuideMuted(m){ S.guideMuted=m; { const v=$('#sheetVoice'); if(v){ v.setAttribute('aria-pressed',String(!m)); v.setAttribute('aria-label','Guide voice '+(m?'off':'on')); } } const b=$('#guideBtn'); b.setAttribute('aria-pressed',String(!m)); b.classList.toggle('guide-on',!m); b.setAttribute('aria-label','Voice'); b.title='Guide voice: '+(m?'off':'on')+' (tap to turn '+(m?'on':'off')+')'; applyGains(); try{localStorage.setItem('pc-guide-muted',m?'1':'0')}catch(x){} }
 $('#guideBtn').addEventListener('click',()=>{ setGuideMuted(!S.guideMuted); setStatus(S.guideMuted?'Guide voice off. Sing the part on your own.':'Guide voice on.'); });
 $('#sheetVoice').addEventListener('click',()=>$('#guideBtn').click());   // the same switch in the lyrics sheet's bottom bar
-function paintToggle(id,label,on){ const b=$('#'+id); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('guide-on',on); b.textContent=label; b.title=label+': '+(on?'on':'off')+' (tap to turn '+(on?'off':'on')+')'; }
+function paintToggle(id,label,on){ const b=$('#'+id); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('guide-on',on); b.setAttribute('aria-label',label); b.title=label+': '+(on?'on':'off')+' (tap to turn '+(on?'off':'on')+')'; }
 function setBackMuted(m){ S.backMuted=m; paintToggle('backBtn','Backing',!m); applyGains(); try{localStorage.setItem('pc-back-muted',m?'1':'0')}catch(x){} }
 function toneIsOn(){ return !S.toneMuted&&+$('#volTone').value>0; }
 function setToneOn(on){
