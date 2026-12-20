@@ -130,8 +130,9 @@ def main():
         check("a flick still glides when the phone is busy", rest > drag_end + 0.3 and not js("!!S.glide"), str([round(drag_end, 2), rest]))
 
         reset()
-        # since 3.2.2 a tab fits the screen, so there is nothing to scroll: the info text makes the page longer again
-        page.locator("#hintBtn").click()
+        # since 3.2.2 a tab fits the screen, so there is little to scroll: a made-up block makes the page longer.
+        # It goes in the row under the graph, which may scroll in Listen (3.2.5), so the graph keeps its size
+        js("document.querySelector('.lane-foot').insertAdjacentHTML('beforeend', '<div id=testSpacer style=height:1200px></div>')")
         page.wait_for_timeout(300)
         js("scrollTo(0, 0)")
         box = page.locator("#lane").bounding_box()
@@ -140,6 +141,8 @@ def main():
         page.wait_for_timeout(150)
         hand.up()
         check("dragging up scrolls the page, not the song", js("scrollY") > 80 and js("S.pos") == 10, str(js("[scrollY, S.pos]")))
+        js("document.getElementById('testSpacer').remove(); scrollTo(0, 0)")
+        page.wait_for_timeout(300)
 
         # ---------- two fingers ----------
         reset()

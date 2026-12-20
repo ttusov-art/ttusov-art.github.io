@@ -107,6 +107,8 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 
 .readout{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:0}
+.panel.readout{border-bottom:0;border-radius:10px 10px 0 0} .panel.lane{border-radius:0 0 10px 10px;margin-top:-8px}   /* one card: the readout on top of the graph */
+.lane .status{padding:4px 12px 0}
 .readout>div{padding:10px 14px;display:flex;flex-direction:column;min-width:0}
 .readout>div+div{border-left:1px solid var(--line)}
 .readout.no-score{grid-template-columns:repeat(3,minmax(0,1fr))} .readout.no-score>.rd-score{display:none}   /* pitch line off: no scores either */
@@ -122,7 +124,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 
 .readout b{font-family:var(--font-mono);font-size:clamp(18px,4.2vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 .readout span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-@media (max-width:560px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}.readout>div{padding:5px 10px 6px}.readout>div:nth-child(n+4){border-top:1px solid var(--line)}.readout>div:nth-child(4){border-left:0}#rTargetBox{border-radius:8px 0 0 0}#rKeyBox{border-radius:0 8px 0 0}}
+@media (max-width:560px){.readout{grid-template-columns:repeat(3,minmax(0,1fr))}.readout>div{padding:6px 10px}.readout>div:nth-child(n+4){border-top:1px solid var(--line)}.readout>div:nth-child(4){border-left:0}#rTargetBox{border-radius:8px 0 0 0}#rKeyBox{border-radius:0 8px 0 0}}
 .c-good{color:var(--good)}.c-near{color:var(--near)}.c-off{color:var(--off)}
 
 .lane{overflow:hidden;position:relative}
@@ -203,10 +205,11 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .pd-row button{padding:5px 12px;flex:none}
 .sync .val{min-width:5ch;text-align:center}
 .sync button{padding:5px 10px}
-.snd button{padding:7px 9px;font-size:14px}
+.snd button{padding:4px 10px;font-size:14px}
+.row.snd .time{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}   /* the song time at the end of the sound row (3.2.5) */
 .snd-btns{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%}   /* Voice, Backing, Tone, Click always on one row */
 .snd-btns button{flex:0 1 auto;min-width:0;white-space:nowrap;justify-content:center}
-@media (max-width:400px){.snd-btns{gap:4px}.snd-btns button{padding:7px 7px;font-size:13.5px}.row.snd{gap:4px}}
+@media (max-width:400px){.snd-btns{gap:4px}.snd-btns button{padding:4px 8px;font-size:13.5px}.row.snd{gap:4px}}
 .icon-btn{padding:8px 12px;line-height:0}
 .play-btn{padding:8px 20px}
 .tempo-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -389,8 +392,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .lyr-edit{padding:0}
 .lyr-edit>summary{padding:14px 16px;cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:18px;list-style-position:inside}
 .lyr-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
-.hint-row{flex:1 1 100%;min-width:0;flex-direction:column;align-items:flex-start}
-.hint-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%} .hint-top .time{color:var(--muted);font-size:14px;margin-left:auto}
 .warm-row{align-items:center;gap:8px;margin-bottom:6px} .warm-row .small{flex:1 1 160px}
 .ap-block{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .ap-note{color:var(--accent)}
@@ -490,7 +491,8 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
   button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:44px}
   button,.btn{min-width:44px;justify-content:center}
   .mute-btn,.readout .mic-btn,.kb-arrow,.sec-btn,.link-btn{min-width:0;min-height:0}
-  .mute-btn::after,.readout .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .snd-btns button{min-height:36px}
+  .mute-btn::after,.readout .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after,.snd-btns button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   .link-btn{position:relative}
   .kb-arrow{position:absolute} #kbUp::after{top:0;transform:translateX(-50%)} #kbDown::after{top:auto;bottom:0;transform:translateX(-50%)}
   .pick-wrap.lane-bm{gap:8px}
@@ -500,7 +502,8 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 body[data-mode="listen"] [data-tab]:not([data-tab~="listen"]),body[data-mode="practise"] [data-tab]:not([data-tab~="practise"]),body[data-mode="editor"] [data-tab]:not([data-tab~="editor"]){display:none!important}
 body:not([data-mode="practise"]) .readout{grid-template-columns:repeat(3,minmax(0,1fr))}   /* the score cells are only in Practise */
 body:not([data-mode="listen"]) .tr-play{grid-template-columns:1fr 1.7fr 1fr 1fr}   /* the Repeat song button is only in Listen */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-top:1px solid var(--line)}
+.dock .tabbar{border-top:1px solid var(--line)}
 .dock .tr-play{max-width:560px;margin:0 auto;gap:8px;padding:6px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
 @media (pointer:coarse){ .dock .tr-play>button{min-height:0;height:48px;padding-top:0;padding-bottom:0} }
 
@@ -623,9 +626,9 @@ header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:c
   </header>
 
   <section class="panel readout" aria-live="off">
-    <div id="rTargetBox" role="button" tabindex="0" title="Press to hear the target note; hold while playing to hear the tune follow the line"><span>Target note</span><b id="rTarget" class="rd-pill rd-hear">–</b></div>
-    <div class="you-cell"><span>You</span><div class="you-row"><b id="rYou">–</b><label class="btn icon-btn mic-btn guide-on" for="micOn" id="micLbl" title="Sing with microphone: on"><input id="micOn" type="checkbox" checked aria-label="Sing with microphone"><svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1"/><path d="M19 10v1a7 7 0 0 1-.9 3.4"/><path d="M5 10v1a7 7 0 0 0 11 5.7"/><path d="M12 18v4"/><path d="M8 22h8"/><path d="M3 3l18 18"/></svg><span class="dot" id="micDot"></span></label></div></div>
-    <div id="rKeyBox" role="button" tabindex="0" title="The key of the song: press to see its notes on a piano"><span>Key</span><b id="rKey" class="rd-pill rd-keys">–</b></div>
+    <div id="rTargetBox" role="button" tabindex="0" title="Press to hear the target note; hold while playing to hear the tune follow the line"><span class="vh">Target note</span><b id="rTarget" class="rd-pill rd-hear">–</b></div>
+    <div class="you-cell"><span class="vh">You</span><div class="you-row"><b id="rYou">–</b><label class="btn icon-btn mic-btn guide-on" for="micOn" id="micLbl" title="Sing with microphone: on"><input id="micOn" type="checkbox" checked aria-label="Sing with microphone"><svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1"/><path d="M19 10v1a7 7 0 0 1-.9 3.4"/><path d="M5 10v1a7 7 0 0 0 11 5.7"/><path d="M12 18v4"/><path d="M8 22h8"/><path d="M3 3l18 18"/></svg><span class="dot" id="micDot"></span></label></div></div>
+    <div id="rKeyBox" role="button" tabindex="0" title="The key of the song: press to see its notes on a piano"><span class="vh">Key</span><b id="rKey" class="rd-pill rd-keys">–</b></div>
     <div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div>
     <div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div>
     <div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div>
@@ -666,14 +669,16 @@ header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:c
       <input id="snapOn" type="checkbox" checked hidden aria-hidden="true">
       <div class="ed-info-row"><span class="edit-info" id="selInfo">Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it.</span><button id="edInfoBtn" type="button" class="link-btn" aria-expanded="true" aria-controls="selInfo">Hide info</button></div>
     </div>
+    <div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div>
     <div class="lane-foot">
-      <div class="row snd" data-tab="listen" role="group" aria-label="Sound on or off">
-        <span class="snd-btns">
+      <div class="row snd" role="group" aria-label="Sound on or off">
+        <span class="snd-btns" data-tab="listen">
         <button id="guideBtn" type="button" aria-pressed="true" class="guide-on" title="Guide voice">Voice</button>
         <button id="backBtn" type="button" aria-pressed="true" class="guide-on">Backing</button>
         <button id="toneBtn" type="button" aria-pressed="false" title="Guide tone">Tone</button>
         <button id="metBtn" type="button" aria-pressed="false" title="Metronome click on every beat">Click</button>
         </span>
+        <span class="time" id="time">0:00 / 0:00</span>
       </div>
       <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note with Edit target line, or the lyric timing with Time lyrics, then tap Suggest my edits. The moderator checks it and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
       <div class="ed-lyr" id="edLyrBox" data-tab="editor" hidden><div class="lyr-list" id="lyrList" hidden></div><span class="small" id="lyrHint"></span></div>
@@ -713,11 +718,9 @@ header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:c
           </div>
       </div>
       <div class="end-tip" id="endTip" data-tab="listen practise" hidden role="status"><span class="small">Heard a wrong note or a lyric out of time? Fix it in the <b>Editor</b> tab (words: in the Lyrics editor), then tap Suggest my edits. Every fix helps the whole choir.</span><div class="row"><button id="endTipGo" type="button" class="primary">Show me</button><button id="endTipOff" type="button" class="link-btn">Don't show again</button><button id="endTipX" type="button" class="link-btn" aria-label="Close the tip">Close</button></div></div>
-      <div class="row hint-row"><div class="hint-top"><button id="hintBtn" type="button" class="link-btn" data-tab="listen" aria-expanded="false" aria-controls="laneHint">Expand for info</button><span class="time" id="time">0:00 / 0:00</span></div><div id="laneHint" class="lane-hint" data-tab="listen" hidden><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button in the graph’s top right corner, and <b>bookmark</b> it to come back later.</li><li><b>Key</b> opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b>: sing a song (or a section) once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b>: a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div><span class="hint-install" id="hintInstall" data-tab="listen" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span></div>
     </div>
   </section>
 
-  <div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div>
   <!-- Update and Suggestions: in every tab -->
   <div class="tr-notice">
   <button id="sugBtn" type="button" class="upd-btn" hidden>Suggestions</button>
@@ -866,6 +869,13 @@ header .mute-btn,header .hd-btn{min-width:44px;min-height:44px;justify-content:c
 <div class="screen" id="settingsScreen" data-opener="settingsBtn" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="screen-in">
   <div class="screen-bar"><h2 id="settingsTitle" tabindex="-1">Settings</h2><button id="settingsClose" type="button" class="screen-x" data-close="settings">Close</button></div>
+    <section class="panel" id="helpPanel">
+      <div class="fold-body">
+      <h3 class="set-h">Help</h3>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button in the graph’s top right corner, and <b>bookmark</b> it to come back later.</li><li><b>Key</b> opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b>: sing a song (or a section) once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b>: a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
+      </div>
+    </section>
     <section class="panel" id="setPanel">
       <div class="fold-body">
       <div class="set-group"><h3 class="set-h">Sound</h3>
@@ -1239,7 +1249,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.4';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.5';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1288,7 +1298,7 @@ function setEditMode(on){
   S.stripTok=(S.stripTok||0)+1;   // leaving the editor: redraw the cached graph tiles from the edited line
   if(on){ timingTried(); edSnapTake(); }
   S.editMode=on; if(on) setEdFold(true); $('#editBtn').setAttribute('aria-pressed',String(on)); $('#editBtn').textContent=on?'Done editing':'Edit target line';
-  $('#editBar').hidden=!on; if(on) $('#laneHint').textContent=(matchMedia('(pointer:fine)').matches?'Right-drag (or middle-drag) to select, starting on the row of the note you want to add; right-click selects half a beat; a long press also selects. Click plays and pauses, drag moves along the song. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Zoom in (or hold Alt) for quarter beats. Keys: ← → move half a beat, Shift+← → select from the playhead, Ctrl+← → jump half a screen, Space play/pause, ↑ ↓ semitone (Shift: octave), Enter fill, Delete remove, Ctrl+Z undo, Esc clear.':'The lane works as when practising: tap plays and pauses, drag moves along the song, two fingers zoom. Long-press to select a beat (start on the row of the note you want to add); keep holding and drag to select more, or long-press elsewhere to extend. A long press inside the selection starts a new one. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Two fingers: move and zoom. Tap a key to hear it; ▲ ▼ or a pinch on the keyboard change the note range.'); else if(typeof LANE_HINT==='string') $('#laneHint').innerHTML=LANE_HINT;
+  $('#editBar').hidden=!on; 
   if(!on) S.sel=null; updateSelInfo(); draw(); S.lyrBarKey=null; updateLyricBar(songTime()); edLaneClass();
 }
 // bookmarks are hidden while an editor is open
@@ -1512,9 +1522,8 @@ renderLyrics(true);
 { const ib=$('#edInfoBtn'), set=on=>{ $('#selInfo').hidden=!on; ib.textContent=on?'Hide info':'Show info'; ib.setAttribute('aria-expanded',String(on)); };
   let on=true; try{ on=localStorage.getItem('pc-edinfo')!=='0'; }catch(e){} set(on);
   ib.addEventListener('click',()=>{ const v=$('#selInfo').hidden; set(v); try{ localStorage.setItem('pc-edinfo',v?'1':'0'); }catch(e){} }); }
-{ const hb=$('#hintBtn'), set=on=>{ $('#laneHint').hidden=!on; $('#hintInstall').hidden=!on||isStandalone(); hb.textContent=on?'Hide info':'Expand for info'; hb.setAttribute('aria-expanded',String(on)); };
-  try{ set(localStorage.getItem('pc-hint-open')==='1'); }catch(e){ set(false); }
-  hb.addEventListener('click',()=>{ const on=$('#laneHint').hidden; set(on); try{ localStorage.setItem('pc-hint-open',on?'1':'0'); }catch(e){} }); }
+// Settings → Help: the install offer only while the app is not on the home screen yet (3.2.5)
+$('#hintInstall').hidden=isStandalone();
 // the fold-out panels that are left (Lyrics editor, Your recordings) start folded; when the app points at something inside one (a pulsing next step), it opens
 { const openFor=el=>{ const d=el&&el.closest&&el.closest('details.panel'); if(d&&!d.open&&!d.hidden) d.open=true; };
   new MutationObserver(ms=>{ for(const m of ms){ const el=m.target; if(el.nodeType===1&&/(^|\s)(next-step|setup-pulse)(\s|$)/.test(el.className||'')) openFor(el); } })
@@ -1578,7 +1587,8 @@ $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
 initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, L pitch line on/off, M mute, ? all shortcuts.</p>');
-var LANE_HINT=$('#laneHint').innerHTML;
+// Settings → Help: how editing works, for a mouse or a touch screen (3.2.5: it used to replace the help while editing)
+{ const p=document.createElement('p'); p.innerHTML='<b>Editing the pitch line</b><br>'; p.append((matchMedia('(pointer:fine)').matches?'Right-drag (or middle-drag) to select, starting on the row of the note you want to add; right-click selects half a beat; a long press also selects. Click plays and pauses, drag moves along the song. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Zoom in (or hold Alt) for quarter beats. Keys: ← → move half a beat, Shift+← → select from the playhead, Ctrl+← → jump half a screen, Space play/pause, ↑ ↓ semitone (Shift: octave), Enter fill, Delete remove, Ctrl+Z undo, Esc clear.':'The lane works as when practising: tap plays and pauses, drag moves along the song, two fingers zoom. Long-press to select a beat (start on the row of the note you want to add); keep holding and drag to select more, or long-press elsewhere to extend. A long press inside the selection starts a new one. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Two fingers: move and zoom. Tap a key to hear it; ▲ ▼ or a pinch on the keyboard change the note range.')); $('#laneHint').append(p); }
 $('#appVer').textContent='Part Coach version '+APP_VERSION; $('#verMark').textContent=APP_VERSION; $('#verMark').title='Version '+APP_VERSION;
 initLoop();
 initPlaylist();

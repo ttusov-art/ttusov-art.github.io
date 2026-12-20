@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.5 (20/12/2026)
+- **One card (your wish):** the target note, your pitch and the key sit on top of the graph in one card, without the gap between them. Their titles (Target note, You, Key) are gone from the screen (screen readers still say them); the scores in Practise keep theirs.
+- **The time is in the sound row**, at its right end, and Voice, Backing, Tone and Click are lower (36 points to the eye, still 44 to tap).
+- **Help moved to Settings:** "Expand for info" is gone from under the graph. Settings starts with **Help**: getting started, how editing works (for a mouse or a touch screen) and, while the app is not on the home screen, Add Part Coach to your home screen.
+- **The bar at the bottom is slightly see-through,** with a line between the play row and the tabs. In Listen the graph grows until the sound row sits just behind the bar (when the graph is not at its largest already), so it shows through and is one scroll away. The status line moved into the card, under the song map, so it stays in sight.
+- Tests: `tests/test_modes.py` checks the Listen layout, the Practise layout and Help in Settings; `tests/test_touch.py` makes its page longer without changing the graph's size.
+
 ## 3.2.4 (20/12/2026)
 - **Tighter screen (your wish):** less empty space between and inside the panels (top edge, gaps, readout, the row under the graph), smaller header buttons, and a more compact bar at the bottom (play buttons and tabs 48 points high on a phone, the smallest the phone standard allows). On a Pixel 7-sized screen the graph gains about 60 points of height. On a laptop the play buttons stay compact as before.
 - Test fix: `tests/test_modes.py` stood in for a review without its list of changes; since the graph redraws when the page changes height (3.2.2), a redraw during that moment could fail in 2 of 4 runs. The stand-in now has an empty list. Real reviews always have one.

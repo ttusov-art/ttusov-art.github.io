@@ -16,7 +16,7 @@ from test_takes import FAKE
 
 # which tab shows which control (the rest of the page is in every tab)
 EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#spdBtn", "#trailBtn", "#rTargetBox", "#rKeyBox", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
-LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn", "#hintBtn"]
+LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
 PRACTISE = ["#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn"]
 EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
@@ -280,12 +280,20 @@ def main():
         actions(pjs, pwait, pids)[2]("Morning")
         pwait(800)
         FIT = """() => { const r = (s) => document.querySelector(s).getBoundingClientRect();
-          return { ih: innerHeight, sh: document.documentElement.scrollHeight, play: r('#play').bottom, tabs: r('#tabBar').bottom, lane: r('#lane').height }; }"""
-        for t in ("listen", "practise"):
-            phone.tap(f"#tab{t.capitalize()}")
-            pwait(600)
-            f = pjs(FIT)
-            check(f"phone, {t}: Play and the tabs are on the screen, nothing to scroll", f["play"] <= f["ih"] and f["tabs"] <= f["ih"] + 1 and f["sh"] <= f["ih"] + 1 and f["lane"] >= 220, str(f))
+          return { ih: innerHeight, sh: document.documentElement.scrollHeight, play: r('#play').bottom, tabs: r('#tabBar').bottom, lane: r('#lane').height,
+            dock: r('#dock').top, status: r('#status').bottom, map: r('#ovw').bottom, snd: r('.row.snd').top, foot: r('.lane-foot').height }; }"""
+        phone.tap("#tabPractise")
+        pwait(600)
+        f = pjs(FIT)
+        check("phone, practise: Play and the tabs are on the screen, nothing to scroll", f["play"] <= f["ih"] and f["tabs"] <= f["ih"] + 1 and f["sh"] <= f["ih"] + 1 and f["lane"] >= 220, str(f))
+        # Listen (3.2.5): the graph, its map and the status line end where the bar starts; the sound row waits just behind
+        # the see-through bar, and the page scrolls by that row only
+        phone.tap("#tabListen")
+        pwait(600)
+        f = pjs(FIT)
+        check("phone, listen: the song map and the status line end above the bar, Play and the tabs are on the screen",
+              f["map"] <= f["dock"] + 1 and f["status"] <= f["dock"] + 1 and f["play"] <= f["ih"] and f["tabs"] <= f["ih"] + 1 and f["lane"] >= 220, str(f))
+        check("phone, listen: the sound row is in sight or waits just behind the bar, one scroll away", f["snd"] <= f["dock"] + 12 and f["sh"] <= f["ih"] + f["foot"] + 2, str(f))
         phone.tap("#tabEditor")
         pwait(600)
         f = pjs(FIT)
@@ -300,7 +308,7 @@ def main():
         pwait(400)
         f = pjs(FIT)
         check("phone: a tap shows the whole status message", pjs("$('#status').getAttribute('aria-expanded')") == "true" and pjs("$('#status').getBoundingClientRect().height") > one * 1.5, f"one line {one}")
-        check("phone: with the whole message, Play is still on the screen", f["play"] <= f["ih"] and f["sh"] <= f["ih"] + 1, str(f))
+        check("phone: with the whole message, it and Play are still on the screen", f["play"] <= f["ih"] and f["status"] <= f["dock"] + 1, str(f))
         phone.tap("#status")
         pwait(300)
         check("phone: a second tap folds it to one line", pjs("$('#status').getBoundingClientRect().height") <= one + 1)
@@ -316,6 +324,13 @@ def main():
         pwait(400)
         second = pjs("[$('#lyrNow').textContent, $('#lyrNow').scrollWidth <= $('#lyrNow').clientWidth]")
         check("phone: at its notes, the next part of the line takes over", second[0] == first[1] and second[1], str([first, second]))
+        # ---------- Settings → Help (3.2.5: it was "Expand for info" under the graph) ----------
+        phone.tap("#settingsBtn")
+        pwait(400)
+        hp = pjs("[getComputedStyle($('#helpPanel')).display !== 'none', $('#laneHint').innerText]")
+        check("phone: Settings starts with Help: getting started and how editing works", hp[0] and "Getting started" in hp[1] and "Editing the pitch line" in hp[1] and "Long-press" in hp[1], str(hp)[:200])
+        phone.tap("#settingsClose")
+        pwait(300)
         check("no page errors on the phone", not errors, "; ".join(errors[:3]))
         browser.close()
     print("\nEverything passed." if not failed else f"\nFailed: {', '.join(failed)}")

@@ -13,16 +13,23 @@ import { updateLyricBar } from './lyric-editor.js';
 export const canvas = $('#lane'),
   g = canvas.getContext('2d');
 // The graph takes the room the rest of the tab leaves, so Play and the tabs at the bottom are in sight without
-// scrolling (3.2.2). Long extras below it (the info text, the last run's report, your recordings, the editors'
-// panels) don't count: they may scroll. Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.
+// scrolling (3.2.2). Long extras below it (the last run's report, your recordings, the editors' panels) don't count:
+// they may scroll. In Listen the sound row (Voice, Backing, Tone, Click) is an extra too: it is used less, so it sits
+// just behind the see-through bar, where it shows and invites a scroll (3.2.5).
+// Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.
 const LANE_MIN = 220;
 const LANE_MAX = 460;
-const EXTRAS = '#laneHint, #hintInstall, #result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox';
+const EXTRAS = '#result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox';
+const EXTRAS_LISTEN = EXTRAS + ', .lane-foot';
 
 function laneH() {
   const now = canvas.getBoundingClientRect().height;
+  const sel = S.mode === 'listen' ? EXTRAS_LISTEN : EXTRAS;
   let extras = 0;
-  for (const el of document.querySelectorAll(EXTRAS)) extras += el.getBoundingClientRect().height;
+  for (const el of document.querySelectorAll(sel)) {
+    if (el.parentElement.closest(sel)) continue; // inside another extra: already counted
+    extras += el.getBoundingClientRect().height;
+  }
   // the whole page without the graph and the extras; the body's bottom padding already makes room for the dock.
   // The body's own height, not the page's scrollHeight: that is never less than the screen, so the graph could not grow back
   const rest = document.body.offsetHeight - now - extras;

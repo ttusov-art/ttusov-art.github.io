@@ -55,6 +55,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- `tests/check_code.py` does not parse the page's own script: a missing `)` in `index.html` (found while building 3.2.5) only showed when the app did not start. Let it check the module's syntax (e.g. `node --check` on the extracted script).
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0; remove them from phones once, later.
@@ -78,6 +79,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.5: readout and graph in one card without titles; the time in the sound row; Help in Settings; see-through bar.
 - 3.2.4: less empty space; a more compact bar at the bottom.
 - 3.2.3: long lyric lines come in parts on one line; Part Coach, version and song share one row with the buttons.
 - 3.2.2: Play sits just above the tabs, the graph fits the screen, the status line shows one line (tap for all).
