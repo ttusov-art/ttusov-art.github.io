@@ -79,6 +79,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.7: the song count clear of the lines; note, key and mic cells are the buttons themselves.
 - 3.2.6: header buttons in one group; note and key as high as the mic; no speed or pitch-line button in Listen.
 - 3.2.5: readout and graph in one card without titles; the time in the sound row; Help in Settings; see-through bar.
 - 3.2.4: less empty space; a more compact bar at the bottom.

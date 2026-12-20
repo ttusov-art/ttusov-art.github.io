@@ -329,8 +329,12 @@ def main():
         pwait(300)
         check("phone: an open speed slider closes when you go to Listen", pjs("$('#spdPop').hidden"))
         # the header buttons are one group, and the note and key are as high as the mic button
-        g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTarget'), h('#rKey'), h('#micLbl'), getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
-        check("phone: target note, key and mic button are the same height; the header buttons share one frame", g[0] == g[1] == g[2] and g[3] == "1px" and g[4] == "0px", str(g))
+        # since 3.2.7 the note and key cells are the buttons themselves (no frame inside a frame), and the mic fills its part
+        g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTargetBox'), h('#rKeyBox'), h('#micLbl'), getComputedStyle($('#rTarget')).borderTopWidth, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
+        check("phone: note, key and mic fill one row with no frame of their own; the header buttons share one frame", g[0] == g[1] and abs(g[2] - g[0]) <= 1 and g[3] == g[4] == "0px" and g[5] == "1px" and g[6] == "0px", str(g))
+        badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
+        check("phone: the song count on Songs stays clear of the dividing lines", badge[0] and badge[1] and badge[2] == "1", str(badge))
+        pjs("$('#libN').hidden = true")
         # ---------- a phone: the header is one row, a long lyric line comes in parts on one line (3.2.3) ----------
         hd = pjs("(() => { const h = $('header').getBoundingClientRect(), s = $('#songName').getBoundingClientRect(), b = $('#settingsBtn').getBoundingClientRect(); return [h.height, s.top < b.bottom && s.bottom > b.top]; })()")
         check("phone: the app name, version, song and buttons share one row", hd[0] <= 60 and hd[1], str(hd))

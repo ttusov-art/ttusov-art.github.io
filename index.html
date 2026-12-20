@@ -114,12 +114,13 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .readout.no-score{grid-template-columns:repeat(3,minmax(0,1fr))} .readout.no-score>.rd-score{display:none}   /* pitch line off: no scores either */
 #rTargetBox{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:8px 0 0 8px}
 /* the two pressable boxes: the value sits in a pill with an icon, so it reads as a button */
-.readout b.rd-pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;padding:2px 10px 2px 11px;margin-top:2px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:8px;background:var(--accent-soft);color:var(--accent);transition:background .12s,color .12s}
+.readout b.rd-pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;padding:0;margin:0;border:0;background:none;color:var(--accent)}
 .rd-pill::after{content:'';flex:none;width:.7em;height:.7em;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .rd-hear{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .rd-keys{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4h20v16H2z M4 6v12h3v-5H6V6z M9 6v7H8v5h4v-5h-1V6z M13 6v7h-1v5h4v-5h-1V6z M17 6v7h-1v5h4V6z' fill-rule='evenodd'/%3E%3C/svg%3E")}
-#rTargetBox:hover .rd-pill,#rKeyBox:hover .rd-pill,#rTargetBox:focus-visible .rd-pill,#rKeyBox:focus-visible .rd-pill{background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft))}
-#rTargetBox.on .rd-pill,#rKeyBox:active .rd-pill{background:var(--accent);color:var(--accent-ink)}
+#rTargetBox,#rKeyBox{background:var(--accent-soft);justify-content:center;transition:background .12s,color .12s}   /* the whole cell is the button */
+#rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft))}
+#rTargetBox.on,#rKeyBox:active{background:var(--accent)} #rTargetBox.on .rd-pill,#rKeyBox:active .rd-pill{color:var(--accent-ink)}
 #rKeyBox{cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:0}
 
 .readout b{font-family:var(--font-mono);font-size:clamp(18px,4.2vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
@@ -261,8 +262,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .mic-btn{gap:6px}
 .you-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .you-row b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.readout .mic-btn{flex:none;position:relative;padding:0 10px;height:38px;box-sizing:border-box;border-radius:8px}
-.readout b.rd-pill{min-height:38px;box-sizing:border-box}   /* as high as the mic button (3.2.6) */
+.readout .you-cell{padding:0}   /* the mic button fills the cell's right part (3.2.7) */
+.readout .you-cell .you-row{height:100%;align-items:stretch} .readout #rYou{align-self:center;padding-left:10px}
+.readout .mic-btn{flex:none;position:relative;padding:0 16px;min-height:50px;box-sizing:border-box;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;color:var(--muted)}
 .readout .mic-btn svg{width:18px;height:18px}
 .readout .mic-btn .dot{position:absolute;top:3px;right:3px;width:7px;height:7px}
 .readout .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
@@ -276,6 +278,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rec-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .mic-btn.guide-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on.mic-wait{background:transparent;color:var(--accent);border-style:dashed}
+.readout .mic-btn.guide-on.mic-wait{border-style:solid;background:var(--accent-soft)}   /* on, waiting for the microphone */
 .mic-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .mic-btn .ic-off{display:none}
 .mic-btn:not(.guide-on) .ic-on{display:none}
@@ -519,7 +522,7 @@ body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (
 .hd-btns>button:first-child{border-radius:9px 0 0 9px} .hd-btns>button:last-child{border-radius:0 9px 9px 0}
 header .mute-btn,header .hd-btn{min-width:48px;min-height:44px;justify-content:center}   /* the three header buttons are one size */
 .hd-btn{padding:6px 8px;line-height:0;position:relative}
-.hd-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
+.hd-n{position:absolute;top:-8px;right:3px;z-index:1;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
 .hd-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
 /* Songs and Settings: a full screen over any tab, with its own Close button */
 .screen{position:fixed;inset:0;z-index:55;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -1251,7 +1254,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.6';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.7';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
