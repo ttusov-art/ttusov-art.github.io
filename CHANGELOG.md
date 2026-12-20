@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.2 (20/12/2026)
+- **Play is always in sight (your wish):** Play, previous, next, Repeat song and start over sit in the bar at the bottom, just above the tabs, in every tab.
+- **The graph fits the screen:** it takes the room the rest of the tab leaves (at least 220 and at most 460 points high, as before at most), so Listen and Practise fit on a phone without scrolling. Long extras (the info text, the last run, your recordings, the editors' panels) may still scroll below.
+- **The status line shows one line;** tap it for the whole message, tap again to fold it. A new message starts as one line; a warning is always shown whole.
+- Update and Suggestions are in every tab again on their own row (they were in the play panel).
+- Inside: `js/ui/graph.js` fits the graph (`laneH()`, refit when the page around it changes), `js/ui/modes.js` measures the bar (`--dock-h`), `js/ui/messages.js` folds the status line. Tests: `tests/test_modes.py` checks on a Pixel 7 that Play and the tabs are on the screen and nothing scrolls.
+
 ## 3.2.1 (20/12/2026)
 - **Fixed:** on a phone, turning the microphone off (or on) made the tab bar at the bottom disappear. The bar steps aside only for the keyboard, and the mic button counted as a text field. Now only fields you type into hide it (not a switch, a slider or a pick list). Found by Tõnis on his phone.
 - Test: `tests/test_modes.py` now also runs on a touch phone (Pixel 7): tapping the mic keeps the bar, typing hides it.

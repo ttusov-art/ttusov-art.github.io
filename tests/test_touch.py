@@ -130,6 +130,11 @@ def main():
         check("a flick still glides when the phone is busy", rest > drag_end + 0.3 and not js("!!S.glide"), str([round(drag_end, 2), rest]))
 
         reset()
+        # since 3.2.2 a tab fits the screen, so there is nothing to scroll: the info text makes the page longer again
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(300)
+        js("scrollTo(0, 0)")
+        box = page.locator("#lane").bounding_box()
         hand.down(box["x"] + 250, y(0.7))
         hand.move(box["x"] + 252, y(0.7) - 150, steps=10)
         page.wait_for_timeout(150)

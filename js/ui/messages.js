@@ -2,11 +2,19 @@
 import { $ } from '../state.js';
 import { onSaveFailed } from '../prefs.js';
 
+// the status line shows one line; a tap shows the whole message (3.2.2). A warning is always shown whole (CSS).
 export const setStatus = (t, warn) => {
   const el = $('#status');
   el.textContent = t;
   el.classList.toggle('warn', !!warn);
+  foldStatus(false); // a new message starts as one line again
 };
+function foldStatus(open) {
+  const el = $('#status');
+  el.classList.toggle('open', open);
+  el.setAttribute('aria-expanded', String(open));
+  el.title = open ? 'Show one line' : 'Show the whole message';
+}
 export function dlg({ title, html, buttons, onOpen }) {
   return new Promise((res) => {
     const v = $('#dlgView'),
@@ -55,6 +63,14 @@ export async function busyHide(okText) {
 }
 // called once at the start: a tap beside the dialog or Esc closes it
 export function initMessages() {
+  const st = $('#status');
+  st.addEventListener('click', () => foldStatus(!st.classList.contains('open')));
+  st.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation(); // Space must not also start the song
+    foldStatus(!st.classList.contains('open'));
+  });
   onSaveFailed((what) => setStatus('Couldn’t save ' + what + ' on this device. Free some storage, then try again.', true));
   $('#dlgView').addEventListener('click', (e) => {
     if (e.target.id === 'dlgView' && $('#dlgView')._done) $('#dlgView')._done(null);

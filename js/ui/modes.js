@@ -70,7 +70,7 @@ function openName() {
 // the page behind a screen cannot be reached with Tab or a screen reader
 function freezeBehind(on) {
   $('.wrap').inert = on;
-  $('#tabBar').inert = on;
+  $('#dock').inert = on;
 }
 
 function hide(name) {
@@ -143,8 +143,16 @@ export function initModes() {
     },
     true,
   );
-  // on a touch screen the bar steps aside while the keyboard is open (mobile.md section 1)
-  const typing = () => document.body.classList.toggle('typing', matchMedia('(pointer:coarse)').matches && typingIn(document.activeElement));
+  // the page keeps room for the dock (play row and tabs), whatever its height: two rows of buttons, the safe area, a bigger text size
+  const dock = $('#dock');
+  const room = () => document.documentElement.style.setProperty('--dock-h', (dock.hidden || !dock.offsetHeight ? 0 : dock.offsetHeight) + 'px');
+  new ResizeObserver(room).observe(dock);
+  room();
+  // on a touch screen the dock steps aside while the keyboard is open (mobile.md section 1)
+  const typing = () => {
+    document.body.classList.toggle('typing', matchMedia('(pointer:coarse)').matches && typingIn(document.activeElement));
+    room();
+  };
   document.addEventListener('focusin', typing);
   document.addEventListener('focusout', () => setTimeout(typing, 0));
 }

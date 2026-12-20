@@ -29,6 +29,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
 - Phone, moderator: Settings → Admin at the bottom works as before (unlock, separate one song, the set-up guide in the Editor tab) (since 3.2.0).
+- Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
 - Phone: Editor tab, make one edit, tap Listen: it asks about the edit; during a review the tab stays in Editor (since 3.2.0).
 - Phone: tap Click while a song plays: on (beat 1 higher), tap again: off (since 3.1.16).
 - Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
@@ -76,6 +77,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.2: Play sits just above the tabs, the graph fits the screen, the status line shows one line (tap for all).
 - 3.2.1: the tab bar no longer disappears when you tap the mic on a phone.
 - 3.2.0: Listen, Practise and Editor tabs at the bottom; Songs and Settings open from the top bar (step 1 of the tabs plan).
 - 3.1.16: the Click button is a simple on/off switch, every beat with beat 1 accented (your wish).

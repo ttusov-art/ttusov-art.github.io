@@ -12,8 +12,21 @@ import { updateLyricBar } from './lyric-editor.js';
 
 export const canvas = $('#lane'),
   g = canvas.getContext('2d');
+// The graph takes the room the rest of the tab leaves, so Play and the tabs at the bottom are in sight without
+// scrolling (3.2.2). Long extras below it (the info text, the last run's report, your recordings, the editors'
+// panels) don't count: they may scroll. Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.
+const LANE_MIN = 220;
+const LANE_MAX = 460;
+const EXTRAS = '#laneHint, #hintInstall, #result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox';
+
 function laneH() {
-  return Math.max(260, Math.min(window.innerHeight * 0.5, 460));
+  const now = canvas.getBoundingClientRect().height;
+  let extras = 0;
+  for (const el of document.querySelectorAll(EXTRAS)) extras += el.getBoundingClientRect().height;
+  // the whole page without the graph and the extras; the body's bottom padding already makes room for the dock.
+  // The body's own height, not the page's scrollHeight: that is never less than the screen, so the graph could not grow back
+  const rest = document.body.offsetHeight - now - extras;
+  return Math.round(Math.max(LANE_MIN, Math.min(window.innerHeight - rest, LANE_MAX)));
 }
 export function size() {
   const dpr = laneDpr(),
@@ -23,6 +36,18 @@ export function size() {
   canvas.style.height = h + 'px';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
+}
+// something above or below the graph changed height (a tab, the lyrics bar, the status line, the phone turned):
+// fit the graph again, once per frame at most, and only when it really changes (redrawing the tiles costs time)
+let fitting = 0;
+function refit() {
+  if (fitting) return;
+  fitting = requestAnimationFrame(() => {
+    fitting = 0;
+    if (Math.abs(laneH() - canvas.getBoundingClientRect().height) < 2) return;
+    size();
+    draw();
+  });
 }
 export function laneNoteAt(clientY) {
   const rect = canvas.getBoundingClientRect(),
@@ -367,6 +392,9 @@ export function initGraph() {
     size();
     draw();
   }).observe(canvas);
+  new ResizeObserver(refit).observe($('.wrap'));
+  new ResizeObserver(refit).observe($('#dock'));
+  window.addEventListener('resize', refit);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     colReset();
     draw();
