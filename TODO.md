@@ -3,6 +3,7 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
+- **Three tabs (Listen · Practise · Editor), version 3.2.0:** agreed plan in `docs/PLAN-tabs.md` (20/12/2026). Start with step 1 (groundwork) in a fresh session. Do it before more splitting of `index.html`.
 - Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
   `grep -rln localStorage js`), so every failed save is said.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
