@@ -5,6 +5,7 @@ import { readText, save } from '../prefs.js';
 import { ensureCtx } from '../sound.js';
 import { setStatus } from './messages.js';
 import { draw } from './graph.js';
+import { followDelay } from './takes.js';
 
 const inSteps = (ms, max) => Math.max(0, Math.min(max, Math.round(ms / 10) * 10));
 // a stored delay in ms, or null when none was saved
@@ -22,6 +23,7 @@ export function setDelay(ms) {
   ms = Math.max(0, Math.min(ms, 1500)); // like the slider in Settings
   showDelay(ms);
   save('pc-delay', String(ms), 'the delay compensation');
+  followDelay(); // your recordings move with it (3.2.32)
   return ms;
 }
 export function setPictureDelay(ms, keep = true) {

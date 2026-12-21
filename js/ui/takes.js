@@ -14,7 +14,6 @@ import { prepareTempo, tempoReady } from './speed.js';
 import { paintTempo } from './beat-editor.js';
 import { draw, setWin } from './graph.js';
 import { mediaOff, mediaOn } from './media.js';
-import { setDelay } from './delays.js';
 import { insightsBox } from './take-insights.js';
 import { loopPart } from './checkup-report.js';
 
@@ -85,8 +84,9 @@ function finishTakes() {
       data.set(c, at);
       at += c.length;
     }
-    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, delay0: delay, score, pts, tim, data, sr });
+    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, score, pts, tim, data, sr });
   }
+  for (const k of S.takes) setTakeDelay(k, S.delay); // the delay may have changed while it was recorded
   dropOldTakes(sr);
   renderTakes();
 }
@@ -109,10 +109,6 @@ export function renderTakes() {
   $('#takesPanel').hidden = !n;
   $('#takeCount').textContent = n ? '(' + n + ')' : '';
   $('#takeList').replaceChildren(...S.takes.map(takeRow).reverse());
-  if (aligned && !ofThisSong(aligned)) {
-    aligned = null;
-    $('#alignRow').hidden = true;
-  }
 }
 function takeRow(k) {
   const row = document.createElement('div'),
@@ -148,7 +144,6 @@ export function openTake(k) {
   S.pos = inTake(Math.max(0, k.song0));
   $('#studyBar').hidden = false;
   $('#studyTxt').textContent = 'Take ' + k.no + ' · ' + fmtT(Math.max(0, k.song0)) + '–' + fmtT(k.song1);
-  showAlign(k);
   renderTakes();
   updateTime();
   draw();
@@ -253,7 +248,6 @@ export async function reviewTake(k, mode, from = 0, until = null) {
   }
   const end = at + (k.buf.duration - voiceOff);
   S.review = { take: k, mode, at, song0, rate: k.rate, voiceOff, end, until, nodes };
-  showAlign(k);
   setPlayLbl('Stop listening');
   setStatus('Playing take ' + k.no + SAYS[mode]);
   renderTakes();
@@ -294,18 +288,10 @@ export function stopReview() {
   draw();
 }
 
-// ----- voice timing: a take that sounds early or late against the song is moved; the pitch line and the score follow -----
-let aligned = null, // the take the slider belongs to
-  alignTimer = null;
-const signed = (ms) => (ms > 0 ? '+' : '') + ms + ' ms';
-function showAlign(k) {
-  aligned = k;
-  $('#alignRow').hidden = false;
-  $('#alignLbl').textContent = 'Voice timing for take ' + k.no;
-  const later = Math.round((k.delay0 - k.delay) * 1000);
-  $('#alignR').value = String(Math.max(-300, Math.min(300, later)));
-  $('#alignV').textContent = signed(later);
-}
+// ----- voice timing (3.2.32): every take follows Delay compensation in Settings (set by hand or by Measure delay).
+// When it changes, each take is moved: its pitch line, score and insights follow, and a take that plays goes on
+// from the same place in your voice. (Before, each take had its own Voice timing slider.)
+let followTimer = null;
 function setTakeDelay(k, delay) {
   const shift = (k.delay - delay) * k.rate; // in song time
   if (Math.abs(shift) < 1e-6) return;
@@ -323,18 +309,16 @@ function setTakeDelay(k, delay) {
   k.score = score(s);
   for (const x of k.tim || []) if (x.off != null) x.off += shift; // your note starts move with your voice
 }
-function onAlign() {
-  const k = aligned;
-  if (!k) return;
-  const later = +$('#alignR').value;
-  $('#alignV').textContent = signed(later);
-  setTakeDelay(k, k.delay0 - later / 1000);
+export function followDelay() {
+  if (!S.takes.length) return;
+  for (const k of S.takes) setTakeDelay(k, S.delay);
+  if (S.study) $('#studyTxt').textContent = 'Take ' + S.study.no + ' · ' + fmtT(Math.max(0, S.study.song0)) + '–' + fmtT(S.study.song1);
   draw();
-  clearTimeout(alignTimer);
-  // heard at once: playing goes on from the same place in your voice
-  alignTimer = setTimeout(() => {
+  clearTimeout(followTimer);
+  // the slider sends many changes: the list (and a take that plays) catch up when it rests
+  followTimer = setTimeout(() => {
     const r = S.review;
-    if (r && r.take === k) reviewTake(k, r.mode, Math.max(0, r.voiceOff + S.ctx.currentTime - r.at));
+    if (r) reviewTake(r.take, r.mode, Math.max(0, r.voiceOff + S.ctx.currentTime - r.at), r.until);
     else renderTakes();
   }, 250);
 }
@@ -350,11 +334,5 @@ export function initTakes() {
       localStorage.setItem('pc-rec-on', e.target.checked ? '1' : '0');
     } catch (x) {}
   });
-  $('#alignR').addEventListener('input', onAlign);
   $('#studyClose').addEventListener('click', closeTake);
-  $('#alignUse').addEventListener('click', () => {
-    if (!aligned) return;
-    const ms = setDelay(aligned.delay * 1000);
-    setStatus('Delay compensation set to ' + ms + ' ms for new recordings and live scoring.');
-  });
 }

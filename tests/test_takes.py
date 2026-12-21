@@ -109,7 +109,6 @@ def main():
         st = js("({ no: S.study && S.study.no, bar: !$('#studyBar').hidden, txt: $('#studyTxt').textContent, win: S.win, pos: S.pos, playing: S.playing || !!S.review, pressed: document.querySelectorAll('#takeList .take-open')[2].getAttribute('aria-pressed'), pts: S.study && S.study.pts.length })")
         check("a tap opens the take on the graph: paused, at its start, its line there, marked in the list", st["no"] == 1 and st["bar"] and st["txt"].startswith("Take 1 · 0:00–") and not st["playing"] and near(st["pos"], max(0, k1["a"]), 0.001) and st["pressed"] == "true" and st["pts"] > 20, str(st))
         check("the whole take fits after the playhead", near(st["win"], max(2, (k1["b"] - max(0, k1["a"])) / 0.7 * 1.04), 0.01), f"{st['win']} {k1}")
-        check("the voice timing slider is for it", text("#alignLbl") == "Voice timing for take 1" and not js("$('#alignRow').hidden"))
         js("seek(30)")
         check("the playhead cannot leave the take: not after its end", near(js("S.pos"), k1["b"], 0.001), str(js("S.pos")))
         for _ in range(10):  # a beat each
@@ -165,20 +164,22 @@ def main():
         sing(1.0, 2.0)
         check("singing again after Close: Play plays the song, not a take", js("S.study") is None and len(takes()) == 4, str(len(takes())))
 
-        # ---------- voice timing ----------
+        # ---------- voice timing (3.2.32): the takes follow Delay compensation; no slider of their own ----------
+        check("no Voice timing slider under the recordings", js("!document.querySelector('#alignRow')"))
         listen(3)  # take 1 (a fourth one came since)
-        check("voice timing for this take", text("#alignLbl") == "Voice timing for take 1" and not js("$('#alignRow').hidden"))
-        press("#play")
-        was = takes()[0]
-        slide("#alignR", 100)
+        wait(300)
+        was, was_all = takes()[0], takes()
+        slide("#delay", 180)  # 100 ms more: your voice is moved 100 ms earlier
         now = takes()[0]
-        check("later by 100 ms", near(now["a"] - was["a"], 0.1, 0.001) and text("#alignV") == "+100 ms" and near(js("S.takes[0].delay"), -0.02, 0.001), str(now))
-        slide("#alignR", -60)
-        check("earlier by 60 ms", near(takes()[0]["a"] - was["a"], -0.06, 0.001) and text("#alignV") == "-60 ms")
-        press("#alignUse")
-        check("used for new recordings", near(js("S.delay"), 0.14, 0.001) and js("localStorage.getItem('pc-delay')") == "140" and text("#delayV") == "140 ms", status())
-        slide("#alignR", 0)
+        check("more delay: every take moves earlier", near(now["a"] - was["a"], -0.1, 0.001) and near(js("S.takes[0].delay"), 0.18, 0.001) and all(near(n["a"] - w["a"], -0.1, 0.001) for n, w in zip(takes(), was_all)), str(now))
+        wait(400)
+        check("a take that plays goes on with the new timing", js("S.review && S.review.take.no") == 1, str(js("S.review && S.review.take.no")))
+        slide("#delay", 20)
+        check("less delay: later", near(takes()[0]["a"] - was["a"], 0.06, 0.001))
+        check("saved for new recordings too", near(js("S.delay"), 0.02, 0.001) and js("localStorage.getItem('pc-delay')") == "20" and text("#delayV") == "20 ms")
+        slide("#delay", 80)
         check("back where it was, with about the same score", near(takes()[0]["a"], was["a"], 0.001) and near(takes()[0]["score"], was["score"], 2), f"{was} {takes()[0]}")
+        press("#play")
 
         check("no Save button any more (3.2.29)", not js("[...document.querySelectorAll('#takesPanel button')].some(b => b.textContent === 'Save')"))
         press("#studyClose")
@@ -229,7 +230,7 @@ def main():
         wait(2500)
         check("a take that gets ready after you opened another song does not start", js("S.review") is None and js(SOUNDING) == 0, str(js(SOUNDING)))
         js("S.takes.forEach(k => { k.rate = 1; })")
-        check("recordings of another song: their song is named, and no playing over the wrong backing", "Morning" in rows()[0][1] and rows()[0][2] is False and js("$('#alignRow').hidden") and js("S.study") is None, str(rows()[0]))
+        check("recordings of another song: their song is named, and no playing over the wrong backing", "Morning" in rows()[0][1] and rows()[0][2] is False and js("S.study") is None, str(rows()[0]))
         js("seek(1)")
         press("#play")
         wait(2200)

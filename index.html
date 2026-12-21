@@ -768,13 +768,8 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <details class="panel fold" id="takesPanel" data-tab="practise" hidden>
     <summary>Your recordings<span class="count" id="takeCount"></span></summary>
     <div class="fold-body">
-    <div class="field" id="alignRow" hidden>
-      <label for="alignR" id="alignLbl">Voice timing</label>
-      <div class="field-row"><span class="small">earlier</span><input id="alignR" type="range" min="-300" max="300" step="10" value="0"><span class="small">later</span><span class="val" id="alignV">0 ms</span></div>
-      <div class="row"><button id="alignUse" type="button">Use this for new recordings</button><span class="small" id="alignHint">Slide until your voice locks in with the backing. The pitch line and score follow.</span></div>
-    </div>
     <div id="takeList"></div>
-    <span class="small">Tap a take to see your pitch line on the graph, listen to it and see how it went. Recordings stay here until you reload the page.</span>
+    <span class="small">Tap a take to see your pitch line on the graph, listen to it and see how it went. Recordings stay here until you reload the page. They follow Delay compensation in Settings: change it (or measure it) and your takes move with it.</span>
     </div>
   </details>
 
@@ -898,6 +893,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="field">
         <label for="delay">Delay compensation</label>
         <div class="field-row"><input id="delay" type="range" min="0" max="1500" step="10" value="80"><span class="val" id="delayV">80 ms</span></div>
+        <span class="small">How late your voice reaches the app. Your recordings move with it.</span>
       </div>
       <div class="field">
         <label for="pdelay">Picture delay</label>
@@ -1279,7 +1275,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.31';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.32';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

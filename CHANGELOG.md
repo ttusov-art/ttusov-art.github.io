@@ -2,13 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.2.32 (21/12/2026)
+- **No Voice timing slider under the recordings any more (your wish).** Your takes follow **Delay compensation** in Settings: when you change it, or measure it with Measure delay, or tap the delay tip under a take, every take moves with it. Its pitch line, score and insights follow, and a take that plays goes on from the same place in your voice.
+
 ## 3.2.31 (21/12/2026)
 - **Last run is gone; a recording now tells you how it went (your wish).** Tap a take in Your recordings: under it you see
   - one line: **% on pitch · cents sharp or flat on average · % of note starts on time**,
   - the delay tip when your note starts were late or early by the same amount everywhere (one tap corrects Delay compensation),
   - **Which sections to work on?**: the take's weakest sections in words, each with **▶ Listen** (that part of your take) and **Loop it** (closes the take and loops it in the song),
   - **Show the numbers**: the details, as before.
-  It all comes from the take itself, so it also follows the take's Voice timing slider.
+  It all comes from the take itself.
 - After a run with REC off, the status line says: Turn on REC to look at your run afterwards.
 - The Check-up keeps its report as before.
 

@@ -82,13 +82,13 @@ def main():
         check("the pencil is gone", js("!document.querySelector('#edToggle')"))
         # Practise has the Listen look (3.2.24): no frames, a soft fill, 40 px; the main step stays teal
         tab(page, "practise")
-        look = js("""() => { $('#result').hidden = false; $('#takesPanel').hidden = false; $('#takesPanel').open = true; $('#alignRow').hidden = false;
+        look = js("""() => { $('#result').hidden = false; $('#takesPanel').hidden = false; $('#takesPanel').open = true;
             const soft = getComputedStyle($('.hd-btns')).backgroundColor, out = [];
-            for (const b of document.querySelectorAll('#alignUse, #checkCancel, #pracStop')) { const c = getComputedStyle(b);
+            for (const b of document.querySelectorAll('#checkCancel, #pracStop')) { const c = getComputedStyle(b);
               if (c.borderTopWidth !== '0px' || c.backgroundColor !== soft || c.minHeight !== '40px') out.push((b.id || b.className) + ' ' + c.borderTopWidth + ' ' + c.backgroundColor + ' ' + c.minHeight); }
             const p = getComputedStyle($('#checkFinish'));
             if (p.borderTopWidth !== '0px' || p.backgroundColor !== getComputedStyle($('#play')).backgroundColor) out.push('checkFinish ' + p.backgroundColor);
-            $('#result').hidden = true; $('#takesPanel').hidden = true; $('#alignRow').hidden = true; return out; }""")
+            $('#result').hidden = true; $('#takesPanel').hidden = true; return out; }""")
         check("Practise panels' buttons: no frame, soft fill, 40 px; Finish now teal like Play", not look, str(look))
         tab(page, "listen")
 

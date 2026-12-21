@@ -1,7 +1,7 @@
 // What a recording says about your singing (3.2.31, Tõnis's wish: replaces the Last run panel). Shown under the open take
 // in Your recordings: one summary line, the delay tip, "Which sections to work on?" for this take, and the numbers.
 // Everything is worked out from the take's own pitch line (k.pts) and note starts (k.tim), so it also follows the
-// take's Voice timing slider. takes.js draws the row and passes in how to listen to a part and how to loop it.
+// take's timing when Delay compensation changes (takes.js, followDelay). takes.js draws the row and passes in how to listen to a part and how to loop it.
 import { FB, centsDiff, tgNear } from '../target.js';
 import { esc, fmtT } from '../lib/format.js';
 import { judge, gradeOf } from '../judge.js';
@@ -60,7 +60,7 @@ export function insightsBox(k, { listen, loop }) {
     sections(k, list, listen, loop);
     list.hidden = false;
     secsBtn.hidden = true;
-    k.showSecs = true; // kept when the list is drawn again (the Voice timing slider, playing)
+    k.showSecs = true; // kept when the list is drawn again (Delay compensation changed, playing)
   };
   secsBtn.addEventListener('click', showSections);
   if (k.showSecs) showSections();

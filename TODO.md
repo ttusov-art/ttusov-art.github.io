@@ -26,7 +26,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
-- Phone: sing a run with REC on, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers; move the Voice timing slider; a run with REC off shows the hint; a check-up still shows its report (since 3.2.31).
+- Phone: with a take open, change Delay compensation in Settings (or Measure delay): the take's line, score and insights move with it (since 3.2.32).
+- Phone: sing a run with REC on, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers; a run with REC off shows the hint; a check-up still shows its report (since 3.2.31).
 - Phone: sing two takes in Practise (one of a loop), tap one: its line on the graph, the view inside it; Play with Voice and Backing on and off; drag and flick stop at its ends; Close take; then sing again (since 3.2.29); the grey outside the take on the graph and the song map, in dark and light (since 3.2.30).
 - Phone: the graph in Listen, Practise and Editor looks the same (Bookmarks, mic, speed, sound switches); Listen: change the speed; Editor: the sound switches don't get in the way while you edit notes near the bottom right; the key from Practise ⋯ (since 3.2.28).
 - Phone: Editor tab in dark and light: no framed buttons left (Edit target line, the note groups, Time lyrics with Back/Skip/Undo, the Lyrics editor; moderator: the pitch line and beat grid tools); the teal ones still stand out; the note groups are easy to hit (since 3.2.27).
