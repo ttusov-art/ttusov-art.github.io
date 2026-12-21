@@ -37,7 +37,19 @@ def run(browser, port, broken_times):
     page.evaluate(CACHES)
     page.route("**/js/ui/open-song.js", route)
     page.goto(f"http://localhost:{port}/")
-    page.wait_for_timeout(6000)
+    # wait until the app has started or the banner shows, not a fixed time: errors.js pauses 1.5 s before it loads
+    # again, and on a busy machine the second start came just after a fixed 6 s (3.2.20: 2 of 5 runs failed)
+    # (a reload in between ends a wait with an error: then wait again, until 15 s have passed)
+    import time
+    end = time.time() + 15
+    page.wait_for_timeout(1000)
+    while time.time() < end:
+        try:
+            page.wait_for_function("!document.getElementById('bootView') || !!document.getElementById('errBanner')", timeout=max(500, int((end - time.time()) * 1000)), polling=200)
+            break
+        except Exception:
+            page.wait_for_timeout(200)   # neither yet, or the page was loading again
+    page.wait_for_timeout(500)
     out = {
         "loads": len([u for u in loads if not u.endswith("robots-none")]),
         "started": page.evaluate("!document.getElementById('bootView')"),

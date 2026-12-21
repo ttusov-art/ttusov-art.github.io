@@ -339,8 +339,10 @@ export function initKeyView() {
   });
   $('#kvAuto').addEventListener('click', () => {
     S.mkey = null;
+    const shown = S.kvKey; // the list's key now; picking another one makes a new object
     scheduleKeyDetect(true).then(() => {
-      if (S.mkey) S.kvKey = { tonic: S.mkey.tonic, mode: S.mkey.mode };
+      // a key picked in the list while the search ran stays picked (3.2.20: the found key replaced it)
+      if (S.mkey && S.kvKey === shown) S.kvKey = { tonic: S.mkey.tonic, mode: S.mkey.mode };
       renderKeyView();
     });
   });

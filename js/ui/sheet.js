@@ -19,6 +19,7 @@ export function renderSheetBtns() {
   setTimeout(renderLyrSnap, 0);
   const has = hasPdf() || (S.lyrics.length > 0 && !(S.cur && S.cur.warmup));
   $('#sheetOpen').disabled = !has;
+  $('#sheetPrint').disabled = !has;
   $('#sheetOpen3').hidden = !has;
 }
 // the sections for the song map, the Jump menu and the check-up (kept until the sheet or the lyrics change)
@@ -204,37 +205,18 @@ function openFromTop() {
   requestAnimationFrame(() => sheetFollow(true));
 }
 
-// ----- text size and font (per device) -----
-const FONTS = {
-  app: 'var(--font-body)',
-  atkinson: '"Atkinson Hyperlegible",Verdana,system-ui,sans-serif',
-  verdana: 'Verdana,"DejaVu Sans","Segoe UI",system-ui,sans-serif',
-  serif: 'Georgia,"Times New Roman",serif',
-};
+// ----- text size (per device; the font list went in 3.2.20, the sheet uses the app's font) -----
 const textSize = (px) => Math.max(11, Math.min(30, px));
 function sheetType() {
   const t = readJSON('pc-sheettype', {});
-  return {
-    fs: textSize(+t.fs || (innerWidth < 480 ? 14 : 15)),
-    font: FONTS[t.font] ? t.font : 'app',
-  };
+  return { fs: textSize(+t.fs || (innerWidth < 480 ? 14 : 15)) };
 }
 function applySheetType(t = sheetType()) {
-  const tb = $('#sheetTable');
-  tb.style.setProperty('--sheet-fs', t.fs + 'px');
-  tb.style.setProperty('--sheet-font', FONTS[t.font]);
-  $('#sheetFont').value = t.font;
-  if (t.font === 'atkinson' && !$('#atkFont')) {
-    const l = document.createElement('link');
-    l.id = 'atkFont';
-    l.rel = 'stylesheet';
-    l.href = 'fonts/atkinson.css';
-    document.head.appendChild(l);
-  }
+  $('#sheetTable').style.setProperty('--sheet-fs', t.fs + 'px');
 }
 function setSheetType(change) {
   const t = { ...sheetType(), ...change };
-  saveJSON('pc-sheettype', t, 'the text size and font');
+  saveJSON('pc-sheettype', t, 'the text size');
   applySheetType(t);
 }
 function setCompact(on) {
@@ -301,6 +283,7 @@ function scrollToLine(td, force) {
 
 async function printSheet() {
   if (S.playing) stop();
+  const wasOpen = sheetIsOpen();
   let light = readText('pc-printlight') === '1';
   const r = await dlg({
     title: 'Print the lyrics',
@@ -315,16 +298,23 @@ async function printSheet() {
   light = r.value === 'light';
   save('pc-printlight', light ? '1' : '0', 'the print choice');
   document.body.classList.toggle('print-light', light);
+  if (!wasOpen) {
+    openSheet();
+    window.addEventListener('afterprint', closeSheet, { once: true });
+  }
   setTimeout(() => window.print(), 50);
 }
 
 // called once at the start
 export function initSheet() {
   $('#sheetOpen').addEventListener('click', openFromTop);
-  // this one lies on the graph, which must not take the press
-  $('#sheetOpen3').addEventListener('pointerdown', (e) => e.stopPropagation());
+  // in the lyrics bar's corner; the whole bar opens the sheet too, in Listen and Practise (not while timing lyrics)
   $('#sheetOpen3').addEventListener('click', (e) => {
     e.stopPropagation();
+    openFromTop();
+  });
+  $('#lyrBar').addEventListener('click', () => {
+    if (S.tap || !['listen', 'practise'].includes(S.mode) || $('#sheetOpen3').hidden) return;
     openFromTop();
   });
   $('#sheetClose').addEventListener('click', closeSheet);
@@ -337,7 +327,6 @@ export function initSheet() {
   if (readText('pc-sheetcompact') === '1') setCompact(true);
   $('#sheetSmaller').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs - 1) }));
   $('#sheetBigger').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs + 1) }));
-  $('#sheetFont').addEventListener('change', (e) => setSheetType({ font: e.target.value }));
   initSheetLoop(); // before the shapes: a long press must be able to stop the tap
   initShapes();
   initSheetPdf();

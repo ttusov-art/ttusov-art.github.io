@@ -244,6 +244,11 @@ def main():
         press("#kvUse")
         page.wait_for_timeout(2500)
         check("a key you choose is not overwritten by a search still running", js("[S.mkey.tonic, S.mkey.mode, S.mkey.auto]") == [2, "minor", False], str(js("S.mkey")))
+        # 3.2.20: a key picked in the list while the search runs stays in the list when the search finishes
+        js("() => { $('#kvAuto').hidden = false; $('#kvAuto').click(); $('#kvSel').value = '2:minor'; $('#kvSel').dispatchEvent(new Event('change')); }")
+        page.wait_for_function("$('#rKey').textContent !== '…'", timeout=8000)
+        page.wait_for_timeout(300)
+        check("a key picked while the search runs is not replaced by the found key", js("$('#kvSel').value") == "2:minor" and js("[S.kvKey.tonic, S.kvKey.mode]") == [2, "minor"], str(js("[$('#kvSel').value, S.kvKey, S.mkey]")))
         check("a changed key counts as not published yet", '"key"' in (js("localStorage.getItem('pc-unpub')") or ""), str(js("localStorage.getItem('pc-unpub')")))
         js("S.backBuf = null")
         js("$('#kvAuto').click(); libUpdate(S.cur.libId, { lyrics: [{ t: 2, text: 'saved together' }] })")

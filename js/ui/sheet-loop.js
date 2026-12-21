@@ -1,4 +1,4 @@
-// Phrases in the lyrics sheet: previous and next, holding a line to loop it, the frame around the loop, and the bookmark button.
+// Phrases in the lyrics sheet: holding a line to loop it, the frame around the loop, and the bookmark button.
 import { addBookmark } from './bookmarks.js';
 import { S, $ } from '../state.js';
 import { seek } from './player.js';
@@ -7,7 +7,6 @@ import { draw } from './graph.js';
 import { setStatus } from './messages.js';
 import { songTime } from '../time.js';
 import { fmtT } from '../lib/format.js';
-import { sheetFollow } from './sheet.js';
 
 const lines = () => [...document.querySelectorAll('#sheetTable td.tap')];
 const hasLoop = () => S.loop.a != null && S.loop.b != null && S.loop.b - S.loop.a >= 0.5;
@@ -37,29 +36,6 @@ function phrases() {
       .filter((x) => isFinite(x.a)),
     list = onSheet.length ? onSheet : S.lyrics.filter((l) => l.t != null).map((l) => ({ a: l.t, b: null }));
   return list.sort((x, y) => x.a - y.a);
-}
-function phraseGo(dir) {
-  const P = phrases();
-  if (!P.length) {
-    setStatus('No timed lines to jump between yet.', true);
-    return;
-  }
-  const lead = S.playing ? 0.6 : 0,
-    t = songTime();
-  let k = -1;
-  P.forEach((p, i) => {
-    if (p.a <= t + lead + 0.05) k = i;
-  });
-  // back: to the start of this phrase, or the one before if you are at its start
-  let j = Math.min(P.length - 1, k + 1);
-  if (dir < 0) j = k < 0 ? 0 : t - P[k].a > 1.5 ? k : Math.max(0, k - 1);
-  const to = P[j].a;
-  if (S.loop.on && S.loop.a != null && (to < S.loop.a || to > S.loop.b)) {
-    setLoop(null, null);
-    updateLoopUI();
-  }
-  seek(Math.max(0, to - lead));
-  sheetFollow(true);
 }
 // a phrase ends a moment after its line, at the latest where the next one starts
 function phraseEnd(p, P) {
@@ -222,8 +198,6 @@ function sheetBookmark() {
 }
 
 export function initSheetLoop() {
-  $('#sheetPrevPh').addEventListener('click', () => phraseGo(-1));
-  $('#sheetNextPh').addEventListener('click', () => phraseGo(1));
   $('#sheetBm').addEventListener('click', sheetBookmark);
   const table = $('#sheetTable');
   // line heights change with shapes, text size and screen width: keep the frame on the lines

@@ -2,6 +2,17 @@
 
 Earlier changes are in the git history.
 
+## 3.2.20 (21/12/2026)
+- **Lyrics sheet as a light listening view (your wish):**
+  - The sheet button is a see-through teal picture in the top right corner of the lyrics bar (it was on the graph). A tap anywhere on the lyrics opens the sheet, in Listen and Practise (not in the Editor, and not while timing lyrics).
+  - In the sheet: no font list and no Print button. A− and A+ stay, in the top row with Show all shapes; the top row is one line now.
+  - No previous and next phrase buttons: they looked like skipping to another song. A tap on a line still shows its melody shape; a long press loops it.
+  - The bottom row is like the play row: Voice (the same picture as on the graph), a big Play, Bookmark. All buttons have the Listen look: no frames, soft fill, rounded corners, teal when on.
+  - The lyrics use the whole width of the screen.
+- **Print lyrics sheet** is in the Editor tab, Lyrics editor, next to View lyrics sheet.
+- **Bug fix, key window:** after **Find it again**, a key you picked in the list while the search was still running was replaced by the found key when the search finished, so **Use for this song** saved the wrong one. Your pick now stays. Found because `test_beat.py` failed now and then; a new check repeats it every time.
+- Test fix: `tests/test_mixed_update.py` waited a fixed 6 s for the app to start after loading again by itself; on a busy machine the start took 5.6–6.6 s, so it failed about 2 runs in 5 (also on 3.2.19). It now waits until the app has started or the banner shows. The app itself was fine.
+
 ## 3.2.19 (21/12/2026)
 - **Settings (your wish):** the delays come first (Delay compensation, Picture delay, Measure delay), then the four volumes. Then the sounds and the microphone choice, each in its own group. Help moved down, above Admin.
 

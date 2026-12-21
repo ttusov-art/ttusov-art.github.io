@@ -395,7 +395,7 @@ def main():
             phone.set_viewport_size({"width": w, "height": h})
             pwait(400)
             r = pjs(SND)
-            check(f"phone {w} wide: the sound switches are rounded pictures inside the graph, the sheet button above them, the time beside the status line",
+            check(f"phone {w} wide: the sound switches are rounded pictures inside the graph, the sheet button (in the lyrics bar) above them, the time beside the status line",
                   r[0] and r[1] and r[2] and r[3] == "14px" and r[4] <= 3, str(r))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
