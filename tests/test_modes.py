@@ -78,6 +78,16 @@ def main():
         check("every data-tab control is hidden in the tabs it does not list", not wrong, str(wrong))
         check("the running bars have no data-tab (they show in every tab)", js("['#checkBar', '#pracBar', '#sugBar', '#repOffer'].every(s => !document.querySelector(s).hasAttribute('data-tab'))"))
         check("the pencil is gone", js("!document.querySelector('#edToggle')"))
+        # Practise has the Listen look (3.2.24): no frames, a soft fill, 40 px; the main step stays teal
+        tab(page, "practise")
+        look = js("""() => { $('#result').hidden = false; $('#takesPanel').hidden = false; $('#takesPanel').open = true; $('#alignRow').hidden = false;
+            const soft = getComputedStyle($('.hd-btns')).backgroundColor, out = [];
+            for (const b of document.querySelectorAll('.tr-row2 > button, .tr-row2 > .btn, #alignUse, #checkCancel, #pracStop')) { const c = getComputedStyle(b);
+              if (c.borderTopWidth !== '0px' || c.backgroundColor !== soft || c.minHeight !== '40px') out.push((b.id || b.className) + ' ' + c.borderTopWidth + ' ' + c.backgroundColor + ' ' + c.minHeight); }
+            const p = getComputedStyle($('#checkFinish'));
+            if (p.borderTopWidth !== '0px' || p.backgroundColor !== getComputedStyle($('#play')).backgroundColor) out.push('checkFinish ' + p.backgroundColor);
+            $('#result').hidden = true; $('#takesPanel').hidden = true; $('#alignRow').hidden = true; return out; }""")
+        check("Practise buttons: no frame, soft fill, 40 px; Finish now teal like Play", not look, str(look))
         tab(page, "listen")
 
         # ---------- keys 1 2 3 ----------

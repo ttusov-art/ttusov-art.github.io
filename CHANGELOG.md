@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.24 (21/12/2026)
+- **Practise has the Listen look (your wish):** REC, Warm-up and Check-up, the buttons in Last run, Your recordings and the check-up and practice-list bars have no frames any more: a soft fill and rounded corners, 40 px high (tapped on 44). The main step (Finish now, Which sections to work on?, Save as practice list) stays teal. Nothing else changes.
+
 ## 3.2.23 (21/12/2026)
 - Cleanup: the Atkinson Hyperlegible font is no longer saved for offline use (about 68 KB per phone) and left the credits; nothing used it since the lyrics sheet's font list went in 3.2.20. Nothing changes on the screen. The font files stay on the site for now: a phone still on an older version fetches the new one with its own file list, which names them, and a missing file would stop that update.
 

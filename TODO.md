@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: Practise tab in dark and light: REC, Warm-up, Check-up, Last run and Your recordings without frames; tap each once (since 3.2.24).
 - Phone: zoom the graph out on a fast song: the beat lines thin out to bars; the Bookmarks menu in Listen has no Practise entries (since 3.2.22).
 - Phone: lyrics sheet from a PDF: tap a header to hide a column, tap the thin strip to show it; the sideways section names (since 3.2.21).
 - Phone: tap the lyrics in Listen and Practise: the sheet opens; the corner button; the sheet's new buttons; Print lyrics sheet from the Lyrics editor on a laptop (since 3.2.20).
@@ -64,7 +65,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 ## Ideas
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
-- The lighter look of 3.2.10 for the rest: REC, Warm-up and Check-up in Practise, and the Editor's buttons.
+- The lighter look of 3.2.10 for the rest: the Editor's buttons, and the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24.
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
@@ -89,6 +90,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.24: Practise buttons in the Listen look (no frames, soft fill, rounded corners).
 - 3.2.23: cleanup: the unused Atkinson Hyperlegible font is no longer saved or credited (files kept, see Ideas).
 - 3.2.22: no Practise entries in Listen's Bookmarks menu; beat lines thin out to bars when zoomed out.
 - 3.2.21: lyrics sheet: headers hide and show columns (no part buttons, no fold button); section names sideways.
