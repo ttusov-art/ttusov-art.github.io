@@ -18,7 +18,7 @@ export const canvas = $('#lane'),
 // just behind the see-through bar, where it shows and invites a scroll (3.2.5).
 // Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.
 const LANE_MIN = 220;
-const LANE_MAX = 460;
+const LANE_MAX = 1000; // 3.2.26: grows on tall phones (it stopped at 460 and left an empty strip); this only keeps a big monitor sane
 const EXTRAS = '#result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox';
 const EXTRAS_LISTEN = EXTRAS + ', .lane-foot';
 
@@ -201,13 +201,13 @@ function drawOnsets(v) {
         y = yOf(o.m),
         r = S.tim.res.get(k);
       if (x < LABELW) continue;
-      if (r && !S.showTrail && !S.review) {
+      if (r && !trailShown()) {
         if (S.timMarks !== 'off') {
           g.fillStyle = colOf('--lane-c');
           g.fillRect(Math.round(x), y - rh * 0.9, 1.5, rh * 1.8);
         }
         continue;
-      } // pitch line off: no timing verdicts either
+      } // while the song plays: no timing verdicts either, like your line
       if (!r) {
         if (S.timMarks === 'off') continue;
         g.fillStyle = colOf('--lane-c');
@@ -243,10 +243,14 @@ function drawOnsets(v) {
     }
   }
 }
+// Your sung line (3.2.26, Tõnis's wish): while the song plays only the dot at the playhead shows, so you sing by ear;
+// once it stops, the whole line is there to look at (and while you listen to a recording). It is always recorded.
+// This replaces the old on/off switch (pc-trail, key L).
+export const trailShown = () => !S.playing || !!S.review;
 // your voice, and faintly the loop pass before
 function drawVoice(v) {
   const { xOf, yOf, t0, t1 } = v;
-  const trailOn = S.showTrail || !!S.review; // switched off: hidden (also when paused) until switched on again; still recorded for the check-up
+  const trailOn = trailShown();
   // previous loop pass (faint)
   if (trailOn && S.ghost.length) {
     g.strokeStyle = colOf('--ghost');

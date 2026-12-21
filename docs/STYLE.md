@@ -50,12 +50,13 @@ mode), no decoration that does not help singing.
    top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
    buttons, and under them the mic, with the key beside it in Practise and Editor), the song map, the status line with the time.
 3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them. In Practise the
-   play row also has REC (a red dot when on) and ⋯, a small menu with Warm-up and Check-up (3.2.25).
+   play row also has REC (a red dot when on) and ⋯, a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in Listen and Practise. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (Last run has them).
 
-Speed and the pitch-line switch are on the graph in Practise and Editor only; Listen keeps the graph clean.
+Speed sits under the mic in Practise and Editor only (3.2.26); the key beside the mic only in Editor (Practise has it in ⋯).
+There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
 
 ## The lyrics sheet (3.2.20, a calm view)

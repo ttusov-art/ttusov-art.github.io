@@ -87,8 +87,9 @@ def main():
             page.wait_for_timeout(700)
             page.evaluate("heard.length = 0")
 
-        tab(page, "practise")  # the key button is in Practise and Editor (3.2.17)
-        page.locator("#rKeyBox").click()
+        tab(page, "practise")  # Practise: the key is in the ⋯ menu (3.2.26)
+        page.locator("#pracMore").click()
+        page.locator("#pracKey").click()
         page.locator("#kvBig").click()
         page.wait_for_selector("#pnoSvg")
         check("opens from Bigger keys, named after the key", text("#pnoName") == "D major", text("#pnoName"))
@@ -291,7 +292,8 @@ def main():
         # ---------- phone ----------
         page = open_app(**p.devices["Pixel 7"])
         tab(page, "practise")
-        page.locator("#rKeyBox").tap()
+        page.locator("#pracMore").tap()
+        page.locator("#pracKey").tap()
         page.locator("#kvBig").tap()
         page.wait_for_selector("#pnoTurn:not([hidden])", timeout=3000)
         check("phone: upright, it suggests turning the phone", "sideways" in text("#pnoTurn"))

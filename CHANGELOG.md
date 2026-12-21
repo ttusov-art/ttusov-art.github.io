@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.26 (21/12/2026)
+- **The graph grows on tall phones** (your wish): it stopped at 460 points and left an empty strip above the play row. Now it takes all the room, in every tab.
+- **Practise, on the graph:** the speed button sits under the microphone; the key is no longer there, it is in the **⋯** menu (Warm-up, Check-up, **Key**). The Editor keeps the key beside the mic.
+- **No pitch-line button any more** (also no `L` key): while the song plays you see only the dot where you sing; when it stops, your whole line is there to compare (before, a switched-off line stayed hidden after singing too). Listening to a recording shows it as before.
+- **Check-up of part of a song without sections:** the dialog offers the whole song, your loop (chosen first when one is set), each bookmark of the song, and **Lyric lines…** with a From and a To list. Songs with sections work as before.
+- Help in Settings says where Warm-up, Check-up, Key and the speed are now.
+
 ## 3.2.25 (21/12/2026)
 - **Practise: the graph is as high as in Listen (your wish).** The panel under the graph is gone:
   - **REC** sits in the play row, next to Start over (a red dot when it records).

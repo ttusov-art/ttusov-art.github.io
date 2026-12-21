@@ -1,5 +1,5 @@
-// The ⋯ button in the play row (Practise tab, since 3.2.25): a small menu with Warm-up and Check-up.
-// The two menu items keep their old ids (#warmBtn, #checkBtn), so warmup.js and checkup.js still listen to them;
+// The ⋯ button in the play row (Practise tab, since 3.2.25): a small menu with Warm-up, Check-up and Key (3.2.26).
+// The menu items keep their own ids (#warmBtn, #checkBtn, #pracKey); warmup.js, checkup.js and key-view.js listen to them;
 // this file only opens and closes the menu.
 import { $ } from '../state.js';
 

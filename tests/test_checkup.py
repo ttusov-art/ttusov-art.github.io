@@ -186,6 +186,36 @@ def main():
         press("#checkCancel")
         check("Cancel", not js("S.check") and not js("S.playing") and not seen("#checkBar") and status() == "Check-up cancelled.")
 
+        # ---------- a song without sections: whole song, your loop, your bookmarks or lyric lines (3.2.26) ----------
+        js("""() => { S.sheet = null; S.secCache = null; S.loop.a = 10; S.loop.b = 20; S.loop.on = true;
+            S.lyrics = [{ t: 1, text: 'First line' }, { t: 6, text: 'Second line' }, { t: 12, text: 'Third line' }, { t: 40, text: 'Last line' }];
+            localStorage.setItem('pc-bookmarks', JSON.stringify([{ id: 'bx', uid: S.curUid || '', libId: S.cur.libId, a: 40, b: 55, name: 'Outro bit' }])); }""")
+        press("#checkBtn")
+        page.wait_for_selector("#ckWhat")
+        opts = js("[...document.querySelectorAll('#ckWhat option')].map(o => o.textContent)")
+        check("no sections: the list offers the whole song, the loop, the bookmark and lyric lines", opts == ["Whole song (1:00)", "Your loop · 0:10–0:20", "Outro bit · 0:40–0:55", "Lyric lines…"], str(opts))
+        check("a loop that is set is chosen first", js("$('#ckWhat').value") == "loop" and page.inner_text("#ckSum") == "Your loop: 0:10–0:20." and not seen("#ckLines"), page.inner_text("#ckSum"))
+        page.select_option("#ckWhat", "lines")
+        check("Lyric lines… shows From and To", seen("#ckLines") and page.inner_text("#ckSum") == "“First line”: 0:01–0:06.", page.inner_text("#ckSum"))
+        page.select_option("#ckTo", "2")
+        check("from the first to the third line", page.inner_text("#ckSum") == "Lines 1–3: 0:01–0:40.", page.inner_text("#ckSum"))
+        page.select_option("#ckFrom", "3")
+        check("a From after the To takes the To along", js("$('#ckTo').value") == "3" and page.inner_text("#ckSum") == "“Last line”: 0:40–1:00.", page.inner_text("#ckSum"))
+        page.select_option("#ckFrom", "1")
+        page.select_option("#ckTo", "2")
+        say("▶ Start")
+        page.wait_for_function("S.playing && S.check")
+        check("it sings the lines chosen", js("[S.check.a, S.check.b, S.check.label, S.check.full]") == [6, 40, "Lines 2–3", False], str(js("[S.check.a, S.check.b, S.check.label]")))
+        press("#checkCancel")
+        press("#checkBtn")
+        page.wait_for_selector("#ckWhat")
+        page.select_option("#ckWhat", "bm0")  # the loop was used up by the last check-up
+        say("▶ Start")
+        page.wait_for_function("S.playing && S.check")
+        check("…or the bookmark", js("[S.check.a, S.check.b, S.check.label]") == [40, 55, "Outro bit"], str(js("[S.check.a, S.check.b, S.check.label]")))
+        press("#checkCancel")
+        js("localStorage.removeItem('pc-bookmarks')")
+
         # ---------- bugs found when the check-up moved to its own files (3.1.2) ----------
         js("localStorage.removeItem('pc-checkups')")
         run([[1, 60, -70, 0]])

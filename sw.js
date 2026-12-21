@@ -79,6 +79,7 @@ const APP_FILES = [
   'js/ui/guide-tone.js',
   'js/ui/jump-menu.js',
   'js/ui/practise-menu.js',
+  'js/lib/checkup-parts.js',
   'js/ui/key-column.js',
   'js/ui/key-view.js',
   'js/ui/last-run.js',

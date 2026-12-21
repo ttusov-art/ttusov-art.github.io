@@ -10,6 +10,8 @@ import { updateLoopUI } from './loop.js';
 import { leaveEditor } from './edits.js';
 import { songSections } from './sheet.js';
 import { checkReport } from './checkup-report.js';
+import { bookmarksHere, endOf } from '../bookmarks.js';
+import { checkupChoices, lineLabel, lineStretch, timedLines } from '../lib/checkup-parts.js';
 
 async function chooseCheckup() {
   if (!S.cur || S.cur.libId == null || !S.tT) {
@@ -25,21 +27,69 @@ async function chooseCheckup() {
       '<p class="kv-sub">Sing it through once, like in rehearsal. Afterwards you get the sections to work on, in words, ready to loop or save as a practice list. The microphone and REC are switched on for the run.</p>' +
       (parts.length
         ? '<div class="ck-secs-top"><b>What to sing</b><button type="button" class="link-btn" id="ckAll">Whole song</button></div><div class="ck-secs" id="ckSecs"></div><p class="small" id="ckSum"></p>'
-        : '<p class="kv-sub">The whole song (' + fmtT(S.dur) + ').</p>'),
+        : '<label class="ck-lbl" for="ckWhat"><b>What to sing</b></label><select id="ckWhat" class="sel"></select>' +
+          '<div class="ck-lines" id="ckLines" hidden><label for="ckFrom">From</label><select id="ckFrom" class="sel"></select>' +
+          '<label for="ckTo">To</label><select id="ckTo" class="sel"></select></div><p class="small" id="ckSum"></p>'),
     buttons: [
       { label: '▶ Start', value: 'go', primary: true },
       { label: 'Cancel', value: null },
     ],
     onOpen: () => {
-      if (parts.length)
-        sectionPicker(parts, (c) => {
-          chosen = c;
-        });
+      const take = (c) => {
+        chosen = c;
+      };
+      if (parts.length) sectionPicker(parts, take);
+      else stretchPicker(take);
     },
   });
   if (r.value === 'go') checkupStart(chosen.a, chosen.b, chosen.label, chosen.full);
 }
 const wholeSong = () => ({ a: 0, b: S.dur, label: 'Whole song', full: true });
+// A song without sections (3.2.26): one pick list with the whole song, your loop and your bookmarks, and
+// "Lyric lines…", which shows a From and a To list of the timed lyric lines
+function stretchPicker(onChange) {
+  const choices = checkupChoices({
+      dur: S.dur,
+      loop: S.loop.a != null ? { a: S.loop.a, b: S.loop.b } : null,
+      marks: bookmarksHere().map((m) => ({ name: m.name, a: m.a, b: endOf(m) })),
+    }),
+    lines = timedLines(S.lyrics),
+    what = $('#ckWhat'),
+    from = $('#ckFrom'),
+    to = $('#ckTo');
+  const option = (value, text) => {
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    return o;
+  };
+  what.append(...choices.map((c) => option(c.key, c.full ? c.label + ' (' + fmtT(c.b) + ')' : c.label + ' · ' + fmtT(c.a) + '–' + fmtT(c.b))));
+  if (lines.length >= 2) {
+    what.append(option('lines', 'Lyric lines…'));
+    from.append(...lines.map((l, i) => option(i, lineLabel(l, i))));
+    to.append(...lines.map((l, i) => option(i, lineLabel(l, i))));
+  }
+  // a loop you just set is most likely what you want to check
+  what.value = choices.some((c) => c.key === 'loop') ? 'loop' : 'all';
+  const paint = () => {
+    const isLines = what.value === 'lines';
+    $('#ckLines').hidden = !isLines;
+    const c = isLines ? lineStretch(lines, +from.value, +to.value, S.dur) : choices.find((x) => x.key === what.value);
+    $('#ckSum').textContent = (c.full ? 'The whole song' : c.label) + `: ${fmtT(c.a)}–${fmtT(c.b)}.`;
+    onChange(c);
+  };
+  what.addEventListener('change', paint);
+  // the last line never comes before the first: moving one moves the other along (no error needed)
+  from.addEventListener('change', () => {
+    if (+to.value < +from.value) to.value = from.value;
+    paint();
+  });
+  to.addEventListener('change', () => {
+    if (+to.value < +from.value) from.value = to.value;
+    paint();
+  });
+  paint();
+}
 // The sections as buttons. Tap to choose; tapping another one takes in everything in between, so the choice is always one stretch
 function sectionPicker(parts, onChange) {
   const last = parts.length - 1;

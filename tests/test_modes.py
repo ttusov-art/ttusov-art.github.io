@@ -18,8 +18,9 @@ from test_takes import FAKE
 EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
 LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
 # 3.2.25: the sound switches are in Practise too; REC and the menu with Warm-up and Check-up sit in the play row; no live scores
-PRACTISE = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#spdBtn", "#trailBtn", "#pracMore", ".rec-btn", "#secBtn", "#rKeyBox"]
-EDITOR = ["#spdBtn", "#trailBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel", "#rKeyBox"]
+# 3.2.26: no pitch-line button; the key is in the ⋯ menu in Practise, on the graph only in Editor
+PRACTISE = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#spdBtn", "#pracMore", ".rec-btn", "#secBtn"]
+EDITOR = ["#spdBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel", "#rKeyBox"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
 SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
@@ -59,9 +60,7 @@ def main():
         # ---------- each tab shows its controls and hides the others ----------
         open_song("Morning")
         wait(500)
-        if js("$('#trailBtn').getAttribute('aria-pressed')") != "true":
-            tab(page, "practise")  # the pitch-line switch is in Practise and Editor (3.2.6)
-            press("#trailBtn")  # the score cells only show when the pitch line is on
+        check("the pitch-line button and the L key are gone (3.2.26)", js("!document.querySelector('#trailBtn')"))
         for m in ("listen", "practise", "editor"):
             tab(page, m)
             wait(150)
@@ -329,11 +328,9 @@ def main():
         # ---------- Listen has no speed or pitch-line buttons, and their keys do nothing there (3.2.6) ----------
         phone.tap("#tabListen")
         pwait(300)
-        before = pjs("[S.showTrail, $('#spdPop').hidden]")
         phone.keyboard.press("s")
-        phone.keyboard.press("l")
         pwait(200)
-        check("phone, listen: S and L leave speed and the pitch line alone", pjs("[S.showTrail, $('#spdPop').hidden]") == before and before[1], str(before))
+        check("phone, listen: S leaves the speed alone", pjs("$('#spdPop').hidden"))
         phone.tap("#tabPractise")
         pwait(300)
         phone.tap("#spdBtn")
@@ -351,15 +348,17 @@ def main():
           return { inGraph: rd.top >= lw.top && rd.left >= lw.left + 44 && rd.right <= bm.left + 1, clear: !cut(rd, bm) && !cut(mic, bm) && !cut(mic, rd),
             micUnder: mic.top >= bm.bottom && Math.abs(mic.right - bm.right) <= 1, key: $('#rKeyBox').getClientRects().length > 0,
             keyBeside: !$('#rKeyBox').getClientRects().length || (R('#rKeyBox').right <= mic.left && Math.abs(R('#rKeyBox').top - mic.top) <= 1),
-            full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1 }; })()"""
+            full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1,
+            spdUnder: !$('#spdBtn').getClientRects().length || (R('#spdBtn').top >= mic.bottom && Math.abs(R('#spdBtn').right - mic.right) <= 1),
+            spd: $('#spdBtn').getClientRects().length > 0 }; })()"""
         for w, h in ((412, 839), (360, 740)):
             phone.set_viewport_size({"width": w, "height": h})
             for t in ("Listen", "Practise", "Editor"):
                 phone.tap("#tab" + t)
                 pwait(300)
                 pl = pjs(PLACE)
-                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the key beside the mic only outside Listen",
-                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and pl["key"] == (t != "Listen") and pl["keyBeside"] and pl["full"], str(pl))
+                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the key beside it only in Editor, the speed under the mic outside Listen (3.2.26)",
+                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and pl["key"] == (t == "Editor") and pl["keyBeside"] and pl["full"] and pl["spdUnder"] and pl["spd"] == (t != "Listen"), str(pl))
         phone.set_viewport_size({"width": 412, "height": 839})
         phone.tap("#tabListen")
         pwait(300)
@@ -394,7 +393,16 @@ def main():
         phone.tap("#pracMore")
         pwait(200)
         inside = pjs("(() => { const m = $('#pracMenu').getBoundingClientRect(); return m.top >= 0 && m.bottom <= $('.dock').getBoundingClientRect().top; })()")
-        check("phone, Practise: ⋯ opens the menu above the play row", menu() == [True, "true"] and inside, str(menu()))
+        items = pjs("[...document.querySelectorAll('#pracMenu .pm-name')].map(e => e.textContent)")
+        check("phone, Practise: ⋯ opens the menu above the play row: Warm-up, Check-up, Key (3.2.26)", menu() == [True, "true"] and inside and items == ["Warm-up", "Check-up", "Key"], str([menu(), items]))
+        check("phone: the menu says the song's key", pjs("$('#pracKeyV').textContent") not in ("", "–"), pjs("$('#pracKeyV').textContent"))
+        phone.tap("#pracKey")
+        pwait(400)
+        check("phone: Key in the menu opens the key's piano and closes the menu", pjs("!$('#keyView').hidden") and menu() == [False, "false"], str(menu()))
+        pjs("$('#kvClose').click()")
+        pwait(200)
+        phone.tap("#pracMore")
+        pwait(200)
         phone.keyboard.press("Escape")
         pwait(200)
         check("phone: Esc closes the menu", menu() == [False, "false"], str(menu()))

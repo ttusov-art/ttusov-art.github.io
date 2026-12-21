@@ -79,20 +79,21 @@ def main():
         js("S.loop.a = S.loop.b = null; S.loop.on = false; draw()")
 
         voice = "S.pts = [[8, 'good'], [8.7, 'near'], [9.4, 'off']].flatMap(([t, c]) => Array.from({ length: 30 }, (_, i) => ({ t: t + i / 60, m: 61, c })))"
-        js(f"{voice}; S.showTrail = true; draw()")
+        js(f"{voice}; draw()")  # stopped: your line is shown (3.2.26)
         grades = [js("([t, c]) => T.lane(t, 61, c)", [t, c]) for t, c in ((8.2, "--good"), (8.9, "--near"), (9.6, "--off"))]
         check("your voice in the colours of its grade", all(grades), str(grades))
         check("gaps in your voice stay gaps", not js("T.lane(8.59, 61, '--good', 0.5) || T.lane(8.59, 61, '--near', 0.5)"))
-        js("S.showTrail = false; draw()")
-        check("switched off it is hidden", not js("T.lane(8.2, 61, '--good')"))
+        js("S.playing = true; draw()")
+        check("while the song plays it is hidden: only the dot (3.2.26)", not js("T.lane(8.2, 61, '--good')"))
+        js("S.playing = false; draw()")
         js("S.pts = []")
         check("paused with the microphone on: a dot at the playhead", js("(() => { S.live = 55.0; draw(); return ['--you-idle', '--good', '--near', '--off'].some(c => T.near(T.cv, T.x(S.pos) + 4, T.y(55), c)); })()"))
         js("S.live = NaN; draw()")
 
-        js("S.timMarks = 'detailed'; S.showTrail = true; S.tim.res = new Map(S.onsets.map((o, i) => [i, { off: 0.4, g: 'off' }])); draw()")
+        js("S.timMarks = 'detailed'; S.tim.res = new Map(S.onsets.map((o, i) => [i, { off: 0.4, g: 'off' }])); draw()")
         on = js("(() => { const o = S.onsets.find(o => o.t > 11); return T.lane(o.t, o.m, '--off'); })()")
         check("note starts you came in late on are marked", on)
-        js("S.timMarks = 'off'; S.showTrail = false; S.tim.res = new Map(); draw()")
+        js("S.timMarks = 'off'; S.tim.res = new Map(); draw()")
 
         # ---------- lyrics on the graph ----------
         js("S.lyrics = [{ t: 9, text: 'first line of words' }, { t: 12, text: 'second' }, { t: 12.2, text: 'close' }]; draw()")
@@ -151,9 +152,9 @@ def main():
         # ---------- speed ----------
         slow = ctx.new_cdp_session(page)
         slow.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-        ms = js("""async () => { const ts = []; S.showTrail = true; S.pts = Array.from({ length: 3600 }, (_, i) => ({ t: i / 60, m: 50, c: 'good' }));
+        ms = js("""async () => { const ts = []; S.pts = Array.from({ length: 3600 }, (_, i) => ({ t: i / 60, m: 50, c: 'good' }));
             for (let k = 0; k < 200; k++) { await new Promise(requestAnimationFrame); S.pos = 2 + k * 0.03; const a = performance.now(); draw(); ts.push(performance.now() - a); }
-            S.pts = []; S.showTrail = false; return ts.sort((a, b) => a - b)[100]; }""")
+            S.pts = []; return ts.sort((a, b) => a - b)[100]; }""")
         slow.send("Emulation.setCPUThrottlingRate", {"rate": 1})
         check("a frame is drawn in less than 8 ms with a 4 times slower processor", ms < 8, f"{ms:.1f} ms")
 

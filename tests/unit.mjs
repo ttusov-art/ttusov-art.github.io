@@ -24,6 +24,7 @@ import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
 import { wavBytes } from '../js/lib/wav.js';
 import { partAt, partStarts, splitToFit } from '../js/lib/lyric-parts.js';
+import { checkupChoices, lineLabel, lineStretch, timedLines } from '../js/lib/checkup-parts.js';
 import { bestColumn, cleanCell, fitRows, isSung, linesInCell, sectionsOf, sectionType, sheetColumns, sheetMap } from '../js/lib/lyric-sheet.js';
 
 let count = 0;
@@ -551,6 +552,21 @@ await test('lyrics bar: a long line in parts that fit, and when each part starts
   assert.equal(partAt(starts, 30), 1);
   // too few notes: the time is shared by the words
   assert.deepEqual(partStarts(['a b c', 'd'], 0, 8, [0]), [0, 6]);
+});
+
+await test('check-up parts for a song without sections (3.2.26)', () => {
+  const lines = timedLines([{ t: 12, text: 'Second line' }, { t: null, text: 'untimed' }, { t: 2, text: 'First line' }, { t: 30, text: '  ' }, { t: 40, text: 'Last one' }]);
+  assert.deepEqual(lines.map((l) => l.t), [2, 12, 40]); // in order; untimed and empty lines left out
+  const c = checkupChoices({ dur: 60, loop: { a: 20, b: 10 }, marks: [{ name: 'Bridge', a: 45, b: 75 }, { name: 'Tiny', a: 5, b: 6 }, { name: 'Intro', a: 0, b: 8 }] });
+  assert.deepEqual(c.map((x) => [x.label, x.a, x.b]), [['Whole song', 0, 60], ['Your loop', 10, 20], ['Intro', 0, 8], ['Bridge', 45, 60]]);
+  assert.equal(new Set(c.map((x) => x.key)).size, c.length); // every choice has its own key
+  assert.equal(c[0].full, true);
+  assert.deepEqual(checkupChoices({ dur: 60, loop: null, marks: [] }).map((x) => x.key), ['all']);
+  assert.deepEqual(checkupChoices({ dur: 60, loop: { a: 10, b: 11 }, marks: [] }).map((x) => x.key), ['all']); // too short
+  const s = lineStretch(lines, 1, 0, 60);
+  assert.deepEqual([s.a, s.b, s.label, s.full], [2, 40, 'Lines 1–2', false]); // either order; ends where the next line starts
+  assert.deepEqual([lineStretch(lines, 2, 2, 60).b, lineStretch(lines, 2, 2, 60).label], [60, '“Last one”']); // the last line: to the end
+  assert.equal(lineLabel({ t: 75, text: 'A very long lyric line that goes on and on and on' }, 4), '5. 1:15 A very long lyric line that…');
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

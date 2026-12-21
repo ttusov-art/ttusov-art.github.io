@@ -18,6 +18,7 @@ export function renderKeyBtn(msg) {
     $('#rKeyBox').title = S.mkey
       ? 'Key: ' + keyName(S.mkey) + '. Press to see its notes on a piano.'
       : 'The key of the song';
+    $('#pracKeyV').textContent = S.mkey ? keyName(S.mkey) : rk.textContent; // the ⋯ menu in Practise
   }
   const b = $('#edKey');
   if (!b) return;
@@ -291,6 +292,7 @@ function kvTap(e) {
 // called once at the start
 export function initKeyView() {
   $('#rKeyBox').addEventListener('click', openKeyView);
+  $('#pracKey').addEventListener('click', openKeyView); // Practise: in the ⋯ menu (3.2.26)
   $('#rKeyBox').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
