@@ -1,7 +1,8 @@
 // The three tabs (Listen, Practise, Editor) and the two full screens (Songs, Settings).
 // A tab only decides which controls are shown: each control has data-tab="listen practise" (or none = every tab),
-// and one CSS rule in index.html hides the rest. Switching never touches the microphone, the song, the loop or the
-// speed (docs/PLAN-tabs.md, rules 1 to 4). The one thing a tab does: leaving Editor closes an open editor.
+// and one CSS rule in index.html hides the rest. Switching never touches the song, the loop or the speed
+// (docs/PLAN-tabs.md, rules 1 to 4). What a tab does: leaving Editor closes an open editor, and opening Practise with
+// the microphone off asks to turn it on (3.2.41, Tõnis's wish: Practise without it is not useful).
 import { S, $, app } from '../state.js';
 import { readText, save } from '../prefs.js';
 import { leaveEditor } from './edits.js';
@@ -10,6 +11,7 @@ import { closePracMenu } from './practise-menu.js';
 import { spdOpen } from './speed.js';
 import { closeTake } from './takes.js';
 import { setPlayLbl } from './player.js';
+import { dlg } from './messages.js';
 
 export const MODES = ['listen', 'practise', 'editor'];
 const KEY = 'pc-mode';
@@ -41,11 +43,32 @@ export async function setMode(mode) {
   switching = true;
   try {
     if (S.mode === 'editor' && !(await leaveEditor('leaving the Editor tab'))) return false;
+    if (mode === 'practise' && !(await micForPractise())) return false;
     paint(mode);
     return true;
   } finally {
     switching = false;
   }
+}
+
+// Practise is for recording and analysing your singing (3.2.41): with the microphone off, ask to turn it on first.
+// Stay (also Esc or Back) keeps the tab you were in. Turn on works like the mic button: it remembers the choice and starts listening.
+const TAB_NAME = { listen: 'Listen', editor: 'Editor' };
+async function micForPractise() {
+  const mic = $('#micOn');
+  if (mic.checked) return true;
+  const { value } = await dlg({
+    title: 'Turn on the microphone?',
+    html: '<p>Practise records your singing and shows how close you were. That needs the microphone. Without it, Listen is the better tab.</p>',
+    buttons: [
+      { label: 'Turn on microphone', value: 'on', primary: true },
+      { label: 'Stay in ' + (TAB_NAME[S.mode] || 'Listen'), value: null },
+    ],
+  });
+  if (value !== 'on') return false;
+  mic.checked = true;
+  mic.dispatchEvent(new Event('change')); // saves the choice and starts the microphone; if the phone says no, it turns off again and says why
+  return true;
 }
 
 // the app itself needs the editor's buttons (a review, the set-up guide, a "sounds off" mark): nothing is open that must close first.
@@ -127,7 +150,9 @@ function keysBusy(el) {
 
 export function initModes() {
   const saved = readText(KEY);
-  paint(MODES.includes(saved) ? saved : 'listen', false);
+  // the app never opens in Practise with the microphone off: no question before you have done anything (3.2.41)
+  const micOff = readText('pc-mic-on') === '0';
+  paint(MODES.includes(saved) && !(saved === 'practise' && micOff) ? saved : 'listen', false);
   for (const b of document.querySelectorAll('#tabBar [data-go]')) b.addEventListener('click', () => setMode(b.dataset.go));
   for (const name of SCREENS) {
     $('#' + name + 'Btn').addEventListener('click', () => (openName() === name ? closeScreen() : openScreen(name)));

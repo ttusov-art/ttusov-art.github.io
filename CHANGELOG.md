@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.41 (21/12/2026)
+- **Practise asks for the microphone (your wish).** Opening Practise with the microphone off asks "Turn on the microphone?": **Turn on microphone** opens Practise and starts listening; **Stay in Listen** (or Stay in Editor), Esc or Back keeps the tab you were in. With the microphone on, nothing is asked.
+- The app no longer starts in Practise when the microphone is off: it opens in Listen (a question before you have done anything would be in the way).
+
 ## 3.2.40 (21/12/2026)
 - **A tap on the graph only closes what is open (your wish).** With a volume pop-up, the speed slider, the Bookmarks menu or the ⋯ menu open, a tap on the graph closes it and does nothing else: the song no longer starts or stops, and the playhead does not move. The next tap plays or pauses as usual.
 

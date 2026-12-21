@@ -83,7 +83,9 @@ def main():
         m = menu()
         check("Listen: the menu has no practise entries (3.2.22)", m[-4:] == ["☆ Bookmark from here | 0:13", "★ Second line that is rathe… | 0:05", "★ Hard <spot> | 0:12–0:14", "▸ Sections of the song | 4"], str(m))
         press("#secBtn")
+        js("$('#micOn').checked = true")  # 3.2.41: Practise asks for the microphone; this test runs without one
         tab(page, "practise")
+        js("$('#micOn').checked = false")
         press("#secBtn")
         m = menu()
         check("Practise: the menu: practise, both bookmarks in order, the sections folded", m[-5:] == ["▶ Practise bookmarks… | Tenor", "▶ Practise this song’s bookmarks | 2", "★ Second line that is rathe… | 0:05", "★ Hard <spot> | 0:12–0:14", "▸ Sections of the song | 4"], str(m))
@@ -96,7 +98,7 @@ def main():
         pick("Last line")
         check("a section jumps there", js("S.pos") == 39.7 and not seen("#secMenu") and status() == "Jumped to Last line.", f"{js('S.pos')} {status()}")
         press("#secBtn")
-        page.mouse.click(600, 880)
+        page.click("#songName")  # (600, 880) was the Practise tab: the rest of this test went on in Practise by accident (found 3.2.41)
         check("a tap elsewhere closes the menu", not seen("#secMenu"))
 
         # ---------- opening, renaming, deleting ----------
@@ -128,6 +130,9 @@ def main():
         press("#secBtn")
 
         # ---------- practice lists ----------
+        js("$('#micOn').checked = true")  # Practise asks for the microphone (3.2.41); this test runs without one
+        tab(page, "practise")
+        js("$('#micOn').checked = false")
         set_marks(("a", "Morning", "One", 2, 3), ("b", "Morning", "Two", 12, 13), ("c", "Evening", "Three", 5, 6), ("d", "Elsewhere", "Four", 5, 6))
         js("() => { const l = JSON.parse(localStorage.getItem('pc-bookmarks')); l.push({ id: 'e', uid: 'u-Evening', libId: 0, song: 'Evening', name: 'Old', a: 12, b: null }); localStorage.setItem('pc-bookmarks', JSON.stringify(l)); }")
         press("#secBtn")

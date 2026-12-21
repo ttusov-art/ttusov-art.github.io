@@ -50,6 +50,8 @@ The same graph, different layers:
 1. **Switching tabs never touches the microphone.** Listen is for active listening (your line, no judging);
    Practise is deliberate practice (scores, check-up, recordings). In Practise the mic button is highlighted while it
    is off (how-i-build §3b), it never turns on by itself.
+   Changed in 3.2.41 (Tõnis's wish): opening Practise with the mic off asks to turn it on; it still never turns on
+   without a yes, and saying no keeps the tab you were in.
 2. **Something running keeps running** (check-up, warm-up, recording, a bookmark playthrough): its bar stays visible
    in every tab until it ends or is stopped there.
 3. **Leaving the Editor tab closes an open editor**, as closing the pencil does today (`leaveEditor()`, which can say
