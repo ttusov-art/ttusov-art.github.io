@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.2.39 (21/12/2026)
+- **Controls closer to the thumb (your idea).** The microphone and the speed under it moved from the graph's top right to its lower right, just above the sound switches. The speed slider now opens to their left.
+- **Bookmarks is in the play row,** as its last button, in every tab; the number of bookmarks is a small badge on it, and its menu opens upwards. The readout (note and your pitch) now has the top of the graph to itself.
+- On a narrow phone (under 370 px) the play row's buttons are 44 instead of 48, so six fit with room between them.
+- Fixed on the way: a tap on the graph did not close the Bookmarks menu (the graph keeps its touches to itself, so the menu never heard of it).
+
 ## 3.2.38 (21/12/2026)
 - **Feedback starts at Gentle (your wish):** close is good enough (within ¾ of a semitone, note starts within 0.15 s). Before, it started at Normal. A phone where Normal or Strict was chosen in Settings → Feedback keeps that choice.
 

@@ -343,35 +343,57 @@ def main():
         phone.tap("#tabListen")
         pwait(300)
         check("phone: an open speed slider closes when you go to Listen", pjs("$('#spdPop').hidden"))
-        # 3.2.17: the readout sits on the graph: note and your pitch in one 40 box in the top row, left of the corner buttons;
-        # the key only in Practise and Editor; the mic under the corner buttons. Picture buttons are rounded rectangles.
+        # 3.2.17: the readout sits on the graph, the mic too; picture buttons are rounded rectangles.
         g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('.lane-read'), h('#micLbl'), getComputedStyle($('#micLbl')).borderRadius, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
         check("phone: the readout box and the mic are 34 high (3.2.25: smaller on the graph), the mic a rounded rectangle, no frames; the header buttons are one group without frames", g[0] == g[1] == 34 and g[2] == "14px" and g[3] == g[4] == g[5] == "0px", str(g))
-        PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), bm = R('.lane-bm'), mic = R('#micLbl');
+        # 3.2.39: the mic and the speed under it sit at the lower right, above the sound switches; Bookmarks is the last button of the play row
+        PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), mic = R('#micLbl'), snd = R('.lane-snd'), bm = R('#secBtn');
           $('#rTarget').textContent = $('#rYou').textContent = 'C♯4';
           const cut = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          return { inGraph: rd.top >= lw.top && rd.left >= lw.left + 44 && rd.right <= bm.left + 1, clear: !cut(rd, bm) && !cut(mic, bm) && !cut(mic, rd),
-            micUnder: mic.top >= bm.bottom && Math.abs(mic.right - bm.right) <= 1, key: !!$('#rKeyBox'),
+          const row = [...document.querySelectorAll('.dock .tr-play > *')].filter(e => e.getClientRects().length), rr = row.map(e => e.getBoundingClientRect());
+          const gaps = rr.slice(1).map((r, i) => Math.round(r.left - rr[i].right));
+          return { inGraph: rd.top >= lw.top && rd.left >= lw.left + 44 && rd.right <= lw.right, clear: !cut(mic, rd) && !cut(mic, snd),
+            micLow: mic.top > lw.top + lw.height / 2 && Math.abs(mic.right - snd.right) <= 1, key: !!$('#rKeyBox'),
             full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1,
-            spdUnder: !$('#spdBtn').getClientRects().length || (R('#spdBtn').top >= mic.bottom && Math.abs(R('#spdBtn').right - mic.right) <= 1),
-            spd: $('#spdBtn').getClientRects().length > 0 }; })()"""
+            spdUnder: R('#spdBtn').top >= mic.bottom && R('#spdBtn').bottom <= snd.top && Math.abs(R('#spdBtn').right - mic.right) <= 1,
+            bmLast: row[row.length - 1].classList.contains('lane-bm') && bm.width > 0, gaps: Math.min(...gaps),
+            fits: rr[rr.length - 1].right <= innerWidth && rr[0].left >= 0 }; })()"""
         for w, h in ((412, 839), (360, 740)):
             phone.set_viewport_size({"width": w, "height": h})
             for t in ("Listen", "Practise", "Editor"):
                 phone.tap("#tab" + t)
                 pwait(300)
                 pl = pjs(PLACE)
-                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the speed under the mic, no Key button (3.2.28: the same in every tab)",
-                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and not pl["key"] and pl["full"] and pl["spdUnder"] and pl["spd"], str(pl))
+                check(f"phone {w} wide, {t}: the readout in the graph's top row, the mic and the speed under it at the lower right above the sound switches, Bookmarks last in the play row, 8 px apart (3.2.39)",
+                      pl["inGraph"] and pl["clear"] and pl["micLow"] and not pl["key"] and pl["full"] and pl["spdUnder"] and pl["bmLast"] and pl["gaps"] >= 8 and pl["fits"], str(pl))
+            phone.screenshot(path=f"/tmp/pc-layout-{w}.png")
+            phone.tap("#tabListen")
+            pwait(300)
+            phone.tap("#secBtn")
+            pwait(300)
+            m = pjs("""(() => { const m = $('#secMenu').getBoundingClientRect(), b = $('#secBtn').getBoundingClientRect(); return [!$('#secMenu').hidden, m.bottom <= b.top, m.top >= 0, m.left >= 0, m.right <= innerWidth]; })()""")
+            phone.screenshot(path=f"/tmp/pc-bm-{w}.png")
+            check(f"phone {w} wide: the Bookmarks menu opens upwards from the play row, all on the screen (3.2.39)", m == [True] * 5, str(m))
+            phone.tap("#lane", position={"x": 80, "y": 15})
+            pwait(200)
+            check(f"phone {w} wide: a tap on the graph closes the Bookmarks menu", pjs("$('#secMenu').hidden"))
+            pwait(200)
+            phone.tap("#spdBtn")
+            pwait(300)
+            sp = pjs("""(() => { const p = $('#spdPop').getBoundingClientRect(), w = $('.lane-wrap').getBoundingClientRect(); return [!$('#spdPop').hidden, p.left >= w.left, p.right <= w.right, p.top >= w.top, p.bottom <= w.bottom]; })()""")
+            phone.screenshot(path=f"/tmp/pc-spd-{w}.png")
+            check(f"phone {w} wide: the speed slider opens left of the speed button, inside the graph (3.2.39)", sp == [True] * 5, str(sp))
+            phone.tap("#lane", position={"x": 80, "y": 15})
+            pwait(200)
         phone.set_viewport_size({"width": 412, "height": 839})
         phone.tap("#tabListen")
         pwait(300)
         # one size scale (3.2.8): 48 for the main rows, 40 for every other button
         sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
-          return { main: [...h('.dock .tr-play > button:not(#play)'), ...h('#tabBar button')], play: h('#play')[0],
+          return { main: [...h('.dock .tr-play > button:not(#play)'), ...h('.dock .lane-bm .sec-btn'), ...h('#tabBar button')], play: h('#play')[0],
             corner: [getComputedStyle($('#prevSong')).borderRadius, getComputedStyle($('#play')).borderRadius], frame: getComputedStyle($('#prevSong')).borderTopWidth,
             small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('#sheetOpen3')],
-            graph: [...h('.lane-bm .sec-btn'), ...h('#micLbl'), ...h('.lane-read'), ...h('.lane-snd button')] }; })()""")
+            graph: [...h('#micLbl'), ...h('.lane-read'), ...h('.lane-snd button')] }; })()""")
         check("phone: main rows are 48 high, other buttons 40, those on the graph 34 (3.2.25), Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and set(sc["graph"]) == {34} and sc["play"] == 56, str(sc))
         check("phone: the play row has rounded rectangles without frames (3.2.17), Play's corner bigger", sc["corner"] == ["14px", "18px"] and sc["frame"] == "0px", str(sc))
         badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
@@ -390,7 +412,7 @@ def main():
                 .map(e => e.getBoundingClientRect()); return { fits: hs.every(b => b.left >= r.left && b.right <= r.right), n: hs.length,
                 h: [$('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")
             check(f"phone {w} wide, Practise: the graph is as high as in Listen", lane_h() == listen_h, f"{lane_h()} {listen_h}")
-            check(f"phone {w} wide, Practise: five buttons in the play row (3.2.33: no REC), ⋯ 48 high, nothing off the screen", row["fits"] and row["n"] == 5 and row["h"] == [48] and row["wide"], str(row))
+            check(f"phone {w} wide, Practise: six buttons in the play row (3.2.39: Bookmarks joined), ⋯ 48 high (44 on a narrow phone), nothing off the screen", row["fits"] and row["n"] == 6 and row["h"] == [48 if w > 370 else 44] and row["wide"], str(row))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
         menu = lambda: pjs("[!$('#pracMenu').hidden, $('#pracMore').getAttribute('aria-expanded')]")

@@ -49,16 +49,17 @@ mode), no decoration that does not help singing.
 
 1. Header, one row: Part Coach and the version, the song name; mute, Songs and Settings as one group.
 2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
-   top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
-   buttons, and under them the mic and the speed), the song map, the status line with the time.
-3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them. In Practise
+   top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch; lower right,
+   near the thumb: the mic, the speed under it, the sound switches under them, 3.2.39), the song map, the status line with the time.
+3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them; Bookmarks is the
+   play row's last button (3.2.39). In Practise
    Play records (a red dot on it while the microphone is on; a square while it records, 3.2.33), and the play row has ⋯,
    a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).
 
-The graph's buttons are the same in all three tabs (3.2.28): Bookmarks top right, the mic under it, the speed under the mic, the sound switches bottom right. The key is not on the graph; it is in Practise's ⋯ menu.
+The graph's buttons are the same in all three tabs (3.2.28): the readout top right; the mic, the speed under it and the sound switches at the lower right, where the thumb is (3.2.39). Bookmarks is in the play row. The key is not on the graph; it is in Practise's ⋯ menu.
 There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
 

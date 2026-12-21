@@ -99,9 +99,14 @@ export function initJumpMenu() {
     if (isOpen()) closeJumpMenu();
     else openJumpMenu();
   });
-  document.addEventListener('click', (e) => {
-    if (isOpen() && !e.target.closest('#secMenu, #secBtn')) closeJumpMenu();
-  });
+  // a touch anywhere else closes it; pointerdown with capture, because the graph keeps its touches to itself (no click comes from there; 3.2.39)
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (isOpen() && !e.target.closest('#secMenu, #secBtn')) closeJumpMenu();
+    },
+    true,
+  );
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !isOpen()) return;
     closeJumpMenu();
