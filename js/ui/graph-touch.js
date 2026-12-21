@@ -7,7 +7,7 @@ import { stop, play, seek, updateTime } from './player.js';
 import { holdLoopPoint, updateLoopUI } from './loop.js';
 import { fmtT1 } from '../lib/format.js';
 import { LABELW, segAt, snapStep, snapT, visDiv } from '../beat.js';
-import { songTime, visTime } from '../time.js';
+import { inTake, songTime, visTime } from '../time.js';
 import { canvas, draw, laneNoteAt, laneTimeAt, setWin } from './graph.js';
 import { keysDown, keysHeld, keysMove, keysUp, keysWheel } from './key-column.js';
 import { pageDrag, startGlide, startPageFling, stopGlide, stopPageFling } from './flick.js';
@@ -36,7 +36,7 @@ const buzz = (ms) => {
   } catch (e) {}
 };
 function goTo(t) {
-  S.pos = Math.max(0, Math.min(S.dur, t));
+  S.pos = inTake(Math.max(0, Math.min(S.dur, t)));
   updateTime();
   tapFollow();
   draw();
@@ -203,7 +203,7 @@ function loopEdgePan(ts) {
     d.resume = true;
     stop();
   } // the graph can only be moved while the song stands still; playback carries on when you let go
-  const np = Math.max(0, Math.min(S.dur, S.pos + v * S.win * 0.9 * dt));
+  const np = inTake(Math.max(0, Math.min(S.dur, S.pos + v * S.win * 0.9 * dt)));
   if (np !== S.pos) {
     S.pos = np;
     updateTime();

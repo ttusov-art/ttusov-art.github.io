@@ -252,7 +252,7 @@ function drawVoice(v) {
   const { xOf, yOf, t0, t1 } = v;
   const trailOn = trailShown();
   // previous loop pass (faint)
-  if (trailOn && S.ghost.length) {
+  if (trailOn && !S.study && S.ghost.length) {
     g.strokeStyle = colOf('--ghost');
     g.lineWidth = 3;
     g.lineCap = 'round';
@@ -276,7 +276,7 @@ function drawVoice(v) {
   g.lineCap = 'round';
   const colors = { good: colOf('--good'), near: colOf('--near'), off: colOf('--off'), none: colOf('--you-idle') };
   let prev = null;
-  for (const p of !trailOn ? [] : S.review ? S.review.take.pts : S.pts) {
+  for (const p of !trailOn ? [] : S.review ? S.review.take.pts : S.study ? S.study.pts : S.pts) {
     if (p.t < t0 - 0.2 || p.t > t1) {
       prev = null;
       continue;

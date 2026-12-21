@@ -4,7 +4,7 @@ import { scoreOnsets } from '../timing.js';
 import { checkPracticeLine } from './checkup-report.js';
 import { checkupFinish } from './checkup.js';
 import { showResult } from './last-run.js';
-import { beginTake, endTake, stopReview } from './takes.js';
+import { beginTake, endTake, playTake, stopReview } from './takes.js';
 import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
 import { playNextSong } from './playlist.js';
@@ -17,7 +17,7 @@ import { keyFollow } from './key-column.js';
 import { startTone, stopTone, updateTone } from './guide-tone.js';
 import { draw } from './graph.js';
 import { beatSegCheck } from './beat-editor.js';
-import { songTime, visTime } from '../time.js';
+import { inTake, songTime, visTime } from '../time.js';
 import { ANA_LAG, FB, busyAt, centsDiff, grade, lowerOnset, targetAt, tgNear } from '../target.js';
 import { S, $, app } from '../state.js';
 import { ensureCtx } from '../sound.js';
@@ -27,6 +27,10 @@ import { fmtT } from '../lib/format.js';
 import { endTipHide, endTipMaybe } from './admin.js';
 // ===== playback =====
 export async function play() {
+  if (S.study) {
+    if (!S.review) playTake(); // a take is open: Play listens to it (js/ui/takes.js)
+    return;
+  }
   S.dotS = null;
   S.playYou = null;
   if (!$('#endTip').hidden) endTipHide();
@@ -175,7 +179,7 @@ export function stop() {
 export function seek(t) {
   const was = S.playing;
   if (was) stop();
-  S.pos = Math.max(0, Math.min(S.dur, t));
+  S.pos = inTake(Math.max(0, Math.min(S.dur, t)));
   if (was) play();
   else {
     updateTime();

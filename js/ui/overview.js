@@ -3,7 +3,7 @@ import { songSections } from './sheet.js';
 import { S } from '../state.js';
 import { stop, play, updateTime } from './player.js';
 import { beatSegs } from '../beat.js';
-import { visTime } from '../time.js';
+import { inTake, visTime } from '../time.js';
 import { colOf, laneDpr } from './colors.js';
 import { draw } from './graph.js';
 import { stopGlide } from './flick.js';
@@ -129,7 +129,7 @@ function ovStart(e) {
   try {
     ovw.setPointerCapture(e.pointerId);
   } catch (x) {}
-  S.pos = ovTime(e);
+  S.pos = inTake(ovTime(e));
   updateTime();
   tapFollow();
   draw();
@@ -168,7 +168,7 @@ export function initOverview() {
       return;
     }
     if (!ovDrag) return;
-    S.pos = ovTime(e);
+    S.pos = inTake(ovTime(e));
     updateTime();
     tapFollow();
     draw();

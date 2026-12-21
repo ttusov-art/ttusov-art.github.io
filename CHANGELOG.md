@@ -2,6 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.2.29 (21/12/2026)
+- **Your recordings are for looking at, not only listening (your wish).** Tap a take in Your recordings (Practise):
+  - It opens on the graph, paused, with **your pitch line** in its colours (on pitch, close, off). A bar under the song map says which take it is, with **Close take**.
+  - **The view stays inside the take:** it opens zoomed so the whole take fits after the playhead, and the playhead cannot leave it (dragging, a flick, the song map, the arrow keys). You can zoom in.
+  - **Play listens to it:** your voice, plus the part's voice and the backing as the **Voice** and **Backing** switches say; you can switch them while it plays. At the end it stops; Play again starts from the take's start.
+  - **Close take**, Esc, another tab or another song closes it; your zoom comes back, and Play plays the song again.
+  - The buttons Voice only, With backing and Like the choir are gone (the switches do that now). The check-up report's "listen" still plays like the choir.
+- **No Save button for recordings any more** (not needed).
+- Fixed on the way: a take whose slowed-down speed got ready after you had opened another take no longer starts late.
+
 ## 3.2.28 (21/12/2026)
 - **The graph looks the same in every tab (your wish):** Bookmarks top right, the microphone under it, the speed under the microphone, and Voice, Backing, Tone and Click at the bottom right, in Listen, Practise and the Editor alike.
   - **Listen** gets the speed button (and its key `S`).

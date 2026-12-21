@@ -477,13 +477,19 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .lyr-t{font-family:var(--font-mono);font-size:13px;width:6ch;flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
 .lyr-x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lyr-row button{padding:4px 8px;font-size:13px}
-.take{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}
-.take:first-of-type{border-top:0}
+.take{display:flex;padding:3px 0}
 .take-info{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
 .take-info b{font-weight:600}
 .take-info span{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.take button{padding:7px 12px}
-.take.now{background:var(--accent-soft);margin-inline:-16px;padding-inline:16px}
+#takeList .take-open{flex:1 1 auto;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 14px}   /* the whole row opens the take on the graph (3.2.29) */
+.take-open b{font-weight:600}
+.take-open span{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#takeList .take-open[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.take-open:disabled{opacity:.6}
+.study-bar{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--accent-soft);font-size:13px}
+.study-bar[hidden]{display:none}
+.study-bar span{flex:1;min-width:0;font-family:var(--font-mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.study-bar button{border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);padding:6px 14px;font-size:14px}
 .result{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .result h2{font-family:var(--font-display);font-size:18px;margin:0}
 .tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px;max-width:75ch}
@@ -691,6 +697,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <input id="snapOn" type="checkbox" checked hidden aria-hidden="true">
       <div class="ed-info-row"><span class="edit-info" id="selInfo">Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it.</span><button id="edInfoBtn" type="button" class="link-btn" aria-expanded="true" aria-controls="selInfo">Hide info</button></div>
     </div>
+    <div class="study-bar" id="studyBar" data-tab="practise" hidden role="status"><span id="studyTxt"></span><button id="studyClose" type="button" title="Close the take and sing again (Esc)">Close take</button></div>
     <div class="st-row"><div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div><span class="time" id="time">0:00 / 0:00</span></div>
     <div class="lane-foot">
       <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note with Edit target line, or the lyric timing with Time lyrics, then tap Suggest my edits. The moderator checks it and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
@@ -761,7 +768,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="row"><button id="alignUse" type="button">Use this for new recordings</button><span class="small" id="alignHint">Slide until your voice locks in with the backing. The pitch line and score follow.</span></div>
     </div>
     <div id="takeList"></div>
-    <span class="small">Recordings stay here until you reload the page. Save the ones you want to keep.</span>
+    <span class="small">Tap a take to see your pitch line on the graph and listen to it. Recordings stay here until you reload the page.</span>
     </div>
   </details>
 
@@ -1045,7 +1052,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <section class="panel" id="helpPanel">
       <div class="fold-body">
       <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise, Last run shows how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise, Last run shows how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise, with REC on): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
       <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
@@ -1218,7 +1225,7 @@ import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from '
 import { renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
 import { initSheet, closeSheet, renderSheetBtns } from './js/ui/sheet.js';
-import { initTakes, renderTakes } from './js/ui/takes.js';
+import { initTakes, renderTakes, closeTake } from './js/ui/takes.js';
 import { initDelays } from './js/ui/delays.js';
 import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
@@ -1238,7 +1245,7 @@ import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
 import { initSeparate } from './js/ui/separate.js';
 import { initLoadFiles } from './js/ui/load-files.js';
 import { beatP, stepGrid } from './js/beat.js';
-import { songTime, visTime } from './js/time.js';
+import { inTake, songTime, visTime } from './js/time.js';
 import { targetAt, FBL } from './js/target.js';
 import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
 import { initGraphTouch } from './js/ui/graph-touch.js';
@@ -1266,7 +1273,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.28';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.29';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1278,7 +1285,7 @@ function songReady(name,label){
   setTimeout(()=>{ S.beatJob=scheduleBeatDetect(false); },50); setTimeout(()=>{ S.keyJob=scheduleKeyDetect(false); },400);
   normalize(); S.stretch=null; S.stretchHQ=null; S.rate=1; $('#tempo').value='1'; setTimeout(paintTempo,0);
   $('#songName').textContent=name; $('#guideName').textContent=label||name;
-  S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
+  closeTake(); S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
   if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop(); renderTakes();
 }
 function updateDur(){
@@ -1454,7 +1461,8 @@ document.addEventListener('keydown',e=>{
   if(k===' '||e.code==='Space') (S.playing||S.review)?stop():play();
   else if(!sheet&&(k==='ArrowLeft'||k==='ArrowRight')&&!S.review){ const dir=k==='ArrowLeft'?-1:1;
     const P=(S.beat&&S.snap)?beatP():1, from=S.playing?songTime():S.pos, to=stepGrid(from+dir*P,0,true);   // about one beat, landing on a beat line
-    if(S.playing) seek(to); else { S.pos=to; updateTime(); draw(); } }
+    if(S.playing) seek(to); else { S.pos=inTake(to); updateTime(); draw(); } }
+  else if(k==='Escape'&&S.study&&!sheet&&$('#pracMenu').hidden&&$('#secMenu').hidden&&$('#spdPop').hidden) closeTake();   // an open take (3.2.29)
   else done=false;
   if(done){ e.preventDefault(); e.stopPropagation(); if(tg==='BUTTON') document.activeElement.blur(); }
 },true);

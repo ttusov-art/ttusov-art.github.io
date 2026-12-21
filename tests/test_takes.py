@@ -4,7 +4,6 @@ Run from the repository folder:  python3 tests/test_takes.py   (needs: pip insta
 Made-up songs; the microphone is a pretend one that sings a steady C3 and claps when claps() is called.
 """
 import functools
-import struct
 import threading
 from http.server import ThreadingHTTPServer
 
@@ -56,14 +55,21 @@ def main():
         ids = js("libList().then(l => Object.fromEntries(l.map(x => [x.name, x.id])))")
         status = lambda: page.inner_text("#status")
         takes = lambda: js("S.takes.map(k => ({ no: k.no, a: k.song0, b: k.song1, rate: k.rate, score: k.score, n: k.data.length / k.sr, song: k.song }))")
-        rows = lambda: js("[...document.querySelectorAll('#takeList .take')].map(r => [r.querySelector('b').textContent, r.querySelector('span').textContent, [...r.querySelectorAll('button')].map(b => b.textContent)])")
+        # each take is one button: [name, facts, can be opened]
+        rows = lambda: js("[...document.querySelectorAll('#takeList .take-open')].map(b => [b.querySelector('b').textContent, b.querySelector('span').textContent, !b.disabled])")
         text = lambda sel: js("(s) => $(s).textContent", sel)
         near = lambda a, b, d: abs(a - b) <= d
 
         press, _, open_song = actions(js, wait, ids)
 
-        def take_btn(row, name):
-            js("([r, n]) => [...document.querySelectorAll('#takeList .take')[r].querySelectorAll('button')].find(b => b.textContent === n).click()", [row, name])
+        def open_take(row):
+            js("(r) => document.querySelectorAll('#takeList .take-open')[r].click()", row)
+
+        def listen(row):
+            """open the take (if it is not open yet) and press Play"""
+            if js("(r) => document.querySelectorAll('#takeList .take-open')[r].getAttribute('aria-pressed')", row) != "true":
+                open_take(row)
+            press("#play")
 
         def sing(at, secs):
             js("(t) => seek(t)", at)
@@ -84,7 +90,7 @@ def main():
         sing(1.0, 2.5)
         k = (takes() or [{}])[0]
         check("a take with its place in the song", len(takes()) == 1 and near(k["a"], 0.92, 0.02) and near(k["b"] - k["a"], k["n"], 0.12) and k["n"] > 2.2 and k["song"] == "Morning", str(k))
-        check("its line in the list", rows()[0][0] == "Take 1" and rows()[0][1].startswith("0:00–0:0") and "on pitch" in rows()[0][1] and rows()[0][2] == ["Voice only", "With backing", "Like the choir", "Save"], str(rows()))
+        check("its line in the list", rows()[0][0] == "Take 1" and rows()[0][1].startswith("0:00–0:0") and "on pitch" in rows()[0][1] and rows()[0][2] and js("$('#takeList').querySelectorAll('button').length") == 1, str(rows()))
         check("the panel counts", js("$('#takeCount').textContent") == "(1)" and not js("$('#takesPanel').hidden"))
         check("the recorded sound is there", js("Math.max(...S.takes[0].data.slice(4800, 9600))") > 0.2)
         press("#recOn")
@@ -96,30 +102,66 @@ def main():
         check("a loop makes one take per round", len(takes()) == 3 and near(takes()[1]["a"], takes()[2]["a"], 0.03), str(takes()))
         js("S.loop.a = S.loop.b = null; S.loop.on = false")
 
-        # ---------- listening ----------
-        take_btn(2, "Voice only")
-        wait(400)
-        check("Voice only: one sound, the button says Stop listening", js(SOUNDING) == 1 and js("$('#play').getAttribute('aria-label')") == "Stop listening" and "Playing take 1, your voice only" in status(), f"{js(SOUNDING)} {status()}")
-        check("the take is marked, the song time runs", js("document.querySelectorAll('#takeList .take')[2].classList.contains('now')") and near(js("songTime()"), 1.2, 0.4), str(js("songTime()")))
+        # ---------- studying a take on the graph (3.2.29): it opens, Play plays it, the view stays inside it ----------
+        win0 = js("S.win")
+        open_take(2)  # the oldest, take 1 (newest first)
+        k1 = takes()[0]
+        st = js("({ no: S.study && S.study.no, bar: !$('#studyBar').hidden, txt: $('#studyTxt').textContent, win: S.win, pos: S.pos, playing: S.playing || !!S.review, pressed: document.querySelectorAll('#takeList .take-open')[2].getAttribute('aria-pressed'), pts: S.study && S.study.pts.length })")
+        check("a tap opens the take on the graph: paused, at its start, its line there, marked in the list", st["no"] == 1 and st["bar"] and st["txt"].startswith("Take 1 · 0:00–") and not st["playing"] and near(st["pos"], max(0, k1["a"]), 0.001) and st["pressed"] == "true" and st["pts"] > 20, str(st))
+        check("the whole take fits after the playhead", near(st["win"], max(2, (k1["b"] - max(0, k1["a"])) / 0.7 * 1.04), 0.01), f"{st['win']} {k1}")
+        check("the voice timing slider is for it", text("#alignLbl") == "Voice timing for take 1" and not js("$('#alignRow').hidden"))
+        js("seek(30)")
+        check("the playhead cannot leave the take: not after its end", near(js("S.pos"), k1["b"], 0.001), str(js("S.pos")))
+        for _ in range(10):  # a beat each
+            page.keyboard.press("ArrowLeft")
+        check("nor before its start (arrow keys)", near(js("S.pos"), max(0, k1["a"]), 0.001), str(js("S.pos")))
         press("#play")
-        check("stop", js("S.review") is None and js(SOUNDING) == 0 and js("$('#play').getAttribute('aria-label')") == "Play")
-        take_btn(2, "With backing")
-        wait(200)
-        check("With backing (without one: the guide)", js(SOUNDING) == 2 and "with the backing" in status(), str(js(SOUNDING)))
-        take_btn(1, "Like the choir")
-        wait(200)
-        check("another take takes over", js(SOUNDING) == 2 and js("S.review.take.no") == 2 and "like singing in the choir" in status(), f"{js(SOUNDING)} {status()}")
+        wait(400)
+        check("Play plays the take with the part's voice (no backing loaded): two sounds, Stop listening", js(SOUNDING) == 2 and js("S.review && S.review.take.no") == 1 and js("$('#play').getAttribute('aria-label')") == "Stop listening" and "Playing take 1" in status(), f"{js(SOUNDING)} {status()}")
+        check("the song time runs inside the take", near(js("songTime()"), max(0, k1["a"]) + 0.4, 0.3), str(js("songTime()")))
+        press("#guideBtn")
+        check("the Voice switch mutes the part's voice at once", js("S.gGuide.gain.value") == 0)
+        press("#guideBtn")
+        press("#play")
+        check("stop: the take stays open, the playhead inside it", js("S.review") is None and js(SOUNDING) == 0 and js("S.study && S.study.no") == 1 and k1["a"] - 0.001 <= js("S.pos") <= k1["b"] + 0.001, str(js("S.pos")))
+        press("#play")
         page.wait_for_function("!S.review", timeout=6000)
-        check("at its end it stops by itself", js(SOUNDING) == 0)
+        check("at its end it stops by itself, at the take's end", js(SOUNDING) == 0 and near(js("S.pos"), k1["b"], 0.15), str(js("S.pos")))
+        press("#play")
+        wait(200)
+        check("Play again starts from the take's start", js("S.review") is not None and js("S.review.voiceOff") < 0.05, str(js("S.review && S.review.voiceOff")))
+        open_take(1)
+        wait(200)
+        check("another take takes over: it stops the first and opens paused", js("S.study.no") == 2 and js("S.review") is None and js(SOUNDING) == 0 and js("$('#studyTxt').textContent").startswith("Take 2"))
         js("S.backBuf = S.guideBuf")
-        take_btn(2, "Like the choir")
+        press("#play")
         wait(200)
         check("with a backing: voice, part and backing", js(SOUNDING) == 3, str(js(SOUNDING)))
         press("#play")
         js("S.backBuf = null")
+        page.keyboard.press("Escape")
+        check("Esc closes it: your zoom comes back", js("S.study") is None and js("$('#studyBar').hidden") and near(js("S.win"), win0, 0.001), f"{js('S.win')} {win0}")
+        open_take(1)
+        press("#studyClose")
+        check("so does Close take", js("S.study") is None and js("$('#studyBar').hidden"))
+        js("document.querySelector('#tabPractise').click()")
+        page.wait_for_function("document.body.dataset.mode === 'practise'")
+        open_take(1)
+        press("#play")
+        wait(200)
+        js("document.querySelector('#tabListen').click()")
+        page.wait_for_function("document.body.dataset.mode === 'listen'")
+        wait(100)
+        check("another tab closes it and stops it", js("S.study") is None and js("S.review") is None and js(SOUNDING) == 0, str(js("[S.study && S.study.no, !!S.review, STARTED.filter(s => s.on).length]")))
+        js("document.querySelector('#tabPractise').click()")
+        page.wait_for_function("document.body.dataset.mode === 'practise'")
+        open_take(1)
+        press("#studyClose")
+        sing(1.0, 2.0)
+        check("singing again after Close: Play plays the song, not a take", js("S.study") is None and len(takes()) == 4, str(len(takes())))
 
         # ---------- voice timing ----------
-        take_btn(2, "Voice only")
+        listen(3)  # take 1 (a fourth one came since)
         check("voice timing for this take", text("#alignLbl") == "Voice timing for take 1" and not js("$('#alignRow').hidden"))
         press("#play")
         was = takes()[0]
@@ -133,12 +175,8 @@ def main():
         slide("#alignR", 0)
         check("back where it was, with about the same score", near(takes()[0]["a"], was["a"], 0.001) and near(takes()[0]["score"], was["score"], 2), f"{was} {takes()[0]}")
 
-        # ---------- saving ----------
-        with page.expect_download() as d:
-            take_btn(2, "Save")
-        wav = open(d.value.path(), "rb").read()
-        head = struct.unpack("<4sI4s4sIHHIIHH4sI", wav[:44])
-        check("Save: a mono 16-bit WAV named after song and take", d.value.suggested_filename == "Morning - take 1.wav" and head[0] == b"RIFF" and head[5:7] == (1, 1) and head[10] == 16 and head[12] == len(wav) - 44 and near(head[12] / 2 / head[7], was["n"], 0.01), str(head))
+        check("no Save button any more (3.2.29)", not js("[...document.querySelectorAll('#takesPanel button')].some(b => b.textContent === 'Save')"))
+        press("#studyClose")
 
         # ---------- the two delays ----------
         slide("#pdelay", 200)
@@ -166,30 +204,34 @@ def main():
         slide("#pdelay", 0)
         # two takes of a slower run, tapped quickly one after the other: the speed has to be prepared first
         js("S.takes.forEach(k => { k.rate = 0.8; })")
-        take_btn(2, "With backing")
-        take_btn(1, "With backing")
+        listen(3)  # take 1: its speed is being prepared
+        open_take(2)  # take 2 opened before take 1 is ready
+        page.wait_for_function("!$('#play').disabled && !S.prepP", timeout=20000)
+        wait(300)
+        check("a take opened while another got ready: the first does not start late", js("S.review") is None and js(SOUNDING) == 0 and js("S.study.no") == 2, f"{js(SOUNDING)}")
+        press("#play")
         page.wait_for_function("S.review", timeout=20000)
         wait(400)
-        check("two quick taps: only the last take plays", js(SOUNDING) == 2 and js("S.review.take.no") == 2, f"{js(SOUNDING)}")
+        check("Play then plays the open one", js(SOUNDING) == 2 and js("S.review.take.no") == 2, f"{js(SOUNDING)}")
         check("the speed button shows the take's speed", text("#spdV") == "80%" and not js("$('#spdV').hidden"), text("#spdV"))
         press("#play")
         wait(100)
         check("and stops completely", js(SOUNDING) == 0, str(js(SOUNDING)))
         js("S.takes.forEach(k => { k.rate = 0.7; })")
-        take_btn(2, "With backing")
+        listen(2)
         wait(30)
         open_song("Evening")
         wait(2500)
         check("a take that gets ready after you opened another song does not start", js("S.review") is None and js(SOUNDING) == 0, str(js(SOUNDING)))
         js("S.takes.forEach(k => { k.rate = 1; })")
-        check("recordings of another song: their song is named, and no playing over the wrong backing", "Morning" in rows()[0][1] and rows()[0][2] == ["Save"] and js("$('#alignRow').hidden"), str(rows()[0]))
+        check("recordings of another song: their song is named, and no playing over the wrong backing", "Morning" in rows()[0][1] and rows()[0][2] is False and js("$('#alignRow').hidden") and js("S.study") is None, str(rows()[0]))
         js("seek(1)")
         press("#play")
         wait(2200)
         open_song("Morning")
         wait(600)
         check("a take keeps the name of its song when you open the next one right away", takes()[-1]["song"] == "Evening", str(takes()[-1]))
-        check("back in the first song its takes can be played again", rows()[1][2] == ["Voice only", "With backing", "Like the choir", "Save"], str(rows()[:2]))
+        check("back in the first song its takes can be opened again", rows()[1][2] is True, str(rows()[:2]))
         js("S.ctx.resume()")
 
         # ---------- measuring ----------
