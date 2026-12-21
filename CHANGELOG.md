@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.19 (21/12/2026)
+- **Settings (your wish):** the delays come first (Delay compensation, Picture delay, Measure delay), then the four volumes. Then the sounds and the microphone choice, each in its own group. Help moved down, above Admin.
+
 ## 3.2.18 (21/12/2026)
 - **The target note changes with the graph (your report):** the note above the graph waited for the Voice delay as well, so it changed later than the playhead reached the next note. It now follows the playhead, with the Picture delay like the graph. Off by still compares your voice with the note you were singing against.
 - **Songs screen, Kept backings (your wish):** no Save button any more (it saved the backing to your downloads). Choose and Delete stay.

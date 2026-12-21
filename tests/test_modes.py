@@ -248,6 +248,9 @@ def main():
         screen(page, "settings")
         order = js("(() => { const a = $('#setPanel'), b = $('#leadPanel'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
         check("Settings holds the settings and, below them, Admin", seen("#volGuide") and order and js("$('#leadPanel').querySelector('.screen-h').textContent").startswith("Admin"))
+        heads = js("[...document.querySelectorAll('#settingsScreen .set-h')].map(h => h.textContent)")
+        top = js("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return R('#delay').top < R('#volGuide').top && R('#volGuide').top < R('#helpPanel').top; })()")
+        check("Settings starts with Delay, then Volume; Help further down (3.2.19)", heads[:2] == ["Delay", "Volume"] and top, str(heads))
         screen(page, "settings", False)
         check("no page errors", not errors, "; ".join(errors[:3]))
 

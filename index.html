@@ -879,16 +879,25 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <div class="screen" id="settingsScreen" data-opener="settingsBtn" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="screen-in">
   <div class="screen-bar"><h2 id="settingsTitle" tabindex="-1">Settings</h2><button id="settingsClose" type="button" class="screen-x" data-close="settings">Close</button></div>
-    <section class="panel" id="helpPanel">
-      <div class="fold-body">
-      <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button in the graph’s top right corner, and <b>bookmark</b> it to come back later.</li><li><b>Key</b> opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b>: sing a song (or a section) once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b>: a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
-      <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
-      </div>
-    </section>
     <section class="panel" id="setPanel">
       <div class="fold-body">
-      <div class="set-group"><h3 class="set-h">Sound</h3>
+      <div class="set-group"><h3 class="set-h">Delay</h3>
+      <div class="field">
+        <label for="delay">Delay compensation</label>
+        <div class="field-row"><input id="delay" type="range" min="0" max="1500" step="10" value="80"><span class="val" id="delayV">80 ms</span></div>
+      </div>
+      <div class="field">
+        <label for="pdelay">Picture delay</label>
+        <div class="field-row pd-row"><button id="pdDown" type="button" aria-label="Show the picture earlier" title="Earlier">−</button><input id="pdelay" type="range" min="0" max="600" step="10" value="0" aria-label="Picture delay"><button id="pdUp" type="button" aria-label="Show the picture later" title="Later">+</button><span class="val" id="pdelayV">0 ms</span><span id="pdV" hidden></span></div>
+        <details class="more-info"><summary>More info</summary><span class="small">Lines up what you see with what you hear. If the playhead and moving lane run ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves them back. It changes only the picture, not the sound or your score.</span></details>
+      </div>
+      <div class="field">
+        <span class="small warn" id="delayHint" hidden></span>
+        <div class="row"><button id="calBtn" type="button">Measure delay</button><span class="small" id="calText">Clap along with the piano, then with the picture (about 30 seconds). Sets the delay compensation and the picture delay.</span></div>
+        <details class="more-info"><summary>More info</summary><span class="small">If your line always looks slightly late compared with the target, raise this or tap Measure delay. Wired headphones: about 50–100 ms. Bluetooth: often 200–300 ms.</span></details>
+      </div>
+      </div>
+      <div class="set-group"><h3 class="set-h">Volume</h3>
       <div class="field">
         <label for="volGuide">Guide voice volume</label>
         <div class="field-row"><input id="volGuide" type="range" min="0" max="4" step="0.05" value="0.75"><span class="val" id="volGuideV">75%</span></div>
@@ -907,6 +916,8 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <div class="field-row"><input id="volMet" type="range" min="0.05" max="1" step="0.05" value="0.75"><span class="val" id="volMetV">75%</span></div>
         <details class="more-info"><summary>More info</summary><span class="small">The Click button above the pitch lane plays a click on every beat of the song's beat grid.</span></details>
       </div>
+      </div>
+      <div class="set-group"><h3 class="set-h">Sound</h3>
       <div class="field">
         <label for="toneSound">Sound of the guide tone</label>
         <select id="toneSound" class="sel">
@@ -929,7 +940,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <details class="more-info"><summary>More info</summary><span class="small">Tap a key on the keyboard left of the pitch lane to hear its note, also while the song plays. Its volume follows the guide tone volume. The recorded grand piano downloads about 1.5 MB the first time (Salamander Grand Piano by Alexander Holm, CC BY 3.0).</span></details>
       </div>
       </div>
-      <div class="set-group"><h3 class="set-h">Microphone and delay</h3>
+      <div class="set-group"><h3 class="set-h">Microphone</h3>
       <div class="field" id="micSelField">
         <label for="micSel">Microphone</label>
         <select id="micSel" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%"></select>
@@ -944,20 +955,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
             <li><b>Newer “LE Audio” earbuds with a recent Android phone</b> can send microphone and good sound at the same time, but it depends on the phone, the earbuds and the browser, so it may not work here.</li>
           </ul>
         </details>
-      </div>
-      <div class="field">
-        <label for="delay">Delay compensation</label>
-        <div class="field-row"><input id="delay" type="range" min="0" max="1500" step="10" value="80"><span class="val" id="delayV">80 ms</span></div>
-      </div>
-      <div class="field">
-        <label for="pdelay">Picture delay</label>
-        <div class="field-row pd-row"><button id="pdDown" type="button" aria-label="Show the picture earlier" title="Earlier">−</button><input id="pdelay" type="range" min="0" max="600" step="10" value="0" aria-label="Picture delay"><button id="pdUp" type="button" aria-label="Show the picture later" title="Later">+</button><span class="val" id="pdelayV">0 ms</span><span id="pdV" hidden></span></div>
-        <details class="more-info"><summary>More info</summary><span class="small">Lines up what you see with what you hear. If the playhead and moving lane run ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves them back. It changes only the picture, not the sound or your score.</span></details>
-      </div>
-      <div class="field">
-        <span class="small warn" id="delayHint" hidden></span>
-        <div class="row"><button id="calBtn" type="button">Measure delay</button><span class="small" id="calText">Clap along with the piano, then with the picture (about 30 seconds). Sets the delay compensation and the picture delay.</span></div>
-        <details class="more-info"><summary>More info</summary><span class="small">If your line always looks slightly late compared with the target, raise this or tap Measure delay. Wired headphones: about 50–100 ms. Bluetooth: often 200–300 ms.</span></details>
       </div>
       </div>
       <div class="set-group"><h3 class="set-h">Display and scoring</h3>
@@ -1043,6 +1040,13 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       </div>
 
       </div>      <span class="small" id="appVer"></span><span class="small credits">Piano sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Fonts: Bricolage Grotesque, IBM Plex, Atkinson Hyperlegible (SIL Open Font License).</span>
+      </div>
+    </section>
+    <section class="panel" id="helpPanel">
+      <div class="fold-body">
+      <h3 class="set-h">Help</h3>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button in the graph’s top right corner, and <b>bookmark</b> it to come back later.</li><li><b>Key</b> opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b>: sing a song (or a section) once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b>: a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
   <section class="panel" id="leadPanel">
@@ -1259,7 +1263,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.18';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.19';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

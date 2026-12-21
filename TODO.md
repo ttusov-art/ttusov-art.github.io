@@ -85,6 +85,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.19: Settings starts with the delays and the volumes; Help above Admin.
 - 3.2.18: the target note changes with the graph's playhead (it waited for the Voice delay too); no Save button under Kept backings.
 - 3.2.17: the readout on the graph (note and your pitch), mic under the corner buttons, no key in Listen, scores in the Practise panel; rounded rectangles instead of circles.
 - 3.2.16: Songs screen: the second card adds songs (Add songs menu), no Lyrics sheet button; songs open from the list.
