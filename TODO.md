@@ -15,7 +15,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   touching the graph (`js/ui/graph-touch.js`, `key-column.js`, `flick.js`),
   playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`),
   the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`),
-  recording and the delays (`js/ui/takes.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
+  recording and the delays (`js/ui/takes.js`, `take-insights.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
   the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
@@ -35,12 +35,12 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Editor tab in dark and light: no framed buttons left (Edit target line, the note groups, Time lyrics with Back/Skip/Undo, the Lyrics editor; moderator: the pitch line and beat grid tools); the teal ones still stand out; the note groups are easy to hit (since 3.2.27).
 - Phone: the graph fills the room down to the play row in all tabs; Practise: speed under the mic, ⋯ → Key; sing, stop: your line appears; a check-up of your loop, a bookmark and a few lyric lines (since 3.2.26).
 - Phone: Practise: the graph as high as in Listen; ⋯ in the play row (tap ⋯, then Warm-up; again, then Check-up); the sound switches on the graph; the smaller buttons on the graph hide fewer high notes and are still easy to hit (since 3.2.25).
-- Phone: Last run and Your recordings without frames, in dark and light (since 3.2.24).
+- Phone: Your recordings without frames, in dark and light (since 3.2.24).
 - Phone: zoom the graph out on a fast song: the beat lines thin out to bars; the Bookmarks menu in Listen has no Practise entries (since 3.2.22).
 - Phone: lyrics sheet from a PDF: tap a header to hide a column, tap the thin strip to show it; the sideways section names (since 3.2.21).
 - Phone: tap the lyrics in Listen and Practise: the sheet opens; the corner button; the sheet's new buttons; Print lyrics sheet from the Lyrics editor on a laptop (since 3.2.20).
 - Phone: with your Picture delay set, the note above the graph changes as the playhead reaches the next note (since 3.2.18).
-- Phone: the readout box and mic on the graph in all three tabs (nothing covers the line you need), the key beside the mic in Practise and Editor, the scores under the graph in Practise; the rounded buttons, in dark and light (since 3.2.17).
+- Phone: the readout box and mic on the graph in all three tabs (nothing covers the line you need),  the rounded buttons, in dark and light (since 3.2.17).
 - Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first Practise button pulses (since 3.2.16).
 - Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
@@ -64,7 +64,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - iPhone: zoom and flick on the graph while a song plays, and drag up and down on the graph: the page must scroll calmly (since 3.0.15).
 - iPhone: open once online, then flight mode, close and open again (Android: works, 17/12/2026).
 - Moderator device: Check inbox once (since 3.0.4).
-- Phone: sing a passage, then Voice only, With backing and Like the choir (since 3.1.1).
+- Phone: a check-up report's ▶ Listen plays your voice like the choir (since 3.1.1; the take buttons went in 3.2.29).
 - Phone with headphones: Measure delay once, and close it once with Back (since 3.1.1).
 - Moderator, laptop: import one real lyrics PDF and print the sheet (since 3.0.20).
 - Moderator device: review one real suggestion, and during it try to open another song: it should say to finish first (since 3.0.6).
@@ -77,11 +77,11 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Cleanup: since 3.2.25 the live scores are hidden (`#liveScores` in `index.html`, marked `later:`), but `player.js` and `live-voice.js` still write them, and the `.rd-scores` styles and the hidden Tempo list are left. Remove together, with the `.rd-score` checks in `tests/test_modes.py`. Also the `export` on `trailShown` in `js/ui/graph.js` (only used in that file). Agreed 21/12/2026: do these next session.
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
-- The lighter look of 3.2.10 for the rest: the Editor's buttons, and the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24.
+- The lighter look of 3.2.10 for the rest: the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24, the Editor since 3.2.27.
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
-- The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21; remove them from phones once, later. Also `pc-trail` since 3.2.26.
+- The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21, `pc-rec-on` since 3.2.33 (REC went); remove them from phones once, later. Also `pc-trail` since 3.2.26.
 - Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
 - Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).
 - One set of files per version (3.1.13) could go into `mobile.md` §7 for every phone app, once it has worked on the phones for a while.
@@ -102,6 +102,15 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.35: one clear summary under an open take (Pitch and Timing lines, sections only when several); no Loop it.
+- 3.2.34: an open take shows only its own controls; Start over goes to the take's start.
+- 3.2.33: Practise: Play records (red dot), REC gone; only Practise records.
+- 3.2.32: takes follow Delay compensation; no Voice timing slider.
+- 3.2.31: Last run gone; an open take shows how it went.
+- 3.2.30: the song outside an open take is greyed out.
+- 3.2.29: a take opens on the graph for analysis (its line, the view inside it, Play with Voice and Backing); no Save.
+- 3.2.28: the graph's buttons are the same in all three tabs; no Key button on the graph.
+- 3.2.27: Editor buttons in the Listen look.
 - 3.2.26: the graph grows on tall phones; speed under the mic, Key in the ⋯ menu; no pitch-line button (line shows when stopped); check-up of a loop, bookmark or lyric lines.
 - 3.2.25: Practise: REC and ⋯ (Warm-up, Check-up) in the play row, no panel under the graph, no live scores; sound switches in Practise; smaller, more see-through buttons on the graph.
 - 3.2.24: Practise buttons in the Listen look (no frames, soft fill, rounded corners).

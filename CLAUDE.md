@@ -52,6 +52,10 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - Bookmarks and practice lists are read and saved only through `js/bookmarks.js`. `S.prac` = a playthrough that is running;
   opening songs one at a time is `goTo()`'s job (`js/ui/practice.js`): two `openLibSong()` at once end in the wrong song.
 - Recordings (`js/ui/takes.js`) belong to one song: `ofThisSong(take)` before playing or scoring one. `S.review` = listening to one now.
+  `S.study` = the take open on the graph (3.2.29): `inTake()` (`js/time.js`) keeps the playhead inside it, so anything that sets
+  `S.pos` from a touch, a key or the song map goes through it; `play()` then hands over to `playTake()`. Whether a run records:
+  `recordsNow()` (Practise, or a check-up), used by `beginTake()` and the Play label (`setPlayLbl()`). Takes follow `S.delay`:
+  `setDelay()` calls `followDelay()`. What a take says about your singing: `js/ui/take-insights.js`, from the take's own `pts` and `tim`.
 - Small things the device remembers (`pc-…` keys in localStorage) go through `js/prefs.js` (`readJSON`, `readText`, `save`,
   `saveJSON` with the words for what is saved): a failed save is then said once. Older modules still call `localStorage` themselves.
 - Set-up guide (`js/ui/setup-guide.js`): `S.setup` = which steps are done, saved with the song; a finished step calls `setupMark(k)`,
@@ -126,3 +130,5 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - **Update** in the app loads songs. A new app version comes through the banner, or by closing and reopening the app; the
   small number under the title says which one it is. Ask for that number first when a fix "does not work" on a phone.
 - Read `localStorage` lists again right before saving them; another task may have changed them during an `await`.
+- **While a slowed-down speed is being prepared, `#play` is disabled** (`js/ui/speed.js`): a test that presses Play again at
+  once clicks nothing. Wait for `!$('#play').disabled && !S.prepP` first (21/12/2026, three debugging runs).
