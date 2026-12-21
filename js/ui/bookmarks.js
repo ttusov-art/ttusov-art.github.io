@@ -77,7 +77,7 @@ export async function addBookmark() {
   }
   if (r.name) bm.name = r.name;
   if (!saveBookmarks([...bookmarks(), bm])) return; // prefs.js has said so
-  setStatus('★ Bookmarked “' + bm.name + '” (' + span(bm) + '). Open it from Bookmarks, or from Choose song.');
+  setStatus('★ Bookmarked “' + bm.name + '” (' + span(bm) + '). Open it from Bookmarks.');
 }
 async function openBookmark(bm) {
   stopPractice(true);

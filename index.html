@@ -293,7 +293,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pick-menu button.cur{background:var(--accent-soft)}
 .pick-menu .pm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick-menu .pm-meta{font-family:var(--font-mono);font-size:12px;color:var(--muted);flex:none}
-.pick-menu .pm-add.pm-add2{border-top:0;margin-top:0}
+.pick-menu .pm-add.pm-add2,.pick-menu .pm-add:first-child{border-top:0;margin-top:0}
 .pick-menu .pm-add{border-top:1px solid var(--line);border-radius:0 0 6px 6px;margin-top:4px;color:var(--accent);font-weight:600}
 #songList .song-row button.pm-mv{padding:7px 14px}
 #songList .song-row button.pm-mv:disabled{opacity:.3}
@@ -836,18 +836,17 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div>
   </section>
   <section class="panel" id="songPanel">
-    <h3 class="screen-h">Load a song or a backing</h3>
+    <h3 class="screen-h">Add songs or a backing</h3>
     <div class="fold-body">
     <div class="field">
-      <span class="lbl">Guide (target line)</span>
+      <span class="lbl">Songs</span>
       <div class="row">
         <div class="pick-wrap">
-          <button id="guidePick" type="button" class="primary" aria-haspopup="menu" aria-expanded="false">Choose song<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="guidePick" type="button" class="primary" aria-haspopup="menu" aria-expanded="false" title="Add songs to the library: from a shared link or a file on this device">Add songs<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="pick-menu" id="guideMenu" role="menu" hidden></div>
           <input id="guideFile" class="vh" type="file" tabindex="-1" aria-label="Load a .ntpsession file or a vocals-only audio file">
         </div>
         <button id="addLib" type="button" hidden>Add to library</button>
-        <button id="sheetOpen2" class="acc-btn" type="button" hidden>Lyrics sheet</button>
       </div>
       <span class="file-name" id="guideName"></span>
       <div class="link-box" id="linkBox" hidden>
@@ -856,7 +855,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
           <input id="linkIn" type="url" inputmode="url" autocomplete="off" placeholder="https://www.dropbox.com/…" aria-label="Link to a shared library">
         </div>
         <div class="row">
-          <button id="linkGo" type="button" class="primary">Add songs</button>
+          <button id="linkGo" type="button" class="primary">Add these songs</button>
           <button id="linkCancel" type="button">Close</button>
         </div>
         <span class="small" id="linkText"></span>
@@ -1222,8 +1221,8 @@ import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
 import { initCheckup, checkupStart, checkupEnd } from './js/ui/checkup.js';
 import { checkReport } from './js/ui/checkup-report.js';
-import { bookmarks, bookmarksOfPart } from './js/bookmarks.js';
-import { initBookmarks, bookmarkRow, paintRibbon } from './js/ui/bookmarks.js';
+import { bookmarks } from './js/bookmarks.js';
+import { initBookmarks, paintRibbon } from './js/ui/bookmarks.js';
 import { initJumpMenu, closeJumpMenu } from './js/ui/jump-menu.js';
 import { initPractice, startPractice } from './js/ui/practice.js';
 import { forgetPdf } from './js/ui/sheet-pdf.js';
@@ -1263,7 +1262,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.15';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.16';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1617,25 +1616,15 @@ $('#micLbl').addEventListener('click',async e=>{ if(e.target===$('#micOn')||!$('
 $('#micOn').addEventListener('change',async e=>{ try{ localStorage.setItem('pc-mic-on',e.target.checked?'1':'0'); }catch(x){} paintMic(); if(e.target.checked){ const ok=await startMic(); if(!ok){ e.target.checked=false; paintMic(); } } else stopMic(); });
 paintMic();
 try{ if($('#micOn').checked) setStatus('Microphone is on: it starts listening when you press Play. To check your pitch while paused, tap the microphone button.'); }catch(e){}
-async function openGuideMenu(keepBm){ if(keepBm!==true) S.bmMenuOpen=false;   // bookmarks start folded each time the menu opens
+// Add songs (Songs screen, second card): ways to add songs to the library. Opening a song is the song list's job (first card).
+function openGuideMenu(){
   const m=$('#guideMenu'); m.innerHTML='';
-  let songs=[]; try{ songs=sortSongs((await libMeta()).filter(x=>partOf(x)===S.part)).map(x=>({id:x.id,name:x.name,dur:x.dur,created:x.created})); }catch(e){}
-  if(S.parts.length>1){ const bar=document.createElement('div'); bar.className='pm-parts'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Part');
-    S.parts.forEach(n=>{ const c=document.createElement('button'); c.type='button'; c.textContent=n; if(n===S.part){ c.className='on'; c.setAttribute('aria-pressed','true'); } c.addEventListener('click',e=>{ e.stopPropagation(); setPart(n); openGuideMenu(); }); bar.appendChild(c); }); m.appendChild(bar); }
-  const item=(html,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); if(cls) b.className=cls; b.innerHTML=html; b.addEventListener('click',()=>{ closeGuideMenu(); fn(); }); m.appendChild(b); return b; };
-  { const bms=bookmarksOfPart(await libMeta());   // only the bookmarks of the part you are in
-    if(bms.length){ const fold=bms.length>3, open=!fold||S.bmMenuOpen;
-      if(fold){ const t=document.createElement('button'); t.type='button'; t.setAttribute('role','menuitem'); t.className='pm-secs'; t.innerHTML='<span class="pm-name">'+(open?'▾ ★ Bookmarks':'▸ ★ Bookmarks')+'</span><span class="pm-meta">'+bms.length+'</span>';
-        t.addEventListener('click',e=>{ e.stopPropagation(); S.bmMenuOpen=!open; openGuideMenu(true); }); m.appendChild(t); }
-      else { const h=document.createElement('div'); h.className='pm-head'; h.textContent='★ Bookmarks'; m.appendChild(h); }
-      if(open) bms.forEach(({bm,s})=>m.appendChild(bookmarkRow(bm,s.name+' · '+bm.name,closeGuideMenu,()=>openGuideMenu(true))));
-      const sp=document.createElement('div'); sp.className='pm-sep'; m.appendChild(sp); } }
-  if(!songs.length){ const e=document.createElement('div'); e.className='pm-empty'; e.textContent=S.parts.length>1?'No songs in '+S.part+' yet.':'Your library is empty. Add songs from a shared link from your moderator.'; m.appendChild(e); }
-  for(const x of songs){ const b=item('<span class="pm-name"></span><span class="pm-meta">'+fmtT(x.dur)+'</span>',S.cur&&S.cur.libId===x.id?'cur':'',()=>openLibSong(x.id)); b.querySelector('.pm-name').textContent=x.name; }
-  item('<span class="pm-name">+ Add songs from a shared link…</span>','pm-add',()=>showLinkBox(''));
-  if(getShared().some(x=>!(x.part&&isOwnerPart(x.part)))) item('<span class="pm-name">↻ Check shared songs for updates</span>','pm-add pm-add2',()=>checkShared(true));
+  const item=(html,fn,cls)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.className='pm-add'+(cls?' '+cls:''); b.innerHTML=html; b.addEventListener('click',()=>{ closeGuideMenu(); fn(); }); m.appendChild(b); return b; };
+  item('<span class="pm-name">+ From a shared link…</span>',()=>showLinkBox(''));
+  item('<span class="pm-name">+ From this device…</span>',()=>$('#guideFile').click(),'pm-add2').title='A vocals-only audio file or a .ntpsession file';
+  if(getShared().some(x=>!(x.part&&isOwnerPart(x.part)))) item('<span class="pm-name">↻ Check shared songs for updates</span>',()=>checkShared(true));
   m.hidden=false; $('#guidePick').setAttribute('aria-expanded','true');
-  const c=m.querySelector('button.cur')||m.querySelector('[role=menuitem]'); if(c) c.focus({preventScroll:true});
+  const c=m.querySelector('[role=menuitem]'); if(c) c.focus({preventScroll:true});
   m.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 // ----- shared library links -----

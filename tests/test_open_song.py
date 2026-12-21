@@ -74,7 +74,7 @@ def main():
         shown.append(["loading signs", seen])
         check("opening says so", ok is True and s["status"] == "Ready with vocals and backing. Press Play.", s["status"])
         check("'Loading Morning…' on the lane, then gone", "Loading Morning…" in seen and seen[-1] == "hidden" and s["loading"], str(seen))
-        check("the Choose song button is back", s["pickBtn"].startswith("Choose song") and not s["pickOff"], s["pickBtn"])
+        check("the Add songs button is back", s["pickBtn"].startswith("Add songs") and not s["pickOff"], s["pickBtn"])
         check("the chosen backing plays", s["sel"] == 1 and s["backName"] == "Band (from library)" and not s["backClear"] and s["backLen"] > 40000, str(s))
         check("the backing list", s["options"] == ["0 Piano.wav", "1 Band · separated in the app *"] and not s["pick"], str(s["options"]))
         check("the song itself", s["guideLen"] == 1440000 and s["tT"] == 6000 and s["lyrics"] == [[1, "la la"], [4, "lu lu"]] and s["part"] == "Tenor", str(s))

@@ -141,7 +141,7 @@ def main():
         mem = phone("?tenor")
         mem.wait_for_function("/2 songs? shared with you/.test($('#linkIntro').textContent)", timeout=15000)
         check("the short link offers the songs", "Tenor" in mem.inner_text("#linkIntro"))
-        tap(mem, "Add songs")
+        tap(mem, "Add these songs")
         mem.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
         mem.locator("#dlgBtns button.primary").click()
         mem.wait_for_function("libMeta().then(l => l.length === 2) && /Downloaded/.test($('#linkText').textContent)", timeout=30000)
@@ -226,7 +226,7 @@ def main():
         # ---------- becoming an approver ----------
         app = phone("?tenor")
         app.wait_for_function("/shared with you/.test($('#linkIntro').textContent)", timeout=15000)
-        tap(app, "Add songs")
+        tap(app, "Add these songs")
         app.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
         app.locator("#dlgBtns button.primary").click()
         app.wait_for_function("/Downloaded/.test($('#linkText').textContent)", timeout=30000)

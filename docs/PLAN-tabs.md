@@ -23,7 +23,7 @@ shows the controls for one of them, so the page is shorter and calmer.
   work in every tab.
 - **Top bar:** two small icon buttons, **Songs** (library) and **Settings**. Each opens a full screen over any tab.
   The fold-out panels at the bottom of today's page go away. **Admin sits at the bottom of Settings** (decided 20/12/2026);
-  Songs also holds today's Song panel (Choose song, Load backing).
+  Songs also holds today's Song panel (Add songs, Load backing; since 3.2.16 opening a song is only in the song list).
 - **Tab bar:** fixed at the bottom of the screen, on the phone and on the laptop (one layout). Keys `1` `2` `3`.
 - **Starts in Listen** on a new phone; afterwards the phone remembers the last tab (new key `pc-mode`).
 

@@ -8,6 +8,9 @@ import { libGet, libListLight, libMeta, libUpdate, sortSongs } from '../storage.
 import { sugUrl, sugKey } from '../inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, slugOf, shortUrlFor } from '../share.js';
 import { setStatus } from './messages.js';
+
+// the next step after adding songs, in the messages (and taken out again where it no longer fits)
+const OPEN_HINT = ' Tap Practise next to a song to open it.';
 import { refreshCurBase } from './suggest.js';
 import { paintReq } from './approver-request.js';
 import { isOwnerPart, skipGet, isSkipped, skipDeleted, wantsBacksBack, memberBase, shareLinks } from '../choices.js';
@@ -29,7 +32,7 @@ export function showLinkBox(url, shared) {
       : shared
         ? 'Someone shared a song library with you. Tap Add songs to download it into your library on this device.'
         : 'Paste the Dropbox link to a Part Coach backup. Its songs are added to your library.';
-  $('#linkGo').textContent = shared === 'update' || shared === 'check' ? 'Update' : 'Add songs';
+  $('#linkGo').textContent = shared === 'update' || shared === 'check' ? 'Update' : 'Add these songs';
   $('#linkBox').scrollIntoView({ block: 'center', behavior: 'smooth' });
   if (!url && !shared) $('#linkIn').focus({ preventScroll: true });
 }
@@ -169,7 +172,7 @@ export async function addFromLink(upd) {
         setStatus(
           'Shared songs are in your library' +
             (typeof ok === 'string' ? ', in the part ' + ok : '') +
-            '. Tap Choose song to open one.',
+            '.' + OPEN_HINT,
         );
         chooseSongHint();
         setTimeout(() => {
@@ -179,7 +182,7 @@ export async function addFromLink(upd) {
     }
     if (ok && upd)
       out.textContent = out.textContent
-        .replace(' Tap Choose song to open one.', '')
+        .replace(OPEN_HINT, '')
         .replace(/^Done: /, 'Update finished' + (upd.part ? ' for ' + upd.part : '') + ': ');
     return ok;
   } catch (e) {
@@ -189,21 +192,24 @@ export async function addFromLink(upd) {
     if (!upd) btn.disabled = false;
   }
 }
-// first songs downloaded: Choose song is the next step, so it pulses until a song is opened
+// first songs downloaded: opening one is the next step, so the first song's Practise button pulses until a song is opened
 function chooseSongHint() {
   $('#linkGo').hidden = true;
   $('#linkIn').hidden = true;
-  $('#linkText').textContent = $('#linkText').textContent.replace(' Tap Choose song to open one.', '');
+  $('#linkText').textContent = $('#linkText').textContent.replace(OPEN_HINT, '');
   $('#linkIntro').textContent =
-    '✓ The songs are on this phone.' + (S.cur && S.cur.libId != null ? '' : ' Now tap Choose song above to open one.');
+    '✓ The songs are on this phone.' + (S.cur && S.cur.libId != null ? '' : ' Now tap Practise next to a song above to open it.');
   if (S.cur && S.cur.libId != null) return;
-  const b = $('#guidePick');
-  b.classList.add('next-step', 'pick-hint');
-  setTimeout(() => b.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  // the song list is drawn again after the download: wait for it
+  setTimeout(() => {
+    const b = $('#songList .song-row button.primary');
+    if (!b || (S.cur && S.cur.libId != null)) return;
+    b.classList.add('next-step', 'pick-hint');
+    b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 300);
 }
 export function chooseSongHintOff() {
-  const b = $('#guidePick');
-  if (b && b.classList.contains('pick-hint')) b.classList.remove('next-step', 'pick-hint');
+  for (const b of document.querySelectorAll('.pick-hint')) b.classList.remove('next-step', 'pick-hint');
 }
 export function paintSkipList() {
   const box = $('#skipList');

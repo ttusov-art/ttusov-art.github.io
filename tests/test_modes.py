@@ -237,7 +237,7 @@ def main():
                 check(f"{name}: opens over {m}", ok and not seen(box))
         # in the Songs screen: its contents, and opening a song closes it
         screen(page, "songs")
-        check("Songs holds the part list, the song list, Choose song and Load backing", all(seen(s) for s in ("#partSel", "#songList", "#guidePick", "#songPanel", "#libPanel")))
+        check("Songs holds the part list, the song list, Add songs and Load backing", all(seen(s) for s in ("#partSel", "#songList", "#guidePick", "#songPanel", "#libPanel")))
         check("the Songs button shows how many songs", js("$('#libN').textContent") == "2" and seen("#libN"))
         rows = js("[...document.querySelectorAll('#songList .song-row b')].map(b => b.textContent)")
         check("both songs are listed", sorted(rows) == ["Evening", "Morning"], str(rows))

@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.2.16 (21/12/2026)
+- **Songs screen, second card (your wish):** it is now *Add songs or a backing*. The Lyrics sheet button is gone from it (the sheet opens from the graph and the tabs). **Choose song** became **Add songs**: its menu only adds songs, *From a shared link…*, *From this device…* (a vocals file or a .ntpsession file, before only in Admin) and, when you have shared songs, *Check shared songs for updates*. Opening a song is the song list's job (**Practise** in the first card).
+- The song names and bookmarks are no longer in that menu. A bookmark of another song: open the song, then Jump to; or Practise bookmarks… for the whole part.
+- After songs arrive through a link, the first song's **Practise** button pulses (it was Choose song), and the messages say "Tap Practise next to a song to open it."
+- The link box's button is now **Add these songs**, so it is not mistaken for the Add songs menu above it.
+
 ## 3.2.15 (20/12/2026)
 - Cleanup: the "lighter buttons" rules of 3.2.10 to 3.2.14 are folded into the original rules instead of overriding them (26 lines fewer; the two heights and the soft fill are tokens in `:root`). Nothing changes on the screen: the computed styles of every visible element on all five screens (phone dark and light, laptop), and the pressed, waiting and on states, were compared before and after.
 - `tests/check_code.py` names a syntax error as such ("the code reads").

@@ -120,7 +120,7 @@ def main():
         # ---------- reading the PDF ----------
         open_song("Morning")
         # ---------- lyrics typed by hand, no PDF ----------
-        check("typed lyrics: the sheet can be opened", js("!$('#sheetOpen').disabled && !$('#sheetOpen2').hidden && !$('#sheetOpen3').hidden && $('#sheetFit').hidden"))
+        check("typed lyrics: the sheet can be opened", js("!$('#sheetOpen').disabled && !$('#sheetOpen3').hidden && $('#sheetFit').hidden"))
         js("() => { $('#lyrText').value = 'Softly now\\nthe river sings\\n(hum)\\nthe river sings\\nnot timed'; $('#lyrApply').click(); [2, 8, 14, 20, null].forEach((t, i) => { S.lyrics[i].t = t; }); lyrChanged(); }")
         press("#sheetOpen3")
         wait(100)
@@ -148,7 +148,7 @@ def main():
         check("without times the hint says what to do", "Time your lines first" in page.inner_text("#sheetHint") and cells() == [])
         press("#sheetClose")
         js("$('#lyrClear').click(); $('#lyrClear').click()")
-        check("no lyrics: the buttons are away", js("$('#sheetOpen').disabled && $('#sheetOpen2').hidden && $('#sheetOpen3').hidden"))
+        check("no lyrics: the buttons are away", js("$('#sheetOpen').disabled && $('#sheetOpen3').hidden"))
         js("openWarmup(false)")
         page.wait_for_function("S.cur.warmup")
         wait(300)

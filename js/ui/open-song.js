@@ -148,14 +148,14 @@ export function curSongName() {
   return m ? m.name : null;
 }
 
-// "Loading…" while a song opens: on the pitch lane and on the Choose song button
+// "Loading…" while a song opens: on the pitch lane and on the Add songs button
 function songLoading(on, name) {
   const ov = $('#laneLoading');
   const gp = $('#guidePick');
   ov.hidden = !on;
   if (on) ov.textContent = 'Loading' + (name ? ' ' + name : '') + '…';
   const tn = [...gp.childNodes].find((n) => n.nodeType === 3);
-  if (tn) tn.textContent = on ? 'Loading… ' : 'Choose song';
+  if (tn) tn.textContent = on ? 'Loading… ' : 'Add songs';
   gp.disabled = on;
 }
 

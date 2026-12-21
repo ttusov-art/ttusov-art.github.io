@@ -19,7 +19,6 @@ export function renderSheetBtns() {
   setTimeout(renderLyrSnap, 0);
   const has = hasPdf() || (S.lyrics.length > 0 && !(S.cur && S.cur.warmup));
   $('#sheetOpen').disabled = !has;
-  $('#sheetOpen2').hidden = !has;
   $('#sheetOpen3').hidden = !has;
 }
 // the sections for the song map, the Jump menu and the check-up (kept until the sheet or the lyrics change)
@@ -322,7 +321,6 @@ async function printSheet() {
 // called once at the start
 export function initSheet() {
   $('#sheetOpen').addEventListener('click', openFromTop);
-  $('#sheetOpen2').addEventListener('click', openFromTop);
   // this one lies on the graph, which must not take the press
   $('#sheetOpen3').addEventListener('pointerdown', (e) => e.stopPropagation());
   $('#sheetOpen3').addEventListener('click', (e) => {
