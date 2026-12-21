@@ -376,12 +376,25 @@ export function draw() {
   drawVoice(v);
   drawSug(g, xOf, yOf, w, h, colOf, LABELW);
   drawLyrics(v);
+  drawVeil(v);
   updateLyricBar(now);
   drawOverview(t0, t1);
   // playhead
   g.fillStyle = colOf('--warm');
   g.fillRect(Math.round(headX) - 1, 0, 2, h);
   drawKeys(g, v);
+}
+
+// an open take (S.study): the song before and after it is greyed out (3.2.30)
+function drawVeil(v) {
+  const k = S.study;
+  if (!k) return;
+  const { xOf, w, h } = v,
+    a = Math.max(LABELW, Math.min(w, xOf(Math.max(0, k.song0)))),
+    b = Math.max(LABELW, Math.min(w, xOf(k.song1)));
+  g.fillStyle = colOf('--veil');
+  if (a > LABELW) g.fillRect(LABELW, 0, a - LABELW, h);
+  if (b < w) g.fillRect(b, 0, w - b, h);
 }
 
 // zoom: how many seconds of the song are on screen

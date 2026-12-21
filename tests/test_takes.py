@@ -139,7 +139,12 @@ def main():
         check("with a backing: voice, part and backing", js(SOUNDING) == 3, str(js(SOUNDING)))
         press("#play")
         js("S.backBuf = null")
+        # 3.2.30: the song before the take is greyed out: the lane's top left corner (before the playhead) is darker or lighter than without
+        PIX = "(() => { const c = $('#lane'), d = window.devicePixelRatio || 1; draw(); return [...c.getContext('2d').getImageData(Math.round(60 * d), Math.round(4 * d), 1, 1).data].slice(0, 3); })()"
+        veiled = js(PIX)
         page.keyboard.press("Escape")
+        js("draw()")
+        check("outside the take the graph is greyed out", js(PIX) != veiled, f"{veiled} {js(PIX)}")
         check("Esc closes it: your zoom comes back", js("S.study") is None and js("$('#studyBar').hidden") and near(js("S.win"), win0, 0.001), f"{js('S.win')} {win0}")
         open_take(1)
         press("#studyClose")

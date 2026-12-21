@@ -20,6 +20,7 @@
 :root{
   --bg:#f5f7f8; --surface:#ffffff; --fg:#13212b; --muted:#5a6a76; --line:#dde3e7;
   --accent:#0c7165; --accent-ink:#ffffff; --accent-soft:#e1f1ee; --warm:#c86f0c;
+  --veil:rgba(120,132,140,.42);   /* greys out the song outside an open take (3.2.30) */
   --lane-bg:#fbfcfc; --lane-alt:#edf1f3; --lane-black:#e1e7eb; --key-white:#eaeff2; --key-black:#3a4751; --key-black-ink:#dde4e9; --key-ink:#5a6a76; --key-c-ink:#13212b; --key-hit:rgba(12,113,101,.30); --key-hit-ink:#0a5d53; --lane-line:#dfe5e8; --lane-c:#b5c1c8;
   --target:rgba(12,113,101,.30); --target-edge:rgba(12,113,101,.55);
   --loop:rgba(200,111,12,.10); --loop-edge:#c86f0c; --ghost:rgba(59,91,219,.30);
@@ -40,6 +41,7 @@
 @media (prefers-color-scheme: dark){ :root{
   --bg:#0e1419; --surface:#151e25; --fg:#e3eaee; --muted:#93a3ae; --line:#25323b;
   --accent:#3bb6a4; --accent-ink:#05201c; --accent-soft:#16302d; --warm:#f0a03c;
+  --veil:rgba(6,10,13,.62);
   --lane-bg:#111a20; --lane-alt:#17222a; --lane-black:#0a1115; --key-white:#25313a; --key-black:#0a1014; --key-black-ink:#8597a3; --key-ink:#93a3ae; --key-c-ink:#e3eaee; --key-hit:rgba(59,182,164,.40); --key-hit-ink:#7fe0d0; --lane-line:#1f2b34; --lane-c:#344651;
   --target:rgba(59,182,164,.28); --target-edge:rgba(59,182,164,.6);
   --loop:rgba(240,160,60,.10); --loop-edge:#f0a03c; --ghost:rgba(138,164,255,.30);
@@ -1273,7 +1275,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.29';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.30';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

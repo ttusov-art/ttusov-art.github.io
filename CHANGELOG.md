@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.30 (21/12/2026)
+- **An open take greys out the rest of the song (your wish):** on the graph and on the song map, everything before and after the take is covered with a grey veil, so you see at once where the take starts and ends.
+
 ## 3.2.29 (21/12/2026)
 - **Your recordings are for looking at, not only listening (your wish).** Tap a take in Your recordings (Practise):
   - It opens on the graph, paused, with **your pitch line** in its colours (on pitch, close, off). A bar under the song map says which take it is, with **Close take**.

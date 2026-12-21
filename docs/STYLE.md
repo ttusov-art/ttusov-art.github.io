@@ -19,6 +19,7 @@ mode), no decoration that does not help singing.
 | `--warm` (orange) | The playhead, the loop, Muted: things about time and attention |
 | `--good` `--near` `--off` | Scores only (Practise): on pitch, close, off. Never on their own: always with a number or word |
 | `--muted` | Secondary text, switches that are off, the status line, the time |
+| `--veil` | The grey over the song outside an open take (graph and song map, 3.2.30) |
 
 ## Type
 

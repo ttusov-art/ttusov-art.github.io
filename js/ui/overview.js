@@ -104,6 +104,14 @@ export function drawOverview(t0, t1) {
     og.fillStyle = col('--accent');
     for (let y = 0; y < H; y += 6) og.fillRect(x, y, 2, 3);
   });
+  // an open take: the rest of the song greyed out (3.2.30)
+  if (S.study) {
+    const a = X(Math.max(0, S.study.song0)),
+      b = X(S.study.song1);
+    og.fillStyle = col('--veil');
+    og.fillRect(0, 0, a, H);
+    og.fillRect(b, 0, W - b, H);
+  }
   // visible window and playhead
   og.fillStyle = col('--sel');
   og.fillRect(X(t0), 0, Math.max(2, X(t1) - X(t0)), H);
