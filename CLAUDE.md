@@ -112,6 +112,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - **Space and the arrow keys are caught on `document` (capture) before any element sees them** (`index.html`, keyboard while
   practising): Space is play/pause everywhere, also on a focused line or header of the lyrics sheet. An element's own
   key action uses Enter (21/12/2026: a header's Space handler never ran).
+- **A menu that closes on a tap elsewhere listens to `pointerdown` with capture** (`js/ui/practise-menu.js`): the graph
+  keeps its touches to itself, so no `click` ever comes from there and the menu stayed open (3.2.25).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
   `tests/check_code.py` looks for it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script
