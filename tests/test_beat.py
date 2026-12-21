@@ -67,7 +67,7 @@ def main():
         check("the beat is found from the voice", near(b["bpm"] % 60 % 30, 0, 0.6) and b["auto"] and b["from"] == "guide voice", str(b))
         check("the beat row says where it comes from", info() == "found from the guide voice", info())
         check("the key is found from the part", js("[S.mkey.tonic, S.mkey.mode, S.mkey.auto]") == [0, "major", True], str(js("S.mkey")))
-        check("the key is on the buttons", js("[$('#rKey').textContent, $('#edKey').textContent]") == ["C", "Key: C major"])
+        check("the key is on the buttons", js("[$('#pracKeyV').textContent, $('#edKey').textContent]") == ["C major", "Key: C major"])
         page.wait_for_timeout(900)
         check("both are saved", stored("Morning", "beat")["bpm"] == b["bpm"] and stored("Morning", "musicKey")["tonic"] == 0)
         day = stored("Morning", "updated")
@@ -180,7 +180,7 @@ def main():
         check("the speed menu counts in BPM", js("$('#tempo').selectedOptions[0].textContent") == "110 BPM" and js("[...$('#tempo').options].length") == 15)
 
         # ---------- the key window ----------
-        press("#rKeyBox")
+        press("#pracKey")  # the key window: Practise's ⋯ menu (3.2.28: no Key button on the graph)
         check("the key window", not hidden("#keyView") and js("$('#kvName').textContent") == "C major" and "A minor" in js("$('#kvRel').textContent"))
         check("its piano: C home, seven notes named twice and C", js("[$('#kvPiano').querySelectorAll('rect.home').length, $('#kvPiano').querySelectorAll('text').length, $('#kvPiano').querySelectorAll('rect').length]") == [3, 15, 25],
               str(js("[$('#kvPiano').querySelectorAll('rect.home').length, $('#kvPiano').querySelectorAll('text').length, $('#kvPiano').querySelectorAll('rect').length]")))
@@ -237,7 +237,7 @@ def main():
         check("a changed tempo counts as not published yet", "tempo and beats" in (js("localStorage.getItem('pc-unpub')") or ""), str(js("localStorage.getItem('pc-unpub')")))
 
         js("S.backBuf = S.guideBuf")  # with a backing the search takes a moment
-        press("#rKeyBox")
+        press("#pracKey")  # the key window: Practise's ⋯ menu (3.2.28: no Key button on the graph)
         js("$('#kvSel').value = '7:major'; $('#kvSel').dispatchEvent(new Event('change'))")
         press("#kvUse", "#kvAuto")
         js("$('#kvSel').value = '2:minor'; $('#kvSel').dispatchEvent(new Event('change'))")
@@ -246,7 +246,7 @@ def main():
         check("a key you choose is not overwritten by a search still running", js("[S.mkey.tonic, S.mkey.mode, S.mkey.auto]") == [2, "minor", False], str(js("S.mkey")))
         # 3.2.20: a key picked in the list while the search runs stays in the list when the search finishes
         js("() => { $('#kvAuto').hidden = false; $('#kvAuto').click(); $('#kvSel').value = '2:minor'; $('#kvSel').dispatchEvent(new Event('change')); }")
-        page.wait_for_function("$('#rKey').textContent !== '…'", timeout=8000)
+        page.wait_for_function("$('#pracKeyV').textContent !== '…'", timeout=8000)
         page.wait_for_timeout(300)
         check("a key picked while the search runs is not replaced by the found key", js("$('#kvSel').value") == "2:minor" and js("[S.kvKey.tonic, S.kvKey.mode]") == [2, "minor"], str(js("[$('#kvSel').value, S.kvKey, S.mkey]")))
         check("a changed key counts as not published yet", '"key"' in (js("localStorage.getItem('pc-unpub')") or ""), str(js("localStorage.getItem('pc-unpub')")))
@@ -259,7 +259,7 @@ def main():
 
         page.set_input_files("#guideFile", {"name": "Other.wav", "mimeType": "audio/wav", "buffer": song()})
         page.wait_for_selector("#addLib:not([hidden])", state="attached", timeout=60000)
-        check("a song opened from a file does not get the key of the song before", js("S.mkey === null") and js("$('#rKey').textContent") == "–", str(js("S.mkey")))
+        check("a song opened from a file does not get the key of the song before", js("S.mkey === null") and js("$('#pracKeyV').textContent") == "–", str(js("S.mkey")))
 
         check("no page errors", not errors, str(errors))
         browser.close()

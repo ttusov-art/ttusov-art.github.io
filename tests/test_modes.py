@@ -15,12 +15,14 @@ from test_sharing import SONG
 from test_takes import FAKE
 
 # which tab shows which control (the rest of the page is in every tab)
-EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
-LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
+# 3.2.28: the graph looks the same in every tab: Bookmarks, the mic, the speed and the sound switches; no Key button on it
+EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar",
+         "#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#secBtn", "#spdBtn"]
+LISTEN = ["#songLoop"]
 # 3.2.25: the sound switches are in Practise too; REC and the menu with Warm-up and Check-up sit in the play row; no live scores
 # 3.2.26: no pitch-line button; the key is in the ⋯ menu in Practise, on the graph only in Editor
-PRACTISE = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#spdBtn", "#pracMore", ".rec-btn", "#secBtn"]
-EDITOR = ["#spdBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel", "#rKeyBox"]
+PRACTISE = ["#pracMore", ".rec-btn"]
+EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
 SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
@@ -325,12 +327,14 @@ def main():
         phone.tap("#status")
         pwait(300)
         check("phone: a second tap folds it to one line", pjs("$('#status').getBoundingClientRect().height") <= one + 1)
-        # ---------- Listen has no speed or pitch-line buttons, and their keys do nothing there (3.2.6) ----------
+        # ---------- the speed is in Listen too since 3.2.28, with its key S ----------
         phone.tap("#tabListen")
         pwait(300)
         phone.keyboard.press("s")
         pwait(200)
-        check("phone, listen: S leaves the speed alone", pjs("$('#spdPop').hidden"))
+        check("phone, listen: S opens the speed (3.2.28)", not pjs("$('#spdPop').hidden"))
+        phone.keyboard.press("Escape")
+        pwait(200)
         phone.tap("#tabPractise")
         pwait(300)
         phone.tap("#spdBtn")
@@ -346,8 +350,7 @@ def main():
           $('#rTarget').textContent = $('#rYou').textContent = 'C♯4';
           const cut = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
           return { inGraph: rd.top >= lw.top && rd.left >= lw.left + 44 && rd.right <= bm.left + 1, clear: !cut(rd, bm) && !cut(mic, bm) && !cut(mic, rd),
-            micUnder: mic.top >= bm.bottom && Math.abs(mic.right - bm.right) <= 1, key: $('#rKeyBox').getClientRects().length > 0,
-            keyBeside: !$('#rKeyBox').getClientRects().length || (R('#rKeyBox').right <= mic.left && Math.abs(R('#rKeyBox').top - mic.top) <= 1),
+            micUnder: mic.top >= bm.bottom && Math.abs(mic.right - bm.right) <= 1, key: !!$('#rKeyBox'),
             full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1,
             spdUnder: !$('#spdBtn').getClientRects().length || (R('#spdBtn').top >= mic.bottom && Math.abs(R('#spdBtn').right - mic.right) <= 1),
             spd: $('#spdBtn').getClientRects().length > 0 }; })()"""
@@ -357,8 +360,8 @@ def main():
                 phone.tap("#tab" + t)
                 pwait(300)
                 pl = pjs(PLACE)
-                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the key beside it only in Editor, the speed under the mic outside Listen (3.2.26)",
-                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and pl["key"] == (t == "Editor") and pl["keyBeside"] and pl["full"] and pl["spdUnder"] and pl["spd"] == (t != "Listen"), str(pl))
+                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the speed under the mic, no Key button (3.2.28: the same in every tab)",
+                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and not pl["key"] and pl["full"] and pl["spdUnder"] and pl["spd"], str(pl))
         phone.set_viewport_size({"width": 412, "height": 839})
         phone.tap("#tabListen")
         pwait(300)

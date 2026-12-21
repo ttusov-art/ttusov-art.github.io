@@ -8,7 +8,7 @@ Part Coach is a single web page. There is nothing to install from an app store a
 
 ## For choir members
 
-The screen has three tabs at the bottom: **Listen** (the sound switches as pictures on the graph: Voice, Backing, Tone, Click; Repeat song, bookmarks, the lyrics sheet), **Practise** (the same sound switches on the graph, speed under the microphone; REC and a ⋯ menu with Warm-up, Check-up and Key in the play row; last run and recordings) and **Editor** (fixing a note or the lyric timing). On a laptop the keys `1` `2` `3` switch between them. Play, previous, next and start over (in Practise also REC and ⋯) sit just above the tabs, so they are always in reach. The graph takes the room that is left, so a tab fits on the screen without scrolling. The graph, the target note, your pitch and the time are in every tab, and so is anything that is running (a check-up, a bookmark playthrough, a review). Switching tabs never turns the microphone on or off and never stops the song. The phone remembers your last tab. At the top, the list button opens **Songs** (your library with a Practise button per song, Add songs from a shared link or a file, loading a backing) and the gear opens **Settings** (the delays and volumes at the top, then the sounds and the microphone; Help near the end with how to get started and how editing works; Admin at the bottom): each is a full screen with a Close button; Esc and the phone's Back button close it too.
+The screen has three tabs at the bottom: **Listen** (Repeat song, the lyrics sheet), **Practise** (REC and a ⋯ menu with Warm-up, Check-up and Key in the play row; last run and recordings) and **Editor** (fixing a note or the lyric timing). On a laptop the keys `1` `2` `3` switch between them. Play, previous, next and start over (in Practise also REC and ⋯) sit just above the tabs, so they are always in reach. The graph takes the room that is left, so a tab fits on the screen without scrolling. The graph looks the same in every tab: the target note and your pitch, Bookmarks, the microphone with the speed under it, and the sound switches (since 3.2.28). The time is in every tab too, and so is anything that is running (a check-up, a bookmark playthrough, a review). Switching tabs never turns the microphone on or off and never stops the song. The phone remembers your last tab. At the top, the list button opens **Songs** (your library with a Practise button per song, Add songs from a shared link or a file, loading a backing) and the gear opens **Settings** (the delays and volumes at the top, then the sounds and the microphone; Help near the end with how to get started and how editing works; Admin at the bottom): each is a full screen with a Close button; Esc and the phone's Back button close it too.
 
 1. **Open the link** for your part that the moderator shared. The app downloads that part's songs to your phone (you can choose which ones).
 2. **Choose a song** and press **Play**. You hear the voice of your part and the backing, each with its own volume.
@@ -42,7 +42,7 @@ Press `?` in the app for the same list.
 |---|---|
 | `Space` | Play or pause |
 | `← →` | One beat back or forward |
-| `S` | Speed (Practise, Editor) |
+| `S` | Speed |
 | `M` | Mute or unmute |
 | `Esc` | Close what is open |
 | `?` | This list |

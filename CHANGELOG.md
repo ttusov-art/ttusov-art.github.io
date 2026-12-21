@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.28 (21/12/2026)
+- **The graph looks the same in every tab (your wish):** Bookmarks top right, the microphone under it, the speed under the microphone, and Voice, Backing, Tone and Click at the bottom right, in Listen, Practise and the Editor alike.
+  - **Listen** gets the speed button (and its key `S`).
+  - **The Editor** gets Bookmarks (the same menu as Practise) and the sound switches.
+  - **The key is no longer on the graph** (it was beside the mic in the Editor): it is in Practise's **⋯** menu, as before.
+- Help in Settings no longer says the speed is only in Practise.
+
 ## 3.2.27 (21/12/2026)
 - **The Editor has the Listen look (your wish):** its buttons have no frames any more: a soft fill and rounded corners, 40 px high (tapped on 44), as in Listen and Practise. This covers Edit target line and Time lyrics, the moderator's pitch line and beat grid tools, the Lyrics editor and its moderator tools, Back, Skip, Undo and the lyric list's −, + and ▶. The note buttons (Fill, Cut, Remove, ▲ ½ …) stay in their small groups; each group is now one soft block without frame or lines, like the header's three buttons. The main step (Done editing, Use these lines, Place here, Suggest my edits) stays teal. Nothing else changes.
 

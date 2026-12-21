@@ -1,7 +1,7 @@
 // The key of the song: the Key button, finding the key, and the window with two octaves of piano.
 import { S, $ } from '../state.js';
 import { curSongName } from './open-song.js';
-import { SCALE_STEPS, keyName, keyShort, relKey, scaleSpelling } from '../lib/music.js';
+import { SCALE_STEPS, keyName, relKey, scaleSpelling } from '../lib/music.js';
 import { audioChroma, lineChroma, keyScores, combineChroma } from '../lib/key.js';
 import { libUpdate } from '../storage.js';
 import { voiceOn, voiceOff, keyVol } from '../sound.js';
@@ -11,15 +11,10 @@ import { pnoOpen } from './piano.js';
 
 S.mkey = null;
 S.mkeyTok = 0;
+// the key is shown in Practise's ⋯ menu (3.2.26); the graph has no Key button since 3.2.28
 export function renderKeyBtn(msg) {
-  const rk = $('#rKey');
-  if (rk) {
-    rk.textContent = S.mkey ? keyShort(S.mkey) : msg === 'finding…' ? '…' : '–';
-    $('#rKeyBox').title = S.mkey
-      ? 'Key: ' + keyName(S.mkey) + '. Press to see its notes on a piano.'
-      : 'The key of the song';
-    $('#pracKeyV').textContent = S.mkey ? keyName(S.mkey) : rk.textContent; // the ⋯ menu in Practise
-  }
+  const v = $('#pracKeyV');
+  if (v) v.textContent = S.mkey ? keyName(S.mkey) : msg === 'finding…' ? '…' : '–';
   const b = $('#edKey');
   if (!b) return;
   b.textContent = 'Key: ' + (msg || (S.mkey ? keyName(S.mkey) : '–'));
@@ -291,15 +286,7 @@ function kvTap(e) {
 }
 // called once at the start
 export function initKeyView() {
-  $('#rKeyBox').addEventListener('click', openKeyView);
   $('#pracKey').addEventListener('click', openKeyView); // Practise: in the ⋯ menu (3.2.26)
-  $('#rKeyBox').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      e.stopPropagation();
-      openKeyView();
-    }
-  });
   $('#kvClose').addEventListener('click', closeKeyView);
   $('#keyView').addEventListener('click', (e) => {
     if (e.target.id === 'keyView') closeKeyView();
