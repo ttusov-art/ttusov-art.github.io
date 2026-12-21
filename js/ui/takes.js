@@ -146,6 +146,7 @@ export function openTake(k) {
   setWin(Math.max(2, ((k.song1 - Math.max(0, k.song0)) / 0.7) * 1.04));
   S.pos = inTake(Math.max(0, k.song0));
   $('#studyBar').hidden = false;
+  studyLook(true);
   setPlayLbl('Play'); // Play listens now, it does not record
   $('#studyTxt').textContent = 'Take ' + k.no + ' · ' + fmtT(Math.max(0, k.song0)) + '–' + fmtT(k.song1);
   renderTakes();
@@ -154,11 +155,21 @@ export function openTake(k) {
   $('.lane-wrap').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // the list is below the graph
   setStatus('Take ' + k.no + ' is on the graph. Play listens to it; Voice and Backing add the part and the backing. Close it to sing again.');
 }
+// an open take shows only what belongs to looking at it (3.2.34): the CSS rule for body.studying in index.html hides the
+// song's own controls (other songs, ⋯, Bookmarks, the speed, the microphone, Tone and Click); Start over goes to its start
+function studyLook(on) {
+  document.body.classList.toggle('studying', on);
+  const r = $('#restart'),
+    t = on ? 'Back to the start of the take' : 'Start over from the beginning';
+  r.setAttribute('aria-label', t);
+  r.title = t;
+}
 export function closeTake() {
   if (!S.study) return;
   if (S.review) stopReview();
   S.study = null;
   $('#studyBar').hidden = true;
+  studyLook(false);
   setPlayLbl('Play'); // Play sings and records again
   setWin(S.studyWin || S.win);
   renderTakes();

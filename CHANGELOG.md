@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.34 (21/12/2026)
+- **An open take shows only what belongs to looking at it (your wish).** Gone while a take is open: previous and next song, ⋯ (Warm-up, Check-up, Key), Bookmarks, the speed (also its key `S`), the microphone, and the Tone and Click switches (they don't sound in a take). No loop either: holding the graph sets none, and a loop you had is not drawn (it is back when you close the take). What stays: Play, Voice, Backing, Close take, and **Start over**, which now goes back to the start of the take.
+- Fixed on the way: Start over with a take open jumped to the beginning of the song, outside the take.
+
 ## 3.2.33 (21/12/2026)
 - **Practise: Play and REC are one button (your wish).** In Practise, Play records every run while the microphone is on: a small red dot on Play says so, and while it records Play shows a square (Stop recording). The REC button is gone.
 - **Only Practise records.** Listen and the Editor never record (before, REC recorded in every tab). A check-up always records.

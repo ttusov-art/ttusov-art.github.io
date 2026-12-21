@@ -111,6 +111,13 @@ def main():
         st = js("({ no: S.study && S.study.no, bar: !$('#studyBar').hidden, txt: $('#studyTxt').textContent, win: S.win, pos: S.pos, playing: S.playing || !!S.review, pressed: document.querySelectorAll('#takeList .take-open')[2].getAttribute('aria-pressed'), pts: S.study && S.study.pts.length })")
         check("a tap opens the take on the graph: paused, at its start, its line there, marked in the list", st["no"] == 1 and st["bar"] and st["txt"].startswith("Take 1 · 0:00–") and not st["playing"] and near(st["pos"], max(0, k1["a"]), 0.001) and st["pressed"] == "true" and st["pts"] > 20, str(st))
         check("the whole take fits after the playhead", near(st["win"], max(2, (k1["b"] - max(0, k1["a"])) / 0.7 * 1.04), 0.01), f"{st['win']} {k1}")
+        # 3.2.34: only what looking at a take needs
+        gone = js("['#prevSong', '#nextSong', '#pracMore', '#secBtn', '#spdBtn', '#micLbl', '#toneBtn', '#metBtn'].filter(s => $(s).getClientRects().length)")
+        stay = js("['#play', '#restart', '#guideBtn', '#backBtn', '#studyClose'].filter(s => !$(s).getClientRects().length)")
+        check("an open take hides the song's own controls and keeps Play, Start over, Voice, Backing, Close take", not gone and not stay, f"{gone} {stay}")
+        js("seek(30)")
+        press("#restart")
+        check("Start over goes to the take's start", near(js("S.pos"), max(0, k1["a"]), 0.001) and js("$('#restart').getAttribute('aria-label')") == "Back to the start of the take", str(js("S.pos")))
         js("seek(30)")
         check("the playhead cannot leave the take: not after its end", near(js("S.pos"), k1["b"], 0.001), str(js("S.pos")))
         for _ in range(10):  # a beat each
@@ -146,6 +153,7 @@ def main():
         page.keyboard.press("Escape")
         js("draw()")
         check("outside the take the graph is greyed out", js(PIX) != veiled, f"{veiled} {js(PIX)}")
+        check("the song's controls are back after closing", js("$('#prevSong').getClientRects().length > 0 && $('#pracMore').getClientRects().length > 0 && !document.body.classList.contains('studying')"))
         check("Esc closes it: your zoom comes back", js("S.study") is None and js("$('#studyBar').hidden") and near(js("S.win"), win0, 0.001), f"{js('S.win')} {win0}")
         open_take(1)
         press("#studyClose")

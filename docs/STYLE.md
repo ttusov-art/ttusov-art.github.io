@@ -62,6 +62,12 @@ The graph's buttons are the same in all three tabs (3.2.28): Bookmarks top right
 There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
 
+## An open take (3.2.29 to 3.2.34)
+
+Only what looking at it needs: Play (it listens), Start over (to the take's start), Voice and Backing on the graph, and
+the take bar with Close take. Everything else that belongs to singing the song steps aside (`body.studying`). The song
+outside the take is greyed out (`--veil`), and its insights sit under it in Your recordings.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

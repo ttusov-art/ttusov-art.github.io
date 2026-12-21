@@ -86,7 +86,7 @@ function lyrFit(g, text, room) {
 function drawLoop(v) {
   const { w, h, xOf } = v;
   const L = S.loop;
-  if (L.a != null || L.b != null) {
+  if (!S.study && (L.a != null || L.b != null)) {
     const xa = L.a != null ? xOf(L.a) : LABELW,
       xb = L.b != null ? xOf(L.b) : w;
     if (L.a != null && L.b != null) {

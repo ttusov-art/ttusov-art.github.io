@@ -427,6 +427,18 @@ export function micRef(t) {
 export function initPlayer() {
   $('#play').addEventListener('click', () => (S.playing || S.review ? stop() : play()));
   $('#restart').addEventListener('click', () => {
+    if (S.study) {
+      // an open take: back to its start, and it goes on playing if it played (3.2.34)
+      const was = !!S.review;
+      if (was) stop();
+      S.pos = inTake(0);
+      if (was) play();
+      else {
+        updateTime();
+        draw();
+      }
+      return;
+    }
     const was = S.playing;
     if (was) stop();
     resetRun(true);

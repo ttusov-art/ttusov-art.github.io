@@ -265,7 +265,8 @@ export function initSpeed() {
       !e.altKey &&
       !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') &&
       $('#dlgView').hidden &&
-      !S.editMode // the speed button is in every tab since 3.2.28
+      !S.editMode && // the speed button is in every tab since 3.2.28
+      !S.study // but not while a take is open (3.2.34)
     ) {
       e.preventDefault();
       spdOpen();

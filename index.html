@@ -564,6 +564,8 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 #play.rec::before{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 2px var(--accent)}   /* Practise: Play records (3.2.33) */
 #play.rec[aria-label="Stop recording"]::before{animation:recPulse 1.2s ease-in-out infinite}
 @keyframes recPulse{50%{opacity:.35}}
+/* an open take (3.2.34): only what looking at it needs; the song's own controls step aside (js/ui/takes.js, studyLook) */
+body.studying :is(#prevSong,#nextSong,.prac-more,.lane-bm,.lane-mic,#toneBtn,#metBtn,#songLoop){display:none!important}
 @media (prefers-reduced-motion:reduce){#play.rec::before{animation:none}}
 @media (pointer:fine){ .dock .tr-play>button,.dock .prac-more>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
@@ -1268,7 +1270,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.33';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.34';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

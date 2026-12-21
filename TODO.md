@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: open a take: only Play, Start over, Voice, Backing and Close take; holding the graph sets no loop; Start over goes to the take's start; after Close everything is back (since 3.2.34).
 - Phone: Practise: the red dot on Play, the square while recording, a take after each run; Listen records nothing; mic off: no dot and the hint (since 3.2.33).
 - Phone: with a take open, change Delay compensation in Settings (or Measure delay): the take's line, score and insights move with it (since 3.2.32).
 - Phone: sing a run in Practise, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers;  a check-up still shows its report (since 3.2.31).

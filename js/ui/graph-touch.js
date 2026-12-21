@@ -153,7 +153,7 @@ function dropLyric() {
 
 // ===== loop handles: the tabs half way up the A and B lines =====
 function grabLoop(e) {
-  if (S.loop.a == null && S.loop.b == null) return false;
+  if (S.study || (S.loop.a == null && S.loop.b == null)) return false;
   const mouse = e.pointerType === 'mouse',
     r = canvas.getBoundingClientRect(),
     x = e.clientX - r.left,
@@ -309,7 +309,7 @@ function startDrag(e) {
     if (drag !== d || d.moved) return;
     d.long = true;
     if (S.editMode) d.sweep = editHold(d.t, e.clientY);
-    else holdLoopPoint(d.t);
+    else if (!S.study) holdLoopPoint(d.t); // an open take has no loop (3.2.34)
   }, 550);
 }
 function moveDrag(e) {
