@@ -159,6 +159,6 @@ The same information is in the app under **Settings → Privacy**.
 ## Credits
 
 - Piano sounds: Salamander Grand Piano by Alexander Holm, CC BY 3.0
-- Fonts: Bricolage Grotesque, IBM Plex Sans and Mono, Atkinson Hyperlegible, SIL Open Font License
+- Fonts: Bricolage Grotesque, IBM Plex Sans and Mono, SIL Open Font License
 - MP3 encoding: lamejs (LGPL); PDF reading: PDF.js by Mozilla (Apache 2.0)
 - Voice separation: the UVR-MDX-NET Voc_FT model from the Ultimate Vocal Remover project, run with ONNX Runtime Web by Microsoft

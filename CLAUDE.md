@@ -72,11 +72,14 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   (`js/ui/edits.js`); both can say no.
 
 ## Before every push
-1. `python3 tests/all.py` (about 16 minutes, everything must pass).
+1. `python3 tests/all.py` (about 16 minutes, everything must pass). In a claude.ai chat it outlasts the 10-minute limit of
+   one command: run it in the background and wait for its end (21/12/2026).
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0: versions before it ("2026-12-17 a") compare as text, and only "3…" looks newer to them.
    Since 3.0.0 versions are compared number by number (`js/lib/version.js`), so 3.1.10 is newer than 3.1.9.
-3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it).
+3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it). A file taken out of
+   `APP_FILES` stays on the site until every phone runs the new version: older service workers fetch the next version
+   with their own list, and one missing file stops that (21/12/2026, the Atkinson font).
 4. Update CHANGELOG, TODO and README together with the code. Afterwards check the "pages build and deployment" run.
 
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
@@ -97,6 +100,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   screen modules need a page, and `tests/unit.mjs` then fails in Node (3.1.11: `partOf` moved to `js/state.js` for that reason).
 - `tests/test_file_sets.py` compares with an old `sw.js` from git history (`git show 934c6c4:sw.js`): in a shallow clone
   (`--depth 1`) it fails with "the 3.1.12 service worker is there to compare". Run `git fetch --depth=200 origin main` first (20/12/2026).
+- **Space and the arrow keys are caught on `document` (capture) before any element sees them** (`index.html`, keyboard while
+  practising): Space is play/pause everywhere, also on a focused line or header of the lyrics sheet. An element's own
+  key action uses Enter (21/12/2026: a header's Space handler never ran).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
   `tests/check_code.py` looks for it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script

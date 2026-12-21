@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.23 (21/12/2026)
+- Cleanup: the Atkinson Hyperlegible font is no longer saved for offline use (about 68 KB per phone) and left the credits; nothing used it since the lyrics sheet's font list went in 3.2.20. Nothing changes on the screen. The font files stay on the site for now: a phone still on an older version fetches the new one with its own file list, which names them, and a missing file would stop that update.
+
 ## 3.2.22 (21/12/2026)
 - **Listen, Bookmarks menu (your wish):** no *Practise bookmarks…* and *Practise this song's bookmarks* there any more; they are in the Practise tab's menu (and the Editor's). Bookmarking and opening a bookmark stay in Listen.
 - **Calmer beat lines when zoomed out (your wish):** when the beats come closer than about 14 px, only the bar lines (beat 1) are drawn; if even those come closer than about 24 px, every 2nd, 4th … bar. Zoomed in, nothing changes. Without a known beat 1, every 4th beat counts as one.
