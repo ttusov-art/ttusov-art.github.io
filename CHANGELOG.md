@@ -2,6 +2,15 @@
 
 Earlier changes are in the git history.
 
+## 3.2.25 (21/12/2026)
+- **Practise: the graph is as high as in Listen (your wish).** The panel under the graph is gone:
+  - **REC** sits in the play row, next to Start over (a red dot when it records).
+  - **⋯** next to it opens a small menu with **Warm-up** and **Check-up**. Esc, Back, a tap elsewhere or another tab closes it.
+  - The live scores (Off by, On pitch, On time) are no longer shown while you sing; **Last run** has them after the run.
+- **The sound switches (Voice, Backing, Tone, Click) are back in Practise,** at the graph's bottom right as in Listen.
+- **Buttons on the graph are smaller and more see-through** (34 instead of 40 high, still tapped on 44), so they hide fewer high notes: the readout box, the corner buttons, the mic and the key, and the sound switches.
+- `L` and the pitch-line button now say "my pitch line" (no scores any more).
+
 ## 3.2.24 (21/12/2026)
 - **Practise has the Listen look (your wish):** REC, Warm-up and Check-up, the buttons in Last run, Your recordings and the check-up and practice-list bars have no frames any more: a soft fill and rounded corners, 40 px high (tapped on 44). The main step (Finish now, Which sections to work on?, Save as practice list) stays teal. Nothing else changes.
 

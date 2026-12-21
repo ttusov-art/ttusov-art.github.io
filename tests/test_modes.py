@@ -17,7 +17,8 @@ from test_takes import FAKE
 # which tab shows which control (the rest of the page is in every tab)
 EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
 LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
-PRACTISE = ["#spdBtn", "#trailBtn", "#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn", "#rKeyBox"]
+# 3.2.25: the sound switches are in Practise too; REC and the menu with Warm-up and Check-up sit in the play row; no live scores
+PRACTISE = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#spdBtn", "#trailBtn", "#pracMore", ".rec-btn", "#secBtn", "#rKeyBox"]
 EDITOR = ["#spdBtn", "#trailBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel", "#rKeyBox"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
@@ -82,12 +83,12 @@ def main():
         tab(page, "practise")
         look = js("""() => { $('#result').hidden = false; $('#takesPanel').hidden = false; $('#takesPanel').open = true; $('#alignRow').hidden = false;
             const soft = getComputedStyle($('.hd-btns')).backgroundColor, out = [];
-            for (const b of document.querySelectorAll('.tr-row2 > button, .tr-row2 > .btn, #alignUse, #checkCancel, #pracStop')) { const c = getComputedStyle(b);
+            for (const b of document.querySelectorAll('#alignUse, #checkCancel, #pracStop')) { const c = getComputedStyle(b);
               if (c.borderTopWidth !== '0px' || c.backgroundColor !== soft || c.minHeight !== '40px') out.push((b.id || b.className) + ' ' + c.borderTopWidth + ' ' + c.backgroundColor + ' ' + c.minHeight); }
             const p = getComputedStyle($('#checkFinish'));
             if (p.borderTopWidth !== '0px' || p.backgroundColor !== getComputedStyle($('#play')).backgroundColor) out.push('checkFinish ' + p.backgroundColor);
             $('#result').hidden = true; $('#takesPanel').hidden = true; $('#alignRow').hidden = true; return out; }""")
-        check("Practise buttons: no frame, soft fill, 40 px; Finish now teal like Play", not look, str(look))
+        check("Practise panels' buttons: no frame, soft fill, 40 px; Finish now teal like Play", not look, str(look))
         tab(page, "listen")
 
         # ---------- keys 1 2 3 ----------
@@ -143,7 +144,7 @@ def main():
         check("Listen with the microphone on: your pitch is read and drawn", live["pts"] > 10 and live["you"] != "–" and live["mic"], str(live))
         check("…and no score cells are shown", not live["scores"])
         tab(page, "practise")
-        check("Practise shows the score cells while the run goes on", js("[...document.querySelectorAll('.rd-score')].every(e => e.getClientRects().length)"))
+        check("Practise shows no live score cells either (3.2.25: Last run has them)", not js("[...document.querySelectorAll('.rd-score')].some(e => e.getClientRects().length)"))
         press("#play")
         check("the microphone was never touched by the switches", js("S.mic === window.M0") and js("window.MIC.stream.getAudioTracks()[0].readyState") == "live")
 
@@ -343,7 +344,7 @@ def main():
         # 3.2.17: the readout sits on the graph: note and your pitch in one 40 box in the top row, left of the corner buttons;
         # the key only in Practise and Editor; the mic under the corner buttons. Picture buttons are rounded rectangles.
         g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('.lane-read'), h('#micLbl'), getComputedStyle($('#micLbl')).borderRadius, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
-        check("phone: the readout box and the mic are 40 high, the mic a rounded rectangle, no frames; the header buttons are one group without frames", g[0] == g[1] == 40 and g[2] == "14px" and g[3] == g[4] == g[5] == "0px", str(g))
+        check("phone: the readout box and the mic are 34 high (3.2.25: smaller on the graph), the mic a rounded rectangle, no frames; the header buttons are one group without frames", g[0] == g[1] == 34 and g[2] == "14px" and g[3] == g[4] == g[5] == "0px", str(g))
         PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), bm = R('.lane-bm'), mic = R('#micLbl');
           $('#rTarget').textContent = $('#rYou').textContent = 'C♯4';
           const cut = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -366,12 +367,70 @@ def main():
         sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
           return { main: [...h('.dock .tr-play > button:not(#play)'), ...h('#tabBar button')], play: h('#play')[0],
             corner: [getComputedStyle($('#prevSong')).borderRadius, getComputedStyle($('#play')).borderRadius], frame: getComputedStyle($('#prevSong')).borderTopWidth,
-            small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3'), ...h('#micLbl'), ...h('.lane-read')] }; })()""")
-        check("phone: main rows are 48 high, every other button 40, Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and sc["play"] == 56, str(sc))
+            small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('#sheetOpen3')],
+            graph: [...h('.lane-bm .sec-btn'), ...h('#micLbl'), ...h('.lane-read'), ...h('.lane-snd button')] }; })()""")
+        check("phone: main rows are 48 high, other buttons 40, those on the graph 34 (3.2.25), Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and set(sc["graph"]) == {34} and sc["play"] == 56, str(sc))
         check("phone: the play row has rounded rectangles without frames (3.2.17), Play's corner bigger", sc["corner"] == ["14px", "18px"] and sc["frame"] == "0px", str(sc))
         badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
         check("phone: the song count on Songs stays clear of the dividing lines", badge[0] and badge[1] and badge[2] == "1", str(badge))
         pjs("$('#libN').hidden = true")
+        # ---------- 3.2.25: Practise has no panel under the graph; REC and ⋯ (Warm-up, Check-up) sit in the play row ----------
+        lane_h = lambda: pjs("Math.round($('#lane').getBoundingClientRect().height)")
+        for w, h in ((412, 839), (360, 740)):
+            phone.set_viewport_size({"width": w, "height": h})
+            phone.tap("#tabListen")
+            pwait(400)
+            listen_h = lane_h()
+            phone.tap("#tabPractise")
+            pwait(400)
+            row = pjs("""(() => { const r = $('.dock .tr-play').getBoundingClientRect(), hs = [...document.querySelectorAll('.dock .tr-play > *')].filter(e => e.getClientRects().length)
+                .map(e => e.getBoundingClientRect()); return { fits: hs.every(b => b.left >= r.left && b.right <= r.right), n: hs.length,
+                h: [$('.dock .rec-btn'), $('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")
+            check(f"phone {w} wide, Practise: the graph is as high as in Listen", lane_h() == listen_h, f"{lane_h()} {listen_h}")
+            check(f"phone {w} wide, Practise: six buttons in the play row, REC and ⋯ 48 high, nothing off the screen", row["fits"] and row["n"] == 6 and row["h"] == [48, 48] and row["wide"], str(row))
+        phone.set_viewport_size({"width": 412, "height": 839})
+        pwait(300)
+        menu = lambda: pjs("[!$('#pracMenu').hidden, $('#pracMore').getAttribute('aria-expanded')]")
+        phone.tap("#pracMore")
+        pwait(200)
+        inside = pjs("(() => { const m = $('#pracMenu').getBoundingClientRect(); return m.top >= 0 && m.bottom <= $('.dock').getBoundingClientRect().top; })()")
+        check("phone, Practise: ⋯ opens the menu above the play row", menu() == [True, "true"] and inside, str(menu()))
+        phone.keyboard.press("Escape")
+        pwait(200)
+        check("phone: Esc closes the menu", menu() == [False, "false"], str(menu()))
+        phone.tap("#pracMore")
+        pwait(200)
+        phone.tap("#lane", position={"x": 200, "y": 200})
+        pwait(300)
+        check("phone: a tap elsewhere closes the menu", menu() == [False, "false"], str(menu()))
+        phone.tap("#pracMore")
+        pwait(200)
+        phone.tap("#tabListen")
+        pwait(300)
+        check("phone: going to Listen closes the menu", menu() == [False, "false"], str(menu()))
+        phone.tap("#tabPractise")
+        pwait(300)
+        phone.tap("#pracMore")
+        pwait(200)
+        phone.tap("#checkBtn")
+        pwait(400)
+        check("phone: Check-up in the menu opens the check-up and closes the menu", menu() == [False, "false"] and pjs("!$('#dlgView').hidden"), str(menu()))
+        pjs("$('#dlgView')._done && $('#dlgView')._done(null)")
+        pwait(300)
+        was = pjs("$('#recOn').checked")
+        phone.tap(".dock .rec-btn")
+        pwait(200)
+        check("phone: REC in the play row switches recording", pjs("$('#recOn').checked") != was)
+        phone.tap(".dock .rec-btn")
+        pwait(200)
+        snd = pjs("$('#toneBtn').getAttribute('aria-pressed')")
+        phone.tap("#toneBtn")
+        pwait(200)
+        check("phone, Practise: the sound switches are on the graph and work", pjs("$('#toneBtn').getAttribute('aria-pressed')") != snd)
+        phone.tap("#toneBtn")
+        pwait(200)
+        phone.tap("#tabListen")
+        pwait(300)
         # ---------- a phone: the header is one row, a long lyric line comes in parts on one line (3.2.3) ----------
         hd = pjs("(() => { const h = $('header').getBoundingClientRect(), s = $('#songName').getBoundingClientRect(), b = $('#settingsBtn').getBoundingClientRect(); return [h.height, s.top < b.bottom && s.bottom > b.top]; })()")
         check("phone: the app name, version, song and buttons share one row", hd[0] <= 60 and hd[1], str(hd))

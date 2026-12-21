@@ -8,11 +8,11 @@ Part Coach is a single web page. There is nothing to install from an app store a
 
 ## For choir members
 
-The screen has three tabs at the bottom: **Listen** (the sound switches as pictures on the graph: Voice, Backing, Tone, Click; Repeat song, bookmarks, the lyrics sheet), **Practise** (Warm-up, Check-up, REC, your scores, last run and recordings) and **Editor** (fixing a note or the lyric timing). On a laptop the keys `1` `2` `3` switch between them. Play, previous, next and start over sit just above the tabs, so they are always in reach. The graph takes the room that is left, so a tab fits on the screen without scrolling. The graph, the target note, your pitch and the time are in every tab, and so is anything that is running (a check-up, a bookmark playthrough, a review). Switching tabs never turns the microphone on or off and never stops the song. The phone remembers your last tab. At the top, the list button opens **Songs** (your library with a Practise button per song, Add songs from a shared link or a file, loading a backing) and the gear opens **Settings** (the delays and volumes at the top, then the sounds and the microphone; Help near the end with how to get started and how editing works; Admin at the bottom): each is a full screen with a Close button; Esc and the phone's Back button close it too.
+The screen has three tabs at the bottom: **Listen** (the sound switches as pictures on the graph: Voice, Backing, Tone, Click; Repeat song, bookmarks, the lyrics sheet), **Practise** (the same sound switches on the graph; REC and a ⋯ menu with Warm-up and Check-up in the play row; last run and recordings) and **Editor** (fixing a note or the lyric timing). On a laptop the keys `1` `2` `3` switch between them. Play, previous, next and start over (in Practise also REC and ⋯) sit just above the tabs, so they are always in reach. The graph takes the room that is left, so a tab fits on the screen without scrolling. The graph, the target note, your pitch and the time are in every tab, and so is anything that is running (a check-up, a bookmark playthrough, a review). Switching tabs never turns the microphone on or off and never stops the song. The phone remembers your last tab. At the top, the list button opens **Songs** (your library with a Practise button per song, Add songs from a shared link or a file, loading a backing) and the gear opens **Settings** (the delays and volumes at the top, then the sounds and the microphone; Help near the end with how to get started and how editing works; Admin at the bottom): each is a full screen with a Close button; Esc and the phone's Back button close it too.
 
 1. **Open the link** for your part that the moderator shared. The app downloads that part's songs to your phone (you can choose which ones).
 2. **Choose a song** and press **Play**. You hear the voice of your part and the backing, each with its own volume.
-3. **Turn on the microphone** to see your own pitch as you sing. The box at the top of the graph shows the target note and your note; in Practise, the scores under the graph show how far off you are and how much of the time you were on pitch and on time.
+3. **Turn on the microphone** to see your own pitch as you sing. The box at the top of the graph shows the target note and your note; after a run in Practise, **Last run** shows how much of the time you were on pitch and on time.
 
 Useful things to try:
 
@@ -43,7 +43,7 @@ Press `?` in the app for the same list.
 | `Space` | Play or pause |
 | `← →` | One beat back or forward |
 | `S` | Speed (Practise, Editor) |
-| `L` | Show or hide my pitch line and scores |
+| `L` | Show or hide my pitch line |
 | `M` | Mute or unmute |
 | `Esc` | Close what is open |
 | `?` | This list |
@@ -102,6 +102,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `index.html` | The app: page, styles and most of the code (being split into modules step by step) |
 | `js/state.js` | The app's shared state, used by every module |
 | `js/ui/modes.js` | The three tabs (Listen, Practise, Editor), the bar at the bottom (play row and tabs) and keys 1 to 3, and the Songs and Settings screens |
+| `js/ui/practise-menu.js` | The ⋯ menu in Practise's play row (Warm-up, Check-up) |
 | `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`), playing (`player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js` for the lock screen) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`), the key window (`key-view.js`), the lyrics sheet (`sheet.js`, `sheet-shapes.js`, `sheet-loop.js`, `sheet-pdf.js`), the check-up (`checkup.js`, `checkup-report.js`) and the result after a run (`last-run.js`), bookmarks (`bookmarks.js`, `jump-menu.js`) and practising them (`practice-lists.js`, `practice.js`), the warm-up (`warmup.js`), the song library and parts (`library.js`), opening a song and its backings (`open-song.js`), the moderator's set-up guide (`setup-guide.js`), separating a new song (`separate.js`), loading a song from files (`load-files.js`), recordings (`takes.js`), the delays (`delays.js`, `calibration.js` for Measure delay), your voice while paused (`live-voice.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`), the admin panel and member tips (`admin.js`), the usage count (`usage.js`), messages and dialogs (`messages.js`) |
 | `css/piano.css`, `css/sheet.css` | Styles of the full-screen piano and of the lyrics sheet (also when printed) |
 | `js/lib/warmup.js` | The warm-up's exercises for a low or a high voice, and the syllables of the day |

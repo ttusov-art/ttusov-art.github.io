@@ -6,6 +6,7 @@ import { S, $, app } from '../state.js';
 import { readText, save } from '../prefs.js';
 import { leaveEditor } from './edits.js';
 import { closeJumpMenu } from './jump-menu.js';
+import { closePracMenu } from './practise-menu.js';
 import { spdOpen } from './speed.js';
 
 export const MODES = ['listen', 'practise', 'editor'];
@@ -23,6 +24,7 @@ function paint(mode, remember = true) {
     else b.removeAttribute('aria-current');
   }
   closeJumpMenu(); // the bookmark menu belongs to Listen and Practise
+  closePracMenu(); // Warm-up and Check-up belong to Practise
   spdOpen(false); // the speed slider is not in Listen; an open one closes (the speed itself stays)
   app.setEdFold(mode === 'editor'); // shows or hides the editor's rows
   if (remember) save(KEY, mode, 'the tab you were in');

@@ -32,13 +32,14 @@ mode), no decoration that does not help singing.
 - **No frames.** A button is a soft fill (`--soft`) or nothing; on means solid teal. Frames make buttons look
   bigger and busier than they are.
 - **Two heights** (`--h-main` 48, `--h-btn` 40, see `mobile.md` §2): the play row and the tabs are
-  48; every other button is 40, tapped on 44.
+  48; every other button is 40, tapped on 44. **On the graph** they are smaller (`--h-ov` 34, also tapped on 44,
+  3.2.25), so they hide fewer notes.
 - **Rounded rectangles** where a button is a single picture (the play row, the mic, the buttons on the graph), with a
   big corner (`--r-pic` 14, Play `--r-big` 18; Tõnis's wish 21/12/2026: no circles); **pills**
   for words; a 12 px corner for groups (the header's three buttons).
 - **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
-- **Practise** has the same look (3.2.24): REC, Warm-up, Check-up and the buttons under them; the main step stays teal.
-- **On the graph,** buttons are see-through (75 % surface when off, 72 % teal when on), so the graph shows through.
+- **Practise** has the same look (3.2.24): the buttons in Last run, Your recordings and the running bars; the main step stays teal.
+- **On the graph,** buttons are see-through (`--ov-bg`: 55 % surface when off, since 3.2.25; 72 % teal when on), so the notes show through.
 - **Pictures, not words, on the graph:** Voice (a singing person), Backing (music notes), Tone (a tuning fork),
   Click (a metronome). Each has its name as `aria-label` and in the tooltip.
 
@@ -48,7 +49,11 @@ mode), no decoration that does not help singing.
 2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
    top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
    buttons, and under them the mic, with the key beside it in Practise and Editor), the song map, the status line with the time.
-3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them.
+3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them. In Practise the
+   play row also has REC (a red dot when on) and ⋯, a small menu with Warm-up and Check-up (3.2.25).
+
+The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in Listen and Practise. Practise has
+no panel under the graph, so its graph is as high as Listen's; there are no live scores (Last run has them).
 
 Speed and the pitch-line switch are on the graph in Practise and Editor only; Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
