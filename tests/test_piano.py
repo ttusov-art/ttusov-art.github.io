@@ -15,6 +15,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from helpers import tab
 from test_offline import ROOT, Site, check, failed, ready
 
 SPY = """window.heard = [];
@@ -86,6 +87,7 @@ def main():
             page.wait_for_timeout(700)
             page.evaluate("heard.length = 0")
 
+        tab(page, "practise")  # the key button is in Practise and Editor (3.2.17)
         page.locator("#rKeyBox").click()
         page.locator("#kvBig").click()
         page.wait_for_selector("#pnoSvg")
@@ -288,6 +290,7 @@ def main():
 
         # ---------- phone ----------
         page = open_app(**p.devices["Pixel 7"])
+        tab(page, "practise")
         page.locator("#rKeyBox").tap()
         page.locator("#kvBig").tap()
         page.wait_for_selector("#pnoTurn:not([hidden])", timeout=3000)

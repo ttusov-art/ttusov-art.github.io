@@ -12,7 +12,7 @@ The screen has three tabs at the bottom: **Listen** (the sound switches as pictu
 
 1. **Open the link** for your part that the moderator shared. The app downloads that part's songs to your phone (you can choose which ones).
 2. **Choose a song** and press **Play**. You hear the voice of your part and the backing, each with its own volume.
-3. **Turn on the microphone** to see your own pitch as you sing. The readouts show the target note, how far off you are, and how much of the time you were on pitch and on time.
+3. **Turn on the microphone** to see your own pitch as you sing. The box at the top of the graph shows the target note and your note; in Practise, the scores under the graph show how far off you are and how much of the time you were on pitch and on time.
 
 Useful things to try:
 

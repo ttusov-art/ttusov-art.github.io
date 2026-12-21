@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: the readout box and mic on the graph in all three tabs (nothing covers the line you need), the key beside the mic in Practise and Editor, the scores under the graph in Practise; the rounded buttons, in dark and light (since 3.2.17).
 - Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first Practise button pulses (since 3.2.16).
 - Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
@@ -83,6 +84,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.17: the readout on the graph (note and your pitch), mic under the corner buttons, no key in Listen, scores in the Practise panel; rounded rectangles instead of circles.
 - 3.2.16: Songs screen: the second card adds songs (Add songs menu), no Lyrics sheet button; songs open from the list.
 - 3.2.15: cleanup: the lighter-button rules folded into the originals; `docs/STYLE.md`.
 - 3.2.14: no lyric labels at the bottom of the graph (still at the top while editing or timing); no empty row under the status line; see-through switches when on.

@@ -15,10 +15,10 @@ from test_sharing import SONG
 from test_takes import FAKE
 
 # which tab shows which control (the rest of the page is in every tab)
-EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rKeyBox", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
+EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar"]
 LISTEN = ["#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#songLoop", "#secBtn"]
-PRACTISE = ["#spdBtn", "#trailBtn", "#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn"]
-EDITOR = ["#spdBtn", "#trailBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
+PRACTISE = ["#spdBtn", "#trailBtn", "#warmBtn", "#checkBtn", ".rec-btn", "#rCents", "#rScore", "#rTime", "#secBtn", "#rKeyBox"]
+EDITOR = ["#spdBtn", "#trailBtn", "#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel", "#rKeyBox"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
 SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
@@ -327,19 +327,35 @@ def main():
         phone.tap("#tabListen")
         pwait(300)
         check("phone: an open speed slider closes when you go to Listen", pjs("$('#spdPop').hidden"))
-        # the header buttons are one group, and the note and key are as high as the mic button
-        # since 3.2.7 the note and key cells are the buttons themselves (no frame inside a frame), and the mic fills its part
-        g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('#rTargetBox'), h('#rKeyBox'), h('#micLbl'), getComputedStyle($('#rTarget')).borderTopWidth, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
-        check("phone: note and key cells 48 high, the mic a 40 round button (3.2.11), no frames; the header buttons are one group without frames", g[0] == g[1] == 48 and g[2] == 40 and g[3] == g[4] == g[5] == g[6] == "0px", str(g))
-        # one size scale (3.2.8): 48 for the main rows, 40 for every other button; four equal cells on top, the mic last
+        # 3.2.17: the readout sits on the graph: note and your pitch in one 40 box in the top row, left of the corner buttons;
+        # the key only in Practise and Editor; the mic under the corner buttons. Picture buttons are rounded rectangles.
+        g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('.lane-read'), h('#micLbl'), getComputedStyle($('#micLbl')).borderRadius, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
+        check("phone: the readout box and the mic are 40 high, the mic a rounded rectangle, no frames; the header buttons are one group without frames", g[0] == g[1] == 40 and g[2] == "14px" and g[3] == g[4] == g[5] == "0px", str(g))
+        PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), bm = R('.lane-bm'), mic = R('#micLbl');
+          $('#rTarget').textContent = $('#rYou').textContent = 'C♯4';
+          const cut = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          return { inGraph: rd.top >= lw.top && rd.left >= lw.left + 44 && rd.right <= bm.left + 1, clear: !cut(rd, bm) && !cut(mic, bm) && !cut(mic, rd),
+            micUnder: mic.top >= bm.bottom && Math.abs(mic.right - bm.right) <= 1, key: $('#rKeyBox').getClientRects().length > 0,
+            keyBeside: !$('#rKeyBox').getClientRects().length || (R('#rKeyBox').right <= mic.left && Math.abs(R('#rKeyBox').top - mic.top) <= 1),
+            full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1 }; })()"""
+        for w, h in ((412, 839), (360, 740)):
+            phone.set_viewport_size({"width": w, "height": h})
+            for t in ("Listen", "Practise", "Editor"):
+                phone.tap("#tab" + t)
+                pwait(300)
+                pl = pjs(PLACE)
+                check(f"phone {w} wide, {t}: the readout in the graph's top row left of the corner buttons, the mic under them, the key beside the mic only outside Listen",
+                      pl["inGraph"] and pl["clear"] and pl["micUnder"] and pl["key"] == (t != "Listen") and pl["keyBeside"] and pl["full"], str(pl))
+        phone.set_viewport_size({"width": 412, "height": 839})
+        phone.tap("#tabListen")
+        pwait(300)
+        # one size scale (3.2.8): 48 for the main rows, 40 for every other button
         sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
-          const w = [...document.querySelectorAll('.readout > div:not(.rd-score)')].map(e => Math.round(e.getBoundingClientRect().width));
-          return { main: [...h('.readout > div:not(.rd-score)'), ...h('.dock .tr-play > button:not(#play)'), ...h('#tabBar button')], play: h('#play')[0],
-            round: getComputedStyle($('#play')).borderRadius, frame: getComputedStyle($('#prevSong')).borderTopWidth, small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3'), ...h('#micLbl')],
-            widths: w, micLast: document.querySelector('.readout > div:nth-child(4)').contains($('#micLbl')) }; })()""")
+          return { main: [...h('.dock .tr-play > button:not(#play)'), ...h('#tabBar button')], play: h('#play')[0],
+            corner: [getComputedStyle($('#prevSong')).borderRadius, getComputedStyle($('#play')).borderRadius], frame: getComputedStyle($('#prevSong')).borderTopWidth,
+            small: [...h('.hd-btns > button'), ...h('.snd-btns button'), ...h('.lane-bm .sec-btn'), ...h('#sheetOpen3'), ...h('#micLbl'), ...h('.lane-read')] }; })()""")
         check("phone: main rows are 48 high, every other button 40, Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and sc["play"] == 56, str(sc))
-        check("phone: the play row is round and has no frames (3.2.10)", sc["round"] == "50%" and sc["frame"] == "0px", str(sc))
-        check("phone: the readout has four equal cells, the mic last", max(sc["widths"]) - min(sc["widths"]) <= 1 and len(sc["widths"]) == 4 and sc["micLast"], str(sc))
+        check("phone: the play row has rounded rectangles without frames (3.2.17), Play's corner bigger", sc["corner"] == ["14px", "18px"] and sc["frame"] == "0px", str(sc))
         badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
         check("phone: the song count on Songs stays clear of the dividing lines", badge[0] and badge[1] and badge[2] == "1", str(badge))
         pjs("$('#libN').hidden = true")
@@ -376,8 +392,8 @@ def main():
             phone.set_viewport_size({"width": w, "height": h})
             pwait(400)
             r = pjs(SND)
-            check(f"phone {w} wide: the sound switches are round pictures inside the graph, the sheet button above them, the time beside the status line",
-                  r[0] and r[1] and r[2] and r[3] == "50%" and r[4] <= 3, str(r))
+            check(f"phone {w} wide: the sound switches are rounded pictures inside the graph, the sheet button above them, the time beside the status line",
+                  r[0] and r[1] and r[2] and r[3] == "14px" and r[4] <= 3, str(r))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
         # 3.2.14: an "on" switch stays a little see-through; under the status line there is no empty row with a line

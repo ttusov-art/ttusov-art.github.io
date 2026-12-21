@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.2.17 (21/12/2026)
+- **The readout is on the graph (your wish, to try out):** the row above the graph is gone, so the graph is taller. The target note and your note sit in one see-through box in the graph's top row, left of Bookmarks (and Speed and the pitch-line switch in Practise and Editor). The **mic** is under those buttons.
+- **The key is not in Listen any more.** In Practise and Editor it sits beside the mic.
+- **Practise:** Off by, On pitch and On time moved into the Practise panel under the graph (shown while the pitch line is on, as before).
+- **Rounded rectangles instead of circles:** the play row, the mic and the buttons on the graph have a big corner (14; Play 18).
+
 ## 3.2.16 (21/12/2026)
 - **Songs screen, second card (your wish):** it is now *Add songs or a backing*. The Lyrics sheet button is gone from it (the sheet opens from the graph and the tabs). **Choose song** became **Add songs**: its menu only adds songs, *From a shared link…*, *From this device…* (a vocals file or a .ntpsession file, before only in Admin) and, when you have shared songs, *Check shared songs for updates*. Opening a song is the song list's job (**Practise** in the first card).
 - The song names and bookmarks are no longer in that menu. A bookmark of another song: open the song, then Jump to; or Practise bookmarks… for the whole part.

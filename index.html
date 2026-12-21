@@ -16,7 +16,7 @@
 <script src="js/errors.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Layout: sing-along workbench — readout + scrolling pitch lane (target band, your line), transport, setup panels */
+/* Layout: sing-along workbench — scrolling pitch lane with the readout on it (target band, your line), transport, setup panels */
 :root{
   --bg:#f5f7f8; --surface:#ffffff; --fg:#13212b; --muted:#5a6a76; --line:#dde3e7;
   --accent:#0c7165; --accent-ink:#ffffff; --accent-soft:#e1f1ee; --warm:#c86f0c;
@@ -31,6 +31,7 @@
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --tabbar-h:48px;   /* = --h-main */
   --h-main:48px; --h-btn:40px;   /* the two button heights (mobile.md section 2) */
+  --r-pic:14px; --r-big:18px;   /* corners of picture buttons (3.2.17: rounded rectangles, not circles); Play has the bigger one */
   --soft:color-mix(in srgb,var(--fg) 8%,transparent);   /* the fill of a button that is off (docs/STYLE.md) */
   --dock-h:124px;   /* the play row and the tabs; measured by js/ui/modes.js */
   color-scheme:light;
@@ -108,28 +109,34 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .small{font-size:13px;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 
-/* the readout (3.2.8): four equal cells on top (note, your pitch, key, mic), the three scores below them in Practise */
-.readout{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:0}
-.readout>div{grid-column:span 3;min-height:var(--h-main);box-sizing:border-box;justify-content:center}
-.readout>.rd-score{grid-column:span 4;border-top:1px solid var(--line);min-height:0}
-.panel.readout{border-bottom:0;border-radius:10px 10px 0 0} .panel.lane{border-radius:0 0 10px 10px;margin-top:-8px}   /* one card: the readout on top of the graph */
+/* the readout on the graph (3.2.17): note and your pitch in one see-through box in the graph's top row, left of the
+   corner buttons; the key (Practise and Editor) beside the mic under them; the scores sit in the Practise panel */
 .lane .status{padding:0 12px}
-.readout>div{padding:6px 10px;display:flex;flex-direction:column;min-width:0}
-.readout.no-score>.rd-score{display:none}   /* pitch line off: no scores either */
-#rTargetBox{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;border-radius:9px 0 0 0}
+.lane-top{position:absolute;top:6px;right:6px;left:calc(44px + 8px);z-index:5;display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;pointer-events:none}
+.lane-top>*{pointer-events:auto}
+.lane-read{display:flex;align-items:center;min-width:0;height:var(--h-btn);box-sizing:border-box;border-radius:var(--r-pic);background:color-mix(in srgb,var(--surface) 75%,transparent);overflow:hidden}
+.lane-read>div{display:flex;align-items:center;height:100%;padding:0 8px;min-width:0}
+.lane-key{display:flex;align-items:center;height:var(--h-btn);box-sizing:border-box;padding:0 10px;border-radius:var(--r-pic);background:color-mix(in srgb,var(--surface) 75%,transparent)}
+.lane-read b,.lane-key b{font-family:var(--font-mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.lane-read .you-cell b{color:var(--fg);min-width:2em}
+.rd-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:-4px 0 2px}
+.rd-scores>div{display:flex;flex-direction:column;padding:2px 8px 8px;min-width:0}
+.rd-scores b{font-family:var(--font-mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.rd-scores span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.rd-scores.no-score{display:none}   /* pitch line off: no scores either */
+#rTargetBox{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 /* the two pressable boxes: the value sits in a pill with an icon, so it reads as a button */
-.readout b.rd-pill{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;padding:0;margin:0;border:0;background:none;color:var(--accent)}
+.lane-read b.rd-pill,.lane-key b.rd-pill{display:inline-flex;align-items:center;gap:7px;align-self:center;max-width:100%;padding:0;margin:0;border:0;background:none;color:var(--accent)}
 .rd-pill::after{content:'';flex:none;width:.7em;height:.7em;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .rd-hear{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18.5 5.5a9 9 0 0 1 0 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .rd-keys{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4h20v16H2z M4 6v12h3v-5H6V6z M9 6v7H8v5h4v-5h-1V6z M13 6v7h-1v5h4v-5h-1V6z M17 6v7h-1v5h4V6z' fill-rule='evenodd'/%3E%3C/svg%3E")}
-#rTargetBox,#rKeyBox{background:none;justify-content:center;transition:background .12s,color .12s}   /* the whole cell is the button */
+#rTargetBox{background:none}
+#rTargetBox,#rKeyBox{justify-content:center;transition:background .12s,color .12s}   /* the whole cell is the button */
 #rTargetBox:focus-visible,#rKeyBox:focus-visible{outline-offset:-3px}
 #rTargetBox:hover,#rKeyBox:hover,#rTargetBox:focus-visible,#rKeyBox:focus-visible{background:var(--soft)}
 #rTargetBox.on,#rKeyBox:active{background:var(--accent-soft)}
-#rKeyBox{cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:0}
+#rKeyBox{cursor:pointer;user-select:none;-webkit-user-select:none}
 
-.readout b{font-family:var(--font-mono);font-size:clamp(18px,4.2vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
-.readout span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .c-good{color:var(--good)}.c-near{color:var(--near)}.c-off{color:var(--off)}
 
 .lane{overflow:hidden;position:relative}
@@ -235,9 +242,9 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .tr-row2 .tempo-grp{gap:6px;min-width:0} .tr-row2 #tempo{flex:1;min-width:0;width:100%;text-overflow:ellipsis;padding-left:10px;padding-right:6px}
 .tr-row2>button,.tr-row2>label{width:100%;justify-content:center;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
 /* bookmarks: a ribbon in the top right corner of the pitch lane */
-.lane-wrap.editing .lane-bm,.lane-wrap.editing .lane-sheet{display:none}
-.lane-sheet{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;align-items:center;justify-content:center;padding:7px 8px;border-radius:10px;border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--accent)} .lane-sheet[hidden]{display:none} .lane-sheet:hover{background:var(--accent-soft)}   /* lyrics sheet: bottom right of the graph */
-.pick-wrap.lane-bm{position:absolute;top:6px;right:6px;z-index:5;display:flex;gap:6px;align-items:flex-start} .lane-bm .trail-btn[aria-pressed="false"]{opacity:.55} .lane-bm .trail-btn[aria-pressed="true"]{color:var(--accent)} .lane-bm .sec-btn{padding:7px 8px;border:0;border-radius:10px;background:color-mix(in srgb,var(--surface) 75%,transparent);opacity:.95;gap:4px} .lane-bm .bm-txt{display:none}
+.lane-wrap.editing .lane-top,.lane-wrap.editing .lane-mic,.lane-wrap.editing .lane-sheet{display:none}
+.lane-sheet{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;align-items:center;justify-content:center;padding:7px 8px;border-radius:var(--r-pic);border:0;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--accent)} .lane-sheet[hidden]{display:none} .lane-sheet:hover{background:var(--accent-soft)}   /* lyrics sheet: bottom right of the graph */
+.pick-wrap.lane-bm{position:relative;flex:none;display:flex;gap:6px;align-items:flex-start} .lane-bm .trail-btn[aria-pressed="false"]{opacity:.55} .lane-bm .trail-btn[aria-pressed="true"]{color:var(--accent)} .lane-bm .sec-btn{padding:7px 8px;border:0;border-radius:var(--r-pic);background:color-mix(in srgb,var(--surface) 75%,transparent);opacity:.95;gap:4px} .lane-bm .bm-txt{display:none}
 .lane-bm .spd-v{font:600 12px/1 var(--font-mono,monospace)} .lane-bm .spd-btn.slow{color:var(--accent);opacity:1}
 .spd-pop{position:absolute;top:calc(100% + 6px);right:0;width:min(300px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;z-index:6;display:flex;flex-direction:column;gap:10px}
 .spd-head{display:flex;align-items:baseline;gap:8px} .spd-head b{font-size:18px} .spd-row{display:flex;align-items:center;gap:8px} .spd-row input{flex:1;min-width:0;accent-color:var(--accent);height:28px} .spd-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -246,7 +253,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .tr-tools .pick-wrap>button{gap:5px}
 .tr-tools .pick-wrap{min-width:0} .tr-tools .sec-btn span:not(.bm-n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:370px){ .tr-tools>button,.tr-tools>label,.tr-tools .pick-wrap>button{font-size:14px} }
-@media (min-width:900px){ .transport{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px} .tr-notice{flex:1 1 100%} .tr-row2{flex:1 1 420px;max-width:520px;margin-left:auto} }
+@media (min-width:900px){ .transport{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px} .tr-notice,.rd-scores{flex:1 1 100%} .tr-row2{flex:1 1 420px;max-width:520px;margin-left:auto} }
 button,.btn{font:inherit;font-weight:500;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
 button:hover,.btn:hover{border-color:var(--lane-c)}
 button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -258,12 +265,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .mic-btn{gap:6px}
 .you-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .you-row b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.readout>.mic-cell{padding:0;align-items:center;justify-content:center}   /* the mic: a round button in its own cell */
-.readout .mic-btn{flex:none;width:var(--h-btn);height:var(--h-btn);position:relative;padding:0;box-sizing:border-box;border:0;border-radius:50%;background:var(--soft);color:var(--muted)}
-.readout .mic-btn:focus-within{outline-offset:-3px}   /* the focus ring inside the cell, not across the frame */
-.readout .mic-btn svg{width:18px;height:18px}
-.readout .mic-btn .dot{position:absolute;top:1px;right:1px;width:7px;height:7px}
-.readout .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
+.lane-mic{position:absolute;right:6px;top:calc(12px + var(--h-btn));z-index:5;display:flex;gap:8px}   /* the mic (and the key) under the corner buttons (3.2.17) */
+.lane-mic .mic-btn{flex:none;width:var(--h-btn);height:var(--h-btn);position:relative;padding:0;box-sizing:border-box;border:0;border-radius:var(--r-pic);background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted)}
+.lane-mic .mic-btn svg{width:18px;height:18px}
+.lane-mic .mic-btn .dot{position:absolute;top:3px;right:3px;width:7px;height:7px}
+.lane-mic .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
 .rec-btn{gap:7px;padding:8px 12px;font-weight:700;letter-spacing:.06em;font-size:14px}
 .rec-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .rec-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}
@@ -272,7 +278,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rec-btn:has(input:checked) .rec-txt{color:var(--fg)}
 .rec-btn:focus-within{outline:none}
 .rec-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.mic-btn.guide-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mic-btn.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent);border-color:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
 .mic-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .mic-btn .ic-off{display:none}
@@ -489,8 +495,8 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media (pointer:coarse){
   button,.btn,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){min-height:44px}
   button,.btn{min-width:44px;justify-content:center}
-  .mute-btn,.readout .mic-btn,.kb-arrow,.sec-btn,.link-btn{min-width:0;min-height:0}
-  .mute-btn::after,.readout .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .mute-btn,.lane-mic .mic-btn,.kb-arrow,.sec-btn,.link-btn{min-width:0;min-height:0}
+  .mute-btn::after,.lane-mic .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   .link-btn{position:relative}
   .kb-arrow{position:absolute} #kbUp::after{top:0;transform:translateX(-50%)} #kbDown::after{top:auto;bottom:0;transform:translateX(-50%)}
   .pick-wrap.lane-bm{gap:8px}
@@ -525,7 +531,7 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 #setPanel>.fold-body{padding-top:16px}
 .screen-h{margin:0;padding:14px 16px 6px;font-family:var(--font-display);font-weight:700;font-size:18px}
 .screen-h .count{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--muted);margin-left:6px}
-/* One size scale for the main screen (3.2.8): 48 for the main rows (the readout, the play row, the tabs), 40 for every
+/* One size scale for the main screen (3.2.8): 48 for the main rows (the play row, the tabs), 40 for every
    other button (the header group, the graph's corner buttons, the lyrics sheet, Voice, Backing, Tone, Click).
    On a touch screen a 40 button is still tapped on 44: an invisible ::after around it (mobile.md section 2). */
 .hd-btns>button,.lane-snd button,.lane-bm .sec-btn,.lane-sheet{height:var(--h-btn);min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0}
@@ -536,14 +542,14 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 }
 /* The play row (3.2.10, after the Claude app): round buttons without frames on a soft fill, evenly spaced; Play is
    the one big button. The rest of the look is in docs/STYLE.md. */
-.dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:50%;background:var(--soft)}
+.dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
 .dock .tr-play>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}   /* Repeat song on */
-.dock .tr-play>#play{width:56px;height:56px;background:var(--accent);color:var(--accent-ink)}   /* Play: the one big button */
+.dock .tr-play>#play{width:56px;height:56px;border-radius:var(--r-big);background:var(--accent);color:var(--accent-ink)}   /* Play: the one big button */
 @media (pointer:fine){ .dock .tr-play>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
 /* the sound switches as pictures on the graph, bottom right (3.2.13); the lyrics sheet button moves up above them */
 .lane-snd{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;gap:6px}
-.lane-snd button{width:var(--h-btn);min-width:0;padding:0;justify-content:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted)}
+.lane-snd button{width:var(--h-btn);min-width:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:color-mix(in srgb,var(--surface) 75%,transparent);color:var(--muted)}
 .lane-snd button[aria-pressed="true"],.lane-snd button.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent);color:var(--accent-ink)}   /* on: teal, still a little see-through over the graph */
 body[data-mode="listen"] .lane-sheet{bottom:calc(12px + var(--h-btn))}
 .lane-wrap.editing .lane-snd{display:none}
@@ -647,19 +653,10 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <div class="hd-btns" role="group" aria-label="Sound, songs and settings"><button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button><button id="songsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="songsScreen" aria-label="Songs" title="Songs: your library, and loading a song"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="hd-n" id="libN" hidden></span></button><button id="settingsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsScreen" aria-label="Settings" title="Settings and Admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   </header>
 
-  <section class="panel readout" aria-live="off">
-    <div id="rTargetBox" role="button" tabindex="0" title="Press to hear the target note; hold while playing to hear the tune follow the line"><span class="vh">Target note</span><b id="rTarget" class="rd-pill rd-hear">–</b></div>
-    <div class="you-cell"><span class="vh">You</span><div class="you-row"><b id="rYou">–</b></div></div>
-    <div id="rKeyBox" role="button" tabindex="0" title="The key of the song: press to see its notes on a piano"><span class="vh">Key</span><b id="rKey" class="rd-pill rd-keys">–</b></div>
-    <div class="mic-cell"><label class="btn icon-btn mic-btn guide-on" for="micOn" id="micLbl" title="Sing with microphone: on"><input id="micOn" type="checkbox" checked aria-label="Sing with microphone"><svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1"/><path d="M19 10v1a7 7 0 0 1-.9 3.4"/><path d="M5 10v1a7 7 0 0 0 11 5.7"/><path d="M12 18v4"/><path d="M8 22h8"/><path d="M3 3l18 18"/></svg><span class="dot" id="micDot"></span></label></div>
-    <div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div>
-    <div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div>
-    <div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div>
-  </section>
 
   <section class="panel lane">
     <div class="lyr" id="lyrBar" hidden tabindex="-1"><div class="lyr-text"><div class="lyr-next lyr-prev" id="lyrPrev" hidden></div><div class="lyr-now" id="lyrNow"></div><div class="lyr-next" id="lyrNext"></div></div></div>
-    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" data-tab="listen practise" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="lane-snd" role="group" aria-label="Sound on or off" data-tab="listen"><button id="guideBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Voice" title="Guide voice"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 5.5c1.3 1.4 1.3 4.1 0 5.5"/><path d="M20 3c2.6 2.8 2.6 8.2 0 11"/></svg></button><button id="backBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Backing" title="Backing"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="toneBtn" type="button" aria-pressed="false" aria-label="Tone" title="Guide tone: a clean tone on the target note"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><path d="M12 13v8"/><path d="M9.5 21h5"/></svg></button><button id="metBtn" type="button" aria-pressed="false" aria-label="Click" title="Metronome click on every beat"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21L10 3h4l3 18z"/><path d="M8.2 15h7.6"/><path d="M12 15l5-9"/></svg></button></div><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" data-tab="practise editor" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" data-tab="practise editor" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" data-tab="practise editor" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for the check-up." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" data-tab="listen practise" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" data-tab="listen practise" role="menu" hidden></div></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
+    <div class="lane-wrap"><button id="sheetOpen3" class="lane-sheet" data-tab="listen practise" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><canvas id="lane" aria-label="Target pitch line and your sung pitch"></canvas><div class="lane-snd" role="group" aria-label="Sound on or off" data-tab="listen"><button id="guideBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Voice" title="Guide voice"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 5.5c1.3 1.4 1.3 4.1 0 5.5"/><path d="M20 3c2.6 2.8 2.6 8.2 0 11"/></svg></button><button id="backBtn" type="button" aria-pressed="true" class="guide-on" aria-label="Backing" title="Backing"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="toneBtn" type="button" aria-pressed="false" aria-label="Tone" title="Guide tone: a clean tone on the target note"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><path d="M12 13v8"/><path d="M9.5 21h5"/></svg></button><button id="metBtn" type="button" aria-pressed="false" aria-label="Click" title="Metronome click on every beat"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21L10 3h4l3 18z"/><path d="M8.2 15h7.6"/><path d="M12 15l5-9"/></svg></button></div><div class="lane-top"><div class="lane-read" aria-live="off"><div id="rTargetBox" role="button" tabindex="0" title="Press to hear the target note; hold while playing to hear the tune follow the line"><span class="vh">Target note</span><b id="rTarget" class="rd-pill rd-hear">–</b></div><div class="you-cell"><span class="vh">You</span><div class="you-row"><b id="rYou">–</b></div></div></div><div class="pick-wrap lane-bm"><button id="spdBtn" type="button" data-tab="practise editor" class="sec-btn spd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="spdPop" title="Speed: slow the song down (key: S)" aria-label="Speed"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13.5l3.5-4.5"/></svg><span class="spd-v" id="spdV" hidden></span></button><div class="spd-pop" id="spdPop" data-tab="practise editor" role="dialog" aria-label="Speed" hidden><div class="spd-head"><b id="spdLbl">100%</b><span class="small" id="spdBpm"></span></div><div class="spd-row"><span class="small">50%</span><input id="spdRange" type="range" min="50" max="100" step="5" value="100" aria-label="Speed in percent"><span class="small">100%</span></div><div class="spd-foot"><span class="small" id="spdNote">The pitch stays the same.</span><button id="spdReset" type="button" class="link-btn">Back to 100%</button></div></div><button id="trailBtn" type="button" data-tab="practise editor" class="sec-btn trail-btn" aria-pressed="true" title="Show my pitch line and scores (key: L). Off: only the dot at the playhead; your singing is still recorded for the check-up." aria-label="Show my pitch line and scores"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 3-6 5.5-6s3 8 5.5 8 3-10 5.5-10c1.3 0 2 1 3.5 1"/></svg></button><button id="secBtn" type="button" class="sec-btn" data-tab="listen practise" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-txt">Bookmarks</span><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" data-tab="listen practise" role="menu" hidden></div></div></div><div class="lane-mic"><div id="rKeyBox" class="lane-key" data-tab="practise editor" role="button" tabindex="0" title="The key of the song: press to see its notes on a piano"><span class="vh">Key</span><b id="rKey" class="rd-pill rd-keys">–</b></div><label class="btn icon-btn mic-btn guide-on" for="micOn" id="micLbl" title="Sing with microphone: on"><input id="micOn" type="checkbox" checked aria-label="Sing with microphone"><svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1"/><path d="M19 10v1a7 7 0 0 1-.9 3.4"/><path d="M5 10v1a7 7 0 0 0 11 5.7"/><path d="M12 18v4"/><path d="M8 22h8"/><path d="M3 3l18 18"/></svg><span class="dot" id="micDot"></span></label></div><div class="lane-loading" id="laneLoading" hidden role="status" aria-live="polite"></div><button id="kbUp" class="kb-arrow" type="button" aria-label="Show higher notes" title="Show higher notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="kbDown" class="kb-arrow" type="button" aria-label="Show lower notes" title="Show lower notes"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button id="kbAuto" type="button" hidden title="Back to the automatic note range">Auto</button></div>
     <canvas id="ovw" aria-label="Whole song overview: tap or drag to jump"></canvas>
     <div class="rep-offer" id="repOffer" hidden role="status"></div>
     <div class="prac-bar" id="checkBar" hidden role="status"><span class="small" id="checkInfo"></span><div class="row"><button id="checkFinish" type="button" class="primary">Finish now</button><button id="checkCancel" type="button">Cancel</button></div></div>
@@ -741,6 +738,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <button id="updBtn" type="button" class="upd-btn" hidden><span class="upd-dot" aria-hidden="true"></span><span id="updLbl">Update</span></button>
   </div>
   <section class="panel transport" data-tab="practise">
+    <div class="rd-scores" aria-live="off"><div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div><div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div><div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div></div>
     <div class="tr-row2" data-tab="practise">
     <span class="tempo-grp" hidden><select id="tempo" class="sel" aria-label="Tempo" title="Tempo: slower or faster, the pitch stays the same"><option value="1" selected>Tempo 100%</option></select></span>
     <button id="warmBtn" type="button" title="2-minute warm-up in this part’s voice range: scales, arpeggios and sirens">Warm-up</button>
@@ -1262,7 +1260,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.16';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.17';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1680,7 +1678,7 @@ initBookmarks(); initJumpMenu(); initPractice();
 // your pitch line while playing: on or off (the dot at the playhead stays; singing is always recorded)
 S.showTrail=(()=>{ try{ return localStorage.getItem('pc-trail')==='1'; }catch(e){ return false; } })();   // off until you switch it on: a clean first look
 function setTrail(on){ S.showTrail=on; try{ localStorage.setItem('pc-trail',on?'1':'0'); }catch(e){} paintTrail(); draw(); setStatus(on?'Your pitch line and scores are shown again.':'Pitch line and scores hidden: follow the dot. Your singing is still recorded; turn the line on again to see it.'); }
-function paintTrail(){ $('#trailBtn').setAttribute('aria-pressed',String(S.showTrail)); $('.readout').classList.toggle('no-score',!S.showTrail); }
+function paintTrail(){ $('#trailBtn').setAttribute('aria-pressed',String(S.showTrail)); $('.rd-scores').classList.toggle('no-score',!S.showTrail); }
 paintTrail();
 $('#trailBtn').addEventListener('click',e=>{ e.stopPropagation(); setTrail(!S.showTrail); });
 document.addEventListener('keydown',e=>{ if((e.key==='l'||e.key==='L')&&S.mode!=='listen'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&$('#dlgView').hidden){ e.preventDefault(); setTrail(!S.showTrail); } });

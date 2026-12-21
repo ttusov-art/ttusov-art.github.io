@@ -31,9 +31,10 @@ mode), no decoration that does not help singing.
 
 - **No frames.** A button is a soft fill (`--soft`) or nothing; on means solid teal. Frames make buttons look
   bigger and busier than they are.
-- **Two heights** (`--h-main` 48, `--h-btn` 40, see `mobile.md` §2): the readout row, the play row and the tabs are
+- **Two heights** (`--h-main` 48, `--h-btn` 40, see `mobile.md` §2): the play row and the tabs are
   48; every other button is 40, tapped on 44.
-- **Round** where a button is a single picture (the play row, the mic, the sound switches on the graph); **pills**
+- **Rounded rectangles** where a button is a single picture (the play row, the mic, the buttons on the graph), with a
+  big corner (`--r-pic` 14, Play `--r-big` 18; Tõnis's wish 21/12/2026: no circles); **pills**
   for words; a 12 px corner for groups (the header's three buttons).
 - **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
 - **On the graph,** buttons are see-through (75 % surface when off, 72 % teal when on), so the graph shows through.
@@ -43,9 +44,10 @@ mode), no decoration that does not help singing.
 ## The main screen, top to bottom
 
 1. Header, one row: Part Coach and the version, the song name; mute, Songs and Settings as one group.
-2. One card: the readout (four equal cells: note, your pitch, key, mic; no titles), the lyrics bar (always one line;
-   a long line comes in parts), the graph (takes the room that is left), the song map, the status line with the time.
-3. The dock: the round play row above the tabs (Listen, Practise, Editor), with a thin line between them.
+2. One card: the lyrics bar (always one line;
+   a long line comes in parts), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
+   buttons, and under them the mic, with the key beside it in Practise and Editor), the song map, the status line with the time.
+3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them.
 
 Speed and the pitch-line switch are on the graph in Practise and Editor only; Listen keeps the graph clean.
 

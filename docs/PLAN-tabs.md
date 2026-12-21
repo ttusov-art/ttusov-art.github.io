@@ -8,11 +8,11 @@ shows the controls for one of them, so the page is shorter and calmer.
 
 ## Changed while building (3.2.1 to 3.2.14, 20/12/2026, Tõnis's wishes from his phone)
 
-- Play, previous, next, Repeat song and start over sit in a bar just above the tabs (round, Play bigger); the graph
+- Play, previous, next, Repeat song and start over sit in a bar just above the tabs (rounded rectangles since 3.2.17, Play bigger); the graph
   takes the room the rest of the tab leaves (`laneH()` in `js/ui/graph.js`).
-- The readout and the graph are one card; the readout is four equal cells without titles: note, your pitch, key, mic.
+- The readout sits on the graph (3.2.17): note and your pitch in the top row, left of the corner buttons; the mic under them, the key beside it (not in Listen); the scores in the Practise panel.
 - **Speed and the pitch-line switch are only in Practise and Editor** (not in every tab, as first planned); S and L do nothing in Listen.
-- Voice, Backing, Tone and Click are round picture buttons on the graph (Listen); the time sits beside the status line.
+- Voice, Backing, Tone and Click are picture buttons on the graph (Listen); the time sits beside the status line.
 - "Expand for info" became **Settings → Help**. Lyric labels show on the graph only while editing or timing.
 - Two button heights: 48 for the main rows, 40 for the rest; buttons have no frames (soft fill), see the CHANGELOG.
 
