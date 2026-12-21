@@ -15,6 +15,8 @@ import { paintTempo } from './beat-editor.js';
 import { draw, setWin } from './graph.js';
 import { mediaOff, mediaOn } from './media.js';
 import { setDelay } from './delays.js';
+import { insightsBox } from './take-insights.js';
+import { loopPart } from './checkup-report.js';
 
 const MAX_TAKES = 15,
   MAX_SECONDS = 1500, // of all takes together: they are kept in memory
@@ -63,6 +65,9 @@ export function endTake() {
     k.score = score(s);
     k.song1 = k.song0 + (now - k.ctx0) * k.rate;
     k.pts = S.pts.filter((p) => p.t >= k.song0 - 0.05 && p.t <= k.song1 + 0.05).map((p) => ({ ...p }));
+    // its note starts, as you sang them last (a loop sings them again each round): for its insights (3.2.31)
+    const tim = new Map(S.timStat.list.filter((x) => x.t >= k.song0 && x.t <= k.song1).map((x) => [x.t, x.off]));
+    k.tim = [...tim].map(([t, off]) => ({ t, off }));
   }
   setTimeout(finishTakes, 400); // the last pieces of sound are still on their way
 }
@@ -71,7 +76,7 @@ function finishTakes() {
   const done = S.pending.filter((k) => k.ctxEnd !== Infinity),
     sr = S.ctx.sampleRate;
   S.pending = S.pending.filter((k) => k.ctxEnd === Infinity);
-  for (const { song, part, song0, song1, rate, delay, score, pts, chunks } of done) {
+  for (const { song, part, song0, song1, rate, delay, score, pts, tim, chunks } of done) {
     const n = chunks.reduce((a, c) => a + c.length, 0);
     if (n < sr * MIN_SECONDS) continue;
     const data = new Float32Array(n);
@@ -80,7 +85,7 @@ function finishTakes() {
       data.set(c, at);
       at += c.length;
     }
-    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, delay0: delay, score, pts, data, sr });
+    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, delay0: delay, score, pts, tim, data, sr });
   }
   dropOldTakes(sr);
   renderTakes();
@@ -128,6 +133,7 @@ function takeRow(k) {
   b.title = open ? 'Close this take (Esc)' : 'Open this take on the graph: see your pitch line and listen with Play';
   b.addEventListener('click', () => (S.study === k ? closeTake() : openTake(k)));
   row.appendChild(b);
+  if (open) row.appendChild(insightsBox(k, { listen: (x) => listenPart(k, x), loop: loopIt })); // 3.2.31: instead of Last run
   return row;
 }
 
@@ -159,6 +165,17 @@ export function closeTake() {
   updateTime();
   draw();
   setStatus('Take closed.');
+}
+// a section from the take's insights: your take there, with Voice and Backing as switched
+function listenPart(k, x) {
+  if (S.study !== k) return;
+  S.pos = inTake(x.a - 0.6);
+  reviewTake(k, MIX, Math.max(0, (S.pos - k.song0) / k.rate), Math.min(k.song1, x.b + 0.4));
+}
+// loop it in the song to practise it: the take closes, so Play sings the song again
+function loopIt(x) {
+  closeTake();
+  loopPart(x, x.text + ' (' + fmtT(x.a) + '–' + fmtT(x.b) + ')');
 }
 // Play while a take is open: from the playhead, or from its start when the playhead is at its end
 export function playTake() {
@@ -304,6 +321,7 @@ function setTakeDelay(k, delay) {
     if (p.c === 'good') s.hit++;
   }
   k.score = score(s);
+  for (const x of k.tim || []) if (x.off != null) x.off += shift; // your note starts move with your voice
 }
 function onAlign() {
   const k = aligned;

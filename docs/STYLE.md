@@ -39,7 +39,7 @@ mode), no decoration that does not help singing.
   big corner (`--r-pic` 14, Play `--r-big` 18; Tõnis's wish 21/12/2026: no circles); **pills**
   for words; a 12 px corner for groups (the header's three buttons).
 - **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
-- **Practise** has the same look (3.2.24): the buttons in Last run, Your recordings and the running bars; the main step stays teal.
+- **Practise** has the same look (3.2.24): the buttons in Your recordings and the running bars; the main step stays teal.
 - **The Editor** too (3.2.27): every button there; the note buttons keep their small groups, each one soft block (12 px corner, no frame, no lines between), like the header's group.
 - **On the graph,** buttons are see-through (`--ov-bg`: 55 % surface when off, since 3.2.25; 72 % teal when on), so the notes show through.
 - **Pictures, not words, on the graph:** Voice (a singing person), Backing (music notes), Tone (a tuning fork),
@@ -55,7 +55,7 @@ mode), no decoration that does not help singing.
    play row also has REC (a red dot when on) and ⋯, a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
-no panel under the graph, so its graph is as high as Listen's; there are no live scores (Last run has them).
+no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).
 
 The graph's buttons are the same in all three tabs (3.2.28): Bookmarks top right, the mic under it, the speed under the mic, the sound switches bottom right. The key is not on the graph; it is in Practise's ⋯ menu.
 There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.

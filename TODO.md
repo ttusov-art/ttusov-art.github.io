@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: sing a run with REC on, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers; move the Voice timing slider; a run with REC off shows the hint; a check-up still shows its report (since 3.2.31).
 - Phone: sing two takes in Practise (one of a loop), tap one: its line on the graph, the view inside it; Play with Voice and Backing on and off; drag and flick stop at its ends; Close take; then sing again (since 3.2.29); the grey outside the take on the graph and the song map, in dark and light (since 3.2.30).
 - Phone: the graph in Listen, Practise and Editor looks the same (Bookmarks, mic, speed, sound switches); Listen: change the speed; Editor: the sound switches don't get in the way while you edit notes near the bottom right; the key from Practise ⋯ (since 3.2.28).
 - Phone: Editor tab in dark and light: no framed buttons left (Edit target line, the note groups, Time lyrics with Back/Skip/Undo, the Lyrics editor; moderator: the pitch line and beat grid tools); the teal ones still stand out; the note groups are easy to hit (since 3.2.27).
@@ -68,6 +69,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- An open take's sections: *Save as practice list*, as in the check-up report (left out of 3.2.31 to keep it lean).
 - Cleanup (later): since 3.2.29 the app no longer uses `js/lib/wav.js` (only the tests make backings with it); it could leave `APP_FILES` and move under `tests/`.
 - Cleanup: since 3.2.25 the live scores are hidden (`#liveScores` in `index.html`, marked `later:`), but `player.js` and `live-voice.js` still write them, and the `.rd-scores` styles and the hidden Tempo list are left. Remove together, with the `.rd-score` checks in `tests/test_modes.py`. Also the `export` on `trailShown` in `js/ui/graph.js` (only used in that file). Agreed 21/12/2026: do these next session.
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.

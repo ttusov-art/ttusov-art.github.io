@@ -13,7 +13,7 @@ import { updateLyricBar } from './lyric-editor.js';
 export const canvas = $('#lane'),
   g = canvas.getContext('2d');
 // The graph takes the room the rest of the tab leaves, so Play and the tabs at the bottom are in sight without
-// scrolling (3.2.2). Long extras below it (the last run's report, your recordings, the editors' panels) don't count:
+// scrolling (3.2.2). Long extras below it (the check-up's report, your recordings, the editors' panels) don't count:
 // they may scroll. In Listen the sound row (Voice, Backing, Tone, Click) is an extra too: it is used less, so it sits
 // just behind the see-through bar, where it shows and invites a scroll (3.2.5).
 // Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.

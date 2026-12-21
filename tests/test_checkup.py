@@ -77,22 +77,35 @@ def main():
         press("#play")
         tim = js("S.timStat")
         check("singing along: the note starts are scored", 8 <= tim["n"] <= 12 and all(x["off"] is None or abs(x["off"]) < 0.15 for x in tim["list"]), str(tim))
-        check("the result panel, words first", seen("#result") and page.inner_text("#result h2") == "Last run" and seen("#anaBtn") and not seen("#rNums"))
-        press("#rNumsBtn")
-        nums = page.inner_text("#rNums")
-        check("the numbers on request", seen("#rNums") and "of the compared time was within 50 cents" in nums and "note starts were on time (within 80 ms)" in nums and page.inner_text("#rNumsBtn") == "Hide the numbers", nums)
+        # 3.2.31: no Last run panel any more; a run is looked at as a recording, with its insights under the open take
+        check("after a run: no Last run panel", not seen("#result"))
+        # the take of that run, as REC keeps it (endTake): its pitch line and its note starts, with made-up sound
+        TAKE = """(no) => { const a = 0.9, b = S.pts.length ? S.pts[S.pts.length - 1].t : 7, tim = new Map(S.timStat.list.filter(x => x.t >= a && x.t <= b).map(x => [x.t, x.off]));
+          S.takes.push({ no, song: $('#songName').textContent, part: S.curPart || S.part, song0: a, song1: b, rate: 1, delay: S.delay, delay0: S.delay, score: null,
+            pts: S.pts.filter(p => p.t >= a && p.t <= b).map(p => ({ ...p })), tim: [...tim].map(([t, off]) => ({ t, off })), data: new Float32Array(48000 * (b - a)), sr: 48000 });
+          renderTakes(); $('#takesPanel').open = true; openTake(S.takes[S.takes.length - 1]); }"""
+        js(TAKE, 91)
+        ins = lambda: js("($('.take.open .take-ins') || {}).innerText || ''")
+        check("an open take shows its insights: on pitch, sharp or flat, on time", "% on pitch" in ins() and "on average" in ins() and "% of note starts on time" in ins() and seen(".take.open .ins-secs") and not seen(".take.open .ins-nums"), ins()[:200])
+        press(".take.open .ins-nums-btn")
+        nums = js("$('.take.open .ins-nums').innerText")
+        check("the numbers on request", seen(".take.open .ins-nums") and "of the compared time was within 50 cents" in nums and "note starts were on time (within 80 ms)" in nums, nums)
+        press("#studyClose")
         js("singer(0, 0.25)")
         js("seek(0)")
         press("#play")
         wait(7500)
         press("#play")
-        check("always late by the same amount: offers to correct the delay", seen(".fix-delay") and page.inner_text(".fix-delay").startswith("Add ") and "to Delay compensation" in page.inner_text(".fix-delay"), page.inner_text("#result"))
-        press(".fix-delay")
-        check("one tap does it", js("S.delay") > 0.2 and "Delay compensation is now" in page.inner_text(".fix-delay"), str(js("S.delay")))
+        js("S.timStat.list.forEach(x => { if (x.off != null) x.off = 0.25; })")  # late by the same amount everywhere
+        js(TAKE, 92)
+        check("always late by the same amount: the take offers to correct the delay", seen(".take.open .fix-delay") and page.inner_text(".take.open .fix-delay").startswith("Add ") and "to Delay compensation" in page.inner_text(".take.open .fix-delay"), ins())
+        press(".take.open .fix-delay")
+        check("one tap does it", js("S.delay") > 0.2 and "Delay compensation is now" in page.inner_text(".take.open .fix-delay"), str(js("S.delay")))
         js("S.delay = 0.08")
-        press("#anaBtn")
-        check("which sections: judges this run", "section" in report() and js("$('#result h2').textContent") == "Last run", report()[:200])
-        press("#ckClose")
+        press(".take.open .ins-secs")
+        secs = js("$('.take.open .ins-list').innerText")
+        check("which sections: judges this take", "solid" in secs or "Every section was solid" in secs, secs[:200])
+        press("#studyClose")
         js("localStorage.removeItem('pc-checkups'); singer(0)")
 
         # ---------- the report ----------

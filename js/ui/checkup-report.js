@@ -66,7 +66,7 @@ export function checkReport(a, b, full) {
   };
   const better = heard.filter((x) => x.score >= solid && weakBefore(x)).slice(0, 3);
   $('#resultText').hidden = true; // the words first; the numbers on request
-  $('#result h2').textContent = full ? 'Check-up' : 'Last run';
+  $('#result h2').textContent = 'Check-up'; // the only report here since 3.2.31 (Last run went into the recordings)
   box.innerHTML =
     headHtml(run, prev, parts.length - heard.length) +
     (better.length
@@ -144,7 +144,7 @@ function wireReport(box, weak) {
     },
   );
 }
-function loopPart(x, name) {
+export function loopPart(x, name) {
   if (S.playing) stop();
   S.loop.a = x.a;
   S.loop.b = Math.min(S.dur, x.b);

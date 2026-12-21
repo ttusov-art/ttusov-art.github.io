@@ -113,7 +113,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
 
 /* the readout on the graph (3.2.17): note and your pitch in one see-through box in the graph's top row, left of the
-   corner buttons; the mic under them; no live scores since 3.2.25 (Last run has them) */
+   corner buttons; the mic under them; no live scores since 3.2.25 (an open take shows them, 3.2.31) */
 .lane .status{padding:0 12px}
 .lane-top{position:absolute;top:6px;right:6px;left:calc(44px + 8px);z-index:5;display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;pointer-events:none}
 .lane-top>*{pointer-events:auto}
@@ -479,7 +479,11 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .lyr-t{font-family:var(--font-mono);font-size:13px;width:6ch;flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
 .lyr-x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lyr-row button{padding:4px 8px;font-size:13px}
-.take{display:flex;padding:3px 0}
+.take{display:flex;flex-direction:column;padding:3px 0}
+.take-ins{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 4px 6px}   /* under the open take: how it went (3.2.31) */
+.take-ins .ins-sum{font-weight:600}
+.take-ins .ins-list{display:flex;flex-direction:column;gap:8px;align-self:stretch}
+.take-ins .ins-nums{line-height:1.5}
 .take-info{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
 .take-info b{font-weight:600}
 .take-info span{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -748,7 +752,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <button id="sugBtn" type="button" class="upd-btn" hidden>Suggestions</button>
   <button id="updBtn" type="button" class="upd-btn" hidden><span class="upd-dot" aria-hidden="true"></span><span id="updLbl">Update</span></button>
   </div>
-  <!-- 3.2.25: the live scores are no longer shown (Last run has them); REC, Warm-up and Check-up are in the play row.
+  <!-- 3.2.25: the live scores are no longer shown (an open take has them since 3.2.31); REC, Warm-up and Check-up are in the play row.
        later: remove this hidden section once player.js and live-voice.js stop writing the scores -->
   <section id="liveScores" hidden>
     <div class="rd-scores" aria-live="off"><div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div><div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div><div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div></div>
@@ -756,7 +760,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   </section>
 
   <section class="panel result" id="result" data-tab="practise" hidden>
-    <h2>Last run</h2>
+    <h2>Check-up</h2>
     <div id="resultText"></div>
     <div id="anaBox" class="ana-box" hidden></div>
   </section>
@@ -770,7 +774,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="row"><button id="alignUse" type="button">Use this for new recordings</button><span class="small" id="alignHint">Slide until your voice locks in with the backing. The pitch line and score follow.</span></div>
     </div>
     <div id="takeList"></div>
-    <span class="small">Tap a take to see your pitch line on the graph and listen to it. Recordings stay here until you reload the page.</span>
+    <span class="small">Tap a take to see your pitch line on the graph, listen to it and see how it went. Recordings stay here until you reload the page.</span>
     </div>
   </details>
 
@@ -1054,7 +1058,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <section class="panel" id="helpPanel">
       <div class="fold-body">
       <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise, Last run shows how much of the time you were on pitch and on time.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise, with REC on): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise, with REC on, tap your take under Your recordings: it shows how much of the time you were on pitch and on time, and which sections to work on.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise, with REC on): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
       <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
@@ -1227,7 +1231,7 @@ import { edShiftLine, edAlign, edSmooth, gateLabel, applyGate, edRefind } from '
 import { renderLyrics, snapAllLines, lyricToPlayhead, lyrTextDiffers, lyrPendingCheck, applyLyricText, autoPlace, startTap, stopTap, tapNow, tapSkip, tapFollow, timingTried, tapBack, tapUndo, updateLyricBar } from './js/ui/lyric-editor.js';
 import { repHide } from './js/ui/repeats.js';
 import { initSheet, closeSheet, renderSheetBtns } from './js/ui/sheet.js';
-import { initTakes, renderTakes, closeTake } from './js/ui/takes.js';
+import { initTakes, renderTakes, closeTake, openTake } from './js/ui/takes.js';
 import { initDelays } from './js/ui/delays.js';
 import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
@@ -1275,7 +1279,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.30';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.31';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1802,7 +1806,7 @@ if(location.hostname==='localhost') Object.assign(window,{S,$,APP_VERSION,SHORTC
   copySongTo,backupLibrary,checkAppVersion,checkShared,setShared,okToDownload,pnoOpen,openKeyView,openShortcuts,
   libMeta,libListLight,libPutRaw,libDel,libUpdate,saveSongOrder,sortSongs,libAddBacking,
   targetEdited,lyrChanged,suggestCurrent,sugList,sugListSave,sugQueue,sugQueueSave,sugUrl,appKey,flushSugQueue,pollSugStatus,sugFetchInbox,applyApproved,reportSpot,
-  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart:startPractice,checkupStart,checkReport});
+  reqSend,reqFetch,reqPoll,apFetch,apSend,usageHello,getShared,addFromLink,unpubGet,openWarmup,ensureCtx,applyGains,normalize,voiceOn,voiceOff,keyVol,grandLoad,startMic,stopMic,micPitch,listMics,updateSelInfo,draw,lyricToPlayhead,pracStart:startPractice,checkupStart,checkReport,renderTakes,openTake});
 </script>
 <script type="text/plain" id="sepWorkerSrc">
 // Vocal separation core (MDX-Net Voc_FT). Runs in a worker or Node.

@@ -110,12 +110,13 @@ function notes(a, b) {
 
 // ----- the score, 0 to 1 -----
 
-// sections: from songSections(). Gives each judged part with its score, the reasons (why) and its hardest line
-export function judge(a, b, sections) {
+// sections: from songSections(). Gives each judged part with its score, the reasons (why) and its hardest line.
+// src: what was sung: the latest run (S.pts, S.timStat), or a recording's own (since 3.2.31: { pts, tim } of a take)
+export function judge(a, b, sections, src = { pts: S.pts, tim: S.timStat.list }) {
   if (!S.tT) return [];
   return units(a, b, sections).map((u) => {
-    const x = score(u),
-      lines = u.lines.length > 1 ? u.lines.map(score).filter((l) => l.cover >= 0.15) : [],
+    const x = score(u, src),
+      lines = u.lines.length > 1 ? u.lines.map((l) => score(l, src)).filter((l) => l.cover >= 0.15) : [],
       hard = lines.length ? lines.reduce((m, l) => (l.score < m.score ? l : m)) : null;
     x.hard = hard && hard.score < FB().solid && hard.score < x.score - 0.05 ? hard : null;
     return x;
@@ -123,14 +124,14 @@ export function judge(a, b, sections) {
 }
 export const gradeOf = (score) => (score >= FB().solid ? 'good' : score >= FB().solid - 0.2 ? 'ok' : 'weak');
 
-function score(part) {
+function score(part, src) {
   const inPart = (x) => x.t >= part.a && x.t < part.b,
-    there = S.pts.filter((p) => inPart(p) && !isNaN(targetAt(p.t))),
+    there = src.pts.filter((p) => inPart(p) && !isNaN(targetAt(p.t))),
     sung = there.filter((p) => !isNaN(p.m));
   const cover = there.length ? sung.length / there.length : 0, // how much of the tune you sang
     good = sung.length ? sung.filter((p) => p.c === 'good').length / sung.length : 0; // and how much of that was graded good
   // a passage sung several times (a loop, a jump back) counts as you sang it last, like the pitch line
-  const latest = new Map(S.timStat.list.filter(inPart).map((x) => [x.t, x.off])),
+  const latest = new Map(src.tim.filter(inPart).map((x) => [x.t, x.off])),
     offs = [...latest.values()].filter((off) => off != null),
     late = mean(offs),
     badTiming = offs.length ? offs.filter((x) => Math.abs(x) > FB().tg * 1.5).length / offs.length : 0;

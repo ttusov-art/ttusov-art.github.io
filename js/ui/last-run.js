@@ -1,10 +1,11 @@
-// The result under the player after you stop: the way to the sections to work on, delay advice, and the numbers on request.
+// After a run: the numbers that the check-up report shows on request ("Show the numbers"), and a hint when REC was off.
+// The Last run panel is gone (3.2.31): a run is looked at as a recording, under the open take (js/ui/take-insights.js),
+// which uses the same words for its numbers and the delay tip (pitchNumbers, timingNumbers, delayAdvice).
 import { S, $ } from '../state.js';
 import { FB } from '../target.js';
 import { median } from '../lib/pitch.js';
 import { fmtT } from '../lib/format.js';
-import { loopActive } from './loop.js';
-import { checkReport } from './checkup-report.js';
+import { setStatus } from './messages.js';
 
 const average = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
@@ -23,26 +24,18 @@ export function foldButton(button, isOpen, toggle) {
     button.setAttribute('aria-expanded', String(isOpen()));
   });
 }
-// the stretch you sang: the loop, or from where you pressed Play to where you stopped
-function lastStretch() {
-  if (loopActive()) return [S.loop.a, S.loop.b];
-  const from = S.runFrom || 0,
-    to = S.runTo != null ? S.runTo : S.pos;
-  return [Math.min(from, to), Math.max(from, to)];
-}
 export function showResult() {
   const box = numbersHome();
   box.hidden = false;
-  $('#result h2').textContent = 'Last run';
+  $('#result').hidden = true; // only a check-up report shows the panel (checkup-report.js)
   if (S.stat.n < 30) {
-    $('#result').hidden = true;
+    box.innerHTML = '';
     return;
   }
   box.innerHTML =
-    '<div class="row ana-row"><button id="anaBtn" type="button" class="primary">Which sections to work on?</button><span class="small">Your weakest sections in this run, in words, ready to loop or save.</span></div>' +
-    delayAdvice() +
+    delayAdvice(S.timStat.list, S.rate) +
     '<button type="button" class="link-btn" id="rNumsBtn" aria-expanded="false">Show the numbers</button><div id="rNums" hidden>' +
-    [pitchNumbers() + timingNumbers(), loopNumbers()].filter(Boolean).join('<br>') +
+    [pitchNumbers(S.stat) + timingNumbers(S.timStat), loopNumbers()].filter(Boolean).join('<br>') +
     '</div>';
   const nums = $('#rNums');
   foldButton(
@@ -52,22 +45,22 @@ export function showResult() {
       nums.hidden = !nums.hidden;
     },
   );
-  $('#anaBtn').addEventListener('click', () => checkReport(...lastStretch(), false));
-  $('#anaBox').hidden = true;
-  $('#result').hidden = false;
+  if (!$('#recOn').checked && !S.check) setStatus('Turn on REC to look at your run afterwards (Your recordings).');
 }
-function pitchNumbers() {
-  const { n, hit, sum } = S.stat,
+// stat: { n, hit, sum } of the graded moments (S.stat, or a recording's own)
+export function pitchNumbers({ n, hit, sum }) {
+  const
     avg = Math.round(sum / n);
   const trend =
     Math.abs(avg) < 10
       ? 'Your average was right on the target.'
       : 'On average you were ' + Math.abs(avg) + (avg > 0 ? ' cents sharp (too high).' : ' cents flat (too low).');
+  if (!n) return '';
   return `<b>${Math.round((100 * hit) / n)}%</b> of the compared time was within ${FB().good} cents of the target. ${trend} <span class="small">(${Math.round(n / 60)} s of singing compared${S.ignoreOct ? ', octave ignored' : ''})</span>`;
 }
 const loopNumbers = () => (S.passes.length ? 'Loop passes (pitch): ' + S.passes.join('% · ') + '%.' : '');
-function timingNumbers() {
-  const { n, good, list } = S.timStat;
+// tim: { n, good, list } of the note starts (S.timStat, or a recording's own)
+export function timingNumbers({ n, good, list }) {
   if (n < 3) return '';
   const hits = list.filter((x) => x.off !== null),
     avg = hits.length ? Math.round(1000 * average(hits.map((x) => x.off))) : 0;
@@ -87,12 +80,12 @@ function timingNumbers() {
 }
 // late (or early) by a similar amount almost everywhere: that is the delay setting, not your singing.
 // The button itself is handled in delays.js
-function delayAdvice() {
-  const offs = S.timStat.list.filter((x) => x.off !== null).map((x) => x.off);
+export function delayAdvice(list, rate) {
+  const offs = list.filter((x) => x.off !== null).map((x) => x.off);
   if (offs.length < 8) return '';
   const typical = offs.sort((a, b) => a - b)[offs.length >> 1],
     spread = median(offs.map((v) => Math.abs(v - typical))),
-    ms = Math.round((typical / S.rate) * 100) * 10;
+    ms = Math.round((typical / rate) * 100) * 10;
   if (Math.abs(ms) < 60 || spread > 0.15) return '';
   const late = ms > 0;
   return `<div class="delay-fix"><span class="small">Your note starts were ${late ? 'late' : 'early'} by a similar amount almost everywhere, which usually means the delay setting is off rather than your singing.</span> <button type="button" class="fix-delay" data-ms="${ms}">${late ? 'Add' : 'Remove'} ${Math.abs(ms)} ms ${late ? 'to' : 'from'} Delay compensation</button></div>`;

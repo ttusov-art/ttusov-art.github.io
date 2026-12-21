@@ -120,6 +120,7 @@ const APP_FILES = [
   'js/ui/speed.js',
   'js/ui/suggest.js',
   'js/ui/takes.js',
+  'js/ui/take-insights.js',
   'js/ui/unpublished.js',
   'js/ui/updates.js',
   'js/ui/usage.js',

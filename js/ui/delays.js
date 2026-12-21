@@ -63,8 +63,8 @@ export function initDelays() {
   $('#pdelay').addEventListener('input', (e) => setPictureDelay(+e.target.value));
   $('#pdDown').addEventListener('click', () => setPictureDelay(S.pdelay * 1000 - 20));
   $('#pdUp').addEventListener('click', () => setPictureDelay(S.pdelay * 1000 + 20));
-  // the button in the result after a run ("Your note starts were late … Add 60 ms")
-  $('#resultText').addEventListener('click', (e) => {
+  // the button in a check-up's numbers or under an open take ("Your note starts were late … Add 60 ms")
+  document.addEventListener('click', (e) => {
     const b = e.target.closest('.fix-delay');
     if (!b) return;
     const ms = setDelay(S.delay * 1000 + +b.dataset.ms);

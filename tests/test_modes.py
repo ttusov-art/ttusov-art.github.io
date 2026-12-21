@@ -145,7 +145,7 @@ def main():
         check("Listen with the microphone on: your pitch is read and drawn", live["pts"] > 10 and live["you"] != "–" and live["mic"], str(live))
         check("…and no score cells are shown", not live["scores"])
         tab(page, "practise")
-        check("Practise shows no live score cells either (3.2.25: Last run has them)", not js("[...document.querySelectorAll('.rd-score')].some(e => e.getClientRects().length)"))
+        check("Practise shows no live score cells either (3.2.25; an open take has them since 3.2.31)", not js("[...document.querySelectorAll('.rd-score')].some(e => e.getClientRects().length)"))
         press("#play")
         check("the microphone was never touched by the switches", js("S.mic === window.M0") and js("window.MIC.stream.getAudioTracks()[0].readyState") == "live")
 
