@@ -91,7 +91,7 @@ def main():
         status = lambda: page.inner_text("#status")
         stored = lambda name: js("(id) => libGet(id)", ids[name])
         cells = lambda sel="td.tap": js("(s) => [...document.querySelectorAll('#sheetTable ' + s)].map(x => x.textContent)", sel)
-        heads = lambda: [t for t in cells("th") if t]
+        heads = lambda: [t for t in cells("th:not(.off)") if t]   # the columns that show (a hidden one is a thin strip)
         now = lambda: cells("td.now")
         shapes = lambda: js("[...document.querySelectorAll('#sheetTable td.tap')].filter(x => x.querySelector('.shape')).map(x => x.childNodes[0].textContent)")
         loop = lambda: js("[S.loop.a, S.loop.b, S.loop.on]")
@@ -103,7 +103,7 @@ def main():
             page.set_input_files(sel, {"name": "sheet.pdf", "mimeType": "application/pdf", "buffer": pdf})
 
         def column(name):
-            js("(n) => [...document.querySelectorAll('#sheetParts button')].find(b => b.textContent.startsWith(n)).click()", name)
+            js("(n) => [...document.querySelectorAll('#sheetTable th.col-tap')].find(b => b.textContent === n).click()", name)   # the header is the switch (3.2.21)
 
         def row(text):
             return page.locator("#sheetTable td.tap", has_text=text).first
@@ -139,7 +139,7 @@ def main():
         press("#sheetOpen3")
         wait(100)
         check("one column, one row per line", heads() == ["Tenor"] and cells("tbody td") == ["Softly now", "the river sings", "(hum)", "the river sings", "not timed"], str(cells("tbody td")))
-        check("named after the song, without a choice of parts", js("$('#sheetTitle').textContent") == "Morning" and js("$('#sheetParts').offsetParent === null"))
+        check("named after the song, without a choice of parts", js("$('#sheetTitle').textContent") == "Morning" and js("!document.querySelector('#sheetTable th.col-tap')"))
         spans = js("[...document.querySelectorAll('#sheetTable td.tap')].map(x => [+x.dataset.a, +x.dataset.b])")
         check("timed lines know their time, also the same words twice and a note in brackets", spans == [[2, 8], [8, 14], [14, 20], [20, 23.25]], str(spans))
         js("seek(15)")
@@ -192,7 +192,10 @@ def main():
         press("#sheetOpen")
         wait(100)
         check("it opens with title and columns", is_open() and js("$('#sheetTitle').textContent") == "River Song" and heads() == HEAD, str(heads()))
-        check("my column is marked", js("[...document.querySelectorAll('#sheetParts button')].map(b => b.textContent)") == ["SOPS", "A1", "TENORS (you)", "BASS"] and cells("th.mine") == ["TENORS"])
+        check("my column is marked", js("[...document.querySelectorAll('#sheetTable th.col-tap')].map(b => b.getAttribute('aria-label'))") == ["Hide SOPS", "Hide A1", "Hide TENORS (your part)", "Hide BASS"] and cells("th.mine") == ["TENORS"])
+        check("no part buttons and no fold button above the sheet (3.2.21)", js("!document.querySelector('#sheetParts') && !document.querySelector('#sheetMore')"))
+        lab = js("(() => { const t = document.querySelector('#sheetTable td.lab .lab-txt'); return [getComputedStyle(t).writingMode, Math.round(document.querySelector('#sheetTable col.lab').getBoundingClientRect().width)]; })()")
+        check("section names are turned sideways in a narrow column", lab[0] == "vertical-rl" and lab[1] <= 30, str(lab))
         check("only my timed lines can be tapped", cells() == MINE, str(cells()))
         spans = js("[...document.querySelectorAll('#sheetTable td.tap')].map(x => [+x.dataset.a, +(+x.dataset.b).toFixed(2)])")
         check("each line knows its time", spans == [[1, 6], [6, 10], [10, 20], [20, 30], [30, 40], [40, 42.25]], str(spans))
@@ -211,9 +214,11 @@ def main():
         js("S.lyrics = S.lyrics.flatMap(l => l.t === 10 ? [{ text: 'Small boats are drifting by the shore', t: 10 }] : l.t === 14 ? [] : [l]); lyrChanged()")
         press("#sheetOpen")
 
-        # ---------- columns, size, font, compact ----------
+        # ---------- columns and text size ----------
         column("A1")
         check("a column can be hidden", heads() == ["SOPS", "TENORS", "BASS"], str(heads()))
+        strip = js("(() => { const th = document.querySelector('#sheetTable th.off'); return [th.textContent, th.getAttribute('aria-label'), Math.round(th.getBoundingClientRect().width), getComputedStyle(th.querySelector('.col-name')).writingMode]; })()")
+        check("…it stays as a thin strip with its name sideways, which shows it again", strip[0] == "A1" and strip[1] == "Show A1" and strip[2] <= 30 and strip[3] == "vertical-rl", str(strip))
         press("#sheetOpen")
         check("and stays hidden", heads() == ["SOPS", "TENORS", "BASS"])
         column("SOPS")
@@ -223,6 +228,11 @@ def main():
         for name in ("A1", "SOPS", "BASS"):
             column(name)
         check("columns come back", heads() == HEAD, str(heads()))
+        js("[...document.querySelectorAll('#sheetTable th.col-tap')][3].focus()")
+        page.keyboard.press("Enter")
+        check("Enter on a header hides its column, the focus stays on it", heads() == HEAD[:3] and js("document.activeElement.getAttribute('aria-label')") == "Show BASS", str(heads()))
+        page.keyboard.press("Enter")
+        check("Enter again shows it", heads() == HEAD, str(heads()))
         size = lambda: js("$('#sheetTable').style.getPropertyValue('--sheet-fs')")
         check("text size 15 px on the laptop", size() == "15px", size())
         press("#sheetBigger")
@@ -235,9 +245,6 @@ def main():
         press("#sheetBigger")
         check("storage full: says the text size was not saved", "Couldn’t save the text size" in status() and js("JSON.parse(localStorage.getItem('pc-sheettype')).fs") == 16, status())
         js("ROOM()")
-        press("#sheetMore")
-        check("the options fold away", js("$('.sheet-bar').classList.contains('compact') && $('#sheetMore').getAttribute('aria-expanded') === 'false' && localStorage.getItem('pc-sheetcompact') === '1'"))
-        press("#sheetMore")
 
         # ---------- melody shapes ----------
         row("Over the quiet hill").click()

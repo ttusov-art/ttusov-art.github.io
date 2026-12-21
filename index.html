@@ -631,11 +631,9 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <div class="sheet-view" id="sheetView" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-bar">
     <b id="sheetTitle">Lyrics</b>
-    <div class="sheet-top"><button id="shapesAll" type="button" aria-pressed="false" title="Show or hide the melody shape of every line"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-6 6-6s3 8 6 8 3-5 6-5"/></svg><span id="shapesAllLbl">Show all shapes</span></button><span class="sheet-type" role="group" aria-label="Text size"><button id="sheetSmaller" type="button" aria-label="Smaller text" title="Smaller text">A−</button><button id="sheetBigger" type="button" aria-label="Bigger text" title="Bigger text">A+</button></span><span class="sheet-top-r"><button id="sheetMore" type="button" aria-expanded="true" aria-label="Hide the sheet options" title="Hide the sheet options"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="sheetClose" type="button">Close</button></span></div>
-    <div class="sheet-parts" id="sheetParts" role="group" aria-label="Parts to show"></div>
-    <span class="small" id="sheetHint">Tap a line of your part to see the shape of its melody. Long-press to loop it.</span>
+    <div class="sheet-top"><button id="shapesAll" type="button" aria-pressed="false" title="Show or hide the melody shape of every line"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-6 6-6s3 8 6 8 3-5 6-5"/></svg><span id="shapesAllLbl">Show all shapes</span></button><span class="sheet-type" role="group" aria-label="Text size"><button id="sheetSmaller" type="button" aria-label="Smaller text" title="Smaller text">A−</button><button id="sheetBigger" type="button" aria-label="Bigger text" title="Bigger text">A+</button></span><span class="sheet-top-r"><button id="sheetClose" type="button">Close</button></span></div>
   </div>
-  <div class="sheet-body"><table class="sheet" id="sheetTable"></table></div>
+  <div class="sheet-body"><table class="sheet" id="sheetTable"></table><p class="small" id="sheetHint">Tap a line of your part to see the shape of its melody. Long-press to loop it.</p></div>
   <div class="sheet-nav" id="sheetNav"><button id="sheetVoice" type="button" aria-pressed="true" aria-label="Voice" title="Guide voice on or off"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 5.5c1.3 1.4 1.3 4.1 0 5.5"/><path d="M20 3c2.6 2.8 2.6 8.2 0 11"/></svg></button><button id="sheetPlay" type="button" class="primary" aria-label="Play" title="Play / pause (Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button><button id="sheetBm" type="button" aria-label="Bookmark this loop or phrase" title="Bookmark the loop, or the phrase you are in"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button></div>
 </div>
 <div class="wrap">
@@ -1256,7 +1254,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.20';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.21';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

@@ -87,24 +87,11 @@ export function openSheet() {
     show = sh.cols.map((n) => !hide.includes(n)),
     labels = sh.rows.some((r) => r.label);
   $('#sheetTitle').textContent = sh.title || $('#songName').textContent || 'Lyrics';
-  $('#sheetParts').replaceChildren(
-    ...sh.cols.map((n, k) => {
-      const b = el('button', '', n + (k === mine ? ' (you)' : ''));
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(show[k]));
-      b.addEventListener('click', () => {
-        toggleCol(n, sh.cols);
-        openSheet();
-      });
-      return b;
-    }),
-  );
   $('#sheetTable').replaceChildren(
     columnWidths(show, labels),
-    headRow(sh, show, labels, mine),
+    headRow(sh, show, labels, mine, typed),
     bodyRows(sh, show, labels, mine, spans, split),
   );
-  $('#sheetParts').hidden = sh.cols.length < 2; // nothing to choose
   $('#sheetHint').textContent = spans.some(Boolean)
     ? 'Tap a line of your part to see the shape of its melody. Long-press to loop it.'
     : 'Time your lines first (Lyrics, Tap to time). Then you can tap a line for its melody and the sheet follows the song.';
@@ -119,19 +106,56 @@ export function openSheet() {
   markLine(line);
   S.sheetSec = line && sectionRow(line);
 }
+// a hidden column stays as a thin strip with its name turned sideways (3.2.21): tap it to show the column again
 function columnWidths(show, labels) {
   const cg = el('colgroup');
   if (labels) cg.append(el('col', 'lab'));
-  show.forEach((on) => on && cg.append(el('col')));
+  show.forEach((on) => cg.append(el('col', on ? '' : 'off')));
   return cg;
 }
-function headRow(sh, show, labels, mine) {
+// the headers are the switches (3.2.21: they replaced the row of part buttons); one column always stays
+function headRow(sh, show, labels, mine, typed) {
   const head = el('thead'),
-    tr = el('tr');
+    tr = el('tr'),
+    many = sh.cols.length > 1 && !typed;
   if (labels) tr.append(el('th', 'lab'));
-  sh.cols.forEach((n, k) => show[k] && tr.append(el('th', k === mine ? 'mine' : '', n)));
+  sh.cols.forEach((n, k) => {
+    const th = el('th', (k === mine ? 'mine ' : '') + (show[k] ? '' : 'off'));
+    th.append(el('span', 'col-name', n));
+    if (many) {
+      const say = (show[k] ? 'Hide ' : 'Show ') + n + (k === mine ? ' (your part)' : '');
+      th.classList.add('col-tap');
+      th.setAttribute('role', 'button');
+      th.tabIndex = 0;
+      th.title = say;
+      th.setAttribute('aria-label', say);
+      th.setAttribute('aria-pressed', String(show[k]));
+      // the table is drawn again: with the keyboard, the focus goes back to the same header
+      const go = (byKey) => {
+        toggleCol(n, sh.cols);
+        openSheet();
+        const again = [...document.querySelectorAll('#sheetTable th.col-tap')][k];
+        if (byKey && again) again.focus({ preventScroll: true });
+      };
+      th.addEventListener('click', () => go(false));
+      // Enter only: Space stays play/pause everywhere, as on the lines (the app's Space comes first)
+      th.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          go(true);
+        }
+      });
+    }
+    tr.append(th);
+  });
   head.append(tr);
   return head;
+}
+// a section's name, read from bottom to top in a narrow first column (3.2.21)
+function labCell(label) {
+  const td = el('td', 'lab');
+  if (label) td.append(el('span', 'lab-txt', label));
+  return td;
 }
 // split: for a long cell that covers several timed lyric lines, those lines (else null)
 function bodyRows(sh, show, labels, mine, spans, split) {
@@ -143,12 +167,16 @@ function bodyRows(sh, show, labels, mine, spans, split) {
     const tr = el('tr', (r.label ? 'sec ' : '') + 'st-' + type),
       span = spans[ri],
       lines = split[ri];
-    if (labels) tr.append(el('td', 'lab', r.label || ''));
+    if (labels) tr.append(labCell(r.label));
     let any = false,
       prev = null,
       prevK = -2;
     r.cells.forEach((c, k) => {
-      if (!show[k]) return;
+      if (!show[k]) {
+        tr.append(el('td', 'off'));
+        prev = null;
+        return;
+      }
       const own = k === mine;
       if (r.cont && r.cont[k] && prev && prevK === k - 1 && prev.textContent === (c || '')) {
         // a merged cell of the PDF stays one wide cell
@@ -184,7 +212,10 @@ function subRows(lines, ri, show, labels, mine, type) {
     const tr = el('tr', 'st-' + type + ' sub');
     if (labels) tr.append(el('td', 'lab'));
     show.forEach((on, k) => {
-      if (!on) return;
+      if (!on) {
+        tr.append(el('td', 'off'));
+        return;
+      }
       const td = el('td', k === mine ? 'mine' : '', k === mine ? x.text : null);
       if (k === mine) makeTappable(td, 100000 + ri * 100 + j + 1, x);
       tr.append(td);
@@ -218,15 +249,6 @@ function setSheetType(change) {
   const t = { ...sheetType(), ...change };
   saveJSON('pc-sheettype', t, 'the text size');
   applySheetType(t);
-}
-function setCompact(on) {
-  $('.sheet-bar').classList.toggle('compact', on);
-  const b = $('#sheetMore'),
-    t = on ? 'Show the sheet options' : 'Hide the sheet options';
-  b.setAttribute('aria-expanded', String(!on));
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  save('pc-sheetcompact', on ? '1' : '0', 'the folded options');
 }
 
 // ----- following the song: the line at the playhead is marked and kept in view -----
@@ -323,8 +345,6 @@ export function initSheet() {
   });
   $('#sheetPrint').addEventListener('click', printSheet);
   $('#sheetPlay').addEventListener('click', () => (S.playing || S.review ? stop() : play()));
-  $('#sheetMore').addEventListener('click', () => setCompact(!$('.sheet-bar').classList.contains('compact')));
-  if (readText('pc-sheetcompact') === '1') setCompact(true);
   $('#sheetSmaller').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs - 1) }));
   $('#sheetBigger').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs + 1) }));
   initSheetLoop(); // before the shapes: a long press must be able to stop the tap

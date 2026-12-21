@@ -55,31 +55,10 @@
   display: inline-flex;
   gap: 6px;
   margin-left: auto;
-} /* hide and Close always sit top right, folded or not */
-#sheetMore {
-  width: var(--h-btn);
-  padding: 0;
-}
-.sheet-bar.compact {
-  padding-top: calc(6px + env(safe-area-inset-top, 0px));
-  padding-bottom: 6px;
-}
-.sheet-bar.compact .sheet-parts,
-.sheet-bar.compact #sheetHint {
-  display: none;
-}
-.sheet-bar.compact #sheetMore svg {
-  transform: rotate(180deg);
-}
-.sheet-parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-basis: 100%;
-}
+} /* Close always sits top right */
 #sheetHint {
-  flex-basis: 100%;
-}
+  margin: 14px 8px 0;
+} /* under the sheet (3.2.21): out of the way, still there to read */
 #shapesAll {
   font-size: 13px;
   gap: 6px;
@@ -146,16 +125,6 @@ table.sheet td.tap {
   border-color: var(--accent);
   color: var(--accent);
 }
-.sheet-parts button {
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-}
-.sheet-parts button[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
 .sheet-body {
   position: relative;
   flex: 1;
@@ -190,8 +159,50 @@ table.sheet td {
   padding: 6px;
   overflow-wrap: anywhere;
 }
+/* the headers are switches (3.2.21): tap one to hide its column; a hidden column is a thin strip with its name turned
+   sideways, tap it to show the column again */
+table.sheet th.col-tap {
+  cursor: pointer;
+}
+table.sheet th.col-tap:hover .col-name,
+table.sheet th.col-tap:focus-visible .col-name {
+  color: var(--accent);
+}
+table.sheet col.off {
+  width: 26px;
+}
+table.sheet th.off {
+  padding: 8px 0;
+  vertical-align: top;
+  color: var(--muted);
+  opacity: 0.75;
+}
+table.sheet th.off .col-name {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  white-space: nowrap;
+  margin: 0 auto;
+}
+table.sheet td.off {
+  padding: 0;
+}
+/* section names read from bottom to top in a narrow column, running down over the section's rows (3.2.21) */
+table.sheet td.lab {
+  position: relative;
+}
+table.sheet .lab-txt {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 50%;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  white-space: nowrap;
+}
 table.sheet .lab {
-  width: 70px;
+  width: 24px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0;
@@ -271,7 +282,8 @@ table.sheet tr.st-bridge td.lab {
   box-shadow: inset 3px 0 var(--edge-bridge);
 }
 table.sheet td.lab {
-  padding-left: 9px;
+  padding-left: 0;
+  padding-right: 0;
 }
 table.sheet td.tap {
   cursor: pointer;
@@ -372,7 +384,6 @@ table.sheet tr.empty {
 }
 @media (max-width: 480px) {
   table.sheet .lab {
-    width: 58px;
     font-size: 10px;
   }
   table.sheet td {
@@ -407,6 +418,11 @@ table.sheet td.tap.tl-weak.now {
 
 /* printing: only the sheet, on A4 */
 @media print {
+  table.sheet col.off,
+  table.sheet th.off,
+  table.sheet td.off {
+    display: none;
+  } /* hidden columns are not printed */
   @page {
     size: A4;
     margin: 12mm;

@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.21 (21/12/2026)
+- **Lyrics sheet, columns (your wish):** tap a column's header (SOPS, ALTOS …) to hide that column; it stays as a thin strip with its name turned sideways, tap it to show the column again. One column always stays. The row of part buttons and the ˄ button that folded it are gone, so the top row is just Show all shapes, A−, A+ and Close.
+- **Section names** (Intro, Verse 1, Chorus …) are turned sideways and read from bottom to top, so their column is only about 24 px wide.
+- The hint "Tap a line… Long-press to loop it" sits under the sheet now.
+- Printing leaves the hidden columns out, as before.
+- Laptop: Enter on a focused header hides or shows its column; Space stays play/pause, as everywhere.
+
 ## 3.2.20 (21/12/2026)
 - **Lyrics sheet as a light listening view (your wish):**
   - The sheet button is a see-through teal picture in the top right corner of the lyrics bar (it was on the graph). A tap anywhere on the lyrics opens the sheet, in Listen and Practise (not in the Editor, and not while timing lyrics).
