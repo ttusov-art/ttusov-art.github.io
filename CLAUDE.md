@@ -72,8 +72,17 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   (`js/ui/edits.js`); both can say no.
 
 ## Before every push
-1. `python3 tests/all.py` (about 16 minutes, everything must pass). In a claude.ai chat it outlasts the 10-minute limit of
-   one command: run it in the background and wait for its end (21/12/2026).
+1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app):**
+   - **Each request:** `python3 tests/check_code.py`, `node tests/unit.mjs` and the Playwright tests of the screens the
+     change touches (2–5 minutes), then push, so Tõnis can try it on his phone.
+   - **Once per batch:** the full `python3 tests/all.py` (about 16 minutes, everything must pass) after every 3–4 pushed
+     requests, and always before the last push of a session (the wrap-up). Say in each delivery how many requests
+     are pushed since the last full run.
+   - **When members use the app again** (Tõnis says so, or the usage count shows phones): back to the full run before
+     every push.
+   - In a claude.ai chat the full run outlasts the 10-minute limit of one command: run it in the background and wait
+     for its end. Single test files can hang too: give each a `timeout` and write its output to a file, so you see
+     where it stopped.
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0: versions before it ("2026-12-17 a") compare as text, and only "3…" looks newer to them.
    Since 3.0.0 versions are compared number by number (`js/lib/version.js`), so 3.1.10 is newer than 3.1.9.
