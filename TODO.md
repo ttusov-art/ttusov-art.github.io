@@ -26,13 +26,14 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: Practise: the red dot on Play, the square while recording, a take after each run; Listen records nothing; mic off: no dot and the hint (since 3.2.33).
 - Phone: with a take open, change Delay compensation in Settings (or Measure delay): the take's line, score and insights move with it (since 3.2.32).
-- Phone: sing a run with REC on, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers; a run with REC off shows the hint; a check-up still shows its report (since 3.2.31).
+- Phone: sing a run in Practise, tap the take: the summary line, Which sections to work on? (Listen, Loop it), Show the numbers;  a check-up still shows its report (since 3.2.31).
 - Phone: sing two takes in Practise (one of a loop), tap one: its line on the graph, the view inside it; Play with Voice and Backing on and off; drag and flick stop at its ends; Close take; then sing again (since 3.2.29); the grey outside the take on the graph and the song map, in dark and light (since 3.2.30).
 - Phone: the graph in Listen, Practise and Editor looks the same (Bookmarks, mic, speed, sound switches); Listen: change the speed; Editor: the sound switches don't get in the way while you edit notes near the bottom right; the key from Practise ⋯ (since 3.2.28).
 - Phone: Editor tab in dark and light: no framed buttons left (Edit target line, the note groups, Time lyrics with Back/Skip/Undo, the Lyrics editor; moderator: the pitch line and beat grid tools); the teal ones still stand out; the note groups are easy to hit (since 3.2.27).
 - Phone: the graph fills the room down to the play row in all tabs; Practise: speed under the mic, ⋯ → Key; sing, stop: your line appears; a check-up of your loop, a bookmark and a few lyric lines (since 3.2.26).
-- Phone: Practise: the graph as high as in Listen; REC and ⋯ in the play row (tap ⋯, then Warm-up; again, then Check-up); the sound switches on the graph; the smaller buttons on the graph hide fewer high notes and are still easy to hit (since 3.2.25).
+- Phone: Practise: the graph as high as in Listen; ⋯ in the play row (tap ⋯, then Warm-up; again, then Check-up); the sound switches on the graph; the smaller buttons on the graph hide fewer high notes and are still easy to hit (since 3.2.25).
 - Phone: Last run and Your recordings without frames, in dark and light (since 3.2.24).
 - Phone: zoom the graph out on a fast song: the beat lines thin out to bars; the Bookmarks menu in Listen has no Practise entries (since 3.2.22).
 - Phone: lyrics sheet from a PDF: tap a header to hide a column, tap the thin strip to show it; the sideways section names (since 3.2.21).

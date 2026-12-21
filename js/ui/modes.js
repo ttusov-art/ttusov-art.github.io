@@ -9,6 +9,7 @@ import { closeJumpMenu } from './jump-menu.js';
 import { closePracMenu } from './practise-menu.js';
 import { spdOpen } from './speed.js';
 import { closeTake } from './takes.js';
+import { setPlayLbl } from './player.js';
 
 export const MODES = ['listen', 'practise', 'editor'];
 const KEY = 'pc-mode';
@@ -27,6 +28,7 @@ function paint(mode, remember = true) {
   closeJumpMenu(); // an open bookmark menu closes (its Practise entries depend on the tab)
   closePracMenu(); // Warm-up and Check-up belong to Practise
   if (mode !== 'practise') closeTake(); // an open take belongs to Practise's recordings
+  setPlayLbl(); // Play records only in Practise
   spdOpen(false); // an open speed slider closes (the speed itself stays)
   app.setEdFold(mode === 'editor'); // shows or hides the editor's rows
   if (remember) save(KEY, mode, 'the tab you were in');

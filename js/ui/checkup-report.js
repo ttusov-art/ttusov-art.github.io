@@ -163,7 +163,7 @@ function listen(x) {
   const covers = (k) => ofThisSong(k) && k.song0 <= x.a + 0.2 && k.song1 >= x.a + 0.5,
     k = (S.ckTakes || []).findLast(covers) || S.takes.findLast(covers);
   if (!k) {
-    setStatus('No recording of this phrase: keep REC on during the run to listen back.', true);
+    setStatus('No recording of this phrase: sing it in Practise with the microphone on to listen back.', true);
     return;
   }
   reviewTake(k, CHOIR, Math.max(0, (x.a - k.song0) / k.rate - 0.6), Math.min(k.song1, x.b + 0.4));

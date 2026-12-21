@@ -51,8 +51,9 @@ mode), no decoration that does not help singing.
 2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
    top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
    buttons, and under them the mic and the speed), the song map, the status line with the time.
-3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them. In Practise the
-   play row also has REC (a red dot when on) and ⋯, a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
+3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them. In Practise
+   Play records (a red dot on it while the microphone is on; a square while it records, 3.2.33), and the play row has ⋯,
+   a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).

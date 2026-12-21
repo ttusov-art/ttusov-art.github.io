@@ -1,5 +1,5 @@
 // The check-up: choose what to sing, sing it through once, and get the report (checkup-report.js).
-// S.check = the one that is running: { a, b, label, full, rec: was REC on before }
+// S.check = the one that is running: { a, b, label, full }; it always records (recordsNow in takes.js)
 import { stopPractice } from './practice.js';
 import { S, $ } from '../state.js';
 import { esc, fmtT } from '../lib/format.js';
@@ -24,7 +24,7 @@ async function chooseCheckup() {
   const r = await dlg({
     title: 'Check-up',
     html:
-      '<p class="kv-sub">Sing it through once, like in rehearsal. Afterwards you get the sections to work on, in words, ready to loop or save as a practice list. The microphone and REC are switched on for the run.</p>' +
+      '<p class="kv-sub">Sing it through once, like in rehearsal. Afterwards you get the sections to work on, in words, ready to loop or save as a practice list. The microphone is switched on and the run is recorded.</p>' +
       (parts.length
         ? '<div class="ck-secs-top"><b>What to sing</b><button type="button" class="link-btn" id="ckAll">Whole song</button></div><div class="ck-secs" id="ckSecs"></div><p class="small" id="ckSum"></p>'
         : '<label class="ck-lbl" for="ckWhat"><b>What to sing</b></label><select id="ckWhat" class="sel"></select>' +
@@ -156,8 +156,7 @@ export async function checkupStart(a, b, label, full) {
     }
   }
   S.ckKeep = false;
-  S.check = { a, b, label, full, rec: $('#recOn').checked };
-  $('#recOn').checked = true;
+  S.check = { a, b, label, full }; // a check-up always records (recordsNow in takes.js)
   // a whole run, no loop
   S.loop.a = S.loop.b = null;
   S.loop.on = false;
@@ -184,7 +183,6 @@ export function checkupEnd() {
   if (!c) return null;
   S.check = null;
   $('#checkBar').hidden = true;
-  $('#recOn').checked = c.rec;
   return c;
 }
 // the chosen stretch is sung, or Finish now

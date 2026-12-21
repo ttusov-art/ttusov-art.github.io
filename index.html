@@ -270,14 +270,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .lane-mic .mic-btn svg{width:17px;height:17px}
 .lane-mic .mic-btn .dot{position:absolute;top:3px;right:3px;width:7px;height:7px}
 .lane-mic .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
-.rec-btn{gap:7px;padding:8px 12px;font-weight:700;letter-spacing:.06em;font-size:14px}
-.rec-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.rec-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}
-.rec-btn .rec-txt{color:var(--muted)}
-.rec-btn:has(input:checked) .rec-dot{background:#e0362c;border-color:#e0362c}
-.rec-btn:has(input:checked) .rec-txt{color:var(--fg)}
-.rec-btn:focus-within{outline:none}
-.rec-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 /* Practise (3.2.24) and the Editor (3.2.27) have the Listen look (docs/STYLE.md): no frames, a soft fill, rounded corners, 40 px (tapped on 44, see pointer:coarse); the main step stays teal. The note groups (.ed-grp) are one soft group each instead */
 :where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)){border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);box-sizing:border-box;padding:6px 14px;justify-content:center}
 :where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)):not(.primary):not(:disabled):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
@@ -561,17 +553,19 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 /* The play row (3.2.10, after the Claude app): round buttons without frames on a soft fill, evenly spaced; Play is
    the one big button. The rest of the look is in docs/STYLE.md. */
 .dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
-/* Practise (3.2.25): REC and the ⋯ menu (Warm-up, Check-up) in the play row, in the same look */
-.dock .tr-play>.rec-btn,.dock .prac-more>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;min-height:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
-.dock .tr-play>.rec-btn{flex-direction:column;gap:3px;font-size:12px;letter-spacing:.04em}
-.dock .tr-play>.rec-btn .rec-dot{width:12px;height:12px}
+/* Practise (3.2.25): the ⋯ menu (Warm-up, Check-up, Key) in the play row, in the same look; Play records there (3.2.33) */
+.dock .prac-more>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;min-height:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
 .dock .prac-more{flex:none;position:relative}
 .dock .prac-more>button[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent)}
 .prac-menu{left:auto;right:0;top:auto;bottom:calc(100% + 18px);width:min(260px,calc(100vw - 32px))}   /* opens upwards, above the play row */
 .prac-menu .pm-meta{font-family:inherit}
 .dock .tr-play>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}   /* Repeat song on */
 .dock .tr-play>#play{width:56px;height:56px;border-radius:var(--r-big);background:var(--accent);color:var(--accent-ink)}   /* Play: the one big button */
-@media (pointer:fine){ .dock .tr-play>button,.dock .tr-play>.rec-btn,.dock .prac-more>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
+#play.rec::before{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 2px var(--accent)}   /* Practise: Play records (3.2.33) */
+#play.rec[aria-label="Stop recording"]::before{animation:recPulse 1.2s ease-in-out infinite}
+@keyframes recPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#play.rec::before{animation:none}}
+@media (pointer:fine){ .dock .tr-play>button,.dock .prac-more>button{width:40px;height:40px} .dock .tr-play>#play{width:42px;height:42px} }   /* laptop: compact */
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
 /* the sound switches as pictures on the graph, bottom right (3.2.13) */
 .lane-snd{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;gap:6px}
@@ -752,7 +746,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <button id="sugBtn" type="button" class="upd-btn" hidden>Suggestions</button>
   <button id="updBtn" type="button" class="upd-btn" hidden><span class="upd-dot" aria-hidden="true"></span><span id="updLbl">Update</span></button>
   </div>
-  <!-- 3.2.25: the live scores are no longer shown (an open take has them since 3.2.31); REC, Warm-up and Check-up are in the play row.
+  <!-- 3.2.25: the live scores are no longer shown (an open take has them since 3.2.31); Warm-up and Check-up are in the ⋯ menu; Play records (3.2.33).
        later: remove this hidden section once player.js and live-voice.js stop writing the scores -->
   <section id="liveScores" hidden>
     <div class="rd-scores" aria-live="off"><div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div><div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div><div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div></div>
@@ -1054,7 +1048,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <section class="panel" id="helpPanel">
       <div class="fold-body">
       <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise, with REC on, tap your take under Your recordings: it shows how much of the time you were on pitch and on time, and which sections to work on.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise, with REC on): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing, each with its own volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise every run is recorded; tap your take under Your recordings: it shows how much of the time you were on pitch and on time, and which sections to work on.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise: Play records every run while the microphone is on; the red dot on Play says so): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
       <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
@@ -1189,7 +1183,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <button id="nextSong" type="button" class="icon-btn" aria-label="Next song in this part" title="Next song in this part"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/></svg></button>
     <button id="songLoop" type="button" data-tab="listen" aria-pressed="false" aria-label="Repeat the whole song" title="Repeat the whole song: off" class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
     <button id="restart" type="button" class="icon-btn" aria-label="Start over from the beginning" title="Start over from the beginning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-    <label class="btn rec-btn" data-tab="practise" for="recOn" title="Record my voice"><input id="recOn" type="checkbox" checked aria-label="Record my voice"><span class="rec-dot" aria-hidden="true"></span><span class="rec-txt" aria-hidden="true">REC</span></label>
     <div class="pick-wrap prac-more" data-tab="practise"><button id="pracMore" type="button" class="icon-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pracMenu" aria-label="Warm-up, Check-up and Key" title="Warm-up, Check-up and Key"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="pick-menu prac-menu" id="pracMenu" role="menu" aria-label="Warm-up, Check-up and Key" hidden><button id="warmBtn" type="button" title="2-minute warm-up in this part’s voice range: scales, arpeggios and sirens" role="menuitem"><span class="pm-name">Warm-up</span><span class="pm-meta">2 min</span></button><button id="checkBtn" type="button" title="Sing the song (or a section) once; afterwards you get the sections to work on" role="menuitem"><span class="pm-name">Check-up</span><span class="pm-meta">sing once</span></button><button id="pracKey" type="button" role="menuitem" title="The key of the song: see its notes on a piano"><span class="pm-name">Key</span><span class="pm-meta" id="pracKeyV">–</span></button></div></div>
     </div>
 <nav class="tabbar" id="tabBar" aria-label="Listen, Practise or Editor">
@@ -1253,7 +1246,7 @@ import { canvas, size, draw, setWin, initGraph } from './js/ui/graph.js';
 import { initGraphTouch } from './js/ui/graph-touch.js';
 import { keyNoteOn, keyNoteOff, initKeyColumn } from './js/ui/key-column.js';
 import { initOverview } from './js/ui/overview.js';
-import { stop, play, seek, targetNoteNear, resetRun, updateTime, initPlayer } from './js/ui/player.js';
+import { stop, play, seek, targetNoteNear, resetRun, updateTime, initPlayer, setPlayLbl } from './js/ui/player.js';
 import { initSpeed, spdOpen, prepareTempo } from './js/ui/speed.js';
 import { initLoop, loopWholeSong, updateLoopUI } from './js/ui/loop.js';
 import { initPlaylist, paintSongLoop } from './js/ui/playlist.js';
@@ -1275,7 +1268,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.32';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.33';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1624,7 +1617,7 @@ initPlayer();
 // remembered on this device: microphone on/off and Record my voice (the mic itself starts when you press Play, as before)
 try{ const m=localStorage.getItem('pc-mic-on'); if(m!=null) $('#micOn').checked=m==='1'; }catch(x){}
 // on but not listening yet (it starts with Play): dashed outline, and one tap starts it right away
-function paintMic(){ const on=$('#micOn').checked, wait=on&&!S.mic, l=$('#micLbl'); l.classList.toggle('guide-on',on); l.classList.toggle('mic-wait',wait);
+function paintMic(){ const on=$('#micOn').checked, wait=on&&!S.mic, l=$('#micLbl'); l.classList.toggle('guide-on',on); l.classList.toggle('mic-wait',wait); setPlayLbl();   /* in Practise, Play records only with the microphone on (3.2.33) */
   l.title=wait?'Microphone on: it starts listening when you press Play. Tap to start listening now.':'Sing with microphone: '+(on?'on, listening':'off'); }
 $('#micLbl').addEventListener('click',async e=>{ if(e.target===$('#micOn')||!$('#micOn').checked||S.mic) return; e.preventDefault();
   const ok=await startMic(); paintMic(); if(ok) setStatus('Listening. Sing to see your pitch, also while paused.'); });

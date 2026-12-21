@@ -21,7 +21,8 @@ EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#la
 LISTEN = ["#songLoop"]
 # 3.2.25: the sound switches are in Practise too; REC and the menu with Warm-up and Check-up sit in the play row; no live scores
 # 3.2.26: no pitch-line button; the key is in the ⋯ menu in Practise, on the graph only in Editor
-PRACTISE = ["#pracMore", ".rec-btn"]
+# 3.2.33: REC is gone, Play records in Practise
+PRACTISE = ["#pracMore"]
 EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
@@ -387,9 +388,9 @@ def main():
             pwait(400)
             row = pjs("""(() => { const r = $('.dock .tr-play').getBoundingClientRect(), hs = [...document.querySelectorAll('.dock .tr-play > *')].filter(e => e.getClientRects().length)
                 .map(e => e.getBoundingClientRect()); return { fits: hs.every(b => b.left >= r.left && b.right <= r.right), n: hs.length,
-                h: [$('.dock .rec-btn'), $('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")
+                h: [$('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")
             check(f"phone {w} wide, Practise: the graph is as high as in Listen", lane_h() == listen_h, f"{lane_h()} {listen_h}")
-            check(f"phone {w} wide, Practise: six buttons in the play row, REC and ⋯ 48 high, nothing off the screen", row["fits"] and row["n"] == 6 and row["h"] == [48, 48] and row["wide"], str(row))
+            check(f"phone {w} wide, Practise: five buttons in the play row (3.2.33: no REC), ⋯ 48 high, nothing off the screen", row["fits"] and row["n"] == 5 and row["h"] == [48] and row["wide"], str(row))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)
         menu = lambda: pjs("[!$('#pracMenu').hidden, $('#pracMore').getAttribute('aria-expanded')]")
@@ -428,12 +429,19 @@ def main():
         check("phone: Check-up in the menu opens the check-up and closes the menu", menu() == [False, "false"] and pjs("!$('#dlgView').hidden"), str(menu()))
         pjs("$('#dlgView')._done && $('#dlgView')._done(null)")
         pwait(300)
-        was = pjs("$('#recOn').checked")
-        phone.tap(".dock .rec-btn")
+        # 3.2.33: Play records in Practise: it says so and has a red dot; not in Listen, not with the microphone off
+        was_playing = pjs("S.playing")
+        check("phone, Practise, while the song plays: Play says Stop recording" if was_playing else "phone, Practise: (song stopped)", not was_playing or pjs("$('#play').getAttribute('aria-label')") == "Stop recording" or not pjs("$('#micOn').checked"))
+        pjs("S.playing && stop()")
         pwait(200)
-        check("phone: REC in the play row switches recording", pjs("$('#recOn').checked") != was)
-        phone.tap(".dock .rec-btn")
-        pwait(200)
+        play_says = lambda: pjs("[$('#play').getAttribute('aria-label'), $('#play').classList.contains('rec'), getComputedStyle($('#play'), '::before').content !== 'none']")
+        on = pjs("$('#micOn').checked")
+        check("phone, Practise: Play says Sing and record, with the red dot", play_says() == ["Sing and record", True, True] if on else play_says()[0] == "Play", str(play_says()))
+        phone.tap("#tabListen")
+        pwait(300)
+        check("phone, Listen: Play is just Play", play_says() == ["Play", False, False], str(play_says()))
+        phone.tap("#tabPractise")
+        pwait(300)
         snd = pjs("$('#toneBtn').getAttribute('aria-pressed')")
         phone.tap("#toneBtn")
         pwait(200)

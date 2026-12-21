@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.2.33 (21/12/2026)
+- **Practise: Play and REC are one button (your wish).** In Practise, Play records every run while the microphone is on: a small red dot on Play says so, and while it records Play shows a square (Stop recording). The REC button is gone.
+- **Only Practise records.** Listen and the Editor never record (before, REC recorded in every tab). A check-up always records.
+- With a take open, Play listens to the take (no dot); Close take and Play records again.
+- A run in Practise with the microphone off: the status line says to turn it on to record your run.
+
 ## 3.2.32 (21/12/2026)
 - **No Voice timing slider under the recordings any more (your wish).** Your takes follow **Delay compensation** in Settings: when you change it, or measure it with Measure delay, or tap the delay tip under a take, every take moves with it. Its pitch line, score and insights follow, and a take that plays goes on from the same place in your voice.
 

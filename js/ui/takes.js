@@ -41,8 +41,11 @@ export function onRecChunk(t, d) {
     if (b > a) k.chunks.push(d.subarray(Math.round((a - t) * sr), Math.round((b - t) * sr)));
   }
 }
+// Play records in Practise (3.2.33, Tõnis's wish: Play and REC are one button there): every run with the microphone on
+// is a take. Listen and the Editor never record; a check-up always does, whatever tab is open while it runs.
+export const recordsNow = () => !!S.check || (S.mode === 'practise' && !S.study && $('#micOn').checked);
 export function beginTake() {
-  if (!S.mic || !$('#recOn').checked || S.tap) return;
+  if (!S.mic || !recordsNow() || S.tap) return;
   S.pending.push({
     ...songNow(),
     ctx0: S.startAt,
@@ -143,6 +146,7 @@ export function openTake(k) {
   setWin(Math.max(2, ((k.song1 - Math.max(0, k.song0)) / 0.7) * 1.04));
   S.pos = inTake(Math.max(0, k.song0));
   $('#studyBar').hidden = false;
+  setPlayLbl('Play'); // Play listens now, it does not record
   $('#studyTxt').textContent = 'Take ' + k.no + ' · ' + fmtT(Math.max(0, k.song0)) + '–' + fmtT(k.song1);
   renderTakes();
   updateTime();
@@ -155,6 +159,7 @@ export function closeTake() {
   if (S.review) stopReview();
   S.study = null;
   $('#studyBar').hidden = true;
+  setPlayLbl('Play'); // Play sings and records again
   setWin(S.studyWin || S.win);
   renderTakes();
   updateTime();
@@ -325,14 +330,5 @@ export function followDelay() {
 
 // called once at the start
 export function initTakes() {
-  try {
-    const on = localStorage.getItem('pc-rec-on');
-    if (on != null) $('#recOn').checked = on === '1';
-  } catch (e) {}
-  $('#recOn').addEventListener('change', (e) => {
-    try {
-      localStorage.setItem('pc-rec-on', e.target.checked ? '1' : '0');
-    } catch (x) {}
-  });
   $('#studyClose').addEventListener('click', closeTake);
 }

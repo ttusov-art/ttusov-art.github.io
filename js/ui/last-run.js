@@ -1,4 +1,4 @@
-// After a run: the numbers that the check-up report shows on request ("Show the numbers"), and a hint when REC was off.
+// After a run: the numbers that the check-up report shows on request ("Show the numbers"), and a hint when Practise ran without the microphone (nothing recorded).
 // The Last run panel is gone (3.2.31): a run is looked at as a recording, under the open take (js/ui/take-insights.js),
 // which uses the same words for its numbers and the delay tip (pitchNumbers, timingNumbers, delayAdvice).
 import { S, $ } from '../state.js';
@@ -25,6 +25,8 @@ export function foldButton(button, isOpen, toggle) {
   });
 }
 export function showResult() {
+  if (S.mode === 'practise' && !S.mic && !S.study && !S.check)
+    setStatus('Turn on the microphone (on the graph) to record your run and look at it afterwards.');
   const box = numbersHome();
   box.hidden = false;
   $('#result').hidden = true; // only a check-up report shows the panel (checkup-report.js)
@@ -45,7 +47,6 @@ export function showResult() {
       nums.hidden = !nums.hidden;
     },
   );
-  if (!$('#recOn').checked && !S.check) setStatus('Turn on REC to look at your run afterwards (Your recordings).');
 }
 // stat: { n, hit, sum } of the graded moments (S.stat, or a recording's own)
 export function pitchNumbers({ n, hit, sum }) {

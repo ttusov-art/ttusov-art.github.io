@@ -4,7 +4,7 @@ import { scoreOnsets } from '../timing.js';
 import { checkPracticeLine } from './checkup-report.js';
 import { checkupFinish } from './checkup.js';
 import { showResult } from './last-run.js';
-import { beginTake, endTake, playTake, stopReview } from './takes.js';
+import { beginTake, endTake, playTake, recordsNow, stopReview } from './takes.js';
 import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
 import { playNextSong } from './playlist.js';
@@ -242,13 +242,22 @@ export function loopRestart() {
   updateLoopUI();
 }
 // play button label, mirrored on the editor's play button
-export function setPlayLbl(t) {
+// t: 'Play', 'Pause' or 'Stop listening'. In Practise Play also records (3.2.33): it says so, with a red dot, and
+// while it records it shows a square: Stop recording. Called again when the tab, the microphone or an open take changes.
+let lastLbl = 'Play';
+export function setPlayLbl(t = lastLbl) {
+  lastLbl = t;
+  const rec = recordsNow() && (t === 'Play' || (t === 'Pause' && S.playing)),
+    shown = !rec ? t : t === 'Play' ? 'Sing and record' : 'Stop recording';
   $('#playLbl').innerHTML =
     t === 'Play'
       ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
-      : '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>';
-  $('#play').setAttribute('aria-label', t);
-  $('#play').title = t + ' (Space)';
+      : rec
+        ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
+        : '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>';
+  $('#play').classList.toggle('rec', rec);
+  $('#play').setAttribute('aria-label', shown);
+  $('#play').title = shown + ' (Space)';
   if (S.tap) {
     S.lyrBarKey = null;
     setTimeout(() => updateLyricBar(songTime()), 0);

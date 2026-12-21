@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
-from helpers import actions
+from helpers import actions, tab
 from test_offline import ROOT, Site, check, failed, ready
 
 FAKE = """(() => {
@@ -83,6 +83,7 @@ def main():
             js("([s, v]) => { $(s).value = v; $(s).dispatchEvent(new Event('input')); }", [sel, v])
 
         open_song("Morning")
+        tab(page, "practise")  # Play records only in Practise (3.2.33)
         js("S.delay = 0.08; S.pdelay = 0")
         # ---------- recording ----------
         sing(1.0, 0.8)
@@ -93,10 +94,11 @@ def main():
         check("its line in the list", rows()[0][0] == "Take 1" and rows()[0][1].startswith("0:00–0:0") and "on pitch" in rows()[0][1] and rows()[0][2] and js("$('#takeList').querySelectorAll('button').length") == 1, str(rows()))
         check("the panel counts", js("$('#takeCount').textContent") == "(1)" and not js("$('#takesPanel').hidden"))
         check("the recorded sound is there", js("Math.max(...S.takes[0].data.slice(4800, 9600))") > 0.2)
-        press("#recOn")
+        check("in Practise Play says Sing and record (3.2.33)", js("$('#play').getAttribute('aria-label')") == "Sing and record" and js("$('#play').classList.contains('rec')"))
+        tab(page, "listen")
         sing(1.0, 2)
-        check("REC off: nothing is recorded", len(takes()) == 1)
-        press("#recOn")
+        check("in Listen nothing is recorded", len(takes()) == 1)
+        tab(page, "practise")
         js("S.loop.a = 10; S.loop.b = 12; S.loop.on = true; seek(10)")
         sing(10, 4.6)
         check("a loop makes one take per round", len(takes()) == 3 and near(takes()[1]["a"], takes()[2]["a"], 0.03), str(takes()))
