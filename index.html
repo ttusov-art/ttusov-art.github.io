@@ -202,8 +202,9 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .edit-bar button{padding:6px 10px;font-size:14px}
 /* the editor buttons in small groups: notes · pitch · time · history · selection */
 .ed-grps{display:flex;flex-wrap:wrap;gap:8px 10px;width:100%}
-.ed-grp{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
-.ed-grp>button{border:0;border-radius:0;background:transparent;padding:8px 11px;white-space:nowrap} .ed-grp>button+button{border-left:1px solid var(--line)}
+.ed-grp{display:inline-flex;border-radius:12px;background:var(--soft)}   /* one soft group, no frame, like the header's three buttons (3.2.27) */
+.ed-grp>button{border:0;border-radius:12px;background:transparent;min-height:var(--h-btn);box-sizing:border-box;padding:6px 12px;white-space:nowrap}
+.ed-grp>button:not(:disabled):hover{background:var(--soft)}
 .ed-grp>button:disabled{opacity:.4} .ed-grp>button:not(:disabled):active{background:var(--accent-soft)}
 .ed-send{display:flex;flex-wrap:wrap;gap:8px;width:100%} .ed-send:not(:has(button:not([hidden]))){display:none}
 .beat-row{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
@@ -279,10 +280,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rec-btn:has(input:checked) .rec-txt{color:var(--fg)}
 .rec-btn:focus-within{outline:none}
 .rec-btn:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-/* Practise has the Listen look (3.2.24, docs/STYLE.md): no frames, a soft fill, rounded corners, 40 px (tapped on 44, see pointer:coarse); the main step stays teal */
-:where(#result,#takesPanel,.prac-bar) :is(button,.btn):not(.link-btn){border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);box-sizing:border-box;padding:6px 14px;justify-content:center}
-:where(#result,#takesPanel,.prac-bar) :is(button,.btn):not(.link-btn):not(.primary):not(:disabled):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
-:where(#result,#takesPanel,.prac-bar) :is(button,.btn).primary{background:var(--accent);color:var(--accent-ink)}
+/* Practise (3.2.24) and the Editor (3.2.27) have the Listen look (docs/STYLE.md): no frames, a soft fill, rounded corners, 40 px (tapped on 44, see pointer:coarse); the main step stays teal. The note groups (.ed-grp) are one soft group each instead */
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)){border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);box-sizing:border-box;padding:6px 14px;justify-content:center}
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)):not(.primary):not(:disabled):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn).primary{background:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent);border-color:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
 .mic-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
@@ -505,7 +506,7 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
   .mute-btn::after,.lane-mic .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   .link-btn{position:relative}
   #rTargetBox::after,#rKeyBox::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* graph buttons: 34 to the eye, 44 to the finger */
-  :where(#result,#takesPanel,.prac-bar) :is(button,.btn):not(.link-btn)::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* 40 to the eye, 44 to the finger */
+  :where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn)::after,.ed-grp>button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* 40 to the eye, 44 to the finger */
   .kb-arrow{position:absolute} #kbUp::after{top:0;transform:translateX(-50%)} #kbDown::after{top:auto;bottom:0;transform:translateX(-50%)}
   .pick-wrap.lane-bm{gap:8px}
   summary,label.check{min-height:44px;padding-top:10px;padding-bottom:10px;box-sizing:border-box} input[type=range]{min-height:44px}
@@ -1269,7 +1270,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.26';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.27';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

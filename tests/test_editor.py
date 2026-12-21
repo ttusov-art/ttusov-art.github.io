@@ -347,6 +347,12 @@ def main():
         page.evaluate("S.edSnap = null")
         edit_mode(False)
 
+        # the Listen look (3.2.27, docs/STYLE.md): no frames on the Editor's buttons, the main step stays teal
+        page.evaluate("['#pitchTools', '#lyrTools'].forEach(s => $(s).hidden = false); $('#lyrPanel').open = true")
+        framed = page.evaluate("""[...document.querySelectorAll('#editBar button, #edFold button, #pitchTools button, #lyrPanel button, #lyrPanel .btn, #editBar .ed-grp')]
+          .filter(b => b.offsetParent && parseFloat(getComputedStyle(b).borderTopWidth) > 0).map(b => b.id || b.className)""")
+        check("the Editor's buttons have no frames", not framed, str(framed))
+        check("Use these lines stays teal", page.evaluate("getComputedStyle($('#lyrApply')).backgroundColor !== getComputedStyle($('#lyrTap')).backgroundColor"))
         check("no page errors", not errors, str(errors))
         browser.close()
     print("\nAll checks passed." if not failed else f"\n{len(failed)} failed: {failed}")

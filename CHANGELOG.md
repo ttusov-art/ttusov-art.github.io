@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.27 (21/12/2026)
+- **The Editor has the Listen look (your wish):** its buttons have no frames any more: a soft fill and rounded corners, 40 px high (tapped on 44), as in Listen and Practise. This covers Edit target line and Time lyrics, the moderator's pitch line and beat grid tools, the Lyrics editor and its moderator tools, Back, Skip, Undo and the lyric list's −, + and ▶. The note buttons (Fill, Cut, Remove, ▲ ½ …) stay in their small groups; each group is now one soft block without frame or lines, like the header's three buttons. The main step (Done editing, Use these lines, Place here, Suggest my edits) stays teal. Nothing else changes.
+
 ## 3.2.26 (21/12/2026)
 - **The graph grows on tall phones** (your wish): it stopped at 460 points and left an empty strip above the play row. Now it takes all the room, in every tab.
 - **Practise, on the graph:** the speed button sits under the microphone; the key is no longer there, it is in the **⋯** menu (Warm-up, Check-up, **Key**). The Editor keeps the key beside the mic.

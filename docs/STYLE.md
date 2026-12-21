@@ -39,6 +39,7 @@ mode), no decoration that does not help singing.
   for words; a 12 px corner for groups (the header's three buttons).
 - **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
 - **Practise** has the same look (3.2.24): the buttons in Last run, Your recordings and the running bars; the main step stays teal.
+- **The Editor** too (3.2.27): every button there; the note buttons keep their small groups, each one soft block (12 px corner, no frame, no lines between), like the header's group.
 - **On the graph,** buttons are see-through (`--ov-bg`: 55 % surface when off, since 3.2.25; 72 % teal when on), so the notes show through.
 - **Pictures, not words, on the graph:** Voice (a singing person), Backing (music notes), Tone (a tuning fork),
   Click (a metronome). Each has its name as `aria-label` and in the tooltip.
