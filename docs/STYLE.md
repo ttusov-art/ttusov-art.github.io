@@ -44,12 +44,19 @@ mode), no decoration that does not help singing.
 ## The main screen, top to bottom
 
 1. Header, one row: Part Coach and the version, the song name; mute, Songs and Settings as one group.
-2. One card: the lyrics bar (always one line;
-   a long line comes in parts), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
+2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
+   top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch, the corner
    buttons, and under them the mic, with the key beside it in Practise and Editor), the song map, the status line with the time.
 3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them.
 
 Speed and the pitch-line switch are on the graph in Practise and Editor only; Listen keeps the graph clean.
+Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
+
+## The lyrics sheet (3.2.20, a calm view)
+
+Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the
+bottom, in the Listen look. The column headers are the switches for the columns (a hidden one is a thin strip with
+its name sideways); section names run sideways in a narrow first column. The lyrics take the whole width.
 
 ## Words
 
