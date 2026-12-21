@@ -10,6 +10,8 @@ export const S = {
   ctx: null,
   gGuide: null,
   gBack: null,
+  gTake: null, // your recorded voice in an open take (3.2.42)
+  takeMuted: false,
   guideBuf: null,
   backBuf: null,
   dur: 0,

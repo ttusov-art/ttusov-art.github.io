@@ -9,6 +9,7 @@ const SOUNDS = {
   back: { btn: 'backBtn', name: 'Backing', note: 'The other parts and the accompaniment.' },
   tone: { btn: 'toneBtn', name: 'Tone', note: 'A clean tone on the target note. The keys on the left follow this volume too.' },
   met: { btn: 'metBtn', name: 'Click', note: 'A click on every beat; beat 1 is higher.' },
+  take: { btn: 'takeBtn', name: 'You', note: 'Your recorded voice in this take.' },
 };
 
 let fns = null; // per sound: on() says whether it sounds, toggle() turns it on or off (given by index.html)
@@ -50,7 +51,7 @@ function openSoundPop(k) {
   paintSoundPop();
 }
 
-// called once at the start, with { guide, back, tone, met }: each { on(), toggle() }
+// called once at the start, with { guide, back, tone, met, take }: each { on(), toggle() }
 export function initSoundPop(given) {
   fns = given;
   Object.entries(SOUNDS).forEach(([k, s]) => {

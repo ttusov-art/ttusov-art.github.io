@@ -21,10 +21,12 @@ export function ensureCtx() {
     S.gBack = c.createGain();
     S.gTone = c.createGain();
     S.gMet = c.createGain();
+    S.gTake = c.createGain(); // your recorded voice in an open take (3.2.42)
     S.gGuide.connect(S.limiter);
     S.gBack.connect(S.limiter);
     S.gTone.connect(S.limiter);
     S.gMet.connect(S.limiter);
+    S.gTake.connect(S.limiter);
     applyGains();
   }
   return S.ctx;
@@ -35,6 +37,7 @@ export function applyGains() {
   S.gBack.gain.value = S.backMuted ? 0 : +$('#volBack').value * (S.normBack || 1);
   S.gTone.gain.value = S.toneMuted ? 0 : +$('#volTone').value * 0.35;
   if (S.gMet) S.gMet.gain.value = +$('#volMet').value * 0.9;
+  if (S.gTake) S.gTake.gain.value = S.takeMuted ? 0 : +$('#volTake').value;
 }
 // loudness of the louder passages (90th percentile of 50 ms RMS)
 function loudness(buf) {

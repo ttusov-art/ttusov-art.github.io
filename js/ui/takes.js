@@ -238,7 +238,7 @@ export async function reviewTake(k, mode, from = 0, until = null) {
     s.start(at, offset);
     nodes.push(s, g);
   };
-  sound(k.buf, voiceOff, k.gain, S.limiter);
+  sound(k.buf, voiceOff, k.gain, mode === MIX ? S.gTake : S.limiter); // an open take: through the You switch and its volume (3.2.42)
   const slow = k.rate !== 1 ? S.stretch : null,
     guide = slow ? slow.guide : S.guideBuf,
     back = slow ? slow.back : S.backBuf,

@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.42 (21/12/2026)
+- **Fixed: with a take open, Voice and Backing did nothing visible.** Their pop-up (3.2.37) was hidden while a take is open, so a tap seemed to do nothing. It shows now; Voice and Backing can be turned on and off and set while the take plays. (The test pressed the buttons through code, so it missed this; it now clicks them like a finger.)
+- **New: You, your recorded voice (your wish).** While a take is open, a third switch, **You**, sits next to Voice and Backing: on/off and the volume of your own recording, also while it plays. The phone remembers it.
+
 ## 3.2.41 (21/12/2026)
 - **Practise asks for the microphone (your wish).** Opening Practise with the microphone off asks "Turn on the microphone?": **Turn on microphone** opens Practise and starts listening; **Stay in Listen** (or Stay in Editor), Esc or Back keeps the tab you were in. With the microphone on, nothing is asked.
 - The app no longer starts in Practise when the microphone is off: it opens in Listen (a question before you have done anything would be in the way).
