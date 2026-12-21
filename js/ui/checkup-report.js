@@ -144,7 +144,7 @@ function wireReport(box, weak) {
     },
   );
 }
-export function loopPart(x, name) {
+function loopPart(x, name) {
   if (S.playing) stop();
   S.loop.a = x.a;
   S.loop.b = Math.min(S.dur, x.b);

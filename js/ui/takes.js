@@ -14,8 +14,7 @@ import { prepareTempo, tempoReady } from './speed.js';
 import { paintTempo } from './beat-editor.js';
 import { draw, setWin } from './graph.js';
 import { mediaOff, mediaOn } from './media.js';
-import { insightsBox } from './take-insights.js';
-import { loopPart } from './checkup-report.js';
+import { insightsBox, takeStat } from './take-insights.js';
 
 const MAX_TAKES = 15,
   MAX_SECONDS = 1500, // of all takes together: they are kept in memory
@@ -119,7 +118,8 @@ function takeRow(k) {
     open = S.study === k,
     facts = [fmtT(Math.max(0, k.song0)) + '–' + fmtT(k.song1), Math.round(k.data.length / k.sr) + ' s'];
   if (k.rate !== 1) facts.push('tempo ' + Math.round(k.rate * 100) + '%');
-  if (k.score != null) facts.push(k.score + '% on pitch');
+  const st = takeStat(k); // the same moments as the summary under the open take
+  if (st.n >= 30) facts.push(Math.round((100 * st.hit) / st.n) + '% on pitch');
   row.className = 'take' + (open ? ' open' : '');
   const b = document.createElement('button');
   b.type = 'button';
@@ -132,7 +132,7 @@ function takeRow(k) {
   b.title = open ? 'Close this take (Esc)' : 'Open this take on the graph: see your pitch line and listen with Play';
   b.addEventListener('click', () => (S.study === k ? closeTake() : openTake(k)));
   row.appendChild(b);
-  if (open) row.appendChild(insightsBox(k, { listen: (x) => listenPart(k, x), loop: loopIt })); // 3.2.31: instead of Last run
+  if (open) row.appendChild(insightsBox(k, { listen: (x) => listenPart(k, x) })); // how it went (3.2.31; one summary since 3.2.35)
   return row;
 }
 
@@ -182,11 +182,6 @@ function listenPart(k, x) {
   if (S.study !== k) return;
   S.pos = inTake(x.a - 0.6);
   reviewTake(k, MIX, Math.max(0, (S.pos - k.song0) / k.rate), Math.min(k.song1, x.b + 0.4));
-}
-// loop it in the song to practise it: the take closes, so Play sings the song again
-function loopIt(x) {
-  closeTake();
-  loopPart(x, x.text + ' (' + fmtT(x.a) + '–' + fmtT(x.b) + ')');
 }
 // Play while a take is open: from the playhead, or from its start when the playhead is at its end
 export function playTake() {

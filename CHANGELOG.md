@@ -2,6 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.2.35 (21/12/2026)
+- **One clear summary under an open take (your wish).** Instead of a line, a button, cards and hidden numbers, two lines, each with its number, a colour and plain words:
+  - **Pitch 34%** on pitch · mostly flat, about 25 cents (or: sharp and flat by turns, or steady) · hardest note B3 (flat)
+  - **Timing 14%** of note starts on time · mostly early, about 120 ms (or: early and late by turns, or steady) · 2 notes not heard
+  - the delay tip when all note starts are off by the same amount, as before;
+  - **By section**, only when the take covers more than one: each section with solid / nearly / needs work and ▶ Listen.
+- **No Loop it** under a take any more.
+- Fixed on the way: "right on the target on average" was shown when you were sharp and flat by turns (they cancel out in an average); a direction is now said only when it is clear, and tiny timing differences (like 9 ms) are no longer called early or late.
+- The % on pitch in the take's row now counts the same moments as the summary (a take could show none before).
+
 ## 3.2.34 (21/12/2026)
 - **An open take shows only what belongs to looking at it (your wish).** Gone while a take is open: previous and next song, ⋯ (Warm-up, Check-up, Key), Bookmarks, the speed (also its key `S`), the microphone, and the Tone and Click switches (they don't sound in a take). No loop either: holding the graph sets none, and a loop you had is not drawn (it is back when you close the take). What stays: Play, Voice, Backing, Close take, and **Start over**, which now goes back to the start of the take.
 - Fixed on the way: Start over with a take open jumped to the beginning of the song, outside the take.

@@ -1,110 +1,116 @@
-// What a recording says about your singing (3.2.31, Tõnis's wish: replaces the Last run panel). Shown under the open take
-// in Your recordings: one summary line, the delay tip, "Which sections to work on?" for this take, and the numbers.
-// Everything is worked out from the take's own pitch line (k.pts) and note starts (k.tim), so it also follows the
-// take's timing when Delay compensation changes (takes.js, followDelay). takes.js draws the row and passes in how to listen to a part and how to loop it.
+// What a recording says about your singing, under the open take in Your recordings (3.2.31; one clear summary since
+// 3.2.35, Tõnis's wish). Two lines, each with its number and plain words:
+//   Pitch   34%  on pitch · mostly flat, about 25 cents · hardest note B3 (flat)
+//   Timing  14%  of note starts on time · mostly early, about 120 ms
+// then the delay tip when that is the cause, and, when the take covers more than one section, each section with a word
+// (solid / nearly / needs work) and ▶ Listen. All of it comes from the take's own pitch line (k.pts) and note starts
+// (k.tim), so it follows the take when Delay compensation changes. The colours always come with a number or a word.
 import { FB, centsDiff, tgNear } from '../target.js';
 import { esc, fmtT } from '../lib/format.js';
-import { judge, gradeOf } from '../judge.js';
+import { noteName, median } from '../lib/pitch.js';
+import { judge } from '../judge.js';
 import { songSections } from './sheet.js';
-import { delayAdvice, foldButton, pitchNumbers, timingNumbers } from './last-run.js';
+import { delayAdvice } from './last-run.js';
 
-const MIN_GRADED = 30; // as after a run: less than this is too little to say anything
+const MIN_GRADED = 30; // less than this is too little to say anything
+const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+// a share 0..1 as a word: the same limits as the check-up's sections
+export function gradeOf(share) {
+  const solid = FB().solid;
+  return share >= solid ? 'good' : share >= solid - 0.2 ? 'ok' : 'weak';
+}
+const WORD = { good: 'solid', ok: 'nearly', weak: 'needs work' };
 
-// { n, hit, sum } of the take's graded moments, like S.stat during a run
-export function takeStat(k) {
-  const s = { n: 0, hit: 0, sum: 0 };
-  for (const p of k.pts) {
+// the graded moments: { t, d: cents off the target, note: the target note, good }
+function graded(pts) {
+  const out = [];
+  for (const p of pts) {
     if (!p.c || isNaN(p.m)) continue;
     const tg = tgNear(p.t, p.m);
     if (isNaN(tg)) continue;
-    s.n++;
-    s.sum += centsDiff(p.m, tg);
-    if (p.c === 'good') s.hit++;
+    out.push({ t: p.t, d: centsDiff(p.m, tg), note: Math.round(tg), good: p.c === 'good' });
   }
-  return s;
+  return out;
 }
-// { n, good, list } of its note starts, like S.timStat
-export function takeTiming(k) {
-  const list = k.tim || [];
-  return { n: list.length, good: list.filter((x) => x.off !== null && Math.abs(x.off) <= FB().tg).length, list };
-}
-// the line in one glance: on pitch · sharp or flat · on time
-function summary(st, tm) {
-  const parts = [Math.round((100 * st.hit) / st.n) + '% on pitch'],
-    avg = Math.round(st.sum / st.n);
-  parts.push(Math.abs(avg) < 10 ? 'right on the target on average' : Math.abs(avg) + ' cents ' + (avg > 0 ? 'sharp' : 'flat') + ' on average');
-  if (tm.n >= 3) parts.push(Math.round((100 * tm.good) / tm.n) + '% of note starts on time');
-  return parts.join(' · ');
+// { n, hit } for the take's row in the list: the same moments as the summary
+export function takeStat(k) {
+  const g = graded(k.pts);
+  return { n: g.length, hit: g.filter((x) => x.good).length };
 }
 
-// the block under the open take; listen(x) plays part x of the take, loop(x) loops it in the song
-export function insightsBox(k, { listen, loop }) {
+// pitch in one line. Sharp and flat by turns cancel out in an average, so a direction is said only when it is clear
+function pitchLine(g) {
+  const share = g.filter((x) => x.good).length / g.length,
+    d = g.map((x) => x.d).filter((v) => Math.abs(v) < 400),
+    avg = d.length ? mean(d) : 0,
+    words = [];
+  if (Math.abs(avg) >= Math.max(20, FB().good * 0.4))
+    words.push('mostly ' + (avg < 0 ? 'flat' : 'sharp') + ', about ' + Math.round(Math.abs(avg)) + ' cents');
+  else if (share < FB().solid) words.push('sharp and flat by turns');
+  else words.push('steady');
+  // the note that is furthest off, if one clearly is
+  const byNote = new Map();
+  for (const x of g) {
+    if (Math.abs(x.d) >= 400) continue;
+    if (!byNote.has(x.note)) byNote.set(x.note, []);
+    byNote.get(x.note).push(x.d);
+  }
+  let worst = null;
+  for (const [note, list] of byNote) {
+    if (list.length < 8) continue;
+    const m = mean(list);
+    if (Math.abs(m) >= 35 && (!worst || Math.abs(m) > Math.abs(worst.m))) worst = { note, m };
+  }
+  if (worst && share < FB().solid) words.push('hardest note ' + noteName(worst.note) + (worst.m < 0 ? ' (flat)' : ' (sharp)'));
+  return { share, grade: gradeOf(share), text: 'on pitch · ' + words.join(' · ') };
+}
+// timing in one line: how many note starts were on time, and which way the others were off
+function timingLine(tim) {
+  if (tim.length < 3) return null;
+  const offs = tim.filter((x) => x.off !== null).map((x) => x.off),
+    missed = tim.length - offs.length,
+    share = offs.filter((v) => Math.abs(v) <= FB().tg).length / tim.length,
+    typical = offs.length ? median(offs) : 0,
+    words = [];
+  if (offs.length && Math.abs(typical) >= Math.max(0.04, FB().tg * 0.5))
+    words.push('mostly ' + (typical > 0 ? 'late' : 'early') + ', about ' + Math.round(Math.abs(typical) * 1000) + ' ms');
+  else if (share < FB().solid) words.push('early and late by turns');
+  else words.push('steady');
+  if (missed) words.push(plural(missed, 'note') + ' not heard');
+  return { share, grade: gradeOf(share), text: 'of note starts on time · ' + words.join(' · ') };
+}
+const row = (label, line) =>
+  `<div class="ins-row g-${line.grade}"><span class="ins-k">${label}</span><b>${Math.round(line.share * 100)}%</b><span class="ins-t">${esc(line.text)}</span></div>`;
+
+// the block under the open take; listen(x) plays part x ({ a, b }) of the take
+export function insightsBox(k, { listen }) {
   const box = document.createElement('div'),
-    st = takeStat(k),
-    tm = takeTiming(k);
+    g = graded(k.pts);
   box.className = 'take-ins';
-  if (st.n < MIN_GRADED) {
+  if (g.length < MIN_GRADED) {
     box.innerHTML = '<span class="small">Too little singing in this take to say more. Sing along with the microphone on.</span>';
     return box;
   }
-  box.innerHTML =
-    `<span class="ins-sum">${summary(st, tm)}</span>` +
-    delayAdvice(tm.list, k.rate) +
-    '<button type="button" class="primary ins-secs">Which sections to work on?</button><div class="ins-list" hidden></div>' +
-    '<button type="button" class="link-btn ins-nums-btn" aria-expanded="false">Show the numbers</button>' +
-    `<div class="ins-nums small" hidden>${pitchNumbers(st)}${timingNumbers(tm)}</div>`;
-  const list = box.querySelector('.ins-list'),
-    nums = box.querySelector('.ins-nums'),
-    secsBtn = box.querySelector('.ins-secs');
-  const showSections = () => {
-    sections(k, list, listen, loop);
-    list.hidden = false;
-    secsBtn.hidden = true;
-    k.showSecs = true; // kept when the list is drawn again (Delay compensation changed, playing)
-  };
-  secsBtn.addEventListener('click', showSections);
-  if (k.showSecs) showSections();
-  foldButton(
-    box.querySelector('.ins-nums-btn'),
-    () => !nums.hidden,
-    () => {
-      nums.hidden = !nums.hidden;
-      k.showNums = !nums.hidden;
-    },
-  );
-  if (k.showNums) box.querySelector('.ins-nums-btn').click();
-  return box;
-}
-
-// the weakest sections of this take, in words, with Listen and Loop it
-function sections(k, list, listen, loop) {
-  const a = Math.max(0, k.song0),
-    heard = judge(a, k.song1, songSections(), { pts: k.pts, tim: k.tim || [] }).filter((x) => x.cover >= 0.15);
-  if (!heard.length) {
-    list.innerHTML = '<span class="small">Too little singing to judge the sections. Sing at least a few lines.</span>';
-    return;
-  }
-  const solid = FB().solid,
-    weak = heard
-      .filter((x) => x.score < solid)
-      .sort((x, y) => x.score - y.score)
-      .slice(0, 3);
-  if (!weak.length) {
+  const tim = k.tim || [],
+    pitch = pitchLine(g),
+    timing = timingLine(tim);
+  box.innerHTML = '<div class="ins-rows">' + row('Pitch', pitch) + (timing ? row('Timing', timing) : '') + '</div>' + delayAdvice(tim, k.rate);
+  // the sections, in song order: only when there is more than one (one alone is the summary above)
+  const parts = judge(Math.max(0, k.song0), k.song1, songSections(), { pts: k.pts, tim }).filter((x) => x.cover >= 0.15);
+  if (parts.length > 1) {
+    const list = document.createElement('div');
+    list.className = 'ins-secs';
     list.innerHTML =
-      '<div class="ana-item good"><b>✓ Every section was solid</b><span class="small">Try it without the guide voice (Voice off), or a little faster.</span></div>';
-    return;
+      '<span class="small">By section</span>' +
+      parts
+        .map((x, i) => {
+          const gr = gradeOf(x.score);
+          return `<div class="ins-sec g-${gr}"><span class="ins-name">${esc(x.text)} <span class="small">${fmtT(x.a)}–${fmtT(x.b)}</span></span><span class="ins-word">${WORD[gr]}</span><button type="button" data-ins-l="${i}" aria-label="Listen to ${esc(x.text)}">▶ Listen</button></div>`;
+        })
+        .join('');
+    list.querySelectorAll('[data-ins-l]').forEach((b) => b.addEventListener('click', () => listen(parts[+b.dataset.insL])));
+    box.appendChild(list);
   }
-  list.innerHTML =
-    `<span class="small">${heard.length - weak.length} of ${heard.length} solid. Work on ${weak.length > 1 ? 'these ' + weak.length : 'this one'}:</span>` +
-    weak
-      .map((x, i) => {
-        const why = x.why.length ? x.why.join('; ').replace(/^./, (c) => c.toUpperCase()) + '.' : 'A little unsure overall.';
-        return (
-          `<div class="ana-item ck-item tl-${gradeOf(x.score)}"><b>${i + 1}. ${esc(x.text)} <span class="small">${fmtT(x.a)}–${fmtT(x.b)}</span></b><span>${esc(why)}</span>` +
-          `<div class="row"><button type="button" data-ins-l="${i}">▶ Listen</button><button type="button" data-ins-o="${i}">Loop it</button></div></div>`
-        );
-      })
-      .join('');
-  list.querySelectorAll('[data-ins-l]').forEach((b) => b.addEventListener('click', () => listen(weak[+b.dataset.insL])));
-  list.querySelectorAll('[data-ins-o]').forEach((b) => b.addEventListener('click', () => loop(weak[+b.dataset.insO])));
+  return box;
 }

@@ -66,7 +66,9 @@ Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`)
 
 Only what looking at it needs: Play (it listens), Start over (to the take's start), Voice and Backing on the graph, and
 the take bar with Close take. Everything else that belongs to singing the song steps aside (`body.studying`). The song
-outside the take is greyed out (`--veil`), and its insights sit under it in Your recordings.
+outside the take is greyed out (`--veil`). Under it in Your recordings, one summary (3.2.35): a Pitch line and a Timing
+line, each with its % (mono), a grade colour on the left edge (`--good`, `--near`, `--off`) and plain words; By section
+only when there is more than one.
 
 ## The lyrics sheet (3.2.20, a calm view)
 

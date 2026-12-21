@@ -472,10 +472,14 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .lyr-x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lyr-row button{padding:4px 8px;font-size:13px}
 .take{display:flex;flex-direction:column;padding:3px 0}
-.take-ins{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 4px 6px}   /* under the open take: how it went (3.2.31) */
-.take-ins .ins-sum{font-weight:600}
-.take-ins .ins-list{display:flex;flex-direction:column;gap:8px;align-self:stretch}
-.take-ins .ins-nums{line-height:1.5}
+.take-ins{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 4px 6px}   /* under the open take: how it went, one summary (3.2.35) */
+.ins-rows{display:flex;flex-direction:column;gap:6px}
+.ins-row{display:grid;grid-template-columns:4.2em 3.2em 1fr;align-items:baseline;gap:4px 8px;padding:6px 0 6px 10px;border-left:4px solid var(--line)}
+.ins-row .ins-k{font-size:13px;color:var(--muted)} .ins-row b{font-family:var(--font-mono);font-size:17px;font-variant-numeric:tabular-nums}
+.g-good{border-left-color:var(--good)!important} .g-ok{border-left-color:var(--near)!important} .g-weak{border-left-color:var(--off)!important}
+.ins-secs{display:flex;flex-direction:column;gap:4px}
+.ins-sec{display:flex;align-items:center;gap:10px;padding:2px 0 2px 10px;border-left:4px solid var(--line)}
+.ins-sec .ins-name{flex:1;min-width:0} .ins-sec .ins-word{font-size:13px;color:var(--muted);white-space:nowrap}
 .take-info{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
 .take-info b{font-weight:600}
 .take-info span{font-family:var(--font-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1270,7 +1274,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.34';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.35';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
