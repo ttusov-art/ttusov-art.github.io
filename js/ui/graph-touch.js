@@ -1,5 +1,5 @@
 // Fingers, mouse and wheel on the pitch graph. What a press turns into is decided in onDown(); onMove() and onUp() carry on.
-//   tap: play or pause · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
+//   tap: play or pause (not when it closes a pop-up or menu over the graph) · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
 //   two fingers: zoom · hold: set the loop, or select in the editor · handles: loop ends, edges of the selection, lyric labels
 //   right or middle mouse button in the editor: select
 import { S, $ } from '../state.js';
@@ -20,6 +20,14 @@ import { repCheckTime } from './repeats.js';
 let drag = null; // what one finger or the mouse is doing
 let pinch = null; // two fingers: how far apart they were, and the zoom and place at that moment
 const touchPts = new Map(); // fingers on the graph: id → { x, y }
+// a press that only closes a pop-up or menu lying over the graph does nothing else: no play or pause, no drag (3.2.40)
+const POPS = ['sndPop', 'spdPop', 'secMenu', 'pracMenu', 'guideMenu'];
+let eaten = null; // the pointer whose press closed one
+const popOpen = () =>
+  POPS.some((id) => {
+    const el = document.getElementById(id);
+    return el && !el.hidden;
+  });
 
 const pinchDist = () => {
   const v = [...touchPts.values()];
@@ -406,6 +414,7 @@ function dropSelect(e, released) {
 // a handle or a lyric label belongs to the finger that took it; other fingers wait until it is let go
 const held = () => S.lyrDrag || (drag && (drag.loopEdge || drag.stretch) ? drag : null);
 function onDown(e) {
+  if (eaten === e.pointerId) return;
   if (held()) return;
   if (grabLyric(e) || keysDown(e, touchPts.size === 0)) return;
   touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -416,6 +425,7 @@ function onDown(e) {
   else startDrag(e);
 }
 function onMove(e) {
+  if (eaten === e.pointerId) return;
   if (held() && held().id !== e.pointerId) return;
   if (drag && drag.loopEdge) return moveLoop(e);
   if (drag && drag.stretch) return moveSelection(e);
@@ -428,6 +438,10 @@ function onMove(e) {
   else moveDrag(e);
 }
 function onUp(e) {
+  if (eaten === e.pointerId) {
+    eaten = null;
+    return;
+  }
   if (held() && held().id !== e.pointerId) return;
   if (drag && drag.loopEdge) return dropLoop(e);
   if (drag && drag.stretch) {
@@ -491,6 +505,14 @@ function onWheel(e) {
 
 // called once at the start
 export function initGraphTouch() {
+  // on window, with capture: this runs before the pop-ups' own listeners (on document) close them
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      eaten = e.target === canvas && popOpen() ? e.pointerId : null;
+    },
+    true,
+  );
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);

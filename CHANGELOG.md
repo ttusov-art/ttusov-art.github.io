@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.40 (21/12/2026)
+- **A tap on the graph only closes what is open (your wish).** With a volume pop-up, the speed slider, the Bookmarks menu or the ⋯ menu open, a tap on the graph closes it and does nothing else: the song no longer starts or stops, and the playhead does not move. The next tap plays or pauses as usual.
+
 ## 3.2.39 (21/12/2026)
 - **Controls closer to the thumb (your idea).** The microphone and the speed under it moved from the graph's top right to its lower right, just above the sound switches. The speed slider now opens to their left.
 - **Bookmarks is in the play row,** as its last button, in every tab; the number of bookmarks is a small badge on it, and its menu opens upwards. The readout (note and your pitch) now has the top of the graph to itself.

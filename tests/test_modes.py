@@ -569,6 +569,18 @@ def main():
         phone.keyboard.press("Escape")
         pwait(200)
         check("keyboard: Esc closes it and gives the focus back to Click", pjs("[$('#sndPop').hidden, document.activeElement.id]") == [True, "metBtn"])
+        # ---------- 3.2.40: a tap on the graph that closes a pop-up or menu does not play or pause ----------
+        for opener, pop in (("#guideBtn", "#sndPop"), ("#spdBtn", "#spdPop"), ("#secBtn", "#secMenu")):
+            pjs("stop()")
+            phone.tap(opener)
+            pwait(250)
+            phone.tap("#lane", position={"x": 80, "y": 15})
+            pwait(300)
+            check(f"phone: a tap on the graph closes {pop} and does not start the song", pjs(f"[$('{pop}').hidden, S.playing]") == [True, False], str(pjs(f"[$('{pop}').hidden, S.playing]")))
+        phone.tap("#lane", position={"x": 80, "y": 15})
+        pwait(300)
+        check("phone: the next tap on the graph plays again", pjs("S.playing"))
+        pjs("stop()")
         # ---------- Settings → Help (3.2.5: it was "Expand for info" under the graph) ----------
         phone.tap("#settingsBtn")
         pwait(400)

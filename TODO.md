@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: open a volume pop-up, the speed slider or Bookmarks, tap the empty graph: it closes, the song does not start or stop (also while it plays); the next tap plays or pauses (since 3.2.40).
 - Phone: the mic and the speed at the lower right above the sound switches, Bookmarks last in the play row (its count as a badge, the menu opens upwards, a tap on the graph closes it), in Listen, Practise and Editor, dark and light; reachable with one thumb? (since 3.2.39).
 - Phone: Settings → Feedback shows Gentle on a phone that never chose a level (a private window, or after Remove all Part Coach data); a phone that chose Normal keeps it (since 3.2.38).
 - Phone: tap Voice, Backing, Tone and Click on the graph: the pop-up opens above them, the slider changes the volume while the song plays, Turn off / Turn on works, a tap on the graph or Back closes it; Settings has no Volume section; your old volumes are kept (since 3.2.37).
@@ -106,6 +107,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.40: a tap on the graph that closes a pop-up or menu does not play or pause (your wish).
 - 3.2.39: mic and speed at the graph's lower right, Bookmarks in the play row (your idea).
 - 3.2.38: Feedback starts at Gentle (your wish).
 - 3.2.37: the volume sliders moved from Settings into a pop-up on the sound switches of the graph (your idea).
