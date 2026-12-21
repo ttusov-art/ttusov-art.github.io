@@ -16,7 +16,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   playing (`js/ui/player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js`),
   the lyrics sheet (`js/ui/sheet*.js`, `js/lib/lyric-sheet.js`, `pdf-table.js`, `css/sheet.css`),
   recording and the delays (`js/ui/takes.js`, `take-insights.js`, `delays.js`, `calibration.js`, `live-voice.js`, `js/lib/claps.js`, `wav.js`),
-  the check-up (`js/ui/checkup.js`, `checkup-report.js`, `last-run.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
+  the check-up (`js/ui/checkup.js`, `checkup-report.js`, `run-numbers.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
   opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`),
@@ -75,6 +75,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - An open take's sections: *Save as practice list*, as in the check-up report (left out to keep it lean).
 - Cleanup (later): since 3.2.29 the app no longer uses `js/lib/wav.js` (only the tests make backings with it); it could leave `APP_FILES` and move under `tests/`.
 - Cleanup: since 3.2.25 the live scores are hidden (`#liveScores` in `index.html`, marked `later:`), but `player.js` and `live-voice.js` still write them, and the `.rd-scores` styles and the hidden Tempo list are left. Remove together, with the `.rd-score` checks in `tests/test_modes.py`. Also the `export` on `trailShown` in `js/ui/graph.js` (only used in that file). Agreed 21/12/2026: do these next session.
+- Delete `js/ui/last-run.js` (and its line in `RETIRED` in `tests/test_offline.py`) once every phone runs 3.2.36 or newer (renamed to `run-numbers.js`; older service workers still name it in their file list).
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
 - The lighter look of 3.2.10 for the rest: the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24, the Editor since 3.2.27.

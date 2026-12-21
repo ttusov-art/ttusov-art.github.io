@@ -25,7 +25,7 @@ SINGER = """window.singer = (cents, late = 0) => { clearInterval(window.SINGING)
       const d = (m - tg) * 100, c = isNaN(d) ? null : Math.abs(d) <= 50 ? 'good' : Math.abs(d) <= 100 ? 'near' : 'off';
       S.pts.push({ t, m, c }); if (c) { S.stat.n++; S.stat.sum += d; if (c === 'good') S.stat.hit++; } }
     for (const o of S.onsets) { const r = ranges.find((x) => o.t >= x[0] && o.t < x[1]); if (!r) continue; S.timStat.n++; S.timStat.sum += r[3]; if (Math.abs(r[3]) <= 0.08) S.timStat.good++; S.timStat.list.push({ t: o.t, off: r[3] }); }
-    S.runFrom = from; S.runTo = to; };"""
+    };"""
 LYRICS = [(1, "First line"), (6, "Second line"), (12, "Third line"), (20, "Fourth line"), (30, "Fifth line"), (40, "Sixth <line>")]
 SECTIONS = {"Intro": 0, "Verse": 1, "Chorus": 3, "Outro": 5}
 

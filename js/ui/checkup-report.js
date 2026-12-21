@@ -13,7 +13,7 @@ import { seek, stop } from './player.js';
 import { loopStart, updateLoopUI } from './loop.js';
 import { CHOIR, ofThisSong, reviewTake } from './takes.js';
 import { songSections } from './sheet.js';
-import { foldButton, numbersHome } from './last-run.js';
+import { foldButton, numbersHome } from './run-numbers.js';
 
 // ----- earlier check-ups of this song (the last 6): [{ at, a, b, solid, total, full, ph: [{ t, e, s: score }] }] -----
 const HISTORY = 'pc-checkups';
@@ -136,8 +136,7 @@ function wireReport(box, weak) {
     () => !numbers.hidden,
     () => {
       box.querySelector('#ckNumsBox').append(numbers);
-      const [row, link, nums] = ['.ana-row', '#rNumsBtn', '#rNums'].map((s) => numbers.querySelector(s));
-      if (row) row.hidden = true;
+      const [link, nums] = ['#rNumsBtn', '#rNums'].map((s) => numbers.querySelector(s));
       if (link) link.hidden = true;
       if (nums) nums.hidden = false;
       numbers.hidden = !numbers.hidden;

@@ -9,7 +9,6 @@ import { FB, busyAt, centsDiff, grade, tgNear } from '../target.js';
 import { fmtT } from '../lib/format.js';
 import { setStatus } from './messages.js';
 import { setPlayLbl, startBg, stop, stopBg, updateTime } from './player.js';
-import { loopActive } from './loop.js';
 import { prepareTempo, tempoReady } from './speed.js';
 import { paintTempo } from './beat-editor.js';
 import { draw, setWin } from './graph.js';
@@ -53,7 +52,6 @@ export function beginTake() {
     rate: S.rate,
     delay: S.delay,
     chunks: [],
-    stat0: { ...S.stat },
   });
 }
 export function endTake() {
@@ -61,9 +59,7 @@ export function endTake() {
   if (!open.length) return;
   const now = S.ctx.currentTime;
   for (const k of open) {
-    const s = loopActive() ? S.pass : { n: S.stat.n - k.stat0.n, hit: S.stat.hit - k.stat0.hit };
     k.ctxEnd = now;
-    k.score = score(s);
     k.song1 = k.song0 + (now - k.ctx0) * k.rate;
     k.pts = S.pts.filter((p) => p.t >= k.song0 - 0.05 && p.t <= k.song1 + 0.05).map((p) => ({ ...p }));
     // its note starts, as you sang them last (a loop sings them again each round): for its insights (3.2.31)
@@ -72,12 +68,11 @@ export function endTake() {
   }
   setTimeout(finishTakes, 400); // the last pieces of sound are still on their way
 }
-const score = ({ n, hit }) => (n >= 20 ? Math.round((100 * hit) / n) : null);
 function finishTakes() {
   const done = S.pending.filter((k) => k.ctxEnd !== Infinity),
     sr = S.ctx.sampleRate;
   S.pending = S.pending.filter((k) => k.ctxEnd === Infinity);
-  for (const { song, part, song0, song1, rate, delay, score, pts, tim, chunks } of done) {
+  for (const { song, part, song0, song1, rate, delay, pts, tim, chunks } of done) {
     const n = chunks.reduce((a, c) => a + c.length, 0);
     if (n < sr * MIN_SECONDS) continue;
     const data = new Float32Array(n);
@@ -86,7 +81,7 @@ function finishTakes() {
       data.set(c, at);
       at += c.length;
     }
-    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, score, pts, tim, data, sr });
+    S.takes.push({ no: ++S.takeNo, song, part, song0, song1, rate, delay, pts, tim, data, sr });
   }
   for (const k of S.takes) setTakeDelay(k, S.delay); // the delay may have changed while it was recorded
   dropOldTakes(sr);
@@ -309,15 +304,11 @@ function setTakeDelay(k, delay) {
   k.delay = delay;
   k.song0 += shift;
   k.song1 += shift;
-  const s = { n: 0, hit: 0 };
   for (const p of k.pts) {
     p.t += shift;
     const target = isNaN(p.m) ? NaN : tgNear(p.t, p.m);
-    p.c = isNaN(target) ? null : grade(centsDiff(p.m, target), busyAt(p.t) ? FB().busy : 1);
-    if (p.c) s.n++;
-    if (p.c === 'good') s.hit++;
+    p.c = isNaN(target) ? null : grade(centsDiff(p.m, target), busyAt(p.t) ? FB().busy : 1); // graded again: the % follows
   }
-  k.score = score(s);
   for (const x of k.tim || []) if (x.off != null) x.off += shift; // your note starts move with your voice
 }
 export function followDelay() {

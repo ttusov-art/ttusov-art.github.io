@@ -10,7 +10,7 @@ import { esc, fmtT } from '../lib/format.js';
 import { noteName, median } from '../lib/pitch.js';
 import { judge } from '../judge.js';
 import { songSections } from './sheet.js';
-import { delayAdvice } from './last-run.js';
+import { delayAdvice } from './run-numbers.js';
 
 const MIN_GRADED = 30; // less than this is too little to say anything
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;

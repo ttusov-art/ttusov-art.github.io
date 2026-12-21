@@ -66,6 +66,10 @@ def ready(page):
     page.wait_for_selector("#bootView", state="detached", timeout=40000)
 
 
+# files the app no longer uses, kept on the site only because older service workers still name them (CLAUDE.md, rule 3)
+RETIRED = {"js/ui/last-run.js"}  # 3.2.36: now run-numbers.js; delete once every phone runs 3.2.36
+
+
 def static_checks():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -78,6 +82,7 @@ def static_checks():
     needed |= {"fonts/" + f for css in ("fonts.css",)
                for f in re.findall(r"url\(['\"]?([\w.-]+)", (ROOT / "fonts" / css).read_text())}
     needed -= {"lib/pdf.min.js", "lib/pdf.worker.min.js", "apple-touch-icon.png"}  # on first use / iPhone install only
+    needed -= RETIRED
     check("APP_FILES has every file the page uses", needed <= set(files), str(needed - set(files)))
 
 

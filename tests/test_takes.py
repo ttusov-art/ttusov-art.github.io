@@ -54,7 +54,7 @@ def main():
             js(SONG, [name, 2 * k])
         ids = js("libList().then(l => Object.fromEntries(l.map(x => [x.name, x.id])))")
         status = lambda: page.inner_text("#status")
-        takes = lambda: js("S.takes.map(k => ({ no: k.no, a: k.song0, b: k.song1, rate: k.rate, score: k.score, n: k.data.length / k.sr, song: k.song }))")
+        takes = lambda: js("S.takes.map(k => ({ no: k.no, a: k.song0, b: k.song1, rate: k.rate, score: Math.round(100 * k.pts.filter(p => p.c === 'good').length / Math.max(1, k.pts.filter(p => p.c).length)), n: k.data.length / k.sr, song: k.song }))")
         # each take is one button: [name, facts, can be opened]
         rows = lambda: js("[...document.querySelectorAll('#takeList .take-open')].map(b => [b.querySelector('b').textContent, b.querySelector('span').textContent, !b.disabled])")
         text = lambda sel: js("(s) => $(s).textContent", sel)

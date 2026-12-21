@@ -415,7 +415,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .err-banner span{flex:1 1 100%} .err-banner button{min-height:44px}
 .back-toast{position:fixed;left:50%;bottom:calc(var(--dock-h) + 16px);transform:translateX(-50%);z-index:80;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
 .new-ver{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:58;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;color:var(--fg)}
-.ana-row{gap:8px;margin-top:10px;align-items:center}
 .ck-secs-top{display:flex;justify-content:space-between;align-items:center;margin-top:6px} .ck-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:6px}
 .ck-lbl{display:block;margin:10px 0 4px} #ckWhat{width:100%} .ck-lines{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:10px} .ck-lines .sel{width:100%;min-width:0}   /* a song without sections (3.2.26) */
 .ck-sec{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;text-align:left} .ck-sec.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .ck-sec.on .small{color:inherit;opacity:.85}
@@ -1274,7 +1273,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.35';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.36';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

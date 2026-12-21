@@ -3,7 +3,7 @@ import { practiceLoopDone } from './practice.js';
 import { scoreOnsets } from '../timing.js';
 import { checkPracticeLine } from './checkup-report.js';
 import { checkupFinish } from './checkup.js';
-import { showResult } from './last-run.js';
+import { showResult } from './run-numbers.js';
 import { beginTake, endTake, playTake, recordsNow, stopReview } from './takes.js';
 import { sheetFollow } from './sheet.js';
 import { hqOk, hqRange, prepareTempo, tempoReady } from './speed.js';
@@ -63,7 +63,6 @@ export async function play() {
   S.playing = true;
   S.pts = S.pts.filter((p) => p.t < S.pos - 0.02);
   S.micHist = [];
-  S.runFrom = S.pos;
   if (!S.ckKeep) $('#anaBox') && ($('#anaBox').hidden = true); // a check-up report stays while you practise its phrases
   if (S.pos < 0.5) {
     S.stat = { n: 0, hit: 0, sum: 0 };
@@ -170,7 +169,6 @@ export function stop() {
   screenOff();
   stopBg();
   mediaOff();
-  S.runTo = S.pos;
   if (S.ckKeep) checkPracticeLine();
   else showResult();
   updateTime();

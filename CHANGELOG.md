@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.2.36 (21/12/2026)
+- Cleanup (agreed in the wrap-up), nothing changes on the screen:
+  - A take no longer keeps its own score (`k.score`); its % comes from its pitch line, like the summary (3.2.35).
+  - `S.runFrom` and `S.runTo` are gone (only the old Last run used them), and so is the `.ana-row` style.
+  - `js/ui/last-run.js` is now `js/ui/run-numbers.js` (Last run went in 3.2.31). The old file stays on the site, unused, until every phone runs this version.
+
 ## 3.2.35 (21/12/2026)
 - **One clear summary under an open take (your wish).** Instead of a line, a button, cards and hidden numbers, two lines, each with its number, a colour and plain words:
   - **Pitch 34%** on pitch · mostly flat, about 25 cents (or: sharp and flat by turns, or steady) · hardest note B3 (flat)

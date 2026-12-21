@@ -1,3 +1,5 @@
+// NOT USED since 3.2.36: replaced by run-numbers.js. Kept only so phones on an older version can still fetch their
+// file list; delete once every phone runs 3.2.36 or newer (TODO, Ideas).
 // After a run: the numbers that the check-up report shows on request ("Show the numbers"), and a hint when Practise ran without the microphone (nothing recorded).
 // The Last run panel is gone (3.2.31): a run is looked at as a recording, under the open take (js/ui/take-insights.js),
 // which uses the same words for its numbers and the delay tip (pitchNumbers, timingNumbers, delayAdvice).

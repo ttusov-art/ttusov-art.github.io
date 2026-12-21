@@ -320,7 +320,7 @@ def main():
 
         # ---------- the check-up report (it reads the same line and lyrics) ----------
         page.evaluate("""() => { S.pts = []; for (let i = 100; i < 900; i += 2) S.pts.push({ t: i / 100, m: S.tM[i] + (i >= 400 ? -0.9 : 0.05) });
-            S.runFrom = 0; S.runTo = 10; checkReport(0, 10, true); }""")
+            checkReport(0, 10, true); }""")
         report = page.evaluate("$('#anaBox').innerText")
         check("the check-up names the weak part and why", "0 of 1 section solid" in report and "A bit flat (about 58 cents low)" in report, report[:400])
         page.evaluate("$('#ckClose').click(); S.pts = []")

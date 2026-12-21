@@ -82,7 +82,7 @@ const APP_FILES = [
   'js/lib/checkup-parts.js',
   'js/ui/key-column.js',
   'js/ui/key-view.js',
-  'js/ui/last-run.js',
+  'js/ui/run-numbers.js',
   'js/ui/library.js',
   'js/ui/open-song.js',
   'js/ui/setup-guide.js',
