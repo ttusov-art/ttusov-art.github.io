@@ -1,7 +1,7 @@
 // The still parts of the pitch graph: rows, beat grid and target line, drawn live or from saved pieces.
 import { S } from '../state.js';
 import { BLACK } from '../lib/pitch.js';
-import { LABELW, beatSegs, beatsIn, hasBars, visDiv, barPos } from '../beat.js';
+import { LABELW, beatSegs, beatsIn, hasBars, visDiv, barPos, beatP, beatsPerBar, lineEvery, lineAt } from '../beat.js';
 import { colOf } from './colors.js';
 
 // the still parts of the graph (background rows, beat grid, target line) are drawn by these, either straight onto the screen
@@ -27,11 +27,14 @@ export function laneBgDraw(c, xOf, t0, t1, X0, W, h, lo, hi, rh, yOf, now) {
       cb = col('--beat'),
       ch = col('--halfbeat'),
       bars = hasBars();
+    // zoomed out: only bar lines, or every 2nd, 4th … bar, so the lines never crowd (3.2.22)
+    const every = lineEvery(Math.abs(xOf(now + beatP(now)) - xOf(now)), beatsPerBar());
     beatsIn(t0, t1, 4, (t, k, s) => {
       const showHalf = vd >= 2,
         x = Math.round(xOf(t)) + 0.5;
       if (x <= X0) return;
       if (k % 4 === 0) {
+        if (!lineAt(k / 4, s, every)) return;
         const bar = bars && barPos(k / 4, s) === 0;
         c.fillStyle = cb;
         if (bar) {

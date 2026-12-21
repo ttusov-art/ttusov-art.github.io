@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.22 (21/12/2026)
+- **Listen, Bookmarks menu (your wish):** no *Practise bookmarks…* and *Practise this song's bookmarks* there any more; they are in the Practise tab's menu (and the Editor's). Bookmarking and opening a bookmark stay in Listen.
+- **Calmer beat lines when zoomed out (your wish):** when the beats come closer than about 14 px, only the bar lines (beat 1) are drawn; if even those come closer than about 24 px, every 2nd, 4th … bar. Zoomed in, nothing changes. Without a known beat 1, every 4th beat counts as one.
+
 ## 3.2.21 (21/12/2026)
 - **Lyrics sheet, columns (your wish):** tap a column's header (SOPS, ALTOS …) to hide that column; it stays as a thin strip with its name turned sideways, tap it to show the column again. One column always stays. The row of part buttons and the ˄ button that folded it are gone, so the top row is just Show all shapes, A−, A+ and Close.
 - **Section names** (Intro, Verse 1, Chorus …) are turned sideways and read from bottom to top, so their column is only about 24 px wide.

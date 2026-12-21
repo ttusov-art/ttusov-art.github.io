@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_beat import SONG
-from helpers import actions
+from helpers import actions, tab
 from test_offline import ROOT, Site, check, failed, ready
 
 
@@ -81,7 +81,16 @@ def main():
         js("S.loop.a = S.loop.b = null; S.loop.on = false; $('#loopOn').checked = false; seek(13)")
         press("#secBtn")
         m = menu()
-        check("the menu: practise, both bookmarks in order, the sections folded", m[-5:] == ["▶ Practise bookmarks… | Tenor", "▶ Practise this song’s bookmarks | 2", "★ Second line that is rathe… | 0:05", "★ Hard <spot> | 0:12–0:14", "▸ Sections of the song | 4"], str(m))
+        check("Listen: the menu has no practise entries (3.2.22)", m[-4:] == ["☆ Bookmark from here | 0:13", "★ Second line that is rathe… | 0:05", "★ Hard <spot> | 0:12–0:14", "▸ Sections of the song | 4"], str(m))
+        press("#secBtn")
+        tab(page, "practise")
+        press("#secBtn")
+        m = menu()
+        check("Practise: the menu: practise, both bookmarks in order, the sections folded", m[-5:] == ["▶ Practise bookmarks… | Tenor", "▶ Practise this song’s bookmarks | 2", "★ Second line that is rathe… | 0:05", "★ Hard <spot> | 0:12–0:14", "▸ Sections of the song | 4"], str(m))
+        press("#secBtn")
+        tab(page, "listen")
+        press("#secBtn")
+        m = menu()
         pick("Sections of the song")
         check("unfolded, the place you are at is marked", "Third line | 0:12" in menu() and js("$('#secMenu .cur').textContent") == "Third line0:12", str(menu()))
         pick("Last line")

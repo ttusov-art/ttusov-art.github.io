@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: zoom the graph out on a fast song: the beat lines thin out to bars; the Bookmarks menu in Listen has no Practise entries (since 3.2.22).
 - Phone: lyrics sheet from a PDF: tap a header to hide a column, tap the thin strip to show it; the sideways section names (since 3.2.21).
 - Phone: tap the lyrics in Listen and Practise: the sheet opens; the corner button; the sheet's new buttons; Print lyrics sheet from the Lyrics editor on a laptop (since 3.2.20).
 - Phone: with your Picture delay set, the note above the graph changes as the playhead reaches the next note (since 3.2.18).
@@ -87,6 +88,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.22: no Practise entries in Listen's Bookmarks menu; beat lines thin out to bars when zoomed out.
 - 3.2.21: lyrics sheet: headers hide and show columns (no part buttons, no fold button); section names sideways.
 - 3.2.20: the lyrics sheet as a light view: open by tapping the lyrics, no font list, Print or phrase buttons, Listen-style buttons, full width; Print in the Lyrics editor.
 - 3.2.19: Settings starts with the delays and the volumes; Help above Admin.

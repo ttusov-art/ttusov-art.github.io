@@ -48,9 +48,11 @@ export function openJumpMenu() {
   if (saved) {
     if (loopActive()) entry('☆ Bookmark this loop', fmtT(S.loop.a) + '–' + fmtT(S.loop.b), 'pm-bm-add', addBookmark);
     else entry('☆ Bookmark from here', fmtT(curT()), 'pm-bm-add', addBookmark);
-    if (bookmarksOfPart(metaNow() || []).length) entry('▶ Practise bookmarks…', S.part, 'pm-bm-add', choosePractice);
+    // practising bookmarks belongs to the Practise tab; Listen keeps saving and opening them (3.2.22)
+    const prac = S.mode !== 'listen';
+    if (prac && bookmarksOfPart(metaNow() || []).length) entry('▶ Practise bookmarks…', S.part, 'pm-bm-add', choosePractice);
     const here = bookmarksHere();
-    if (here.length) entry('▶ Practise this song’s bookmarks', here.length, 'pm-bm-add', practiseThisSong);
+    if (prac && here.length) entry('▶ Practise this song’s bookmarks', here.length, 'pm-bm-add', practiseThisSong);
     m.append(...here.map((bm) => bookmarkRow(bm, bm.name, closeJumpMenu, openJumpMenu)));
     if (!here.length)
       note(

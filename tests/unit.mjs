@@ -5,7 +5,7 @@ import { contourOf, f2m, m2f, median, noteName, yinTrack } from '../js/lib/pitch
 import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
 import { audioChroma, combineChroma, keyScores, lineChroma } from '../js/lib/key.js';
-import { barPos, beatSegs, beatsIn, gridAt, segAt, stepGrid } from '../js/beat.js';
+import { barPos, beatSegs, beatsIn, gridAt, lineAt, lineEvery, segAt, stepGrid } from '../js/beat.js';
 import { S } from '../js/state.js';
 import { centsDiff, grade, idxAt, targetAt, tgNear } from '../js/target.js';
 import { songTime, visTime } from '../js/time.js';
@@ -83,6 +83,18 @@ await test('the key is found from the notes and from sound', async () => {
   );
   const best = keyScores(combineChroma(await audioChroma(x, sr), lineChroma([])))[0];
   assert.deepEqual([best.tonic, best.mode], [9, 'minor']);
+});
+
+await test('zoomed out, the beat lines thin out to bars (3.2.22)', () => {
+  assert.equal(lineEvery(20, 4), 1); // room: every beat
+  assert.equal(lineEvery(13, 4), 4); // tight: bars only
+  assert.equal(lineEvery(5, 4), 8); // bars too close: every 2nd bar
+  assert.equal(lineEvery(2, 3), 12); // 3/4 time, very far out: every 4th bar
+  S.beat = { bpm: 120, offset: 0.1, bar: 0.6, bpb: 4 };
+  S.dur = 10;
+  const shown = [];
+  beatsIn(0, 5, 1, (t, k, s) => lineAt(k, s, 4) && shown.push(+t.toFixed(2)));
+  assert.deepEqual(shown, [0.6, 2.6, 4.6]); // only beat 1 of each bar
 });
 
 await test('the beat grid: sections, nearest line, bars', () => {

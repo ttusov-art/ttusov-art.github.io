@@ -101,6 +101,23 @@ export function barPos(k, s) {
     one = s.ref.bar != null ? Math.round((s.ref.bar - s.off) / s.P) : 0;
   return (((k - one) % n) + n) % n;
 }
+// zoomed out, beat lines would crowd the graph (3.2.22): how many beats apart the drawn lines are.
+// 1 = every beat; otherwise whole bars (beats per bar × 1, 2, 4 …), so a line is always a beat 1
+export const BEAT_MIN_PX = 14,
+  BAR_MIN_PX = 24;
+export function lineEvery(beatPx, perBar) {
+  if (beatPx >= BEAT_MIN_PX) return 1;
+  let m = 1;
+  while (m < 64 && perBar * m * beatPx < BAR_MIN_PX) m *= 2;
+  return perBar * m;
+}
+// is beat k of tempo section s one of the drawn lines? (counted from beat 1, like barPos)
+export function lineAt(k, s, every) {
+  if (every <= 1) return true;
+  s = s || beatSegs()[0];
+  const one = s.ref.bar != null ? Math.round((s.ref.bar - s.off) / s.P) : 0;
+  return (((k - one) % every) + every) % every === 0;
+}
 // next / previous half-beat line from t (dir 0: nearest); without a beat grid, steps of 0.25 s
 export function stepGrid(t, dir, full) {
   const clamp = (x) => Math.max(0, Math.min(S.dur, x));
