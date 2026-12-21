@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.2.37 (21/12/2026)
+- **The volumes are on the graph (your idea).** A tap on Voice, Backing, Tone or Click opens a small pop-up with that sound's volume and a Turn off / Turn on button. Moving the slider of a sound that is off turns it on. A tap elsewhere, the same switch again, Esc or Back closes it. On a laptop: Enter on a switch opens it with the slider ready for the arrow keys.
+- **Settings → Volume is gone.** Your volumes stay as they were (the same saved values).
+- Changed: one tap on a switch no longer turns it on or off by itself; that takes a second tap, on Turn off / Turn on. The Voice button in the lyrics sheet still switches at once.
+
 ## 3.2.36 (21/12/2026)
 - Cleanup (agreed in the wrap-up), nothing changes on the screen:
   - A take no longer keeps its own score (`k.score`); its % comes from its pitch line, like the summary (3.2.35).

@@ -5,6 +5,7 @@ import { loopActive } from './loop.js';
 import { S, $ } from '../state.js';
 import { applyGains } from '../sound.js';
 import { barPos, beatsIn, curT, segAt } from '../beat.js';
+import { paintSoundPop } from './sound-pop.js';
 // ===== metronome: clicks on the beat grid, scheduled slightly ahead =====
 // A simple toggle: off, or a click on every beat with beat 1 accented (3.1.16).
 // The old 2·4 and beat-1-only modes are in git history before 3.1.16; a phone that had one saved now gets 'all'.
@@ -65,31 +66,34 @@ function setMetMode(m) {
   const b = $('#metBtn');
   b.setAttribute('aria-pressed', String(S.met.on));
   b.classList.toggle('guide-on', S.met.on);
-  b.title = S.met.on ? 'Click on every beat: on (tap to turn off)' : 'Click on every beat: off (tap to turn on)';
+  b.title = 'Click: ' + (S.met.on ? 'on' : 'off') + ' (tap for on/off and volume)';
   metCancel();
+  paintSoundPop();
   try {
     localStorage.setItem('pc-met', S.met.mode);
   } catch (x) {}
 }
 
+// Click on or off, with a word in the status line (the switch in the sound pop-up, and the set-up guide)
+export function toggleMet() {
+  const m = S.met.on ? 'off' : 'all';
+  setMetMode(m);
+  const bpm = S.beat ? Math.round(segAt(curT()).ref.bpm * S.rate) : 0,
+    noBar =
+      S.beat && S.beat.bar == null
+        ? ' Mark the first beat of a bar with “Beat 1 here” in the editor so the accents fall right.'
+        : '';
+  setStatus(
+    !S.beat && m !== 'off'
+      ? 'Metronome on. It starts clicking once the beat grid for this song is found.'
+      : m === 'off'
+        ? 'Metronome off.'
+        : 'Click on every beat, beat 1 accented (' + bpm + ' BPM).' + noBar,
+  );
+}
+
 // called once at the start
 export function initMetronome() {
-  $('#metBtn').addEventListener('click', () => {
-    const m = S.met.on ? 'off' : 'all';
-    setMetMode(m);
-    const bpm = S.beat ? Math.round(segAt(curT()).ref.bpm * S.rate) : 0,
-      noBar =
-        S.beat && S.beat.bar == null
-          ? ' Mark the first beat of a bar with “Beat 1 here” in the editor so the accents fall right.'
-          : '';
-    setStatus(
-      !S.beat && m !== 'off'
-        ? 'Metronome on. It starts clicking once the beat grid for this song is found.'
-        : m === 'off'
-          ? 'Metronome off.'
-          : 'Click on every beat, beat 1 accented (' + bpm + ' BPM).' + noBar,
-    );
-  });
   $('#volMet').addEventListener('input', (e) => {
     $('#volMetV').textContent = pct(+e.target.value);
     applyGains();

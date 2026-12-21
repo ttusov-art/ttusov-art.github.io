@@ -64,6 +64,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
 - The admin panel and member tips: `js/ui/admin.js` (`paintAdmin()` after any key or part change); the usage count:
   `js/ui/usage.js` (members only, after a yes). `tests/test_admin.py` has a pretend inbox with the keys MODKEY and APPKEY.
+- The four volumes (`#volGuide`, `#volBack`, `#volTone`, `#volMet`) sit in the sound pop-up on the graph (`js/ui/sound-pop.js`, 3.2.37), not in
+  Settings. A switch there only opens the pop-up; on/off goes through `toggleGuide`, `toggleBack`, `toggleTone` (index.html) and `toggleMet` (`metronome.js`).
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
   only with `setTarget()` (`js/ui/note-editor.js`).

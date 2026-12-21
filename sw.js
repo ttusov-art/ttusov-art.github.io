@@ -117,6 +117,7 @@ const APP_FILES = [
   'js/ui/sheet-pdf.js',
   'js/ui/sheet-shapes.js',
   'js/ui/sheet.js',
+  'js/ui/sound-pop.js',
   'js/ui/speed.js',
   'js/ui/suggest.js',
   'js/ui/takes.js',

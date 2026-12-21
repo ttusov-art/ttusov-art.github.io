@@ -109,7 +109,7 @@ export function closeScreen() {
 
 // something above the page that has its own Esc and keys
 const ABOVE = '.key-view:not([hidden]), .sheet-view:not([hidden]), .pno:not([hidden]), .busy-view:not([hidden])';
-const MENUS = ['guideMenu', 'secMenu', 'spdPop'];
+const MENUS = ['guideMenu', 'secMenu', 'spdPop', 'sndPop'];
 
 // a field that opens the phone's keyboard; a checkbox (the mic button), a slider or a file button does not (3.2.1)
 const NO_KEYBOARD = ['checkbox', 'radio', 'range', 'file', 'button', 'submit', 'reset', 'color', 'image', 'hidden'];

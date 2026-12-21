@@ -13,6 +13,7 @@ import { setStatus } from './messages.js';
 import { lyrTextDiffers, startTap } from './lyric-editor.js';
 import { edAlign, edSmooth } from './line-tools.js';
 import { markBeatOne } from './beat-editor.js';
+import { toggleMet } from './metronome.js';
 import { curSongName } from './open-song.js';
 
 S.setup = null;
@@ -122,7 +123,7 @@ export function setupSteps() {
         'Turn on Click and play: the clicks should sit on the beat (adjust BPM, ◀ ▶ or Tap tempo under the editor buttons if not). Then put the playhead on the first beat of a bar and tap Beat 1 here; Tempo is right ✓ then appears next to it.' +
         (hasBars() ? ' Beat 1 is set' + (S.beat && S.beat.bar != null ? ' at ' + fmtT1(S.beat.bar) : '') + '.' : ''),
       btns: [
-        ['Click on/off', () => $('#metBtn').click()],
+        ['Click on/off', () => toggleMet()],
         ['Beat 1 here', () => markBeatOne(), 'beat1'],
         [
           'Tempo is right ✓',

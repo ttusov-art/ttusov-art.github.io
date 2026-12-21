@@ -50,6 +50,11 @@ def main():
         def press(sel):
             js("(s) => document.querySelector(s).click()", sel)
 
+        def toggle(sel):  # a sound switch opens its pop-up; on/off is in there (3.2.37)
+            press(sel)
+            press("#sndSwitch")
+            press(sel)
+
         def open_song(name):
             js("(id) => openLibSong(id)", ids[name])
             js("S.beat = { bpm: 120, offset: 0, bar: 0, bpb: 4, auto: false }; S.mkey = { tonic: 0, mode: 'major', auto: false }; S.pdelay = 0")
@@ -121,7 +126,7 @@ def main():
         # ---------- the click ----------
         def clicks(mode, start=20.05, rate=1):
             while js("S.met.mode") != mode:
-                press("#metBtn")
+                toggle("#metBtn")
             js("(t) => { SPY.clicks = []; seek(t); play(); }", start)
             wait(2300)
             got = js("SPY.clicks.map(([at, f]) => [+(S.pos0 + (at - S.startAt) * S.rate).toFixed(3), f])")
@@ -130,12 +135,12 @@ def main():
 
         got = clicks("all")
         check("click on every beat, beat 1 higher", got[:4] == [[20.5, 1400], [21, 1400], [21.5, 1400], [22, 2200]], str(got))
-        press("#metBtn")
+        toggle("#metBtn")
         check("one tap turns it off", js("[S.met.mode, $('#metBtn').getAttribute('aria-pressed')]") == ["off", "false"])
         check("off: silence", clicks("off") == [])
-        press("#metBtn")
+        toggle("#metBtn")
         check("the next tap turns it on again", js("S.met.mode") == "all")
-        press("#metBtn")
+        toggle("#metBtn")
 
         # ---------- the guide tone ----------
         js("seek(10.6); play()")
