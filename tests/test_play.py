@@ -56,6 +56,16 @@ def main():
             wait(150)
 
         open_song("Morning")
+        # ---------- the target note changes with the graph's playhead, not after the Voice delay (3.2.18) ----------
+        # Morning: A3 from 1.0 s, D3 from 1.5 s. Find the song time at which the note above the graph turns to D3.
+        TURN = """async ([delay, pdelay]) => { S.delay = delay; S.pdelay = pdelay; seek(1.0); play();
+          let at = null; for (let k = 0; k < 120 && at === null; k++) { await new Promise(r => requestAnimationFrame(r));
+            if (/^D/.test($('#rTarget').textContent)) at = songTime(); if (songTime() > 2.4) break; }
+          stop(); S.delay = 0; S.pdelay = 0; return at; }"""
+        for d, pd in ((0.4, 0), (0.4, 0.2)):
+            at = js(TURN, [d, pd])
+            check(f"Voice delay {d}, picture delay {pd}: the target note turns when the playhead reaches the next note", at is not None and 1.5 + pd - 0.02 <= at <= 1.5 + pd + 0.12, str(at))
+        js("seek(0)")
         # ---------- play, pause, jump, the end ----------
         press("#play")
         wait(700)

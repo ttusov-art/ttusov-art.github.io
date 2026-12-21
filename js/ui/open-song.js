@@ -81,22 +81,6 @@ export function blobExt(b, name) {
   return m ? m[1] : 'mp3';
 }
 
-function saveBacking() {
-  const b = S.curBacks[S.curBackSel];
-  if (!b) return;
-  const name = (b.name.replace(/\.[a-z0-9]{2,4}$/i, '') + '.' + blobExt(b.blob, b.name)).replace(/[\\/:*?"<>|]/g, '');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b.blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(a.href);
-    a.remove();
-  }, 3000);
-  setStatus('Saved ' + name + ' to your downloads.');
-}
-
 // two taps: the first one only asks
 async function deleteBacking(btn) {
   const i = S.curBackSel;
@@ -254,6 +238,5 @@ export function initOpenSong() {
     const i = +e.target.value;
     if (i >= 0) useBacking(i);
   });
-  $('#backSave').addEventListener('click', saveBacking);
   $('#backDel').addEventListener('click', (e) => deleteBacking(e.currentTarget));
 }

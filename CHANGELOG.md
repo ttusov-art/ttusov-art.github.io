@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.18 (21/12/2026)
+- **The target note changes with the graph (your report):** the note above the graph waited for the Voice delay as well, so it changed later than the playhead reached the next note. It now follows the playhead, with the Picture delay like the graph. Off by still compares your voice with the note you were singing against.
+- **Songs screen, Kept backings (your wish):** no Save button any more (it saved the backing to your downloads). Choose and Delete stay.
+
 ## 3.2.17 (21/12/2026)
 - **The readout is on the graph (your wish, to try out):** the row above the graph is gone, so the graph is taller. The target note and your note sit in one see-through box in the graph's top row, left of Bookmarks (and Speed and the pitch-line switch in Practise and Editor). The **mic** is under those buttons.
 - **The key is not in Listen any more.** In Practise and Editor it sits beside the mic.

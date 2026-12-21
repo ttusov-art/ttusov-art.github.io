@@ -869,7 +869,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="row" id="backPick" hidden>
         <label class="small" for="backSel">Kept backings</label>
         <select id="backSel" class="sel" style="flex:1 1 180px;min-width:0"></select>
-        <button id="backSave" type="button">Save</button>
         <button id="backDel" type="button">Delete</button>
       </div>
     </div>
@@ -1260,7 +1259,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.17';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.18';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

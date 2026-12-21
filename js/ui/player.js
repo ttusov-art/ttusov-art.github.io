@@ -357,8 +357,11 @@ export function step() {
     scoreOnsets(tSung, (t) => loopActive() && inLoop(t));
   } else S.playYou = null;
   // readout
+  // the target note: the one under the playhead, as the graph shows it (Picture delay, 3.2.18); before, it waited for the
+  // Voice delay too and changed later than the graph. The cents below still compare your voice with the note you sang against.
+  const tgHead = targetAt(visTime());
+  $('#rTarget').textContent = isNaN(tgHead) ? '–' : noteName(Math.round(tgHead));
   const tgShow = targetAt(now - (S.delay + ANA_LAG) * S.rate);
-  $('#rTarget').textContent = isNaN(tgShow) ? '–' : noteName(Math.round(tgShow));
   const ry = $('#rYou'),
     rc = $('#rCents');
   if (!isNaN(you)) {

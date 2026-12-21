@@ -87,14 +87,10 @@ def main():
         check("another backing", s["backName"] == "Piano.wav (from library)" and s["status"] == "Backing: Piano.wav.", s["status"])
         check("…kept with the song", js("(id) => libGet(id).then(s => s.backSel)", ids["Morning"]) == 0)
 
-        # save both backings to downloads
-        js("() => $('#backSave').click()")
+        # back to the second backing (there is no Save button since 3.2.18)
+        check("kept backings have no Save button", js("!document.querySelector('#backSave')"))
         js("() => { const s = $('#backSel'); s.value = '1'; s.dispatchEvent(new Event('change')); }")
         page.wait_for_function("S.curBackSel === 1")
-        js("() => $('#backSave').click()")
-        s = look("save backings")
-        check("download names", js("window.downloads") == ["Piano.wav", "Band.mp3"], str(js("window.downloads")))
-        check("…and it says where", s["status"] == "Saved Band.mp3 to your downloads.", s["status"])
 
         # delete: two taps
         js("() => $('#backDel').click()")
