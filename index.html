@@ -960,7 +960,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <label class="check" for="lyrShow"><input id="lyrShow" type="checkbox" checked>Show lyrics above the pitch lane</label>
       <div class="field">
         <label for="fbLevel">Feedback</label>
-        <select id="fbLevel" class="sel"><option value="gentle">Gentle: close is good enough</option><option value="normal">Normal</option><option value="strict">Strict: for polishing</option></select>
+        <select id="fbLevel" class="sel"><option value="gentle">Gentle: close is good enough (default)</option><option value="normal">Normal</option><option value="strict">Strict: for polishing</option></select>
         <details class="more-info"><summary>More info</summary><span class="small">How close counts as good. <b>Gentle</b>: within ¾ of a semitone, and note starts within 0.15 s. <b>Normal</b>: within half a semitone and 0.08 s. <b>Strict</b>: within a third of a semitone and 0.06 s. In all three, singing a note a moment early or late is not counted as a wrong note, and fast passages with many short notes (where the target line is least exact) are judged more loosely. Changes apply from your next run.</span></details>
       </div>
       <label class="check" for="ignoreOct"><input id="ignoreOct" type="checkbox">Ignore octave (count the right note in any octave)</label>
@@ -1261,7 +1261,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.37';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.38';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1709,7 +1709,7 @@ $('#keySound').addEventListener('change',e=>{ S.keySound=e.target.value; try{ lo
   tb.addEventListener('keyup',e=>{ if(e.key==='Enter'){ e.stopPropagation(); off(); } }); }
 initKeyColumn();
 $('#fbLevel').value=S.fbLevel;
-$('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.target.value:'normal'; try{ localStorage.setItem('pc-feedback',S.fbLevel); }catch(x){} setStatus('Feedback: '+e.target.selectedOptions[0].textContent+'. It applies from your next run.'); });
+$('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.target.value:'gentle'; try{ localStorage.setItem('pc-feedback',S.fbLevel); }catch(x){} setStatus('Feedback: '+e.target.selectedOptions[0].textContent+'. It applies from your next run.'); });
 $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try{ localStorage.setItem('pc-ignoreoct',e.target.checked?'1':'0'); }catch(x){} });
 try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}

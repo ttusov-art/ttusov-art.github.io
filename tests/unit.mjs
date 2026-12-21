@@ -131,6 +131,12 @@ await test('the target note, and how close a voice is to it', () => {
   assert.ok(Number.isNaN(targetAt(5)));
   assert.equal(tgNear(0.97, 62.1), 62); // a little early is not a wrong note
   assert.equal(tgNear(0.7, 62.1), 60);
+  assert.equal(S.fbLevel, 'gentle'); // the default since 3.2.38 (nothing saved on this device)
+  assert.deepEqual(
+    [70, -140, 160].map((c) => grade(c)),
+    ['good', 'near', 'off'],
+  );
+  S.fbLevel = 'normal';
   assert.deepEqual(
     [40, -80, 140].map((c) => grade(c)),
     ['good', 'near', 'off'],

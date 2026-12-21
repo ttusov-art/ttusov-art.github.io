@@ -44,16 +44,17 @@ export const FBL = {
   normal: { good: 50, near: 100, tg: 0.08, tn: 0.2, win: 0.08, busy: 1.5, solid: 0.75 },
   strict: { good: 35, near: 70, tg: 0.06, tn: 0.15, win: 0.03, busy: 1.2, solid: 0.85 },
 };
+// Gentle unless this phone chose another level (3.2.38; Normal before)
 S.fbLevel = (() => {
   try {
     const v = localStorage.getItem('pc-feedback');
-    return FBL[v] ? v : 'normal';
+    return FBL[v] ? v : 'gentle';
   } catch (e) {
-    return 'normal';
+    return 'gentle';
   }
 })();
 export function FB() {
-  return FBL[S.fbLevel] || FBL.normal;
+  return FBL[S.fbLevel] || FBL.gentle;
 }
 export function grade(d, wide) {
   const a = Math.abs(d) / (wide || 1),

@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.38 (21/12/2026)
+- **Feedback starts at Gentle (your wish):** close is good enough (within ¾ of a semitone, note starts within 0.15 s). Before, it started at Normal. A phone where Normal or Strict was chosen in Settings → Feedback keeps that choice.
+
 ## 3.2.37 (21/12/2026)
 - **The volumes are on the graph (your idea).** A tap on Voice, Backing, Tone or Click opens a small pop-up with that sound's volume and a Turn off / Turn on button. Moving the slider of a sound that is off turns it on. A tap elsewhere, the same switch again, Esc or Back closes it. On a laptop: Enter on a switch opens it with the slider ready for the arrow keys.
 - **Settings → Volume is gone.** Your volumes stay as they were (the same saved values).
