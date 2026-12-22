@@ -88,8 +88,11 @@ def main():
         # ---------- the microphone ----------
         check("before the first use no names are shown", choices(page) == ["Turn on the microphone to choose one *"], str(choices(page)))
         check("it starts", page.evaluate("startMic()") is True and live(page) == ["default"] and page.evaluate("$('#micDot').classList.contains('live')"))
-        page.wait_for_timeout(500)
-        check("it hears the note", abs(page.evaluate("micPitch(null)") - 55) < 0.1, str(page.evaluate("micPitch(null)")))
+        # the sound may arrive late on a busy machine: wait for the note, not for half a second (22/12/2026)
+        heard = page.evaluate("""async () => { let m = NaN;
+            for (let i = 0; i < 100 && !(Math.abs(m - 55) < 0.1); i++) { await new Promise(r => setTimeout(r, 100)); m = micPitch(null); }
+            return m; }""")
+        check("it hears the note", abs(heard - 55) < 0.1, str(heard))
         page.evaluate("S.cal = { from: 0, to: 1e9, chunks: [] }")
         page.wait_for_timeout(500)
         rec = page.evaluate("(() => { const c = S.cal.chunks; S.cal = null; return [c.length, Math.max(...c[0].d), c[1].t - c[0].t - c[0].d.length / S.ctx.sampleRate]; })()")

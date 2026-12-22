@@ -25,6 +25,7 @@ Earlier changes are in the git history.
 ## 3.4.0 (22/12/2026)
 - **Admin has its own button (your wish):** a teal shield at the top right, next to Settings. It is there only while admin is unlocked with the review key, so you see at once which device has admin rights. It opens all the moderator's tools in their own screen; Close, Esc and Back close it.
 - Settings is only settings then. Unlocking stays at the bottom of Settings and opens Admin right away; **Lock admin on this device** (at the end of Admin) takes the shield away. Approvers keep their part in Settings and have no shield.
+- Tests: the microphone check waits until the note is heard (a fixed half second was too short on a busy machine, also before this version).
 
 ## 3.3.0 (22/12/2026)
 - **Old songs leave the phones (your wish):** when songs are no longer in a part's share file, members' apps see it as an update ("3 old songs no longer shared") and ask **Remove old songs?** with a tick list.
