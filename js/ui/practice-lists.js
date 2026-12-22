@@ -4,7 +4,7 @@ import { S, $ } from '../state.js';
 import * as store from '../bookmarks.js';
 import { endOf, gapOf, phraseEnd, practiceTime } from '../bookmarks.js';
 import { readJSON, saveJSON } from '../prefs.js';
-import { esc, fmtDur } from '../lib/format.js';
+import { esc, fmtDur, withoutPart } from '../lib/format.js';
 import { newSugId } from '../inbox.js';
 import { libGet, libMeta } from '../storage.js';
 import { dlg, setStatus } from './messages.js';
@@ -25,11 +25,6 @@ const HTML = `<div class="pr-dlg">
   <div class="pr-set"><label for="prGap">Pause between</label><select id="prGap"><option value="0">none</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></div>
   <div class="pr-all"><span id="prPart"></span><button type="button" id="prAllOn">Select all</button><button type="button" id="prAllOff">Clear</button></div>
   <div id="prList"></div></div>`;
-// "Angels - Tenor" is just "Angels" here: every song in this window is of the part named above the list
-function shortName(name) {
-  const end = ' - ' + S.part;
-  return name.length > end.length && name.toLowerCase().endsWith(end.toLowerCase()) ? name.slice(0, -end.length) : name;
-}
 
 const SONG_KEY = 'pc-prac-song'; // repeats and pause of Practise this song
 let all = [], // the bookmarks of this part: [{ bm, s: song }]
@@ -233,7 +228,7 @@ function songRow(name, own) {
   row.className = 'pr-song' + (n ? ' some' : '');
   row.innerHTML =
     `<label class="pr-tick"><input type="checkbox" class="pr-selall" aria-label="All bookmarks of ${esc(name)}"></label>` +
-    `<button type="button" class="pr-fold" aria-expanded="${unfolded}" title="${esc(name)}"><span class="pr-nm">${esc(shortName(name))}</span><span class="pr-cnt">${n ? n + ' of ' + own.length : own.length}</span><span class="pr-arrow" aria-hidden="true">${unfolded ? '▾' : '▸'}</span></button>`;
+    `<button type="button" class="pr-fold" aria-expanded="${unfolded}" title="${esc(name)}"><span class="pr-nm">${esc(withoutPart(name, S.part))}</span><span class="pr-cnt">${n ? n + ' of ' + own.length : own.length}</span><span class="pr-arrow" aria-hidden="true">${unfolded ? '▾' : '▸'}</span></button>`;
   const tick = row.querySelector('input');
   tick.checked = full;
   tick.indeterminate = n > 0 && !full;

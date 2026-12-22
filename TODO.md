@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, moderator: Songs: change the part, ⋯ on a song with a suggestion, switch a kept backing (since 3.2.51).
 - Phone: Bookmarks in the lyrics sheet: the menu fits, opening a bookmark keeps the sheet open at the right line (since 3.2.50).
 - Phone: the Songs tab: in reach, the number readable, the last song in a long list not hidden behind the tabs; scrolling the list does not scroll the page behind; searching or typing a link there with the keyboard open (since 3.2.49).
 - Phone: Practise bookmarks in dark mode with your real lists: easy to read and tap, no row wraps, also with large phone text (since 3.2.48).
@@ -119,6 +120,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.51: a cleaner Songs tab, one line per song (your wish).
 - 3.2.50: Practise this song opens the window first; the same Bookmarks button in the lyrics sheet (your wishes).
 - 3.2.49: Songs is the first tab at the bottom (your wish).
 - 3.2.48: a calmer Practise bookmarks window (your wish).

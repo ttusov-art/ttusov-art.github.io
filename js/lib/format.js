@@ -26,3 +26,8 @@ export const fmtDur = (s) =>
 export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const pct = (v) => Math.round(v * 100) + '%';
+// "Angels - Tenor" is just "Angels" where the part is already named
+export function withoutPart(name, part) {
+  const end = ' - ' + part;
+  return name.length > end.length && name.toLowerCase().endsWith(end.toLowerCase()) ? name.slice(0, -end.length) : name;
+}

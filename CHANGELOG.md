@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.2.51 (22/12/2026)
+- **A cleaner Songs tab (your wish),** in the look of the main tabs: no boxes, one line per song, so about twice as many fit on the screen.
+  - The part is chosen at the top, next to the title. Song names no longer repeat it ("Angels", not "Angels - Tenor").
+  - A tap opens a song; the open one is teal and says so. **⋯** shows the rest: when it was added, how your suggestion went, Practise and Delete.
+  - Add songs and the backing of the open song are below the list, with calmer buttons; the notes about storage are at the bottom.
+  - After downloading songs the first one pulses (it was its Practise button).
+
 ## 3.2.50 (22/12/2026)
 - **Practise this song's bookmarks opens the window first (your wish),** with all of them ticked, so you choose the repeats and the pause before you start. It leaves your own lists alone and remembers its repeats.
 - **The lyrics sheet's Bookmarks button is the one of the main screen (your wish):** the ribbon with the number of bookmarks, and the same menu (bookmark this loop or from here, open one, play several in a row, sections). It no longer loops the phrase you are in by itself. A playthrough started there closes the sheet, because Next and Stop are on the main screen.

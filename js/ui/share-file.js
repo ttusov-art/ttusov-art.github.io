@@ -486,7 +486,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       (out ? 'Done: ' : 'Restore finished: ') +
       (parts.join(', ') || 'nothing to restore') +
       '.' +
-      (out && out.id !== 'status' && (added || updated) ? ' Tap Practise next to a song to open it.' : '');
+      (out && out.id !== 'status' && (added || updated) ? ' Tap a song to open it.' : '');
     return man.part || true;
   } catch (err) {
     txt.textContent =

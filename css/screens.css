@@ -1,0 +1,59 @@
+/* The Songs tab and the Settings screen, in the look of the main tabs (3.2.51, 3.2.52; docs/STYLE.md):
+   soft fills, no frames, one line per thing. js/ui/modes.js opens them; js/ui/library.js draws the songs. */
+.screen .panel { border: 0; background: none; border-radius: 0; }
+.screen .fold-body, .screen #setPanel > .fold-body { padding: 0; }
+.screen :is(button, .btn):not(.link-btn, .song-open, .pick-menu button) { border: 0; border-radius: var(--r-pic); background: var(--soft); min-height: 44px; }
+.screen :is(button, .btn).primary { background: var(--accent); color: var(--accent-ink); }
+.screen select {
+  border: 0;
+  border-radius: var(--r-pic);
+  background-color: var(--soft);
+  color: var(--fg);
+  font: inherit;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+}
+.screen select option { background: var(--surface); color: var(--fg); }
+.screen .screen-h, .screen .set-h { padding: 0; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.screen .screen-h { margin-bottom: 8px; }
+
+/* ----- Songs ----- */
+#songsScreen .screen-in { padding-bottom: 24px; gap: 28px; }
+#songsScreen .screen-bar { margin-bottom: -20px; }
+#partSel { flex: 0 1 auto; min-width: 120px; max-width: 60%; font-weight: 600; }
+/* one line per song: its name and length, ⋯ for the rest */
+#songList .song-row { gap: 0 4px; padding: 0; }
+#songList .song-row:first-child { border-top: 0; }
+#songList .song-open {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+}
+.song-open b, .song-open span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-open b { font-size: 16px; }
+#songList .song-open span { font: 13px var(--font-body); color: var(--muted); }
+#songList .song-row.now .song-open span::after { content: " · open now"; }
+#songList .song-row.now .song-open b { color: var(--accent); }
+#songList .song-row .song-more { flex: none; width: 44px; min-width: 0; padding: 0; justify-content: center; background: none; color: var(--muted); }
+#songList .song-row .song-more[aria-expanded="true"] { background: var(--soft); color: var(--fg); }
+.song-extra { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 14px; }
+.song-extra .small { flex: 1 1 100%; }
+.screen .song-extra .danger { background: color-mix(in srgb, var(--off) 14%, transparent); color: var(--off); }
+.song-open.next-step { border-radius: var(--r-pic); }
+.lib-foot { display: flex; flex-direction: column; gap: 2px; }
+/* the name of a loaded file matters only while it is not in the library yet */
+#guideName { display: none; }
+.row:has(#addLib:not([hidden])) ~ #guideName { display: block; }
+#songsScreen .skip-list { border-top: 0; padding: 0; margin: 0; }
+#songsScreen .skip-head { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+.screen .link-box { border: 0; border-radius: var(--r-pic); background: var(--soft); }

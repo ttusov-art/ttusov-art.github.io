@@ -131,6 +131,7 @@ const APP_FILES = [
   'css/piano.css',
   'css/sheet.css',
   'css/practice.css',
+  'css/screens.css',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',

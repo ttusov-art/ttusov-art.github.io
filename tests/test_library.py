@@ -20,7 +20,7 @@ from test_offline import ROOT, Site, check, failed, ready
 SHOWN = """() => ({
   parts: [...$('#partSel').options].map(o => o.textContent), part: $('#partSel').value, del: $('#partDel').disabled,
   songs: [...document.querySelectorAll('#songList .song-row')].map(r => r.querySelector('b').textContent + ' | ' + r.querySelector('span').textContent.replace(/ · added .*/, '')),
-  empty: $('#libEmpty').hidden, count: $('#libCount').textContent,
+  empty: $('#libEmpty').hidden, count: $('#libN').textContent,
   adm: [...document.querySelectorAll('#admSongs .song-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()),
   share: [...$('#sharePartSel').options].map(o => o.textContent), sharePart: $('#sharePart').textContent, status: $('#status').textContent,
   stored: [localStorage.getItem('pc-parts'), localStorage.getItem('pc-part'), localStorage.getItem('pc-sharelinks'), localStorage.getItem('pc-sharenames')],
@@ -64,7 +64,7 @@ def main():
         s = look("first start after the parts came")
         check("songs without a part go to Tenor", s["parts"] == ["Tenor (3)"] and s["part"] == "Tenor", str(s["parts"]))
         check("the song list", [x.split(" | ")[0] for x in s["songs"]] == ["Evening", "Morning", "Night"] or len(s["songs"]) == 3, str(s["songs"]))
-        check("the count next to the title", s["count"] == " · Tenor (3)", s["count"])
+        check("the number on the Songs tab", s["count"] == "3", s["count"])
         check("a part with songs cannot be deleted", s["del"])
 
         # a new part (the name is asked with a box)
@@ -124,6 +124,12 @@ def main():
         s = look("copy over")
         check("…and replaces it", "Bass (2)" in s["parts"], str(s["parts"]))
 
+        # one line per song; ⋯ has the rest, one song at a time (3.2.51)
+        extra = lambda: js("[...document.querySelectorAll('#songList .song-row')].map(r => r.querySelectorAll('.song-extra button').length)")
+        check("the list shows no Practise or Delete by itself", extra() == [0, 0], str(extra()))
+        js("document.querySelectorAll('#songList .song-more')[1].click()")
+        js("document.querySelectorAll('#songList .song-more')[0].click()")
+        check("⋯ opens one song at a time", extra() == [2, 0] and js("$('#songList .song-extra .small').textContent").startswith("Added "), str(extra()))
         # deleting a song: two taps
         row = lambda: js("() => [...document.querySelectorAll('#songList .song-row button')].find(b => /Delete|Tap again/.test(b.textContent)).textContent")
         js("() => [...document.querySelectorAll('#songList .song-row button')].find(b => b.textContent === 'Delete').click()")
@@ -131,7 +137,8 @@ def main():
         js("() => [...document.querySelectorAll('#songList .song-row button')].find(b => b.textContent === 'Tap again to delete').click()")
         page.wait_for_function("$('#songList').querySelectorAll('.song-row').length === 1")
         s = look("delete song")
-        check("…and the song is gone", s["count"] == " · Tenor 1 (1)", s["count"])
+        check("…and the song is gone", s["count"] == "1", s["count"])
+        js("$('#micOn').checked = true; $('#songList .song-more').click()")
         check("practise opens the song", js("() => { [...document.querySelectorAll('#songList .song-row button')].find(b => b.textContent === 'Practise').click(); return true; }"))
         page.wait_for_function("S.cur && S.cur.libId != null")
         check("…in its part", js("S.curPart") == "Tenor 1")

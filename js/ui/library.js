@@ -19,7 +19,7 @@ import {
 } from '../storage.js';
 import { forgetSong, shareFileName, shareLinks, shareNames } from '../choices.js';
 import { shortUrlFor } from '../share.js';
-import { esc, fmtMB, fmtT } from '../lib/format.js';
+import { esc, fmtMB, fmtT, withoutPart } from '../lib/format.js';
 import { dlg, setStatus } from './messages.js';
 import { setMode } from './modes.js';
 import { RANGES } from '../lib/ranges.js';
@@ -197,47 +197,85 @@ export async function renderLib() {
   const list = $('#songList');
   list.innerHTML = '';
   $('#libEmpty').hidden = songs.length > 0;
-  $('#libCount').textContent = ' · ' + S.part + (songs.length ? ' (' + songs.length + ')' : '');
   $('#libN').hidden = !songs.length; // the number on the Songs tab
   $('#libN').textContent = songs.length;
   renderAdmSongs(songs);
   for (const s of songs) {
-    const row = document.createElement('div');
-    row.className = 'song-row';
-    const d = new Date(s.created);
-    row.innerHTML = `<button type="button" class="take-info song-open" title="Open this song"><b></b><span>${fmtT(s.dur)} · ${s.nb > 1 ? 'vocals + ' + s.nb + ' backings' : s.nb ? 'vocals + backing' : 'vocals only'} · added ${d.toLocaleDateString()}${s.uid && sugStateFor(s.uid) ? ' · ' + sugStateFor(s.uid) : ''}</span></button>`;
-    row.querySelector('.song-open').addEventListener('click', () => openLibSong(s.id)); // in the tab you came from
-    row.querySelector('b').textContent = s.name;
-    const mk = (label, fn, cls) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = label;
-      if (cls) b.className = cls;
-      b.addEventListener('click', () => fn(b));
-      row.appendChild(b);
-      return b;
-    };
-    mk('Practise', async () => (await openLibSong(s.id)) && setMode('practise'), 'primary');
-    mk('Delete', (b) => {
-      if (b.dataset.armed) {
-        forgetSong(s);
-        unpubMark(S.part, s.name, 'deleted');
-        libDel(s.id).then(renderLib);
-        return;
-      }
-      b.dataset.armed = '1';
-      b.textContent = 'Tap again to delete';
-      b.classList.add('danger');
-      setTimeout(() => {
-        if (b.isConnected) {
-          delete b.dataset.armed;
-          b.textContent = 'Delete';
-          b.classList.remove('danger');
-        }
-      }, 4000);
-    });
-    list.appendChild(row);
+    list.appendChild(songRow(s));
   }
+  markOpenSong();
+}
+// the open song stands out; called when the list is drawn and when Songs opens
+export function markOpenSong() {
+  for (const r of document.querySelectorAll('#songList .song-row'))
+    r.classList.toggle('now', !!S.cur && String(S.cur.libId) === r.dataset.sid);
+}
+// one line per song: a tap opens it in the tab you came from; ⋯ shows the rest under it (3.2.51)
+let unfolded = null; // the song whose ⋯ is open
+function songRow(s) {
+  const row = document.createElement('div'),
+    backs = s.nb > 1 ? s.nb + ' backings' : s.nb ? 'backing' : 'no backing',
+    name = withoutPart(s.name, S.part);
+  row.className = 'song-row';
+  row.dataset.sid = s.id;
+  row.innerHTML =
+    `<button type="button" class="song-open" title="Open this song"><b></b><span>${fmtT(s.dur)} · ${backs}</span></button>` +
+    `<button type="button" class="song-more" aria-expanded="false" title="More: practise, delete, details"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`;
+  const [open, more] = row.children;
+  open.querySelector('b').textContent = name;
+  open.addEventListener('click', () => openLibSong(s.id));
+  more.setAttribute('aria-label', 'More for ' + name);
+  const fold = (on) => {
+    more.setAttribute('aria-expanded', String(on));
+    row.querySelector('.song-extra')?.remove();
+    if (on) row.append(songExtra(s));
+  };
+  more.addEventListener('click', () => {
+    const on = unfolded !== s.id,
+      other = document.querySelector('#songList .song-more[aria-expanded="true"]');
+    if (other && other !== more) other.click(); // one at a time
+    unfolded = on ? s.id : null;
+    fold(on);
+  });
+  if (unfolded === s.id) fold(true);
+  return row;
+}
+// what ⋯ shows: when it came, how your suggestion went, Practise and Delete
+function songExtra(s) {
+  const box = document.createElement('div'),
+    state = s.uid && sugStateFor(s.uid),
+    facts = document.createElement('span');
+  box.className = 'song-extra';
+  facts.className = 'small';
+  facts.textContent = 'Added ' + new Date(s.created).toLocaleDateString() + (state ? ' · ' + state : '');
+  const mk = (label, fn, cls) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.addEventListener('click', () => fn(b));
+    return b;
+  };
+  const practise = mk('Practise', async () => (await openLibSong(s.id)) && setMode('practise'));
+  const del = mk('Delete', (b) => {
+    if (b.dataset.armed) {
+      forgetSong(s);
+      unpubMark(S.part, s.name, 'deleted');
+      libDel(s.id).then(renderLib);
+      return;
+    }
+    b.dataset.armed = '1';
+    b.textContent = 'Tap again to delete';
+    b.classList.add('danger');
+    setTimeout(() => {
+      if (!b.isConnected) return;
+      delete b.dataset.armed;
+      b.textContent = 'Delete';
+      b.classList.remove('danger');
+    }, 4000);
+  });
+  box.append(facts, practise, del);
+  return box;
 }
 export function renderAdmSongs(songs) {
   const box = $('#admSongs');

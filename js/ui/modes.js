@@ -14,6 +14,7 @@ import { spdOpen } from './speed.js';
 import { closeTake } from './takes.js';
 import { setPlayLbl } from './player.js';
 import { dlg } from './messages.js';
+import { markOpenSong } from './library.js';
 
 export const MODES = ['listen', 'practise', 'editor'];
 const KEY = 'pc-mode';
@@ -134,6 +135,7 @@ export function openScreen(name) {
   expanded(name, true);
   paintTabs();
   if (name === 'songs') {
+    markOpenSong();
     closeJumpMenu(); // the play row is covered now, and so would be its menus
     closePracMenu();
   }

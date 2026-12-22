@@ -81,6 +81,11 @@ repeat in mono, the word and grade colour of the last one, and Listen (its last 
 The window follows the main tabs: soft fills, no frames; a setting is one line (name left, control right); a song is one line
 (tick box, name, how many, ▸). One ✕ on top, one big Start below with the total above it. A model for the other windows.
 
+## Songs and Settings (3.2.51, 3.2.52)
+
+No boxes: headings in Bricolage Grotesque and space keep things apart, thin lines only between rows of one list. A song is one
+line; what is needed now and then sits behind ⋯. Nothing is teal but the open song and a switch that is on.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

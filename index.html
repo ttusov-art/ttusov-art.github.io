@@ -529,7 +529,6 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the three header bu
 .screen[hidden]{display:none}
 #songsScreen{bottom:var(--tabs-h,48px);padding-bottom:0}   /* a tab of its own (3.2.49): the tabs stay in sight below it, the play row is covered */
 .tabbar button{position:relative}
-.song-row .song-open{border:0;background:none;padding:6px 0;min-height:44px;font:inherit;color:inherit;align-items:flex-start;justify-content:center;text-align:left}   /* the row opens the song */
 .screen-in{max-width:760px;margin:0 auto;padding:0 16px 32px;display:flex;flex-direction:column;gap:14px}
 .screen-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .screen-bar h2{margin:0;font-family:var(--font-display);font-size:26px;line-height:1.1}
@@ -599,6 +598,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/practice.css">
+<link rel="stylesheet" href="css/screens.css">
 </head>
 <body data-mode="listen">
 <div class="boot-view" id="bootView" role="status" aria-live="polite"><div class="boot-card"><img src="icon.svg" alt="" width="72" height="72"><b>Part Coach</b><div class="boot-keys" id="bootKeys" aria-hidden="true"></div><span id="bootText">Getting ready…</span></div></div>
@@ -836,31 +836,20 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 </div>
 <div class="screen" id="songsScreen" data-opener="songsBtn" hidden role="region" aria-labelledby="songsTitle">
   <div class="screen-in">
-  <div class="screen-bar"><h2 id="songsTitle" tabindex="-1">Songs</h2></div>
-  <section class="panel" id="libPanel">
-    <h3 class="screen-h">Song library<span class="count" id="libCount"></span></h3>
+  <div class="screen-bar"><h2 id="songsTitle" tabindex="-1">Songs</h2><select id="partSel" aria-label="Part"></select></div>
+  <section class="panel" id="libPanel" aria-label="Your songs">
     <div class="fold-body">
-    <div class="part-row">
-      <label class="lbl" for="partSel">Part</label>
-      <select id="partSel" class="sel"></select>
-    </div>
-    <div class="lib-head">
-      <span class="small">Separated songs and songs you added are kept here on this device, in the part chosen above.</span>
-    </div>
     <div id="songList"></div>
-    <span class="small" id="storeText"></span>
+    <span class="small" id="libEmpty">No songs in this part yet. Add them from the link your moderator shared.</span>
     <div class="skip-list" id="skipList" hidden></div>
-    <span class="small" id="libEmpty">No songs in this part yet. Add them with Update or a shared link from your moderator.</span>
     </div>
   </section>
-  <section class="panel" id="songPanel">
-    <h3 class="screen-h">Add songs or a backing</h3>
+  <section class="panel" id="songPanel" aria-label="Add songs">
     <div class="fold-body">
     <div class="field">
-      <span class="lbl">Songs</span>
       <div class="row">
         <div class="pick-wrap">
-          <button id="guidePick" type="button" class="primary" aria-haspopup="menu" aria-expanded="false" title="Add songs to the library: from a shared link or a file on this device">Add songs<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="guidePick" type="button" aria-haspopup="menu" aria-expanded="false" title="Add songs to the library: from a shared link or a file on this device">Add songs<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="pick-menu" id="guideMenu" role="menu" hidden></div>
           <input id="guideFile" class="vh" type="file" tabindex="-1" aria-label="Load a .ntpsession file or a vocals-only audio file">
         </div>
@@ -879,10 +868,14 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <span class="small" id="linkText"></span>
       </div>
     </div>
+    </div>
+  </section>
+  <section class="panel" id="backPanel">
+    <h3 class="screen-h">Backing of the open song</h3>
+    <div class="fold-body">
     <div class="field">
-      <span class="lbl">Backing track (optional)</span>
       <div class="row">
-        <span class="btn">Load backing<input id="backFile" type="file" aria-label="Load a backing track"></span>
+        <span class="btn">Load a backing<input id="backFile" type="file" aria-label="Load a backing track"></span>
         <button id="backClear" type="button" hidden style="display:none">Remove</button>
       </div>
       <span class="file-name" id="backName">None loaded.</span>
@@ -894,6 +887,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div>
     </div>
   </section>
+  <div class="lib-foot"><span class="small">Songs are kept on this device, so they also work without internet.</span><span class="small" id="storeText"></span></div>
   </div>
 </div>
 <div class="screen" id="settingsScreen" data-opener="settingsBtn" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1092,7 +1086,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div>
     <div class="share-box">
       <b>Add a new song</b>
-      <span class="small">Choose a song (for example a part MP3). The app separates the voice, finds the pitch line and keeps it in the library, in the part chosen in Song library. If you already have the vocals on their own (or a .ntpsession file), use Add vocals from this device.</span>
+      <span class="small">Choose a song (for example a part MP3). The app separates the voice, finds the pitch line and keeps it in the library, in the part chosen in Songs. If you already have the vocals on their own (or a .ntpsession file), use Add vocals from this device.</span>
       <div class="row"><span class="btn primary">Separate a new song<input id="sepFile" type="file" aria-label="Choose a song to separate the vocals from"></span><button id="admAddVocals" type="button" title="A vocals-only audio file or a .ntpsession file">Add vocals from this device</button></div>
     <div class="sep-box" id="sepBox" hidden>
       <div class="sep-row"><b id="sepName"></b><span class="engine" id="engine" hidden></span></div>
@@ -1269,7 +1263,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.50';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.51';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

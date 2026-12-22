@@ -10,7 +10,7 @@ import { directUrl, fetchBlob, remoteFile, getShared, setShared, shareUrlFor, sl
 import { setStatus } from './messages.js';
 
 // the next step after adding songs, in the messages (and taken out again where it no longer fits)
-const OPEN_HINT = ' Tap Practise next to a song to open it.';
+const OPEN_HINT = ' Tap a song to open it.';
 import { refreshCurBase } from './suggest.js';
 import { paintReq } from './approver-request.js';
 import { isOwnerPart, skipGet, isSkipped, skipDeleted, wantsBacksBack, memberBase, shareLinks } from '../choices.js';
@@ -192,17 +192,17 @@ export async function addFromLink(upd) {
     if (!upd) btn.disabled = false;
   }
 }
-// first songs downloaded: opening one is the next step, so the first song's Practise button pulses until a song is opened
+// first songs downloaded: opening one is the next step, so the first song pulses until a song is opened
 function chooseSongHint() {
   $('#linkGo').hidden = true;
   $('#linkIn').hidden = true;
   $('#linkText').textContent = $('#linkText').textContent.replace(OPEN_HINT, '');
   $('#linkIntro').textContent =
-    '✓ The songs are on this phone.' + (S.cur && S.cur.libId != null ? '' : ' Now tap Practise next to a song above to open it.');
+    '✓ The songs are on this phone.' + (S.cur && S.cur.libId != null ? '' : ' Now tap a song above to open it.');
   if (S.cur && S.cur.libId != null) return;
   // the song list is drawn again after the download: wait for it
   setTimeout(() => {
-    const b = $('#songList .song-row button.primary');
+    const b = $('#songList .song-open');
     if (!b || (S.cur && S.cur.libId != null)) return;
     b.classList.add('next-step', 'pick-hint');
     b.scrollIntoView({ block: 'center', behavior: 'smooth' });
