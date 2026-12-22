@@ -527,13 +527,13 @@ await test('warm-ups: four fixed ones that fit every voice type', () => {
   for (const v of VOICE_TYPES) {
     const [whole, lower, pass, higher] = WARMUPS.map((w) => warmupPlan(w.id, v));
     for (const p of [whole, lower, pass, higher]) {
-      assert.ok(p.secs > 150 && p.secs < 210, v.id + ' ' + p.secs); // about 3 minutes
+      assert.ok(p.secs > 240 && p.secs < 330, v.id + ' ' + p.secs); // about 5 minutes
       assert.ok(p.lo >= v.low && p.hi <= v.high, v.id + ' ' + p.lo + ' ' + p.hi); // never outside the voice type
       assert.ok(p.lines.every((l) => p.P[l.at].chord != null)); // every repeat starts with its chord
     }
-    // each of the five exercises has one example, and you then sing exactly those notes
+    // every repeat has its example, and you then sing exactly those notes
     const shown = lower.P.flatMap((x, i) => (x.demo ? [[x.demo, lower.P.slice(i + 4, i + 4 + x.demo.length)]] : []));
-    assert.equal(shown.length, 5);
+    assert.equal(shown.length, lower.lines.length / 2);
     for (const [demo, sung] of shown) assert.deepEqual(demo, sung);
     assert.equal(lower.lo, v.low);
     assert.equal(higher.hi, v.high);

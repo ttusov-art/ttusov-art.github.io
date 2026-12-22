@@ -96,6 +96,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Warm-ups: if 5 minutes is too long with an example before every chord (3.7.1), take out a few repeats per exercise, or a switch: before every chord / once per exercise.
 - Time lyrics on a phone could float its buttons (Back, Skip, Undo, Place here) on the graph too, as Edit target line does since 3.6.0.
 - Warm-ups: a "Record this one" choice, to hear your passaggio from outside now and then, if it is missed (3.5.3).
 - Note starts in a warm-up: `findOnsets` (`js/lib/onsets.js`) finds about 14 inside one siren and 6 inside a slide. Since 3.5.3 warm-ups are not recorded, so it only matters for a check-up of one. Leave slides out there, without changing it for songs.
@@ -136,6 +137,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.7.1: warm-ups: the example before every chord (your wish).
 - 3.7.0: warm-ups: hear each line before you sing it (your idea).
 - 3.5.3: warm-ups are not recorded (your wish).
 - 3.5.2: the play row's buttons stay in place between Listen and Practise; warm-up slides without gaps (your wishes).

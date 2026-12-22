@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.7.1 (22/12/2026)
+- **Warm-ups: the example comes before every chord (your wish),** not only once per exercise: listen, chord, sing, a step higher, listen, chord, sing. A warm-up now takes 4½ to 5 minutes.
+- Still quick to make: the voice sings once and is copied for the example, and each chord is made on its own.
+
 ## 3.7.0 (22/12/2026)
 - **Warm-ups: hear the line before you sing it (your idea).** Each exercise starts with an example: the app sings the line over its chord while the lyrics bar says **Listen first**. Then you sing it; the next repeats are the same line a step higher or lower, with the short chord as before. A warm-up is about half a minute longer.
 - The example is on Backing, so you hear it also with Voice off.

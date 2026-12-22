@@ -106,20 +106,12 @@ function makeSinger(ctx) {
   };
 }
 
-async function makeWarmup(plan) {
-  const sr = 22050,
-    beat = WARM_BEAT,
-    lead = WARM_LEAD,
-    { P, lines, secs: total } = plan,
-    oc = new OfflineAudioContext(1, Math.ceil(total * sr), sr);
-  // the chords go on their own track (the Backing button), played with the piano recordings when they are on the phone, else a simple piano-like tone
-  const cc = new OfflineAudioContext(1, Math.ceil(total * sr), sr),
-    cbus = cc.createGain();
-  cbus.gain.value = 0.55;
-  cbus.connect(cc.destination);
+// Gives chordOf(root, secs): the sound of one chord, played with the piano recordings when they are on the phone, else a
+// simple piano-like tone. Each chord is made on its own, a few seconds long: all of them in one five-minute sound took
+// four times as long, because every note then takes part from start to end.
+async function makePiano(sr, roots) {
   const chordNotes = (r) => [r - 12, r, r + 4, r + 7];
-  const need = [...new Set(P.filter((x) => x.chord != null).flatMap((x) => chordNotes(x.chord)))],
-    smp = {};
+  const smp = {};
   const nearest = (m) => {
     let best = null;
     for (const g of GRAND_NOTES) {
@@ -130,14 +122,14 @@ async function makeWarmup(plan) {
   try {
     await Promise.race([
       Promise.all(
-        [...new Set(need.map(nearest))].map(async (g) => {
+        [...new Set(roots.flatMap(chordNotes).map(nearest))].map(async (g) => {
           smp[g] = await grandLoad(g);
         }),
       ),
       new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000)),
     ]);
   } catch (e) {} // offline or a slow connection: the simple piano-like tone below fills in
-  const playChordNote = (m, st, dur) => {
+  const playNote = (cc, cbus, m, st, dur) => {
     const g = nearest(m),
       buf = smp[g],
       gn = cc.createGain(),
@@ -169,9 +161,31 @@ async function makeWarmup(plan) {
       o.stop(st + dur + 0.35);
     });
   };
-  // your line on Voice; the example before it on Backing, so you still hear it with Voice off
-  const sing = makeSinger(oc),
-    show = makeSinger(cc);
+  const made = {}; // the same chord comes back in several exercises
+  return async (root, secs) => {
+    const key = root + '/' + secs;
+    if (made[key]) return made[key];
+    const cc = new OfflineAudioContext(1, Math.ceil((secs + 0.45) * sr), sr),
+      cbus = cc.createGain();
+    cbus.gain.value = 0.55;
+    cbus.connect(cc.destination);
+    chordNotes(root).forEach((m) => playNote(cc, cbus, m, 0, secs));
+    return (made[key] = (await cc.startRendering()).getChannelData(0));
+  };
+}
+
+async function makeWarmup(plan) {
+  const sr = 22050,
+    beat = WARM_BEAT,
+    lead = WARM_LEAD,
+    { P, lines, secs: total } = plan,
+    oc = new OfflineAudioContext(1, Math.ceil(total * sr), sr);
+  const chordList = []; // { root, t, secs }: on their own track, the Backing button
+  const sing = makeSinger(oc);
+  // the examples (Listen first): the same sound as your line, copied to Backing when it is made. So the voice sings
+  // everything only once, and you hear the example also with Voice off
+  const copies = []; // { from, to, secs }
+  let example = null; // the one whose line comes next
   const seg = [],
     lyr = [];
   let t = lead;
@@ -183,12 +197,8 @@ async function makeWarmup(plan) {
       return;
     }
     if (x.chord != null) {
-      chordNotes(x.chord).forEach((m) => playChordNote(m, t, x.b * beat));
-      let at = t + beat;
-      (x.demo || []).forEach((n, k) => {
-        show(n, at, k > 0 && x.demo[k - 1].tie);
-        at += n.b * beat;
-      });
+      chordList.push({ root: x.chord, t, secs: x.b * beat });
+      if (x.demo) example = { to: t + beat, secs: (x.b - 1) * beat };
       t += x.b * beat;
       return;
     }
@@ -196,6 +206,10 @@ async function makeWarmup(plan) {
       st = t,
       held = P[i - 1].tie, // the note before goes on into this one
       en = sing(x, st, held);
+    if (example) {
+      copies.push({ from: st, ...example });
+      example = null;
+    }
     // the line on the graph starts and ends a little inside the sound, but has no gap inside a slide
     seg.push({ st, en, m: x.m, to: x.to, from: held ? st : st + 0.03, till: x.tie ? en : en - 0.04 });
     t += d;
@@ -211,7 +225,19 @@ async function makeWarmup(plan) {
     if (g && x >= g.from && x < g.till) v = g.to != null ? slideAt(g.m, g.to, (x - g.st) / (g.en - g.st)) : g.m;
     mm.push(v);
   }
-  const [buf, chords] = await Promise.all([oc.startRendering(), cc.startRendering()]);
+  const chords = oc.createBuffer(1, oc.length, sr),
+    back = chords.getChannelData(0),
+    chordOf = await makePiano(sr, chordList.map((c) => c.root)),
+    add = (sound, from, to, n) => {
+      for (let i = 0; i < n && to + i < back.length; i++) back[to + i] += sound[from + i];
+    };
+  const buf = await oc.startRendering(),
+    voice = buf.getChannelData(0);
+  for (const c of chordList) {
+    const sound = await chordOf(c.root, c.secs);
+    add(sound, 0, Math.round(c.t * sr), sound.length);
+  }
+  for (const { from, to, secs } of copies) add(voice, Math.round(from * sr), Math.round(to * sr), Math.round(secs * sr));
   return {
     buf,
     chords,
@@ -263,7 +289,7 @@ export async function openWarmup(auto, id = 'whole') {
     S.openRec = null;
     setTarget(made.tt, made.mm);
     app.songReady('Warm-up: ' + w.name, 'Warm-up');
-    setStatus('Press Play: listen to each exercise once, then sing (' + type.name.toLowerCase() + ', ' + mins(plan.secs) + '). ' + w.tip + ' The chords and examples are on Backing; turn Voice off to sing on your own.');
+    setStatus('Press Play: listen first, then sing each line (' + type.name.toLowerCase() + ', ' + mins(plan.secs) + '). ' + w.tip + ' The chords and examples are on Backing; turn Voice off to sing on your own.');
     if (!auto) window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;
   } catch (e) {

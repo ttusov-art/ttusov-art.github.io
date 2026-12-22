@@ -58,12 +58,12 @@ def main():
         pas = prints["passaggio bright"]
         check("the same target line in every voice", all(prints[f"passaggio {v}"]["tM"] == pas["tM"] for v in ("ah", "oo")))
         check("the voices sound different", len({json.dumps(prints[f"passaggio {v}"]["voice"]) for v in ("bright", "ah", "oo")}) == 3)
-        check("about 3 minutes each", all(150 < v["tT"][1] < 210 for v in prints.values()), str([v["tT"][1] for v in prints.values()]))
+        check("about 5 minutes each", all(240 < v["tT"][1] < 330 for v in prints.values()), str([v["tT"][1] for v in prints.values()]))
         check("the beat: 120 bpm after a lead-in of 2 s", pas["beat"] == [120, 2, 2, 4], str(pas["beat"]))
         check("the chords are on Backing", pas["back"] == "Warm-up chords" and pas["backing"][3] > 10)
         open_warmup("passaggio")
         check("the same warm-up is the same every time", js(PRINT) == pas)
-        check("the status says what to do", status().startswith("Press Play: listen to each exercise once, then sing (baritone, 3 min)."), status())
+        check("the status says what to do", status().startswith("Press Play: listen first, then sing each line (baritone, 5 min)."), status())
         # what the voice really sings, heard by the app's own pitch finder, against the line on the graph
         off = js("""async () => { const r = await pitchLineOf(S.guideBuf, null, 'low'); let n = 0, bad = 0;
             for (let i = 0; i < r.tt.length; i++) { const k = Math.round(r.tt[i] * 100), t = S.tM[k], h = r.mm[i]; if (t !== t || h !== h || t !== Math.round(t) || S.tM[k - 12] !== t || S.tM[k + 12] !== t) continue; n++; if (Math.abs(t - h) > 0.5) bad++; }
@@ -74,13 +74,18 @@ def main():
         demo = js('''async () => { const l = S.lyrics[0], sr = S.backBuf.sampleRate, loud = (b, a, z) => { const d = b.getChannelData(0); let q = 0; for (let i = Math.round(a * sr); i < z * sr; i++) q += d[i] ** 2; return Math.sqrt(q / ((z - a) * sr)); };
             const r = [S.lyrics.filter(x => x.text.startsWith('Listen first')).length, l.text, S.lyrics[1].text, loud(S.guideBuf, l.t, S.lyrics[1].t), loud(S.backBuf, l.t + 1, l.t + 4), S.tM.slice(Math.round(l.t * 100), Math.round(S.lyrics[1].t * 100)).some(v => v === v)];
             let top = 0; for (const v of S.backBuf.getChannelData(0)) top = Math.max(top, Math.abs(v)); return [...r, top]; }''')
-        check("each exercise starts with an example: Listen first", demo[0] == 5 and demo[1] == "Listen first: “lip trill”" and demo[2] == "“lip trill” · siren", str(demo))
+        check("every repeat starts with its example: Listen first", demo[0] == js("S.lyrics.length / 2") and demo[1] == "Listen first: “lip trill”" and demo[2] == "“lip trill” · siren", str(demo))
         js("seek(5)")
         page.wait_for_function("$('#lyrNow').textContent.startsWith('Listen first')", timeout=5000)
         check("the lyrics bar says Listen first during the example, with your line below", page.inner_text("#lyrNext") == "“lip trill” · siren", page.inner_text("#lyrNext"))
         js("seek(S.lyrics[1].t + 2)")
         page.wait_for_function("$('#lyrNow').textContent === '“lip trill” · siren'", timeout=5000)
         check("the example is on Backing, not on Voice or in the target line", demo[3] < 0.001 and demo[4] > 0.05 and not demo[5], str(demo))
+        same = js('''() => { const sr = S.backBuf.sampleRate, b = S.backBuf.getChannelData(0), g = S.guideBuf.getChannelData(0), out = [];
+            for (let i = 0; i < S.lyrics.length; i += 2) { const from = Math.round((S.lyrics[i + 1].t + 1.5) * sr), to = Math.round((S.lyrics[i].t + .5) * sr); let x = 0, bb = 0, gg = 0;
+              for (let k = 0; k < sr * 3; k++) { x += b[to + k] * g[from + k]; bb += b[to + k] ** 2; gg += g[from + k] ** 2; } out.push(x / gg); }
+            return [Math.min(...out), Math.max(...out)]; }''')
+        check("every example is exactly the line you then sing", 0.8 < same[0] and same[1] < 1.2, str(same))
         check("the example over the chord is not distorted", demo[6] < 1, str(demo[6]))
         # a slide is one breath (3.5.2): no gap and no jump in the line, no dip in the sound
         slide = js('''() => { const L = S.lyrics.filter(l => /slide|siren/.test(l.text)), sr = S.guideBuf.sampleRate, d = S.guideBuf.getChannelData(0), out = [];

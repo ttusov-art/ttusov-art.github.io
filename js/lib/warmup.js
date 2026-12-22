@@ -120,14 +120,11 @@ export function warmupPlan(id, type) {
     .steps(type)
     .forEach(([syl, what, pattern, roots], i) => {
       if (i) P.push({ rest: 4 });
-      for (const [n, r] of roots.entries()) {
+      for (const r of roots) {
         const sung = notesOf(pattern, r);
-        // like a teacher: before the first repeat you hear the line over its chord; then every repeat gets a short chord
-        // and you sing. The next repeats are the same line a step higher or lower, so they need no example.
-        if (!n) {
-          lines.push({ text: 'Listen first: “' + syl + '”', at: P.length });
-          P.push({ chord: r, b: 1 + sung.reduce((a, x) => a + x.b, 0), demo: sung }, { rest: 1 });
-        }
+        // like a teacher: you hear the line over its chord, then the chord again, short, and you sing (every repeat, 3.7.1)
+        lines.push({ text: 'Listen first: “' + syl + '”', at: P.length });
+        P.push({ chord: r, b: 1 + sung.reduce((a, x) => a + x.b, 0), demo: sung }, { rest: 1 });
         lines.push({ text: '“' + syl + '” · ' + what, at: P.length });
         P.push({ chord: r, b: 2 }, { rest: 1 }, ...sung, { rest: 2 });
       }
