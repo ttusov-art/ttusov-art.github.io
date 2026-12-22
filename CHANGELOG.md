@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.53 (22/12/2026)
+- **Play in the lyrics sheet mirrors the tab you are in (your wish):** in Practise it has the red dot and, while recording, the square, exactly like Play on the main screen; in Listen it is a plain Play.
+
 ## 3.2.52 (22/12/2026)
 - **Calmer Settings (your wish),** in the look of the main tabs: no boxes in boxes, soft buttons, the name of a setting left and its control right, no CAPITAL labels.
 - **All texts there gone through,** shorter and in the words of the new layout:

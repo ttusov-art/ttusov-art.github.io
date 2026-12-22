@@ -83,9 +83,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app):**
    - **Each request:** `python3 tests/check_code.py`, `node tests/unit.mjs` and the Playwright tests of the screens the
      change touches (2–5 minutes), then push, so Tõnis can try it on his phone.
-   - **Once per batch:** the full `python3 tests/all.py` (about 16 minutes, everything must pass) after every 3–4 pushed
-     requests, and always before the last push of a session (the wrap-up). Say in each delivery how many requests
-     are pushed since the last full run.
+   - **Only at the wrap-up:** the full `python3 tests/all.py` (about 16 minutes, everything must pass), before the last push
+     of a session. Not in between (Tõnis's wish, 22/12/2026: he waits for the next version). Say in each delivery how many
+     requests are pushed since the last full run.
    - **When members use the app again** (Tõnis says so, or the usage count shows phones): back to the full run before
      every push.
    - In a claude.ai chat the full run outlasts the 10-minute limit of one command: run it in the background and wait

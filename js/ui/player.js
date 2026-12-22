@@ -247,28 +247,23 @@ export function setPlayLbl(t = lastLbl) {
   lastLbl = t;
   const rec = recordsNow() && (t === 'Play' || (t === 'Pause' && S.playing)),
     shown = !rec ? t : t === 'Play' ? 'Sing and record' : 'Stop recording';
-  $('#playLbl').innerHTML =
+  // Play on the main screen and in the lyrics sheet are the same button: picture, red dot and words (3.2.53)
+  const picture =
     t === 'Play'
       ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
       : rec
         ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>'
         : '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>';
-  $('#play').classList.toggle('rec', rec);
-  $('#play').setAttribute('aria-label', shown);
-  $('#play').title = shown + ' (Space)';
+  $('#playLbl').innerHTML = picture;
+  $('#sheetPlay').innerHTML = picture;
+  for (const b of [$('#play'), $('#sheetPlay')]) {
+    b.classList.toggle('rec', rec);
+    b.setAttribute('aria-label', shown);
+    b.title = shown + ' (Space)';
+  }
   if (S.tap) {
     S.lyrBarKey = null;
     setTimeout(() => updateLyricBar(songTime()), 0);
-  }
-  {
-    const sp = document.getElementById('sheetPlay');
-    if (sp) {
-      sp.innerHTML =
-        t === 'Play'
-          ? '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
-          : '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>';
-      sp.setAttribute('aria-label', t);
-    }
   }
   const b = document.getElementById('edPlay');
   if (b) b.textContent = (t === 'Play' ? '▶ ' : '⏸ ') + t;
