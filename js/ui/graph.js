@@ -1,5 +1,5 @@
 // The pitch graph: the target line, your voice, the loop, the selection, lyrics and the keys on the left.
-import { S, $ } from '../state.js';
+import { S, $, app } from '../state.js';
 import { LABELW } from '../beat.js';
 import { boxOf, lane, turn, words } from './lane-box.js';
 import { visTime } from '../time.js';
@@ -37,6 +37,7 @@ function laneH() {
   const rest = document.body.offsetHeight - now - extras;
   return Math.round(Math.max(LANE_MIN, Math.min(window.innerHeight - rest, LANE_MAX)));
 }
+let rangeFor = 0; // the width the automatic note range was made for; 0 = upright, where it does not depend on it
 export function size() {
   const dpr = laneDpr(),
     w = canvas.clientWidth || canvas.parentElement.clientWidth,
@@ -49,6 +50,10 @@ export function size() {
   canvas.style.height = h + 'px';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
+  const wide = lane.falls ? w : 0;
+  if (wide === rangeFor) return;
+  rangeFor = wide;
+  if (!S.viewManual) app.computeView(); // a range you set yourself stays
 }
 // something above or below the graph changed height (a tab, the lyrics bar, the status line, the phone turned):
 // fit the graph again, once per frame at most, and only when it really changes (redrawing the tiles costs time)

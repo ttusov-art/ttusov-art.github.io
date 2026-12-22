@@ -1165,6 +1165,7 @@ import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edL
 import { partRanges, defaultRange, rangeKey, curRange, pitchLineOf } from './js/ranges.js';
 import { initAppearance } from './js/ui/appearance.js';
 import { initFallView } from './js/ui/fall-view.js';
+import { fallRange } from './js/ui/fall-keys.js';
 import { initModes, enterEditor, closeScreen, openScreen } from './js/ui/modes.js';
 import { initAdmin, paintAdmin, paintAdminTools, endTipMaybe, endTipHide } from './js/ui/admin.js';
 import { initUsage, usageHello, usageNote, usageFetch } from './js/ui/usage.js';
@@ -1224,7 +1225,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.12.4';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.12.5';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1245,8 +1246,8 @@ function updateDur(){
   S.dur=Math.max(S.guideBuf?S.guideBuf.duration:0,S.backBuf?S.backBuf.duration:0,tEnd);
 }
 function computeView(){
-  const v=[]; for(let i=0;i<S.tM.length;i++) if(!isNaN(S.tM[i])) v.push(S.tM[i]);
-  if(!v.length){ S.view={lo:48,hi:72}; return; }
+  const v=[]; if(S.tM) for(let i=0;i<S.tM.length;i++) if(!isNaN(S.tM[i])) v.push(S.tM[i]);   // no song yet: no line
+  if(!v.length){ S.view=fallRange(48,72); return; }
   v.sort((a,b)=>a-b);
   let lo, hi;
   if(v.filter(x=>x===Math.round(x)).length>=v.length*0.97){
@@ -1260,7 +1261,7 @@ function computeView(){
     for(const k in cnt){ const r=+k; if(cnt[k]<need) continue; if(r<lo+2&&r>=lo-7) lo=Math.min(lo,r-2); if(r>hi-2&&r<=hi+7) hi=Math.max(hi,r+2); }
   }
   while(hi-lo<14){ lo--; if(hi-lo<14) hi++; }
-  S.view={lo,hi};
+  S.view=fallRange(lo,hi);
 }
 
 

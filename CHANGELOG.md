@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.5 (22/12/2026)
+- **Phone held sideways: the piano keys look more like a real piano (your wish).** A song with a small range now shows more keys around its notes instead of very wide keys. Two fingers on the keys still change it for one song; Auto goes back to this view. Upright stays as it was.
+
 ## 3.12.4 (22/12/2026)
 - **Phone held sideways: the play buttons are in the upright order, turned with the phone (your wish):** from the bottom up Previous, Play, Next, Start over, Repeat song (or ⋯), Bookmarks.
 

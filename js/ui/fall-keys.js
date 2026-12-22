@@ -1,7 +1,7 @@
 // The piano under the falling notes (a phone held sideways, 3.10.0). At the back every key is as wide as its row of the graph,
 // so a note lands exactly on its key; at the front the white keys are equally wide, as on a real piano.
 import { S } from '../state.js';
-import { BLACK, noteName } from '../lib/pitch.js';
+import { BLACK, noteName, widenRange } from '../lib/pitch.js';
 import { colOf } from './colors.js';
 import { boxOf, lane } from './lane-box.js';
 import { canvas } from './graph.js';
@@ -9,9 +9,16 @@ import { canvas } from './graph.js';
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const FRONT = 12 / 7; // a white key's width at the front, in semitones
 const BLACK_LEN = 0.56; // how far the black keys reach
+const ROW = 13; // the widest a semitone gets by itself: white keys of about 22 px, just wide enough for their names (3.12.5)
 const isBlack = (m) => BLACK.includes(((m % 12) + 12) % 12);
 // the left edge of a white key's front, counted in semitones (C of an octave starts at 12 × octave, as its row does)
 const frontOf = (m) => 12 * Math.floor(m / 12) + WHITE.indexOf(((m % 12) + 12) % 12) * FRONT;
+
+// the automatic range of a song: sideways, a song with few notes gets more keys around them, not wider keys
+export function fallRange(lo, hi) {
+  if (!lane.falls) return { lo, hi };
+  return widenRange(lo, hi, Math.min(61, Math.floor((boxOf(canvas).height - 8) / ROW))); // 61: as many as two fingers can show
+}
 
 // a shape with round corners (older phones: plain corners)
 function shape(g, x, y, w, h, r) {

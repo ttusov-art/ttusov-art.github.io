@@ -65,6 +65,10 @@ def main():
             if h > 310:
                 tops = [at[k]["top"] for k in ("secBtn", "restart", "nextSong", "play", "prevSong")]
                 check(f"{w} × {h}: one column in the upright order, turned: Previous lowest, then Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.7, str(at))
+            # a song with a small range gets more keys, not wider ones (3.12.5); their names still fit from 22 px on
+            view = page.evaluate("[S.view.lo, S.view.hi]")
+            white = (at["lane"]["width"] - 8) / (view[1] - view[0] + 1) * 12 / 7
+            check(f"{w} × {h}: the white keys are 22 to 25 px wide, the song in the middle", 22 <= white <= 25 and abs(sum(view) / 2 - 54) <= 1, str([white, view]))
             tabs = page.evaluate("[...document.querySelectorAll('#tabBar button')].map((b) => b.getBoundingClientRect().toJSON())")
             check(f"{w} × {h}: the tabs stand right of the play buttons, Songs lowest, all the same height", all(q["left"] >= at["play"]["right"] for q in tabs) and all(b["bottom"] <= a["top"] + 1 and abs(a["height"] - b["height"]) < 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
             # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)
@@ -208,6 +212,7 @@ def main():
         page.wait_for_timeout(300)
         lane = page.locator("#lane").bounding_box()
         check("upright: the usual page with its own zoom", js("S.win") == 8 and lane["width"] > 340 and js("getComputedStyle($('#dock')).display") != "contents", str([js("S.win"), lane]))
+        check("and its own note range, close to the song's", js("[S.view.lo, S.view.hi]") == [46, 62], str(js("[S.view.lo, S.view.hi]")))
         hand.down(lane["x"] + 20, lane["y"] + lane["height"] / 2)
         check("and its keys on the left", js("S.kbNote") is not None)
         hand.up()
@@ -217,6 +222,25 @@ def main():
         page.wait_for_timeout(300)
         check("turned while playing: plays on, the zoom is back", js("S.playing") and near(js("S.win"), win, 0.01), str(js("[S.playing, S.win]")))
         js("stop()")
+        # a range set with two fingers stays when the phone is turned; Auto goes back to the wide one (3.12.5)
+        view = lambda: js("[S.view.lo, S.view.hi]")
+        wide = view()
+        hand.down(x(52), line + 20)
+        hand.down(x(56), line + 20, 1)
+        hand.move(x(62), line + 20, 1)
+        hand.up(1)
+        hand.up()
+        own = view()
+        page.set_viewport_size({"width": 384, "height": 725})
+        page.wait_for_function("!document.body.classList.contains('fall')")
+        page.wait_for_timeout(300)
+        upright = view()
+        page.set_viewport_size({"width": 725, "height": 336})
+        page.wait_for_function("document.body.classList.contains('fall')")
+        page.wait_for_timeout(300)
+        check("a range you set yourself stays, whichever way you hold the phone", own[1] - own[0] < wide[1] - wide[0] and upright == own == view(), str([wide, own, upright, view()]))
+        page.locator("#kbAuto").tap()
+        check("Auto brings the wide range back", view() == wide, str([wide, view()]))
 
         # ---------- the other tabs and screens ----------
         tab(page, "editor")

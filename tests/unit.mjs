@@ -1,7 +1,7 @@
 // Unit tests for js/lib/ (no browser needed):  node tests/unit.mjs
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { contourOf, f2m, m2f, median, noteName, yinTrack } from '../js/lib/pitch.js';
+import { contourOf, f2m, m2f, median, noteName, widenRange, yinTrack } from '../js/lib/pitch.js';
 import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
 import { audioChroma, combineChroma, keyScores, lineChroma } from '../js/lib/key.js';
@@ -199,6 +199,11 @@ await test('text for the page: nothing typed becomes HTML', () => {
 await test('notes and frequencies', () => {
   assert.equal(noteName(60), 'C4');
   assert.equal(noteName(70), 'B♭4');
+  // more rows on both sides; enough already: as it was; at the ends of the piano it moves instead
+  assert.deepEqual(widenRange(46, 62, 39), { lo: 35, hi: 73 });
+  assert.deepEqual(widenRange(40, 80, 39), { lo: 40, hi: 80 });
+  assert.deepEqual(widenRange(24, 38, 40), { lo: 21, hi: 60 });
+  assert.deepEqual(widenRange(90, 106, 40), { lo: 69, hi: 108 });
   assert.equal(f2m(440), 69);
   assert.ok(Math.abs(m2f(57) - 220) < 1e-9);
   assert.equal(median([3, 1, 2]), 2);

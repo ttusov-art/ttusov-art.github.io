@@ -99,3 +99,11 @@ export function contourOf(tr) {
   }
   return sm;
 }
+
+// a range of notes made wider, the same on both sides, until it has that many rows; it stays on the piano (A0 to C8)
+export function widenRange(lo, hi, rows) {
+  const more = Math.min(rows, 88) - (hi - lo + 1);
+  if (more <= 0) return { lo, hi };
+  const low = Math.max(21, Math.min(108 - (hi - lo) - more, lo - Math.floor(more / 2)));
+  return { lo: low, hi: low + (hi - lo) + more };
+}

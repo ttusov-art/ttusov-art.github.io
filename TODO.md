@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, sideways: a song with a small range (tap Auto if it shows): the keys look right and the notes are still easy to follow (since 3.12.5).
 - Phone, sideways, singing in Practise: is your dot on the line above the keys easy to follow (since 3.10.0)?
 - Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
 - Phone, moderator: open the wizard for one song (Editor → Set-up wizard): the graph on top, Back / Skip / Next easy to reach (since 3.8.0).
@@ -145,6 +146,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.12.5: sideways: keys of a normal width, also in songs with a small range (your wish).
 - 3.12.4: sideways: the play buttons in the upright order (your wish).
 - 3.12.3: sideways: Songs is the lowest tab (your wish).
 - 3.12.2: cleanup: the windows' styles are in one file.
