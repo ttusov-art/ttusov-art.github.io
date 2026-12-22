@@ -100,7 +100,8 @@ export function drawFallKeys(g, v, lit, dot) {
     g.strokeStyle = colOf('--lane-bg');
     g.lineWidth = 2;
     g.beginPath();
-    g.arc(X(dot.m + 0.5), top - 1, 7, 0, Math.PI * 2);
+    // on the keys, half way down the black ones (3.12.6): there every key is as wide as its row, so the dot is on the right one
+    g.arc(X(dot.m + 0.5), top + (H * BLACK_LEN) / 2, 7, 0, Math.PI * 2);
     g.fill();
     g.stroke();
   }

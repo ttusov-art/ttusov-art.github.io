@@ -79,6 +79,7 @@ The graph's own buttons are where they are upright: readout top right, the rest 
 below the keys; everyday messages and Admin wait until the phone is upright (3.11.2). Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the
 keys are never so wide that they look like blocks: about 22 px for a white one, and a song with few notes gets more keys around them (3.12.5). The
 target's key is teal with a teal edge, your voice in its grade colour, a pressed key a stronger teal. The orange playhead is the line where the notes touch the keys.
+The dot of your voice is on the keys, half way down the black ones (3.12.6), so the line stays clear for the notes.
 
 ## An open take (3.2.29 to 3.2.34)
 

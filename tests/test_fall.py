@@ -191,6 +191,12 @@ def main():
         lit = js("""([px, py]) => { const c = $('#lane'), k = c.width / c.clientWidth, d = (a, b) => [...c.getContext('2d').getImageData(Math.round(a * k), Math.round(b * k), 1, 1).data];
             return px.map((q) => d(q, py)); }""", [[x(want) - box["x"], x(want + 3) - box["x"]], line - 8 - box["y"]])
         check("the line stands above the key that is lit", lit[0][1] > lit[0][0] + 20 and lit[1] != lit[0], str([want, lit]))
+        # your voice's dot: on the keys, not on the line; between two notes it stands between their keys (3.12.6)
+        dot = js('''([places]) => { const c = $('#lane'), k = c.width / c.clientWidth, was = S.live, out = [];
+            const px = () => places.map(([a, b]) => [...c.getContext('2d').getImageData(Math.round(a * k), Math.round(b * k), 1, 1).data].join());
+            S.live = NaN; draw(); const off = px(); S.live = 50.5; draw(); const on = px(); S.live = was; draw();
+            return off.map((o, i) => o !== on[i]); }''', [[[x(50.5) - box["x"], line + keys * 0.28 - box["y"]], [x(50.5) - box["x"], line - 6 - box["y"]]]])
+        check("your voice's dot is on the keys, not on the line", dot == [True, False], str(dot))
         check("the finger lets go of the key", js("[S.kbNote, !!S.key]") == [None, False])
 
         # ---------- the song map stands upright, its start at the bottom ----------
