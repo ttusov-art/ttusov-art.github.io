@@ -224,7 +224,7 @@ def main():
 
         # ---------- Songs and Settings ----------
         # Songs is the first tab (3.2.49): a screen above the tabs, which stay in sight
-        check("Songs is the first tab, not in the header", js("$('#tabBar').firstElementChild.id") == "songsBtn" and js("$('.hd-btns').children.length") == 2)
+        check("Songs is the first tab, not in the header", js("$('#tabBar').firstElementChild.id") == "songsBtn" and js("[...$('.hd-btns').children].filter(b => !b.hidden).map(b => b.id)") == ["muteAll", "settingsBtn"])
         page.click("#songsBtn")
         fit = js("(() => { const r = $('#songsScreen').getBoundingClientRect(), t = $('#tabBar').getBoundingClientRect(); return [r.top, r.width === innerWidth, Math.abs(r.bottom - t.top) < 1.5]; })()")
         check("Songs opens above the tabs", fit == [0, True, True] and js("[...document.querySelectorAll('#tabBar [aria-current]')].map(b => b.id)") == ["songsBtn"], str(fit))
@@ -293,7 +293,7 @@ def main():
         check("a song's Practise button opens it in Practise", not seen("#songsScreen") and current() == ["practise"])
         tab(page, "listen")
         js("(on) => { $('#micOn').checked = on; }", was)
-        # in the Settings screen: Settings, then Admin at the bottom
+        # in the Settings screen: Settings, then unlocking Admin at the bottom (its tools have their own screen since 3.4.0)
         screen(page, "settings")
         order = js("(() => { const a = $('#setPanel'), b = $('#leadPanel'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
         check("Settings holds the settings and, below them, Admin", seen("#delay") and order and js("$('#leadPanel').querySelector('.screen-h').textContent").startswith("Admin"))

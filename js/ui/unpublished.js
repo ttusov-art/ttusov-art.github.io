@@ -50,7 +50,7 @@ export function paintUnpub() {
     el = $('#unpubNote');
   if (!el) return;
   $('#unpubDot').hidden = !mine.length || !sugKey();
-  $('#unpubDot').textContent = '· changes to share: ' + mine.join(', ');
+  $('#unpubDot').textContent = 'Changes to share: ' + mine.join(', ');
   if (!here.length) {
     el.hidden = true;
     return;

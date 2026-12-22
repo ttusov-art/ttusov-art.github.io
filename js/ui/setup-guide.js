@@ -230,7 +230,7 @@ export function setupGo() {
   if (fold) fold.open = true;
   if (el && el.offsetParent) scrollC(el);
   else if (!n) {
-    openScreen('settings');
+    openScreen('admin');
     scrollC($('#shareMake'));
   }
 }
@@ -310,7 +310,7 @@ function setupStart() {
   S.setup = { ...(S.setup || {}), hidden: false };
   setupSave();
   paintSetup();
-  openScreen('settings');
+  openScreen('admin');
   $('#setupBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 

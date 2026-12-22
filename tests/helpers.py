@@ -38,7 +38,7 @@ def tab(page, name, wait=True):
 
 
 def screen(page, name, open=True):
-    """Open or close 'songs' (a tab: closed by going back to the tab you were in) or 'settings' (its button, its Close button)"""
+    """Open or close 'songs' (a tab: closed by going back to the tab you were in) or 'settings' / 'admin' (its button, its Close button)"""
     shown = page.evaluate("(n) => !document.querySelector('#' + n + 'Screen').hidden", name)
     if shown == open:
         return

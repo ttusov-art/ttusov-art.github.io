@@ -83,6 +83,9 @@
 @media (pointer: coarse) { .screen .set-keys { display: none; } }   /* a phone has no keyboard; ? still opens the list with one */
 #settingsScreen .more-info { margin: -4px 0 -10px; }
 #settingsScreen .hint-install:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-/* Admin: one soft block per job */
+/* Admin: one soft block per job; its button at the top is teal, so you see which device has admin rights */
+.adm-btn { color: var(--accent); }
+.adm-news { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.adm-news:not(:has(> :not([hidden]))) { display: none; }
 .screen .share-box { border: 0; border-radius: var(--r-pic); background: var(--soft); }
 .screen .part-row { border: 0; }

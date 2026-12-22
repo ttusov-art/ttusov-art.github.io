@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
+from helpers import screen
+from test_app import SMALL
 from test_offline import ROOT, Site, check, failed, ready
 
 INBOX = "https://inbox.test/exec"
@@ -69,6 +71,7 @@ def main():
 
         # a member's phone (inbox known, no key): tips shown, the usage question after 3 s
         out["member"] = state()
+        check("a member has no Admin button", not page.locator("#adminBtn").is_visible())
         check("a member sees the lock and the member tips", not out["member"]["lock"] and out["member"]["tools"] and "0" in out["member"]["tips"], str(out["member"]))
         page.wait_for_timeout(3300)
         out["note"] = js("$('#useNote').hidden")
@@ -110,6 +113,7 @@ def main():
         out["approver"] = state()
         check("the approver key unlocks approving", out["approver"]["lock"] and not out["approver"]["ap"] and out["approver"]["tools"]
               and "Approving is unlocked" in out["approver"]["status"], str(out["approver"]))
+        check("an approver has no shield: approving stays in Settings", not page.locator("#adminBtn").is_visible())
         press("#apLock")
         out["apLocked"] = state()
         check("Lock approving locks it again", not out["apLocked"]["app"] and not out["apLocked"]["lock"] and "Approving is locked" in out["apLocked"]["status"], str(out["apLocked"]))
@@ -126,7 +130,51 @@ def main():
         out["usage"] = [js("$('#useAdmin').hidden"), js("$('#useText').textContent"), js("$('#useBars').children.length"), js("$('#useBars').querySelectorAll('i:not(.z)').length")]
         check("the moderator sees the usage count", out["usage"][0] is False and out["usage"][1].startswith("3 phones today · 5 phones in the last 7 days")
               and out["usage"][2:] == [30, 1], str(out["usage"]))
+        # the shield at the top: only with admin rights, with the tools in their own screen (3.4.0)
+        shown = lambda sel: page.locator(sel).is_visible()
+        check("unlocking opens the Admin screen", shown("#adminScreen") and shown("#shareMake") and not shown("#settingsScreen"))
+        page.keyboard.press("Escape")
+        check("Esc closes it, and the focus is on the shield", not shown("#adminScreen") and js("document.activeElement.id") == "adminBtn", js("document.activeElement.id"))
+        screen(page, "settings")
+        check("Settings has no Admin part then", shown("#delay") and not shown("#leadPanel") and not js("!!$('#settingsScreen #adminTools')"))
+        screen(page, "settings", False)
+        for w in (340, 360, 412):
+            page.set_viewport_size({"width": w, "height": 800})
+            for muted in (False, True):
+                if muted:
+                    page.click("#muteAll")
+                page.wait_for_timeout(150)
+                fit = js("(() => { const R = s => $(s).getBoundingClientRect(), a = R('#adminBtn'), g = R('#settingsBtn'), t = R('#songName'); return [a.right <= innerWidth && a.left >= g.right - 1, Math.abs(a.top - g.top) < 1, t.width > 60, R('header').height <= 60, document.documentElement.scrollWidth <= innerWidth]; })()")
+                check(f"{w} px{', muted' if muted else ''}: the shield is right of Settings, all in one row", all(fit), str(fit))
+                if os.environ.get("SHOTS_DIR"):
+                    page.screenshot(path=os.environ["SHOTS_DIR"] + f"header-{w}-{muted}.png")
+            page.click("#muteAll")
+            page.click("#adminBtn")
+            check(f"{w} px: Admin opens, nothing too wide", shown("#adminScreen") and js("(() => { const s = $('#adminScreen'); return s.scrollWidth <= s.clientWidth; })()"))
+            if os.environ.get("SHOTS_DIR"):
+                page.screenshot(path=os.environ["SHOTS_DIR"] + f"admin-{w}.png")
+            page.click("#adminClose")
+        page.set_viewport_size({"width": 1000, "height": 900})
+        phone = browser.new_context(**p.devices["Pixel 7"]).new_page()
+        phone.on("pageerror", lambda e: errors.append(str(e)))
+        phone.route("https://inbox.test/**", inbox)
+        phone.add_init_script(f"localStorage.setItem('pc-sugurl', '{INBOX}'); localStorage.setItem('pc-sugkey', 'MODKEY')")
+        phone.goto(f"http://localhost:{srv.server_port}/")
+        ready(phone)
+        phone.tap("#adminBtn")
+        small = phone.evaluate(SMALL, "#adminScreen")
+        check("phone: Admin's tap areas are at least 44 px", phone.locator("#adminScreen").is_visible() and not small, str(small))
+        phone.evaluate("history.back()")
+        phone.wait_for_function("$('#adminScreen').hidden", timeout=5000)
+        check("phone: Back closes Admin and stays in the app", phone.locator("#backToast").is_hidden())
+        phone.close()
+        page.reload()
+        ready(page)
+        check("after a restart the shield is there at once", shown("#adminBtn"))
+        page.click("#adminBtn")
+        page.evaluate("$('#adminScreen').scrollTop = 1e6")
         press("#adminLockBtn")
+        check("locking closes the Admin screen and takes the shield away", not shown("#adminScreen") and not shown("#adminBtn") and js("!$('.wrap').inert && !$('#dock').inert"))
         out["modLocked"] = state()
         check("Lock admin locks it again", not out["modLocked"]["sug"] and out["modLocked"]["status"] == "Admin locked on this device.", str(out["modLocked"]))
 

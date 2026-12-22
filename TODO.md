@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone and laptop, moderator: the shield at the top right in dark and light, easy to tell from Settings; lock and unlock once (since 3.4.0).
 - Phone, as a member (a private window without the review key): after a share file with fewer songs, Update asks Remove old songs?; the list is easy to read and tap in dark and light (since 3.3.0).
 - Moderator, laptop: Restore from a file with a real season zip: Select none, tick one song, Restore 1 song (since 3.3.0).
 - Phone: lyrics sheet: tap lines while the song plays and while paused, scroll without jumping by accident, hold still loops (since 3.2.56).
@@ -68,7 +69,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: a song with long lyric lines: each part on one line, and the next part comes in time with its notes; the header in one row (since 3.2.3).
 - Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
 - Phone: Editor tab, make one edit, tap Listen: it asks about the edit; during a review the tab stays in Editor (since 3.2.0).
-- Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
+- Moderator phone: unlock admin with the review key at the bottom of Settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
 - Phone: right after an upload, open the app within a few minutes: it should start straight away, with no second load (since 3.1.13; 3.1.13 itself checked 20/12/2026).
@@ -90,6 +91,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- A small dot on the Admin shield when something waits there (changes to share, approver requests).
+- Songs or Admin: delete several songs at once (a new season means deleting every old song one by one, in each part).
 - The number on Songs counts the songs on the phone, so it goes up only after Update. Show waiting songs too, like "9 +2", so members see that new ones are out? (asked 22/12/2026, no answer yet)
 - Cleanup: style rules nothing uses any more in `index.html`: `.acc-btn`, `.dlg-f`, `.edit-sep`, `.grid2`, `.legend`, `.lib-head`, `.no-score`, `.pm-head`, `.pm-parts`, `.sync`, `.tr-tools`, `.warm-row` (check each once more before removing); and the `export` words nobody needs (a list comes from a search: about 20, e.g. `renderParts`, `openJumpMenu`).
 - `mobile.md` §14: the shared phone checks (`phone_checks.py`) do not run for Part Coach yet; they would have found the Bookmarks menu that was cut off on a phone (3.2.50 to 3.2.53).
@@ -127,6 +130,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.4.0: Admin has its own button and screen, shown only with admin rights (your wish).
 - 3.3.0: members are asked to remove songs you no longer share; Restore lets you choose songs (your wishes).
 - 3.2.58: the share window says Songs tab.
 - 3.2.57: the graph in the Editor is a little higher.

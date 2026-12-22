@@ -1,10 +1,11 @@
-// The admin panel (in the settings): unlocking as moderator or approver and locking again, a moderator phone switching
+// Admin: unlocking as moderator or approver (in Settings) and locking again, the shield button and the Admin screen, a moderator phone switching
 // over to a member's, and the tips members see (the tip after a song). Moved out of index.html in 3.1.15.
 import { S, $ } from '../state.js';
 import { sugKey, appKey, sugUrl, sugGet, sugList, devTag } from '../inbox.js';
 import { ownerParts, shareLinks } from '../choices.js';
 import { getShared, setShared, slugOf } from '../share.js';
 import { setStatus, dlg } from './messages.js';
+import { closeScreen, openScreen } from './modes.js';
 import { paintReq, paintReqAdmin, reqFetch } from './approver-request.js';
 import { sugFetchInbox } from './moderator-inbox.js';
 import { apFetch } from './approver.js';
@@ -58,12 +59,16 @@ export function paintAdmin() {
   $('#apBox').hidden = !ap;
   if (ap) $('#apParts').textContent = S.parts.join(', ');
   $('#adminTools').hidden = !ok;
+  // the shield at the top says at a glance that this device has admin rights (3.4.0); Settings then needs no Admin part
+  $('#adminBtn').hidden = !ok;
+  if (!ok && !$('#adminScreen').hidden) closeScreen();
   $('#lockUrlRow').hidden = !!sugUrl();
   paintAdminTools();
   paintMemberTips();
   const own = ok ? [] : ownerParts().filter((x) => S.parts.includes(x));
   $('#ownerBox').hidden = !own.length;
   if (own.length) $('#ownerParts').textContent = own.join(', ');
+  $('#leadPanel').hidden = ok;
 }
 // moderator tools that live next to what they work on: lyrics tools in the Lyrics editor, pitch line / beat tools under the editor buttons
 export function paintAdminTools() {
@@ -99,6 +104,7 @@ export async function unlockAdmin() {
     $('#sugKeyIn').value = '';
     t.textContent = '';
     paintAdmin();
+    openScreen('admin'); // what you unlocked it for
     sugFetchInbox(false);
     reqFetch();
     usageFetch();

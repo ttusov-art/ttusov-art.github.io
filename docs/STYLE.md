@@ -47,7 +47,7 @@ mode), no decoration that does not help singing.
 
 ## The main screen, top to bottom
 
-1. Header, one row: Part Coach and the version, the song name; mute and Settings as one group.
+1. Header, one row: Part Coach and the version, the song name; mute and Settings as one group, and with admin rights a teal shield for Admin (3.4.0): teal, because it says something is on.
 2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
    top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch; lower right,
    near the thumb: the mic, the speed under it, the sound switches under them, 3.2.39), the song map, the status line with the time.

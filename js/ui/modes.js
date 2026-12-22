@@ -1,4 +1,4 @@
-// The tabs at the bottom (Songs, Listen, Practise, Editor) and the full screen Settings.
+// The tabs at the bottom (Songs, Listen, Practise, Editor) and the full screens Settings and Admin.
 // Songs is a tab to the eye (3.2.49): a screen over the page that leaves the tabs in sight. It is not a mode: S.mode stays the
 // tab you came from, and that is where an opened song shows.
 // A tab only decides which controls are shown: each control has data-tab="listen practise" (or none = every tab),
@@ -18,7 +18,7 @@ import { markOpenSong } from './library.js';
 
 export const MODES = ['listen', 'practise', 'editor'];
 const KEY = 'pc-mode';
-const SCREENS = ['songs', 'settings'];
+const SCREENS = ['songs', 'settings', 'admin'];
 
 // a switch that waits for "Your edits are not sent yet" must not start a second one
 let switching = false;
@@ -94,7 +94,7 @@ export function showEditor() {
   enterEditor();
 }
 
-// the button that leads to a control that is out of sight: its tab, or Songs / Settings
+// the button that leads to a control that is out of sight: its tab, or Songs / Settings / Admin
 export function wayTo(el) {
   const box = el.closest('.screen');
   if (box) return box.hidden ? $('#' + box.dataset.opener) : null;
@@ -103,7 +103,7 @@ export function wayTo(el) {
   return document.querySelector('#tabBar [data-go="' + tabbed.dataset.tab.split(' ')[0] + '"]');
 }
 
-// ----- Songs and Settings -----
+// ----- Songs, Settings and Admin -----
 const box = (name) => $('#' + name + 'Screen');
 
 function openName() {
@@ -113,11 +113,11 @@ function openName() {
 // the page behind a screen cannot be reached with Tab or a screen reader; under Songs the tabs stay
 function freezeBehind(name) {
   $('.wrap').inert = !!name;
-  $('#dock').inert = name === 'settings';
+  $('#dock').inert = !!name && name !== 'songs';
   $('#dock .tr-play').inert = name === 'songs';
 }
-// Settings has a button that opens and closes it; Songs is a tab
-const expanded = (name, on) => name === 'settings' && $('#settingsBtn').setAttribute('aria-expanded', String(on));
+// Settings and Admin have a button that opens them; Songs is a tab
+const expanded = (name, on) => name !== 'songs' && $('#' + name + 'Btn').setAttribute('aria-expanded', String(on));
 
 function hide(name) {
   box(name).hidden = true;
@@ -148,7 +148,13 @@ export function closeScreen() {
   const open = openName();
   if (!open) return false;
   hide(open);
-  const back = open === 'songs' ? '#tabBar [data-go="' + S.mode + '"]' : '#settingsBtn'; // where you are now
+  // where you are now; the Admin button is gone when you just locked admin
+  const back =
+    open === 'songs'
+      ? '#tabBar [data-go="' + S.mode + '"]'
+      : open === 'admin' && !$('#adminBtn').hidden
+        ? '#adminBtn'
+        : '#settingsBtn';
   $(back).focus({ preventScroll: true });
   return true;
 }
@@ -176,10 +182,13 @@ export function initModes() {
   // the app never opens in Practise with the microphone off: no question before you have done anything (3.2.41)
   const micOff = readText('pc-mic-on') === '0';
   paint(MODES.includes(saved) && !(saved === 'practise' && micOff) ? saved : 'listen', false);
-  for (const b of document.querySelectorAll('#tabBar [data-go]')) b.addEventListener('click', () => setMode(b.dataset.go));
+  for (const b of document.querySelectorAll('#tabBar [data-go]'))
+    b.addEventListener('click', () => setMode(b.dataset.go));
   $('#songsBtn').addEventListener('click', () => openScreen('songs'));
-  $('#settingsBtn').addEventListener('click', () => (openName() === 'settings' ? closeScreen() : openScreen('settings')));
-  $('#settingsClose').addEventListener('click', closeScreen);
+  for (const name of ['settings', 'admin']) {
+    $('#' + name + 'Btn').addEventListener('click', () => (openName() === name ? closeScreen() : openScreen(name)));
+    $('#' + name + 'Close').addEventListener('click', closeScreen);
+  }
   document.addEventListener(
     'keydown',
     (e) => {
@@ -193,7 +202,8 @@ export function initModes() {
       const i = ['1', '2', '3'].indexOf(e.key);
       const plain = !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey);
       const songs = e.key.toLowerCase() === 'o';
-      if ((i < 0 && !songs) || !plain || keysBusy(document.activeElement) || dialog || openName() === 'settings') return;
+      const above = !!openName() && openName() !== 'songs';
+      if ((i < 0 && !songs) || !plain || keysBusy(document.activeElement) || dialog || above) return;
       e.preventDefault();
       if (songs) openScreen('songs');
       else setMode(MODES[i]);
@@ -203,14 +213,20 @@ export function initModes() {
   // the page keeps room for the dock (play row and tabs), whatever its height: two rows of buttons, the safe area, a bigger text size
   const dock = $('#dock');
   const room = () => {
-    document.documentElement.style.setProperty('--dock-h', (dock.hidden || !dock.offsetHeight ? 0 : dock.offsetHeight) + 'px');
+    document.documentElement.style.setProperty(
+      '--dock-h',
+      (dock.hidden || !dock.offsetHeight ? 0 : dock.offsetHeight) + 'px',
+    );
     document.documentElement.style.setProperty('--tabs-h', $('#tabBar').offsetHeight + 'px'); // Songs ends where the tabs start
   };
   new ResizeObserver(room).observe(dock);
   room();
   // on a touch screen the dock steps aside while the keyboard is open (mobile.md section 1)
   const typing = () => {
-    document.body.classList.toggle('typing', matchMedia('(pointer:coarse)').matches && typingIn(document.activeElement));
+    document.body.classList.toggle(
+      'typing',
+      matchMedia('(pointer:coarse)').matches && typingIn(document.activeElement),
+    );
     room();
   };
   document.addEventListener('focusin', typing);

@@ -135,7 +135,7 @@ export function paintReqAdmin() {
     dot = $('#reqDot');
   box.hidden = !n;
   dot.hidden = !n;
-  dot.textContent = '· ' + n + ' approver request' + (n > 1 ? 's' : '');
+  dot.textContent = n + ' approver request' + (n > 1 ? 's' : '');
   const L = $('#reqList');
   L.innerHTML = '';
   S.reqs.forEach((r) => {

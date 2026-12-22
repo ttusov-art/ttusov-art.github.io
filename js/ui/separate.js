@@ -112,7 +112,7 @@ async function separateSong(file) {
   stop();
   const my = ++S.sep.token;
   const name = file.name.replace(/\.(mp3|m4a|wav|ogg|aac|flac)$/i, '').replace(/_/g, ' ');
-  openScreen('settings');
+  openScreen('admin');
   $('#sepBox').hidden = false;
   $('#sepName').textContent = name;
   $('#engine').hidden = true;

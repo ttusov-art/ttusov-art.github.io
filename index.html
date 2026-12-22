@@ -435,7 +435,7 @@ display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px
 .setup-steps li.next{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)} .setup-steps li.next .st-n{background:var(--accent);color:#fff}
 .setup-steps li .row{gap:6px} .setup-steps li:not(.next) .st-body{display:none}
 button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
-.fold>summary .unpub-dot,.screen-h .unpub-dot{color:#b45309;font-weight:600}
+.fold>summary .unpub-dot,.adm-news .unpub-dot{color:#b45309;font-weight:600}
 .lyr-pending{font-size:13px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#f59e0b 16%,var(--surface));border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));color:var(--fg)}
 .lyr-body textarea{font:inherit;font-size:15px;line-height:1.5;width:100%;min-height:140px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical}
 .lyr-list{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
@@ -501,7 +501,7 @@ body[data-mode="listen"] [data-tab]:not([data-tab~="listen"]),body[data-mode="pr
 body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (mobile.md section 1) */
 .hd-btns{display:flex;flex:none;border-radius:12px;background:var(--soft)}   /* one group, no frame */
 .hd-btns>button{border:0;border-radius:0;background:transparent}
-.hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child{border-radius:0 12px 12px 0}
+.hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child,.hd-btns>#settingsBtn:has(+[hidden]){border-radius:0 12px 12px 0}
 header .mute-btn,header .hd-btn{justify-content:center}   /* the header buttons are one size */
 .hd-btn{padding:6px 8px;line-height:0;position:relative}
 .hd-n{position:absolute;top:2px;left:calc(50% + 8px);z-index:1;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
@@ -659,7 +659,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <header>
     <!-- one row: the app, its version and the open song on the left, the buttons on the right (3.2.3) -->
     <div class="hd-title"><h1>Part Coach<sup id="verMark" title="App version"></sup></h1><div class="song" id="songName">Warm-up</div></div>
-    <div class="hd-btns" role="group" aria-label="Sound and settings"><button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button><button id="settingsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsScreen" aria-label="Settings" title="Settings and Admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="hd-btns" role="group" aria-label="Sound, settings and admin"><button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button><button id="settingsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsScreen" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="adminBtn" type="button" class="hd-btn adm-btn" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="adminScreen" aria-label="Admin" title="Admin: this device has the moderator's tools"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button></div>
   </header>
 
 
@@ -1019,7 +1019,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       </div>
     </section>
   <section class="panel" id="leadPanel">
-<h3 class="screen-h">Admin<span class="count unpub-dot" id="unpubDot" hidden>· changes to share</span><span class="count unpub-dot" id="reqDot" hidden></span></h3>
+<h3 class="screen-h">Admin</h3>
     <div class="fold-body">
       <span class="small">Sharing songs with your choir and checking members' suggestions.</span>
     <div class="share-box ap-invite" id="reqBox" hidden>
@@ -1046,6 +1046,18 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="row"><button id="apCheck" type="button">Check now</button><button id="apLock" type="button" class="link-btn">Lock approving on this phone</button></div>
       <span class="small" id="apText"></span>
     </div>
+    </div>
+  </section>
+  <div class="lib-foot"><span class="small" id="appVer"></span><span class="small credits">Piano sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Fonts: Bricolage Grotesque, IBM Plex (SIL Open Font License).</span></div>
+  </div>
+</div>
+<!-- Admin: the moderator's tools, opened with the shield at the top; only there while admin is unlocked (3.4.0) -->
+<div class="screen" id="adminScreen" data-opener="adminBtn" hidden role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="screen-in">
+  <div class="screen-bar"><h2 id="adminTitle" tabindex="-1">Admin</h2><button id="adminClose" type="button" class="screen-x" data-close="admin">Close</button></div>
+  <section class="panel" id="adminPanel" aria-label="Admin tools">
+    <div class="fold-body">
+    <div class="adm-news"><span class="unpub-dot" id="unpubDot" hidden></span><span class="unpub-dot" id="reqDot" hidden></span></div>
     <div id="adminTools" hidden>
     <div class="share-box" id="useAdmin" hidden>
       <b>Usage</b>
@@ -1132,14 +1144,13 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <span class="small">Choir members can send fixes for wrong notes and lyric timing straight from the app; you check them here before they go into an update. Set up the Google inbox once (see the setup steps), paste its web app address below, then tap Make links.json again and upload it so members' apps find the inbox.</span>
       <div class="row"><input id="sugUrlIn" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Address of the suggestions inbox"></div>
       <span class="small">Your review key unlocks the inbox on this device only. Members never need it.</span>
-      <span class="small"><b>Approvers:</b> trusted members can check suggestions for you. Set APPROVER_KEY in the Google script (then deploy a new version) and give that key to them; they type it into Admin on their phone. Their decisions arrive here and Apply all approved puts them into the songs. Nobody can approve a suggestion sent from their own phone.</span>
+      <span class="small"><b>Approvers:</b> trusted members can check suggestions for you. Set APPROVER_KEY in the Google script (then deploy a new version) and give that key to them; they type it into Settings → Admin on their phone. Their decisions arrive here and Apply all approved puts them into the songs. Nobody can approve a suggestion sent from their own phone.</span>
       <div class="row"><button id="sugCheck" type="button">Check inbox</button><button id="adminLockBtn" type="button" class="link-btn">Lock admin on this device</button></div>
       <span class="small" id="sugText"></span>
     </div>
     </div><!-- /adminTools -->
     </div>
   </section>
-  <div class="lib-foot"><span class="small" id="appVer"></span><span class="small credits">Piano sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Fonts: Bricolage Grotesque, IBM Plex (SIL Open Font License).</span></div>
   </div>
 </div>
 <div class="dock" id="dock">
@@ -1239,7 +1250,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.3.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.4.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1385,7 +1396,7 @@ initMedia();
     if(vis('sheetView')){ $('#sheetClose').click(); return true; }
     if(vis('spdPop')){ spdOpen(false); return true; }
     if(vis('sndPop')){ closeSoundPop(); return true; }
-    if(closeScreen()) return true;                            // Songs or Settings
+    if(closeScreen()) return true;                            // Songs, Settings or Admin
     if(reviewBlocks()) return true;   // Back never throws decisions away
     if(S.editMode){ $('#editBtn').click(); return true; }     // the same as Done editing (asks first when edits are not sent yet)
     if(S.tap){ $('#edTimeBtn').click(); return true; }        // the same as stopping Time lyrics

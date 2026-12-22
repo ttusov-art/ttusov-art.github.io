@@ -182,7 +182,7 @@ def main():
         settle(mem)
         check("after sending: waiting for the moderator", hidden(mem, "#reqForm") and "as Test Person (Tenor)" in text(mem, "#reqText"), text(mem, "#reqText"))
         mod.evaluate("reqFetch()")
-        check("the moderator is told", text(mod, "#reqDot") == "· 1 approver request" and "Test Person (Tenor) asks" in text(mod, "#status"), text(mod, "#status"))
+        check("the moderator is told", text(mod, "#reqDot") == "1 approver request" and "Test Person (Tenor) asks" in text(mod, "#status"), text(mod, "#status"))
         mod.evaluate("[...document.querySelectorAll('#reqList button')].find(b => b.textContent === 'Decline').click()")
         settle(mod)
         check("declined: the list is empty", hidden(mod, "#reqAdmin") and "declined" in text(mod, "#status"))
