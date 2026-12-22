@@ -63,8 +63,8 @@ def main():
             check(f"{w} × {h}: the song map is right of the graph", at["ovw"]["left"] >= at["lane"]["right"] - 1, str(at))
             check(f"{w} × {h}: the play buttons are calm: none above 48 px", all(at[k]["width"] <= 48 and at[k]["height"] <= 48 for k in ("prevSong", "nextSong", "restart", "secBtn", "play")), str(at))
             if h > 310:
-                tops = [at[k]["top"] for k in ("secBtn", "restart", "prevSong", "nextSong", "play")]
-                check(f"{w} × {h}: one column, Start over, Previous and Next right above Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.7, str(at))
+                tops = [at[k]["top"] for k in ("secBtn", "restart", "nextSong", "play", "prevSong")]
+                check(f"{w} × {h}: one column in the upright order, turned: Previous lowest, then Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.7, str(at))
             tabs = page.evaluate("[...document.querySelectorAll('#tabBar button')].map((b) => b.getBoundingClientRect().toJSON())")
             check(f"{w} × {h}: the tabs stand right of the play buttons, Songs lowest, all the same height", all(q["left"] >= at["play"]["right"] for q in tabs) and all(b["bottom"] <= a["top"] + 1 and abs(a["height"] - b["height"]) < 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
             # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)

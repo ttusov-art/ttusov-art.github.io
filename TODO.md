@@ -145,6 +145,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.12.4: sideways: the play buttons in the upright order (your wish).
 - 3.12.3: sideways: Songs is the lowest tab (your wish).
 - 3.12.2: cleanup: the windows' styles are in one file.
 - Checked on the phone by Tõnis (22/12/2026): the windows (3.9.0), the falling notes and the lyrics sheet sideways (3.11.4), dark or light (3.12.1).

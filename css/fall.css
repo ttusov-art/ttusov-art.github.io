@@ -84,7 +84,7 @@ body.fall .lane .status { grid-column: 1 / -1; padding: 4px 10px; font-size: 12p
 body.fall .lane .status:not(.warn) { display: none; }
 
 /* ----- right: the tabs over the whole height, as they take the whole width upright; beside them the play buttons, calm and in one
-   column, with Start over, Previous and Next next to Play at the bottom ----- */
+   column. Both turned with the phone: what is leftmost upright is lowest here (Songs, Previous) ----- */
 body.fall .dock { display: contents; }
 body.fall .tabbar { position: fixed; right: var(--r); top: var(--t); bottom: var(--b); width: var(--tabs); flex-direction: column-reverse; padding: 0; border: 0; z-index: 20; }   /* Songs lowest: the bar turned with the phone */
 body.fall .tabbar button { width: 100%; min-width: 0; min-height: 0; padding: 0; }
@@ -97,20 +97,16 @@ body.fall .dock .tr-play {
   width: var(--play);
   margin: 0;
   padding: 0;
-  display: grid;
-  justify-items: center;
+  flex-direction: column-reverse;
+  align-items: center;
   gap: 6px;
   z-index: 20;
 }
 body.fall .dock .tr-play > button, body.fall .dock .prac-more > button, body.fall .dock .tr-play .lane-bm .sec-btn { width: 44px; height: 44px; }
-body.fall .dock .tr-play > #restart { order: 1; }
-body.fall .dock .tr-play > #prevSong { order: 2; }
-body.fall .dock .tr-play > #nextSong { order: 3; }
-body.fall .dock .tr-play > #play { order: 4; width: 48px; height: 48px; border-radius: var(--r-pic); }
-@media (max-height: 310px) {   /* a browser with its address bar: two columns of three */
+body.fall .dock .tr-play > #play { width: 48px; height: 48px; border-radius: var(--r-pic); }
+@media (max-height: 310px) {   /* a browser with its address bar: two columns, filled from the bottom: Previous and Play first */
   body.fall { --play: 96px; }
-  body.fall .dock .tr-play { grid-template-columns: 1fr 1fr; align-items: center; }
-  body.fall .dock .tr-play > #restart { order: 3; }
+  body.fall .dock .tr-play { flex-flow: row wrap-reverse; justify-content: flex-end; gap: 6px 4px; }
 }
 /* ----- pop-ups and menus open towards the middle ----- */
 body.fall .dock .pick-menu {

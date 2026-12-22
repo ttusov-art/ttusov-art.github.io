@@ -72,8 +72,8 @@ Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`)
 ## A phone held sideways (3.10.0)
 
 Listen and Practise: notes fall onto a piano. The graph is the stage (`css/fall.css`); the bars of the upright page are turned: at the
-right edge the tabs over the whole height (56 px, Songs lowest), beside them the play buttons (44, Play 48 and teal): Repeat song or ⋯, Bookmarks, Start
-over, Previous, Next, Play. The header is turned too, at the left edge
+right edge the tabs over the whole height (56 px, Songs lowest), beside them the play buttons (44, Play 48 and teal) in the
+upright order from the bottom up: Previous, Play, Next, Start over, Repeat song or ⋯, Bookmarks. The header is turned too, at the left edge
 (40 px): Settings and mute on top, the title below them reading upwards. The line above the graph is for the lyrics, with the time at its end. The song map stands upright right of the graph.
 The graph's own buttons are where they are upright: readout top right, the rest lower right, above the keys. Only a warning takes a line
 below the keys; everyday messages and Admin wait until the phone is upright (3.11.2). Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the

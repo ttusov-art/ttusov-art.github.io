@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.4 (22/12/2026)
+- **Phone held sideways: the play buttons are in the upright order, turned with the phone (your wish):** from the bottom up Previous, Play, Next, Start over, Repeat song (or ⋯), Bookmarks.
+
 ## 3.12.3 (22/12/2026)
 - **Phone held sideways: Songs is the lowest tab (your wish),** then Listen, Practise and Editor upwards, like the upright bar turned with the phone.
 
