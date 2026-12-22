@@ -63,3 +63,52 @@ body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
 .lyr-body textarea { border: 0; border-radius: var(--r-pic); background: var(--soft); font-size: 16px; padding: 12px 14px; box-sizing: border-box; }
 .lyr-body .admin-tools { margin: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 12px; }
 .lyr-body .admin-tools[hidden] { display: none; }
+
+/* Edit target line on a phone (3.6.0, js/ui/edit-view.js): the graph gets the screen, the note tools float on it, see-through.
+   Undo, Redo and Done on top (under the lyric labels, which can be dragged), pitch at the right edge, the rest at the bottom.
+   A tool that needs a selection shows only when there is one, so without it nearly the whole graph is free. */
+@media (pointer: coarse) {
+  body.lane-editing .wrap > header { display: none; }   /* also while timing the lyrics */
+}
+body.note-view :is(#editBar, .tr-notice, #reportBtn, #edFold .member-tip, #edTimeBtn[aria-pressed="false"]) { display: none; }
+body.note-view #edFold:not(:has(> #playDone:not([hidden]), > #edTimeBtn[aria-pressed="true"])) { display: none; }
+body.note-view .lyr:not(.tap) { display: none; }   /* the words stand on the graph while editing */
+.ed-over { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ed-over[hidden] { display: none; }
+.ed-over button {
+  pointer-events: auto;
+  height: var(--h-ov);
+  min-height: 0;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  flex: none;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--r-pic);
+  background: linear-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 0 0), var(--ov-bg);   /* a little lighter than the graph, or the edge is lost in dark mode */
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ed-over button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.ed-over .ed-word { display: none; }
+.ed-over .ed-grps { position: static; display: block; }
+.ed-over .ed-grp { position: absolute; display: flex; gap: 8px; background: none; border-radius: 0; }
+.ed-over .ed-grp > button { flex: none; }
+.ed-over #edClearSel { width: 44px; }
+.ed-over .ed-grp:has(> #edUndo) { left: 52px; top: 30px; }
+.ed-over > #editBtn { position: absolute; right: 6px; top: 30px; background: color-mix(in srgb, var(--accent) 80%, transparent); }
+.ed-over .ed-grp:has(> #edShL) { left: 52px; bottom: 6px; }
+.ed-over .ed-grp:has(> #edFill) { left: 52px; bottom: 50px; }
+.ed-over .ed-grp:has(> #edClearSel) { right: 6px; bottom: 6px; }
+.ed-over .ed-grp:has(> #edUp) { right: 6px; bottom: 50px; flex-direction: column; gap: 10px; }
+.ed-over .ed-grp > #edOctUp { order: -1; }   /* from high to low: octave up, up, down, octave down */
+.ed-over .ed-grp > :is(#edFill, #edDel, #edClearSel, #edUp, #edDown, #edOctUp, #edOctDown):disabled { display: none; }
+.ed-chip { position: absolute; left: 52px; top: 72px; padding: 2px 8px; border-radius: 8px; background: var(--ov-bg); font: 600 12px/1.5 var(--font-mono); }
+.ed-chip:empty { display: none; }
+/* a phone on its side: no height for a column, but width for a row */
+@media (max-height: 500px) {
+  .ed-over .ed-grp:has(> #edUp) { flex-direction: row; gap: 8px; }
+  .ed-chip { left: 156px; top: 36px; }
+}

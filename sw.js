@@ -71,6 +71,7 @@ const APP_FILES = [
   'js/ui/checkup.js',
   'js/ui/colors.js',
   'js/ui/delays.js',
+  'js/ui/edit-view.js',
   'js/ui/editor-folds.js',
   'js/ui/edits.js',
   'js/ui/flick.js',

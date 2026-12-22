@@ -41,6 +41,12 @@
         "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); document.querySelectorAll('details').forEach((d) => (d.open = true))"
       }
     ],
+    "editing": [
+      {
+        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); setTimeout(() => { S.editMode || document.querySelector('#editBtn').click(); S.sel = { a: 2, b: 4, m: 60 }; updateSelInfo(); draw(); }, 100)",
+        "wait": 400
+      }
+    ],
     "songs": [
       {
         "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#songsScreen').hidden && document.querySelector('#songsBtn').click()"

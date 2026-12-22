@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: Editor → Edit target line on a real song: the graph fills the screen; hold to select, then all the buttons are easy to read and hit, in dark and light; notes behind the bottom buttons can still be reached (the arrows on the keys); Done editing brings everything back; the same during a review of a suggestion (since 3.6.0).
 - Phone, singing: a siren and a slide in the Passaggio warm-up sound and look like one smooth line (since 3.5.2).
 - Phone: lyrics sheet: Show all shapes, A−, A+ and Close fit in one row and are easy to tap (since 3.5.1).
 - Phone, singing: Practise → ⋯ → Warm-up → each of the four as Baritone: do the notes fit (low G2, break B3–E4, top G4), is the pace right, is 2 s after the chord enough? The waiting circle shows at once (since 3.5.0).
@@ -94,6 +95,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Time lyrics on a phone could float its buttons (Back, Skip, Undo, Place here) on the graph too, as Edit target line does since 3.6.0.
 - Warm-ups: a "Record this one" choice, to hear your passaggio from outside now and then, if it is missed (3.5.3).
 - Note starts in a warm-up: `findOnsets` (`js/lib/onsets.js`) finds about 14 inside one siren and 6 inside a slide. Since 3.5.3 warm-ups are not recorded, so it only matters for a check-up of one. Leave slides out there, without changing it for songs.
 - `interactive-widget=resizes-content` in the viewport tag (`mobile.md` §1): the graph takes the room that is left, so it may shrink when the keyboard opens. Try it on a real phone, then take it out of `known` in `tests/phone.config.json`.

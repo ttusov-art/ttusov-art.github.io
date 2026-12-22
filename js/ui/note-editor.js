@@ -51,6 +51,7 @@ export function updateSelInfo() {
     }
   }
   if (!r) {
+    $('#edChip').textContent = '';
     el.textContent = matchMedia('(pointer:fine)').matches
       ? 'Right-drag (or middle-drag) across the graph to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.'
       : 'Long-press the graph to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.';
@@ -59,6 +60,8 @@ export function updateSelInfo() {
   const v = voicedIn(r),
     m = v.length ? Math.round(median(v)) : null;
   const fm = fillNote(r, v);
+  // the short form on the graph (phone): the time, and the note Fill would write
+  $('#edChip').textContent = fmtT1(r.a) + '–' + fmtT1(r.b) + (fm != null ? ' · ' + noteName(fm) : '');
   el.innerHTML =
     `Selected <b>${fmtT1(r.a)}–${fmtT1(r.b)}</b> · ${m != null ? 'mostly <b>' + noteName(m) + '</b>' : 'no sung pitch'}` +
     (fm != null ? ` · Fill makes the whole selection <b>${noteName(fm)}</b>` : '') +

@@ -436,11 +436,60 @@ def main():
         phone.tap("#editBtn")
         pwait(400)
         ragged = pjs("""(() => { const vis = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length);
-              return { tall: vis('#edFold > button, #editBar button:not(.link-btn), #pitchTools button, #lyrPanel button, #lyrPanel .btn').filter(b => b.getBoundingClientRect().height > 50).map(b => b.textContent),
-                out: vis('#edFold *, #editBar *, #pitchTools *, #lyrPanel *').filter(e => e.getBoundingClientRect().right > innerWidth - 8).map(e => e.id || e.className), wide: document.documentElement.scrollWidth > innerWidth }; })()""")
+              return { tall: vis('#edOver button, #pitchTools button, #lyrPanel button, #lyrPanel .btn').filter(b => b.getBoundingClientRect().height > 50).map(b => b.textContent),
+                out: vis('#edOver button, #pitchTools *, #lyrPanel *').filter(e => e.getBoundingClientRect().right > innerWidth - 8).map(e => e.id || e.className), wide: document.documentElement.scrollWidth > innerWidth }; })()""")
         check("phone 340, Editor: buttons on one line, inside the screen", ragged == {"tall": [], "out": [], "wide": False}, str(ragged))
-        done = pjs("(() => { const r = $('#editBtn').getBoundingClientRect(); return [$('#editBtn').textContent, r.top > $('#ovw').getBoundingClientRect().top && r.bottom <= $('.dock').getBoundingClientRect().top]; })()")
-        check("Done editing stands right under the graph, in sight", done == ["Done editing", True], str(done))
+        # 3.6.0: Edit target line on a phone: the graph gets the screen, the tools float on it
+        OVER = """(() => { const R = (e) => e.getBoundingClientRect(), g = R($('#lane')), vis = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length);
+              const bs = vis('#edOver button'), taps = bs.map(b => { const r = R(b); return { id: b.id, l: r.left, r: r.right, t: (r.top + r.bottom) / 2 - 22, b: (r.top + r.bottom) / 2 + 22 }; });
+              const cut = []; taps.forEach((a, i) => taps.slice(i + 1).forEach(c => { if (a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1) cut.push(a.id + '/' + c.id); }));
+              return { ids: bs.map(b => b.id).sort(), h: g.height, cut, out: bs.filter(b => { const r = R(b); return r.left < g.left + 44 || r.right > g.right || r.top < g.top + 22 || r.bottom > g.bottom; }).map(b => b.id),
+                narrow: bs.filter(b => R(b).width < 44).map(b => b.id), top: vis('header, .lyr, #editBar, #edFold').map(e => e.id || e.tagName),
+                hit: bs.filter(b => { const r = R(b); return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('button') !== b; }).map(b => b.id),
+                play: R($('#ovw')).bottom <= R($('.dock')).top, chip: $('#edChip').textContent }; })()"""
+        ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo", "editBtn"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
+        for w, h in ((340, 640), (360, 740), (412, 839), (915, 412)):
+            if pjs("S.editMode"):
+                phone.tap("#editBtn")
+            phone.wait_for_function("!S.editMode")
+            phone.set_viewport_size({"width": w, "height": h})
+            pwait(300)
+            before = pjs("$('#lane').getBoundingClientRect().height")
+            phone.tap("#editBtn")
+            pwait(400)
+            o = pjs(OVER)
+            check(f"phone {w}, editing: a much higher graph, nothing above it, only the tools that work without a selection",
+                  o["ids"] == ALWAYS and o["h"] >= before + (130 if h > 500 else 0) and not o["top"] and o["play"], f"{before} {o}")
+            pjs("S.sel = { a: S.pos + 0.5, b: S.pos + 1.5, m: 60 }; updateSelInfo(); draw()")
+            o = pjs(OVER)
+            check(f"phone {w}, a selection: all tools on the graph, clear of the lyric labels, the keys and each other, 44 to the finger",
+                  o["ids"] == sorted(ALWAYS + WITH) and not (o["out"] or o["cut"] or o["narrow"] or o["hit"]) and "–" in o["chip"], str(o))
+            phone.screenshot(path=f"/tmp/pc-edit-{w}.png")
+            pjs("S.sel = null; updateSelInfo()")
+        phone.tap("#editBtn")
+        phone.wait_for_function("!S.editMode")
+        phone.set_viewport_size({"width": 340, "height": 760})
+        pwait(300)
+        phone.tap("#editBtn")
+        pjs("S.sel = { a: 0, b: S.dur, m: 60 }; updateSelInfo(); S.edWas = Float32Array.from(S.tM)")
+        moved = "(() => { const i = S.tM.findIndex(m => !isNaN(m)); return S.tM[i] - S.edWas[i]; })()"
+        phone.tap("#edUp")
+        up = pjs(moved)
+        phone.tap("#edUndo")
+        check("phone: a finger on ▲ ½ and Undo edits the line, and does not play", [up, pjs(moved)] == [1, 0] and not pjs("S.playing"), str([up, pjs(moved)]))
+        phone.tap("#edClearSel")
+        check("phone: ✕ clears the selection", pjs("S.sel === null && $('#edChip').textContent === ''"))
+        pjs("S.edSnap = null; delete S.edWas")
+        phone.tap("#editBtn")
+        phone.wait_for_function("!S.editMode")
+        pwait(300)
+        back = pjs("[$('#editBtn').textContent, $('#editBtn').parentElement.id, $('#editBtn').nextElementSibling.id, $('.ed-grps').parentElement.id, $('#edOver').hidden, !!$('header').getClientRects().length]")
+        check("phone: Done editing brings the header and the two buttons back", back == ["Edit target line", "edFold", "edTimeBtn", "editBar", True, True], str(back))
+        lap = page.evaluate("matchMedia('(pointer:coarse)').matches || document.body.classList.contains('note-view')")
+        check("laptop: no phone view", not lap)
+        pjs("$('#pitchTools').hidden = false")
+        phone.tap("#editBtn")
+        pwait(200)
         phone.tap("#editBtn")
         pjs("$('#pitchTools').hidden = false")  # no key here, so ending the edit hid them again
         phone.tap("#beatTools > summary")

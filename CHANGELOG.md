@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.6.0 (22/12/2026)
+- **Edit target line on a phone: the graph gets the screen (your wish).** It is almost three times as high (613 instead of 220 px on a 412 × 820 phone).
+  - The note buttons are see-through and float on the graph: Undo, Redo and Done editing on top, pitch at the right edge, the rest at the bottom.
+  - Buttons that need a selection (Fill, Remove, ✕, ▲ ½ …) show only when there is one. A small label then shows its time and the note Fill writes.
+  - The app name, song name, mute, Settings and the big lyrics line are hidden while you edit; the header also while you time lyrics. Done editing brings them back.
+  - Time lyrics, Sounds off and Suggest my edits wait until you are done; Done editing asks about edits that are not sent, as before.
+- On a laptop nothing changes.
+
 ## 3.5.3 (22/12/2026)
 - **Warm-ups are not recorded (your wish).** Play has no red dot there, and nothing is added to Your recordings, so warm-ups no longer push out takes of your songs. You still see the dot while you sing and your line when you stop. Songs are recorded in Practise as before.
 

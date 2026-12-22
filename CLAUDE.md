@@ -77,6 +77,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   Settings. A switch there only opens the pop-up; on/off goes through `toggleGuide`, `toggleBack`, `toggleTone`, `toggleTake` (index.html) and `toggleMet` (`metronome.js`).
 - Warm-ups (3.5.0): the four fixed ones and `VOICE_TYPES` (low, passaggio, high) are tables in `js/lib/warmup.js`; a new one is one more entry in `WARMUPS`.
   `S.cur.warmup` = the id of the open one. **Voice type** (Baritone …, `pc-warmtype`) is the singer; **Warm-up voice** (Bright …, `pc-warmvoice`) is the app's sound.
+- Edit target line on a phone (3.6.0): `js/ui/edit-view.js` moves the note tools and `#editBtn` onto the graph (`#edOver`, `body.note-view`) and back;
+  a new note tool goes into a group in `.ed-grps` and needs a place in the note-view part of `css/editor.css`.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
   only with `setTarget()` (`js/ui/note-editor.js`).

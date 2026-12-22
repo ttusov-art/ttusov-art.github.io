@@ -98,6 +98,11 @@ The two tools (Edit target line, Time lyrics) sit right under the graph and neve
 Everything else is a list of folds without boxes: Pitch line, Beat grid, Lyrics editor. In a fold, settings are one line (name
 left, control right) and actions stand in two equal columns; a long name takes the whole row, it never wraps.
 
+**Edit target line on a phone (3.6.0):** the graph is the screen. The header and the lyrics bar step aside; the note tools float on the
+graph in the see-through look (`--h-ov`, a little lighter than the graph so the edge shows in dark mode): Undo, Redo and Done editing
+under the lyric labels, pitch at the right edge, the rest at the bottom. A tool that needs a selection shows only with one. On a laptop
+the tools stay in rows under the graph.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the
