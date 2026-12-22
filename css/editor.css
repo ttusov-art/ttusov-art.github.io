@@ -4,7 +4,6 @@
 /* the two tools, always in the same place right under the graph; Done editing / Stop timing stands where you tapped */
 #edFold { padding: 6px 12px; gap: 8px; }   /* what stands here is taken from the graph's height */
 #edFold > button { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 14px; }
-#edFold > #playDone { flex: 1 1 100%; }
 #edFold .member-tip { order: 9; flex: 1 1 100%; }
 body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
 
@@ -71,7 +70,7 @@ body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
   body.lane-editing .wrap > header { display: none; }   /* also while timing the lyrics */
 }
 body.note-view :is(#editBar, .tr-notice, #reportBtn, #edFold .member-tip, #edTimeBtn[aria-pressed="false"]) { display: none; }
-body.note-view #edFold:not(:has(> #playDone:not([hidden]), > #edTimeBtn[aria-pressed="true"])) { display: none; }
+body.note-view #edFold:not(:has(> #edTimeBtn[aria-pressed="true"])) { display: none; }
 body.note-view .lyr:not(.tap) { display: none; }   /* the words stand on the graph while editing */
 .ed-over { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .ed-over[hidden] { display: none; }

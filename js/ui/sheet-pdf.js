@@ -2,7 +2,7 @@
 import { S, $ } from '../state.js';
 import { loadScript } from '../encode.js';
 import { curSongName } from './open-song.js';
-import { setupActive, setupGo } from './setup-guide.js';
+import { wizardOpen } from './wizard.js';
 import { setStatus } from './messages.js';
 import { saveSoon } from './edits.js';
 import { showEditor } from './modes.js';
@@ -42,7 +42,7 @@ export function forgetPdf() {
   S.pdfCols = null;
   $('#lyrPdfRow').hidden = true;
 }
-async function importLyricsPdf(file) {
+export async function importLyricsPdf(file) {
   setStatus('Reading the lyrics PDF…');
   const song = S.guideBuf; // every opened song has its own
   try {
@@ -136,12 +136,12 @@ export function initSheetPdf() {
   $('#lyrPdf').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    const ok = await importLyricsPdf(f);
+    await importLyricsPdf(f);
     e.target.value = '';
+    if (wizardOpen()) return; // the lines show in its own page
     showEditor();
     $('#lyrPanel').open = true;
-    if (ok && setupActive() && S.lyrics.length) setTimeout(() => setupGo(), 600);
-    else setTimeout(() => $('#lyrPanel').scrollIntoView({ block: 'start', behavior: 'smooth' }), 100);
+    setTimeout(() => $('#lyrPanel').scrollIntoView({ block: 'start', behavior: 'smooth' }), 100);
   });
   $('#lyrPdfCol').addEventListener('change', () => useColumn(true));
 }

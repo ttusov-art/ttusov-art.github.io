@@ -1,7 +1,8 @@
 // Separating a new song (moderator): the voice is taken out of a song file with the MDX-Net Voc_FT model, which runs in
 // a worker (its code is the <script id="sepWorkerSrc"> in index.html). The voice becomes the guide, the rest the backing;
-// with "Keep in library" both are saved and the set-up guide starts.
+// with "Keep in library" both are saved and the set-up starts (js/ui/setup-guide.js).
 // The model (67 MB) is downloaded once and kept on the device (fileGet / filePut, js/storage.js).
+// Its page is the second one of the wizard (js/ui/wizard.js). S.sep.busy: one is running, from the file to the library.
 // S.sep.token: every new separation or Cancel counts it up, so an answer from an older one is dropped.
 // What it still needs from index.html (pitchLineOf, rangeKey, setTarget, songReady) it calls through app.
 import { S, $, app } from '../state.js';
@@ -11,10 +12,6 @@ import { RT } from '../mic.js';
 import { LIB_SR, encodeMp3, toInt16 } from '../encode.js';
 import { fmtLeft } from '../lib/format.js';
 import { setStatus } from './messages.js';
-import { reviewBlocks } from './review.js';
-import { leaveEditor } from './edits.js';
-import { openScreen } from './modes.js';
-import { stop } from './player.js';
 import { renderBackPick } from './open-song.js';
 import { renderLib } from './library.js';
 
@@ -33,7 +30,7 @@ const MODEL_URLS = [
   'https://huggingface.co/Politrees/UVR_resources/resolve/main/models/MDXNet/UVR-MDX-NET-Voc_FT.onnx',
 ];
 
-S.sep = { worker: null, token: 0 };
+S.sep = { worker: null, token: 0, busy: false };
 
 // the progress line and bar; p = 0…1, or null for an empty bar
 function sepUI(text, p) {
@@ -107,17 +104,16 @@ async function getModel(my) {
   return m;
 }
 
-async function separateSong(file) {
-  if (S.sep.worker || reviewBlocks() || !(await leaveEditor('changing songs'))) return;
-  stop();
+// gives back 'kept' (in the library), 'open' (only open now) or null (stopped, cancelled); js/ui/wizard.js calls it and shows it
+export async function separateSong(file, name) {
+  if (S.sep.busy) return null;
+  S.sep.busy = true;
   const my = ++S.sep.token;
-  const name = file.name.replace(/\.(mp3|m4a|wav|ogg|aac|flac)$/i, '').replace(/_/g, ' ');
-  openScreen('admin');
-  $('#sepBox').hidden = false;
   $('#sepName').textContent = name;
   $('#engine').hidden = true;
   $('#sepCancel').hidden = false;
   $('#sepFile').disabled = true;
+  let result = null;
   let wake = null;
   let wurl = null;
   try {
@@ -129,9 +125,9 @@ async function separateSong(file) {
     } catch (e) {}
     sepUI('Reading the song…', 0);
     const mix = await decode(await file.arrayBuffer());
-    if (my !== S.sep.token) return;
+    if (my !== S.sep.token) return null;
     const model = await getModel(my);
-    if (!model || my !== S.sep.token) return;
+    if (!model || my !== S.sep.token) return null;
     sepUI('Preparing the audio…', 0);
     // the model wants stereo at 44.1 kHz
     const sr = 44100;
@@ -142,7 +138,7 @@ async function separateSong(file) {
     s.connect(oc.destination);
     s.start();
     const st = await oc.startRendering();
-    if (my !== S.sep.token) return;
+    if (my !== S.sep.token) return null;
     const L = st.getChannelData(0).slice();
     const R = st.getChannelData(1).slice();
     const mbuf = await model.arrayBuffer();
@@ -181,7 +177,7 @@ async function separateSong(file) {
     });
     w.terminate();
     S.sep.worker = null;
-    if (my !== S.sep.token) return;
+    if (my !== S.sep.token) return null;
     sepUI('Finding the pitch line…', 1);
     // the voice in mono; the backing = the song minus the voice, in stereo
     const VL = new Float32Array(res.VL);
@@ -266,17 +262,11 @@ async function separateSong(file) {
     $('#sepCancel').hidden = true;
     setStatus(
       'Ready. The separated vocals are the guide and the rest of the song is the backing.' +
-        (S.setup ? ' Next: add the lyrics (see Set up this song in Admin).' : ' Press Play.'),
+        (S.setup ? ' Next: add the lyrics.' : ' Press Play.'),
     );
-    if (S.setup) {
-      paintSetup();
-      setTimeout(() => {
-        const b = $('#setupBox');
-        if (b && !b.hidden) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 300);
-    }
+    result = S.setup ? 'kept' : 'open';
   } catch (err) {
-    if (my !== S.sep.token) return;
+    if (my !== S.sep.token) return null;
     if (S.sep.worker) {
       S.sep.worker.terminate();
       S.sep.worker = null;
@@ -288,12 +278,19 @@ async function separateSong(file) {
     try {
       wake && wake.release();
     } catch (e) {}
-    $('#sepFile').disabled = false;
+    if (my === S.sep.token) {
+      // after Cancel a newer one may be running already
+      S.sep.busy = false;
+      $('#sepFile').disabled = false;
+    }
   }
+  paintSetup();
+  return result;
 }
 
-function cancelSeparation() {
+export function cancelSeparation() {
   S.sep.token++;
+  S.sep.busy = false;
   if (S.sep.worker) {
     S.sep.worker.terminate();
     S.sep.worker = null;
@@ -304,9 +301,5 @@ function cancelSeparation() {
 }
 
 export function initSeparate() {
-  $('#sepFile').addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (f) separateSong(f).finally(() => (e.target.value = ''));
-  });
   $('#sepCancel').addEventListener('click', cancelSeparation);
 }

@@ -74,7 +74,7 @@ function setMetMode(m) {
   } catch (x) {}
 }
 
-// Click on or off, with a word in the status line (the switch in the sound pop-up, and the set-up guide)
+// Click on or off, with a word in the status line (the switch in the sound pop-up, and the new-song wizard)
 export function toggleMet() {
   const m = S.met.on ? 'off' : 'all';
   setMetMode(m);

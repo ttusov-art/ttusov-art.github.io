@@ -1,0 +1,101 @@
+/* The new-song wizard (3.8.0, js/ui/wizard.js, docs/STYLE.md): one step at a time on the whole screen.
+   Laptop: strip of steps, title and help on top, the graph in the middle, its controls below, Back · Skip · Next at the bottom.
+   Phone: the graph comes first, the step under it. body.wiz-plain = a page without the graph. */
+:is(.wiz-top, .wiz-body, .wiz-nav, .wiz-page)[hidden] { display: none; }
+body.wizard .wrap > :not(.lane, .wiz-top, .wiz-body) { display: none !important; }
+body.wizard .dock :is(.tabbar, #prevSong, #nextSong, .lane-bm) { display: none; }
+body.wizard .lane-mic-row { display: none; }   /* nobody sings here; the speed stays */
+/* the graph's card steps aside but keeps its size, so it is ready for the next page */
+body.wiz-plain .panel.lane { position: fixed; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
+body.wiz-plain .dock .tr-play { display: none; }
+body.wiz-plain .wrap { max-width: 720px; }
+/* under the graph only what the step needs */
+body.wizard:not([data-wiz="timed"]) .lyr { display: none; }
+body.wizard:not([data-wiz="cleanup"], [data-wiz="timed"]) #edFold { display: none; }
+body.wizard:not([data-wiz="timed"]) #edTimeBtn { display: none; }
+body.wizard #edFold :is(#reportBtn, .member-tip) { display: none; }
+body[data-wiz="timed"]:not(.wiz-ready) #edTimeBtn:not(:disabled),
+body[data-wiz="tempo"]:not(.wiz-ready) #bOne:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+body.note-view :is(.wiz-top, .wiz-body, .wiz-nav) { display: none; }   /* editing notes on a phone: the graph has the screen */
+
+.wiz-top { display: flex; flex-direction: column; gap: 6px; }
+.wiz-bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.wiz-count { flex: none; font-size: 13px; color: var(--muted); }
+.wiz-song { flex: 1 1 auto; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wiz-title { margin: 8px 0 0; font: 700 24px/1.25 var(--font-display); }
+.wiz-title:focus { outline: none; }   /* it takes the focus so a screen reader reads the new step; nothing to press */
+.wiz-help { margin: 0; max-width: 75ch; color: var(--muted); }
+
+.wiz-steps { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wiz-steps li { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 6px 8px; border-radius: var(--r-pic); font-size: 13px; white-space: nowrap; color: var(--muted); }
+.wiz-steps li[aria-current] { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+.wiz-n { flex: none; min-width: 1.2em; text-align: center; font-family: var(--font-mono); }
+.wiz-steps .done .wiz-n { color: var(--accent); }
+
+.wiz-body { display: flex; flex-direction: column; gap: 12px; }
+.wiz-page, .wiz-slot { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.wiz-body .set-row > :is(label, span:first-child) { flex: 0 0 9em; }
+.wiz-body .set-row > :is(input[type="text"], select) { flex: 1 1 auto; min-width: 0; }
+.wiz-body input[type="text"] { min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: var(--r-pic); background: var(--soft); color: var(--fg); font: inherit; font-size: 16px; }
+.wiz-body .set-row { display: flex; align-items: center; gap: 12px; }
+.wiz-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 128px; padding: 16px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: var(--r-big); }
+.wiz-drop .small, .wiz-pdf .small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wiz-pdf { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.wiz-pdf .btn { flex: none; }
+body[data-wiz="song"]:not(.wiz-ready) .wiz-drop .btn { background: var(--accent); color: var(--accent-ink); }
+.wiz-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wiz-acts > button { min-width: 140px; white-space: nowrap; }
+.wiz-page :is(button, .btn) { min-height: 44px; }
+.wiz-page > #sepCancel { align-self: flex-start; }
+.wiz-msg { margin: 0; font-size: 14px; color: var(--muted); }
+.wiz-msg:empty { display: none; }
+.wiz-msg.warn { color: var(--off); }
+.wiz-slot > #lyrText { min-height: min(44vh, 420px); }
+.wiz-slot > :is(#lyrPdfBtn, #lyrApply) { align-self: flex-start; }
+
+.wiz-nav { display: flex; align-items: center; gap: 8px; max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+body.wiz-plain .wiz-nav { max-width: 720px; }
+.wiz-nav > button { min-height: var(--h-main); min-width: 96px; }
+.wiz-nav > #wizNext { margin-left: auto; min-width: 140px; }
+.wiz-nav > #wizSkip { background: none; color: var(--muted); white-space: nowrap; }
+
+.wiz-slot > #beatRow { display: flex; flex-direction: column; gap: 12px; }
+.wiz-slot > #beatRow > .set-row > :first-child { flex: 1 1 auto; }
+/* laptop: everything flat, so the graph keeps its height: Play stands between Back and Next, controls side by side */
+@media (min-width: 900px) {
+  body.wizard:not(.wiz-plain) .wiz-help { max-width: none; font-size: 14px; }
+  body.wizard:not(.wiz-plain) .wiz-title { margin-top: 0; font-size: 20px; }
+  body.wizard:not(.wiz-plain) .dock { display: grid; align-items: center; }
+  body.wizard:not(.wiz-plain) .dock > * { grid-area: 1 / 1; }
+  body.wizard:not(.wiz-plain) .dock > .tr-play { width: 200px; z-index: 1; box-sizing: border-box; }
+  body.wizard:not(.wiz-plain) .wiz-nav { width: 100%; }
+  .wiz-page:is([data-page="cleanup"], [data-page="tempo"]) { flex-direction: row; align-items: center; gap: 20px; }
+  .wiz-page:is([data-page="cleanup"], [data-page="tempo"]) > .wiz-slot { flex: 1 1 auto; min-width: 0; }
+  .wiz-page:is([data-page="cleanup"], [data-page="tempo"]) .wiz-acts > button { min-width: 0; }
+  .wiz-slot > #beatRow { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 0; }
+  .wiz-slot > #beatRow > :is(.small, .set-row) { flex: none; width: auto; }
+  .wiz-slot > #beatRow > .set-row > :first-child { flex: none; }
+  .wiz-slot > #beatRow > .ed-pair { display: flex; flex-wrap: wrap; }
+}
+.wiz-slot > .gate-field > .small { display: none; }   /* the step's help says it */
+.wiz-body .gate-field > .set-row > label { flex: 1 1 auto; }
+.wiz-body .set-row > select { max-width: none; width: auto; }
+.wiz-body .lyr-body { padding: 0; }
+body.lane-editing.wizard :is(.wiz-body, .wiz-help) { display: none; }   /* an editor is open: only the graph and its tools */
+.wiz-slot > #beatRow > .small:last-child { display: none; }
+
+/* narrow: the strip becomes a row of bars, the count says where you are; the graph is first */
+@media (max-width: 899px) {
+  .wiz-steps li { flex: 1 1 0; height: 4px; padding: 0; background: var(--soft); overflow: hidden; text-indent: 1000px; font-size: 12px; }
+  .wiz-steps .done { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .wiz-steps li[aria-current] { background: var(--accent); }
+  .wiz-title { font-size: 20px; }
+  body.wizard:not(.wiz-plain) .lane { order: -1; }
+  .wiz-nav > button { min-width: 0; padding-inline: 14px; }
+  .wiz-nav > #wizNext { min-width: 110px; }
+  .wiz-slot > #beatRow > .set-row > select { flex: 0 0 96px; }
+}
+@media (max-width: 480px) {
+  .wiz-body .set-row > :is(label, span:first-child) { flex-basis: 6em; }
+  .wiz-pdf { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+}

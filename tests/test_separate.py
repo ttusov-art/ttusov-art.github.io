@@ -20,6 +20,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 
 from test_offline import ROOT, Site, check, failed, ready
+from test_sheet import table_pdf
 
 
 def song_wav():
@@ -53,11 +54,11 @@ SHOWN = """async () => {
   let n = 0, m = 0; for (const v of S.tM || []) if (v === v) { n++; m += v; }
   const lib = await libList(), last = lib.length ? await libGet(lib[lib.length - 1].id) : null;
   return {
-    box: $('#sepBox').hidden, name: $('#sepName').textContent, text: $('#sepText').textContent.replace(/Done in [^.]+\\./, 'Done in ….'),
+    page: document.body.dataset.wiz || null, nav: ['Back', 'Skip', 'Next'].filter(n => $('#wiz' + n).getClientRects().length), name: $('#sepName').textContent, text: $('#sepText').textContent.replace(/Done in [^.]+\\./, 'Done in ….'),
     fill: $('#sepFill').style.width, engine: [$('#engine').hidden, $('#engine').textContent, $('#engine').classList.contains('gpu')],
     cancel: $('#sepCancel').hidden, fileOff: $('#sepFile').disabled, status: $('#status').textContent, song: $('#songName').textContent,
     backName: $('#backName').textContent, addLib: $('#addLib').hidden, cur: S.cur ? { lib: S.cur.libId != null, fromFile: S.cur.fromFile } : null,
-    guide: sum(S.guideBuf), backing: sum(S.backBuf), line: [S.tT ? S.tT.length : null, n, +m.toFixed(0)], setup: S.setup, guideBox: $('#setupBox').hidden,
+    guide: sum(S.guideBuf), backing: sum(S.backBuf), line: [S.tT ? S.tT.length : null, n, +m.toFixed(0)], setup: S.setup, 
     backs: S.curBacks.map((b) => [b.name, b.sep]), sel: S.curBackSel, worker: !!S.sep.worker,
     lib: lib.map((x) => x.name + ' | ' + x.part),
     saved: last && { name: last.name, sr: last.sr, dur: +last.dur.toFixed(2), pcm: last.pcm.byteLength, backs: (last.backs || []).map((b) => [b.name, b.sep, b.blob.type]), setup: last.setup || null },
@@ -101,10 +102,18 @@ def main():
             js("(src) => { document.getElementById('sepWorkerSrc').textContent = src; }", ENGINE[kind])
 
         def separate(name):
+            # a fresh first page of the wizard, the file, then Separate the song
+            if js("!!document.body.dataset.wiz"):
+                js("$('#wizClose').click()")
+                page.wait_for_function("!document.body.dataset.wiz")
+            js("$('#wizNew').click()")
+            page.wait_for_function("document.body.dataset.wiz === 'song'")
             page.set_input_files("#sepFile", {"name": name, "mimeType": "audio/wav", "buffer": tune})
+            js("$('#wizNext').click()")
+            page.wait_for_function("document.body.dataset.wiz === 'sep' || !S.sep.busy")
 
         def finished():
-            page.wait_for_function("!$('#sepFile').disabled", timeout=60000)
+            page.wait_for_function("!S.sep.busy", timeout=60000)
             wait(300)
 
         # 1. no model yet, and it cannot be downloaded
@@ -115,6 +124,10 @@ def main():
         check("the download is refused with a reason", s["text"] == "Separation stopped: the separation model could not be downloaded (unexpected file size). Check the internet connection and try again." and s["cancel"], s["text"])
         check("…it tried both addresses and the parts next to the page", asked[:2] == ["UVR-MDX-NET-Voc_FT.onnx", "UVR-MDX-NET-Voc_FT.onnx"] and "voc_ft.part0.wasm" in asked, str(asked))
         check("the name from the file", s["name"] == "Morning song", s["name"])
+        check("stopped: Back leads to the file again, no Next", s["page"] == "sep" and s["nav"] == ["Back"], str(s["nav"]))
+        page.click("#wizBack")
+        page.wait_for_function("document.body.dataset.wiz === 'song'")
+        check("…and the file, the name and the part are still there", js("[$('#wizFileName').textContent, $('#wizName').value, $('#wizPart').value === S.part]") == ["Morning_song.wav", "Morning song", True])
 
         # a made-up model where the app keeps the downloaded one
         js("async () => { const { filePut } = await import('/js/storage.js'); await filePut('voc_ft_v1', new Blob([new Uint8Array(66762490)])); }")
@@ -130,8 +143,29 @@ def main():
         check("vocals guide, the rest is the backing", s["guide"][0] == 1 and s["backing"][0] == 2 and s["guide"][1] == s["backing"][1], str(s))
         check("a pitch line was found", s["line"][1] > 100, str(s["line"]))
         check("in the library, with its backing", s["saved"]["name"] == "Morning song" and s["saved"]["backs"] == [["Morning song backing", True, "audio/mpeg"]] and s["backs"] == [["Morning song backing", True]], str(s["saved"]))
-        check("the set-up guide starts", s["setup"] == {} and s["saved"]["setup"] == {} and not s["guideBox"], str(s["setup"]))
-        check("the status says what is next", s["status"] == "Ready. The separated vocals are the guide and the rest of the song is the backing. Next: add the lyrics (see Set up this song in Admin).", s["status"])
+        check("the set-up starts: only Next is left on this page", s["setup"] == {} and s["saved"]["setup"] == {} and s["page"] == "sep" and s["nav"] == ["Next"], str([s["setup"], s["nav"]]))
+        check("the status says what is next", s["status"] == "Ready. The separated vocals are the guide and the rest of the song is the backing. Next: add the lyrics.", s["status"])
+
+        # 2b. with the lyrics PDF chosen on the first page, another name and part
+        js("$('#wizClose').click()")
+        page.wait_for_function("!document.body.dataset.wiz")
+        js("S.parts.push('Alto'); localStorage.setItem('pc-owner-parts', JSON.stringify([S.part, 'Alto'])); S.wasPart = S.part; $('#wizNew').click()")
+        page.wait_for_function("document.body.dataset.wiz === 'song'")
+        page.set_input_files("#sepFile", {"name": "river.wav", "mimeType": "audio/wav", "buffer": tune})
+        page.set_input_files("#wizPdf", {"name": "river.pdf", "mimeType": "application/pdf", "buffer": table_pdf()})
+        page.fill("#wizName", "River Song")
+        page.select_option("#wizPart", "Alto")
+        page.click("#wizNext")
+        finished()
+        page.wait_for_function("S.lyrics.length > 0", timeout=20000)
+        wait(700)
+        saved = js("libList().then(l => l.map(x => [x.name, x.part, (x.lyrics || []).length > 0]).find(x => x[0] === 'River Song'))")
+        check("the chosen name and part, with the lyrics from the PDF", saved == ["River Song", "Alto", True], str(saved))
+        page.click("#wizNext")
+        page.wait_for_function("document.body.dataset.wiz === 'lyrics'")
+        check("Next: the lyrics are there, with the column of this part", js("$('#lyrText').value.length > 0 && !$('#lyrPdfRow').hidden && $('#wizNext').classList.contains('primary')"), js("$('#lyrPdfCol').selectedOptions[0]?.textContent"))
+        js("(async () => { for (const x of await libList()) if (x.name === 'River Song') await libDel(x.id); $('#partSel').value = S.wasPart; $('#partSel').dispatchEvent(new Event('change')); })()")
+        wait(300)
 
         # 3. the same without keeping it
         js("() => { $('#keepLib').checked = false; }")
@@ -140,6 +174,7 @@ def main():
         s = look("separated, not kept")
         check("not kept: Add to library is offered", s["text"] == "Done in …." and not s["addLib"] and s["cur"] == {"lib": False, "fromFile": True}, str(s["cur"]))
         check("…only for this time", s["backName"] == "Backing from the separation (this time only)" and s["status"].endswith(" Press Play.") and len(s["lib"]) == 1, s["status"])
+        check("…and the wizard closes: there is nothing to set up", s["page"] is None, str(s["page"]))
         js("() => { $('#keepLib').checked = true; }")
 
         # 4. Cancel while it works
@@ -148,10 +183,17 @@ def main():
         page.wait_for_function("$('#engine').textContent === 'Using graphics card'")
         s = look("working")
         check("while it works: Cancel shown, the file button off", not s["cancel"] and s["fileOff"] and s["worker"] and s["engine"] == [False, "Using graphics card", True], str(s))
-        js("() => $('#sepCancel').click()")
+        check("…nothing but Stop separating", s["nav"] == [], str(s["nav"]))
+        page.click("#wizClose")
+        page.wait_for_selector("#dlgView:not([hidden])")
+        check("Close asks before it stops", "Stop separating this song?" in page.inner_text("#dlgView"))
+        page.locator("#dlgView").get_by_role("button", name="Keep separating", exact=True).click()
+        wait(200)
+        check("Keep separating: it goes on", js("S.sep.busy && document.body.dataset.wiz === 'sep'"))
+        page.click("#sepCancel")
         finished()
         s = look("cancelled")
-        check("cancelled", s["text"] == "Cancelled." and s["cancel"] and not s["worker"] and s["fill"] == "0%" and len(s["lib"]) == 1, s["text"])
+        check("cancelled", s["text"] == "Cancelled." and s["page"] == "song" and s["cancel"] and not s["worker"] and s["fill"] == "0%" and len(s["lib"]) == 1, s["text"])
 
         # 5. the engine fails
         engine("fails")

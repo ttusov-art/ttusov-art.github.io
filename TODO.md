@@ -26,6 +26,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
+- Phone, moderator: open the wizard for one song (Editor → Set-up wizard): the graph on top, Back / Skip / Next easy to reach (since 3.8.0).
 - Phone: a warm-up's examples (Listen first) are loud enough next to the chord, and you know when it is your turn (since 3.7.0).
 - Phone: Editor → Edit target line on a real song: the graph fills the screen; hold to select, then all the buttons are easy to read and hit, in dark and light; notes behind the bottom buttons can still be reached (the arrows on the keys); Done editing brings everything back; the same during a review of a suggestion (since 3.6.0).
 - Phone, singing: a siren and a slide in the Passaggio warm-up sound and look like one smooth line (since 3.5.2).
@@ -96,6 +98,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Wizard: several songs at once, separated one after the other (3.8.0, left out for now).
 - Warm-ups: if 5 minutes is too long with an example before every chord (3.7.1), take out a few repeats per exercise, or a switch: before every chord / once per exercise.
 - Time lyrics on a phone could float its buttons (Back, Skip, Undo, Place here) on the graph too, as Edit target line does since 3.6.0.
 - Warm-ups: a "Record this one" choice, to hear your passaggio from outside now and then, if it is missed (3.5.3).

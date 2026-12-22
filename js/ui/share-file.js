@@ -3,7 +3,7 @@ import { bookmarks, saveBookmarks } from '../bookmarks.js';
 import { S, $, app, partOf } from '../state.js';
 import { ensurePart, partsSave, renderLib } from './library.js';
 import { blobExt, openLibSong } from './open-song.js';
-import { paintSetup, setupActive, setupSave, setupSteps } from './setup-guide.js';
+import { paintSetup, setupActive, setupNext, setupSave } from './setup-guide.js';
 import { stop } from './player.js';
 import { fmtMB } from '../lib/format.js';
 import { toF32, hasUnsent } from '../lib/diff.js';
@@ -174,11 +174,11 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       (sharePart
         ? " Now upload it to Dropbox and replace the old file of the same name, so the choir's link stays the same."
         : '');
-    if (sharePart && setupActive() && (S.curPart || S.part) === sharePart && !setupSteps().some((x) => !x.done)) {
+    if (sharePart && setupActive() && (S.curPart || S.part) === sharePart && !setupNext()) {
       S.setup.shared = true;
       setupSave();
       paintSetup();
-    } // guide finished: stop pulsing
+    } // the wizard's last step
   } catch (err) {
     txt.textContent = 'Backup failed: ' + ((err && err.message) || 'unknown error') + '.';
   } finally {

@@ -2,6 +2,17 @@
 
 Earlier changes are in the git history.
 
+## 3.8.0 (22/12/2026)
+- **A wizard for new songs (your wish):** Admin → Separate a new song now opens a full-screen wizard with one step at a time: Song, Separate, Lyrics, Other parts, Smooth, Tempo, Align, Play through, Share.
+  - **The first page** asks for the song file, its name, the part, the voice range and, if you like, the lyrics PDF. The PDF is used when the separation is ready. You can also drop the files on the page.
+  - **The graph and the buttons of a step are on one screen.** Before, the steps were in Admin and their buttons in the Editor.
+  - **Back, Skip this step and Next** at the bottom. The one teal button is what to do now; Next says what is missing. Skipped steps show a dash and can still be done.
+  - After Smooth or Align you stay on the page and see the result; Undo is next to the button. Before, the app jumped on by itself.
+  - Close at any time: everything is saved. **Continue set-up** in Admin or the Editor goes on where you stopped. Close asks first while a song is being separated.
+  - On a phone: the same wizard, with the graph on top and the step under it.
+  - Keys: Enter = next step, Esc = close.
+- The list "Set up this song" in Admin and its pulsing buttons are gone; the wizard replaces them.
+
 ## 3.7.2 (22/12/2026)
 - **Help in Settings is up to date again:** the four warm-ups, your voice type and Listen first; warm-ups are not recorded; Update asks about songs that are no longer shared; editing notes on a phone (the graph fills the screen). Sound → More info says what Warm-up voice is.
 

@@ -1,5 +1,5 @@
 // The folded parts of the Editor tab (Pitch line, Beat grid, Lyrics editor): this device remembers which ones you opened
-// (3.2.55). Only your own taps count; when the set-up guide opens one, that is not remembered.
+// (3.2.55). Only your own taps count; when the app opens one, that is not remembered.
 import { readJSON, saveJSON } from '../prefs.js';
 
 const KEY = 'pc-ed-open';

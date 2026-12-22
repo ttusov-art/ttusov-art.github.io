@@ -356,11 +356,11 @@ function removeTempoChange() {
   beatEdited();
   setStatus('Tempo change removed. The tempo before it now runs on.');
 }
-// a visible "done" on the Beat 1 buttons (the one in the beat row and the one in the set-up guide)
+// a visible "done" on the Beat 1 button
 function beatOneConfirm(t) {
   const txt = '✓ Beat 1 set at ' + fmtT1(t);
   S.beatOneMsg = txt;
-  document.querySelectorAll('#bOne,[data-beat1]').forEach((b) => {
+  document.querySelectorAll('#bOne').forEach((b) => {
     const old = b.dataset.lbl || b.textContent;
     b.dataset.lbl = old;
     b.textContent = txt;

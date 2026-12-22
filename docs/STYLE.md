@@ -103,6 +103,12 @@ graph in the see-through look (`--h-ov`, a little lighter than the graph so the 
 under the lyric labels, pitch at the right edge, the rest at the bottom. A tool that needs a selection shows only with one. On a laptop
 the tools stay in rows under the graph.
 
+## The new-song wizard (3.8.0)
+
+The whole screen for one step: a strip of nine steps, a title, one or two sentences, the graph when the step needs it, and only that
+step's controls. Back, Skip and Next stand where the tabs are. **One teal button** (besides Play): the step's own action until it is done, then Next.
+On a laptop everything fits without scrolling, with Play between Back and Next; on a phone the graph comes first and the strip is a row of bars.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

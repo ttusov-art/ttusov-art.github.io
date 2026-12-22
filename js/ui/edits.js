@@ -131,6 +131,7 @@ export function targetEdited(msg) {
   computeViewKeep();
   updateSelInfo();
   draw();
+  paintSetup();
   if (msg) setStatus(msg);
   if (S.cur.libId != null && !S.sug) {
     unpubMark(S.curPart, curSongName());

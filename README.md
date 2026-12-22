@@ -63,6 +63,11 @@ Press `?` in the app for the same list.
 | `Ctrl + Z` | Undo |
 | `Ctrl + Y` | Redo |
 
+| New-song wizard | |
+|---|---|
+| `Enter` | Next step |
+| `Esc` | Close the wizard |
+
 | Timing the lyrics | |
 |---|---|
 | `Space` | Place this line at the playhead |
@@ -76,7 +81,7 @@ Press `?` in the app for the same list.
 
 The moderator prepares the songs and shares them. The admin tools are unlocked with the review key from the inbox script (see below), at the bottom of Settings; then the shield at the top opens them.
 
-**Adding a song.** Choose a part recording (for example an MP3). The app separates the voice from the backing on your device, finds the pitch line and keeps everything in the song library. A set-up guide then walks through the steps: lyrics (also from a PDF), smoothing the pitch line, aligning, tempo and beat 1, timing the lyrics and cleaning up.
+**Adding a song.** Admin → **Separate a new song** opens a wizard. Choose a part recording (for example an MP3). The app separates the voice from the backing on your device, finds the pitch line and keeps everything in the song library. The wizard then goes through the steps one by one: lyrics (also from a PDF), removing other parts, smoothing the pitch line, tempo and beat 1, aligning, playing through with the lyric timing, and sharing. Every step can be skipped and done later (**Continue set-up**).
 
 **Sharing.** Make the share file for a part (a `.zip`), upload it to Dropbox and share the Dropbox link with the choir. Upload the new file under the same name to replace the old one, so the link stays the same. Members' apps ask whether songs that are no longer in the file may be removed from their phone. The app reminds you which songs have changes that are not published yet, and **your own edits** shows them change by change, with the option to put single changes back.
 
@@ -108,6 +113,8 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/ui/practise-menu.js` | The ⋯ menu in Practise's play row (Warm-up, Check-up, Key) |
 | `js/lib/checkup-parts.js` | What a check-up of a song without sections can sing: your loop, bookmarks, lyric lines |
 | `js/ui/` | Screens: the pitch graph (`graph.js`, `graph-tiles.js`, `graph-keys.js`), touching it (`graph-touch.js`, `key-column.js`, `flick.js`), playing (`player.js`, `speed.js`, `loop.js`, `playlist.js`, `metronome.js`, `guide-tone.js`, `media.js` for the lock screen) and the song map below it (`overview.js`), their colours (`colors.js`), the full-screen piano (`piano*.js`), reviewing changes (`review.js`, `moderator-inbox.js`, `approver.js`, `reports.js`, `own-edits.js`, `unpublished.js`), the editors (`edits.js`, `note-editor.js`, `line-tools.js`, `lyric-editor.js`, `repeats.js`, `beat-editor.js`, `editor-folds.js`), the key window (`key-view.js`), the lyrics sheet (`sheet.js`, `sheet-shapes.js`, `sheet-loop.js`, `sheet-pdf.js`), the check-up (`checkup.js`, `checkup-report.js`) and the result after a run (`run-numbers.js`), bookmarks (`bookmarks.js`, `jump-menu.js`) and practising them (`practice-lists.js`, `practice.js`), the warm-up (`warmup.js`), the song library and parts (`library.js`), opening a song and its backings (`open-song.js`), the moderator's set-up guide (`setup-guide.js`), separating a new song (`separate.js`), loading a song from files (`load-files.js`), recordings (`takes.js`, `take-insights.js`, `sessions.js` for one entry per practice session), the delays (`delays.js`, `calibration.js` for Measure delay), your voice while paused (`live-voice.js`), suggesting (`suggest.js`, `approver-request.js`), sharing (`share-file.js`, `share-links.js`, `updates.js`, `pick-songs.js` for choosing songs from a list), the admin panel and member tips (`admin.js`), the usage count (`usage.js`), messages and dialogs (`messages.js`) |
+| `js/ui/wizard.js`, `css/wizard.css` | The new-song wizard: its pages, Back, Skip and Next, borrowing a step's controls from the Editor |
+| `js/ui/setup-guide.js` | The set-up steps of a new song: which are done, and what Next still needs |
 | `js/ui/edit-view.js` | Edit target line on a phone: the graph fills the screen and the note tools float on it |
 | `css/piano.css`, `css/sheet.css`, `css/practice.css`, `css/screens.css`, `css/editor.css` | Styles of the full-screen piano, of the lyrics sheet (also when printed), of the Practise bookmarks window, of Songs, Settings and Admin, and of the Editor tab |
 | `js/lib/warmup.js` | The four warm-ups and the notes of each voice type (lowest, passaggio, highest) |

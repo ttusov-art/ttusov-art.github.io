@@ -83,7 +83,7 @@ async function micForPractise() {
   return true;
 }
 
-// the app itself needs the editor's buttons (a review, the set-up guide, a "sounds off" mark): nothing is open that must close first.
+// the app itself needs the editor's buttons (a review, the new-song wizard, a "sounds off" mark): nothing is open that must close first.
 // Called through setEdFold(true), which also closes Songs or Settings
 export function enterEditor() {
   if (S.mode !== 'editor') paint('editor');
@@ -92,15 +92,6 @@ export function enterEditor() {
 export function showEditor() {
   closeScreen();
   enterEditor();
-}
-
-// the button that leads to a control that is out of sight: its tab, or Songs / Settings / Admin
-export function wayTo(el) {
-  const box = el.closest('.screen');
-  if (box) return box.hidden ? $('#' + box.dataset.opener) : null;
-  const tabbed = el.closest('[data-tab]');
-  if (!tabbed || tabbed.dataset.tab.split(' ').includes(S.mode)) return null;
-  return document.querySelector('#tabBar [data-go="' + tabbed.dataset.tab.split(' ')[0] + '"]');
 }
 
 // ----- Songs, Settings and Admin -----
@@ -160,7 +151,7 @@ export function closeScreen() {
 }
 
 // something above the page that has its own Esc and keys
-const ABOVE = '.key-view:not([hidden]), .sheet-view:not([hidden]), .pno:not([hidden]), .busy-view:not([hidden])';
+const ABOVE = '.key-view:not([hidden]), .sheet-view:not([hidden]), .pno:not([hidden]), .busy-view:not([hidden]), body.wizard';
 const MENUS = ['guideMenu', 'secMenu', 'spdPop', 'sndPop'];
 
 // a field that opens the phone's keyboard; a checkbox (the mic button), a slider or a file button does not (3.2.1)

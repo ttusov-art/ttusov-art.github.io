@@ -25,7 +25,7 @@ function showUpdBtn(force) {
     ae = document.activeElement;
   if (
     !force &&
-    (S.playing || S.editMode || S.tap || !$('#sheetView').hidden || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)))
+    (S.playing || S.editMode || S.tap || document.body.classList.contains('wizard') || !$('#sheetView').hidden || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)))
   )
     return;
   const r = b.getBoundingClientRect();

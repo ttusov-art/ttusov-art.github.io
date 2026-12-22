@@ -28,33 +28,45 @@
   "pages": {
     "listen": [
       {
-        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabListen').click()"
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabListen').click()"
       }
     ],
     "practise": [
       {
-        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabPractise').click()"
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabPractise').click()"
       }
     ],
     "editor": [
       {
-        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); document.querySelectorAll('details').forEach((d) => (d.open = true))"
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); document.querySelectorAll('details').forEach((d) => (d.open = true))"
       }
     ],
     "editing": [
       {
-        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); setTimeout(() => { S.editMode || document.querySelector('#editBtn').click(); S.sel = { a: 2, b: 4, m: 60 }; updateSelInfo(); draw(); }, 100)",
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); setTimeout(() => { S.editMode || document.querySelector('#editBtn').click(); S.sel = { a: 2, b: 4, m: 60 }; updateSelInfo(); draw(); }, 100)",
         "wait": 400
+      }
+    ],
+    "wizard song": [
+      {
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#wizNew').click()",
+        "wait": 500
+      }
+    ],
+    "wizard tempo": [
+      {
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); S.setup = { cleanup: true, smooth: true }; document.querySelector('#setupShow').click()",
+        "wait": 500
       }
     ],
     "songs": [
       {
-        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#songsScreen').hidden && document.querySelector('#songsBtn').click()"
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#songsScreen').hidden && document.querySelector('#songsBtn').click()"
       }
     ],
     "settings": [
       {
-        "js": "document.querySelector('#settingsScreen').hidden && document.querySelector('#settingsBtn').click()"
+        "js": "document.body.classList.contains('wizard') && document.querySelector('#wizClose').click(); document.querySelector('#settingsScreen').hidden && document.querySelector('#settingsBtn').click()"
       }
     ],
     "admin": [

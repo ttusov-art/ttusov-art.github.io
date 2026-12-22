@@ -64,8 +64,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   or a loop. Going over all recordings: `S.takes.flatMap(recordingsOf)`. A repeat is graded in `endTake()`, while its song is still open.
 - Small things the device remembers (`pc-…` keys in localStorage) go through `js/prefs.js` (`readJSON`, `readText`, `save`,
   `saveJSON` with the words for what is saved): a failed save is then said once. Older modules still call `localStorage` themselves.
-- Set-up guide (`js/ui/setup-guide.js`): `S.setup` = which steps are done, saved with the song; a finished step calls `setupMark(k)`,
-  which goes on to the next step by itself.
+- New-song wizard (3.8.0): `js/ui/setup-guide.js` has the steps (`setupSteps()`: done, ready, needs), `js/ui/wizard.js` the screen. `S.setup` = which steps
+  are done or `skipped`, saved with the song; a finished step calls `setupMark(k)` and nothing jumps. The controls of a step are the Editor's own: `BORROW` moves
+  them in, `giveBack()` puts them back; `close()` and `show()` are the only ones that call it. `body.dataset.wiz` = the page that shows.
 - Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
 - Choosing songs from a list (new, restored, old ones): `pickList()` in `js/ui/pick-songs.js` (3.3.0). An **old song** has a `base` (it came

@@ -129,8 +129,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 @keyframes nextPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 0%,transparent)}}
 .next-step{animation:nextPulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.next-step{animation:none}}
-.setup-pulse{border-color:var(--accent)!important;outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
-.gate-field.setup-pulse{border-radius:8px}
 .boot-view{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .3s}
 .boot-view.out{opacity:0;pointer-events:none}
 .boot-card{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--fg)} .boot-card img{border-radius:18px} .boot-card b{font-family:var(--font-display);font-size:24px}
@@ -234,9 +232,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .lane-mic .mic-btn .dot{position:absolute;top:3px;right:3px;width:7px;height:7px}
 .lane-mic .mic-btn .dot.live{box-shadow:0 0 0 2px color-mix(in srgb,var(--off) 30%,transparent)}
 /* Practise (3.2.24) and the Editor (3.2.27) have the Listen look (docs/STYLE.md): no frames, a soft fill, rounded corners, 40 px (tapped on 44, see pointer:coarse); the main step stays teal. The note groups (.ed-grp) are one soft group each instead */
-:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)){border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);box-sizing:border-box;padding:6px 14px;justify-content:center}
-:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)):not(.primary):not(:disabled):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
-:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn).primary{background:var(--accent);color:var(--accent-ink)}
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#wizTop,#wizBody,#wizNav,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)){border:0;border-radius:var(--r-pic);background:var(--soft);min-height:var(--h-btn);box-sizing:border-box;padding:6px 14px;justify-content:center}
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#wizTop,#wizBody,#wizNav,#lyrPanel) :is(button,.btn):not(.link-btn):not(:where(.ed-grp>button)):not(.primary):not(:disabled):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+:where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#wizTop,#wizBody,#wizNav,#lyrPanel) :is(button,.btn).primary{background:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on{background:color-mix(in srgb,var(--accent) 72%,transparent);border-color:var(--accent);color:var(--accent-ink)}
 .mic-btn.guide-on.mic-wait{background:var(--accent-soft);color:var(--accent)}   /* on, waiting for the microphone */
 .mic-btn input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
@@ -399,13 +397,6 @@ display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px
 .ed-lyr{display:flex;flex-direction:column;gap:6px;margin-top:8px;flex:1 1 100%;min-width:0;max-width:100%}
 .ed-lyr .lyr-list{min-width:0;position:relative}
 .ed-lyr .lyr-x,.ed-lyr .lyr-t{cursor:pointer}
-.setup-steps{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.setup-steps li{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.setup-steps li .st-head{display:flex;align-items:center;gap:8px;font-weight:600}
-.setup-steps li .st-n{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--line);color:var(--muted)}
-.setup-steps li.done{opacity:.6} .setup-steps li.done .st-n{background:var(--accent);color:#fff}
-.setup-steps li.next{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)} .setup-steps li.next .st-n{background:var(--accent);color:#fff}
-.setup-steps li .row{gap:6px} .setup-steps li:not(.next) .st-body{display:none}
 button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .fold>summary .unpub-dot,.adm-news .unpub-dot{color:#b45309;font-weight:600}
 .lyr-pending{font-size:13px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#f59e0b 16%,var(--surface));border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));color:var(--fg)}
@@ -456,7 +447,7 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
   .mute-btn::after,.lane-mic .mic-btn::after,.kb-arrow::after,.sec-btn::after,.link-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   .link-btn{position:relative}
   #rTargetBox::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* graph buttons: 34 to the eye, 44 to the finger */
-  :where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#lyrPanel) :is(button,.btn):not(.link-btn)::after,.ed-grp>button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* 40 to the eye, 44 to the finger */
+  :where(#result,#takesPanel,.prac-bar,#editBar,#lyrTapBtns,#edFold,#edLyrBox,#pitchTools,#wizTop,#wizBody,#wizNav,#lyrPanel) :is(button,.btn):not(.link-btn)::after,.ed-grp>button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}   /* 40 to the eye, 44 to the finger */
   .kb-arrow{position:absolute} #kbUp::after{top:0;transform:translateX(-50%)} #kbDown::after{top:auto;bottom:0;transform:translateX(-50%)}
   summary,label.check{min-height:44px;padding-top:10px;padding-bottom:10px;box-sizing:border-box} input[type=range]{min-height:44px}
 }
@@ -554,6 +545,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <link rel="stylesheet" href="css/practice.css">
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/wizard.css">
 </head>
 <body data-mode="listen">
 <div class="boot-view" id="bootView" role="status" aria-live="polite"><div class="boot-card"><img src="icon.svg" alt="" width="72" height="72"><b>Part Coach</b><div class="boot-keys" id="bootKeys" aria-hidden="true"></div><span id="bootText">Getting ready…</span></div></div>
@@ -634,6 +626,14 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <div class="hd-btns" role="group" aria-label="Sound, settings and admin"><button id="muteAll" type="button" class="mute-btn" aria-pressed="false" aria-label="Mute all sound" title="Mute all sound (key: M)"><svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="mute-lbl">Muted</span></button><button id="settingsBtn" type="button" class="hd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsScreen" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="adminBtn" type="button" class="hd-btn adm-btn" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="adminScreen" aria-label="Admin" title="Admin: this device has the moderator's tools"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button></div>
   </header>
 
+  <!-- the new-song wizard (js/ui/wizard.js, css/wizard.css): its head, then the graph's card below, then the controls of the step -->
+  <section class="wiz-top" id="wizTop" aria-labelledby="wizTitle" hidden>
+    <div class="wiz-bar"><span class="wiz-count" id="wizCount"></span><b class="wiz-song" id="wizSong"></b><button id="wizClose" type="button" title="Close the wizard (Esc). What you did is saved">Close</button></div>
+    <ol class="wiz-steps" id="wizSteps"></ol>
+    <h1 class="wiz-title" id="wizTitle" tabindex="-1"></h1>
+    <p class="wiz-help" id="wizHelp"></p>
+  </section>
+
 
   <section class="panel lane">
     <div class="lyr" id="lyrBar" hidden tabindex="-1"><button id="sheetOpen3" class="lyr-open" data-tab="listen practise" type="button" hidden aria-label="Open the lyrics sheet" title="Lyrics sheet (or tap the lyrics)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/></svg></button><div class="lyr-text"><div class="lyr-next lyr-prev" id="lyrPrev" hidden></div><div class="lyr-now" id="lyrNow"></div><div class="lyr-next" id="lyrNext"></div></div></div>
@@ -656,7 +656,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <button id="sgStop" type="button">Cancel</button>
       </div>
     </div>
-    <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note or the timing of a line, then tap Suggest my edits. The moderator checks it, and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
+    <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note or the timing of a line, then tap Suggest my edits. The moderator checks it, and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button></div>
     <div class="edit-bar lyr-tapbtns" id="lyrTapBtns" data-tab="editor" hidden><button id="lyrBack" class="lyr-sheet" type="button" aria-label="Back to the previous line and keep its time" title="Back to the previous line (keep its time)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5l-8 7 8 7z"/><path d="M7 5v14"/></svg><span>Back</span></button><button id="lyrSkip" class="lyr-sheet" type="button" aria-label="Skip this line and keep its time" title="Skip this line (keep its time)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l8 7-8 7z"/><path d="M17 5v14"/></svg><span>Skip</span></button><button id="lyrUndo" class="lyr-sheet" type="button" aria-label="Undo the last lyric timing change" title="Undo the last timing change (Back and Skip are not undone)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button><button id="lyrPlace" class="lyr-sheet lyr-place" type="button" aria-label="Place this line here" title="Place this line at the playhead (Space)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 19h16"/></svg><span>Place here</span></button></div>
     <div class="edit-bar" id="editBar" data-tab="editor" hidden>
       <div class="ed-grps">
@@ -677,6 +677,31 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="ed-lyr" id="edLyrBox" data-tab="editor" hidden><div class="lyr-list" id="lyrList" hidden></div><span class="small" id="lyrHint"></span></div>
       <div class="end-tip" id="endTip" data-tab="listen practise" hidden role="status"><span class="small">Heard a wrong note or a lyric out of time? Fix it in the <b>Editor</b> tab (words: in the Lyrics editor), then tap Suggest my edits. Every fix helps the whole choir.</span><div class="row"><button id="endTipGo" type="button" class="primary">Show me</button><button id="endTipOff" type="button" class="link-btn">Don't show again</button><button id="endTipX" type="button" class="link-btn" aria-label="Close the tip">Close</button></div></div>
     </div>
+  </section>
+
+  <section class="wiz-body ed-sec" id="wizBody" aria-label="Controls of this step" hidden>
+    <div class="wiz-page" data-page="song" hidden>
+      <div class="wiz-drop"><span class="btn">Choose song file<input id="sepFile" type="file" aria-label="Choose song file"></span><span class="small" id="wizFileName"></span></div>
+      <div class="set-row"><label for="wizName">Song name</label><input id="wizName" type="text" autocomplete="off" maxlength="120" enterkeyhint="next"></div>
+      <div class="set-row"><label for="wizPart">Part</label><select id="wizPart"></select></div>
+      <div class="set-row"><label for="wizRange">Voice range</label><select id="wizRange"><option value="low">Low voice (bass, baritone, tenor)</option><option value="high">High voice (alto, soprano)</option></select></div>
+      <div class="set-row"><span>Lyrics</span><span class="wiz-pdf"><span class="small" id="wizPdfName"></span><span class="btn">Choose lyrics PDF<input id="wizPdf" type="file" accept="application/pdf,.pdf" aria-label="Choose lyrics PDF"></span></span></div>
+      <label class="check" for="keepLib"><input id="keepLib" type="checkbox" checked>Keep in library</label>
+    </div>
+    <div class="wiz-page" data-page="sep" hidden>
+      <div class="sep-row"><b id="sepName"></b><span class="engine" id="engine" hidden></span></div>
+      <div class="sep-row"><div class="bar"><i id="sepFill"></i></div></div>
+      <span id="sepText" role="status"></span>
+      <button id="sepCancel" type="button" hidden>Stop separating</button>
+    </div>
+    <div class="wiz-page lyr-body" data-page="lyrics" hidden><div class="wiz-slot"></div></div>
+    <div class="wiz-page" data-page="cleanup" hidden><div class="wiz-slot"></div><div class="wiz-acts"><button type="button" class="wiz-undo">↶ Undo</button></div></div>
+    <div class="wiz-page" data-page="smooth" hidden><div class="wiz-acts"><button id="wizSmooth" type="button">Smooth</button><button type="button" class="wiz-undo">↶ Undo</button></div></div>
+    <div class="wiz-page" data-page="tempo" hidden><div class="wiz-acts"><button id="wizClick" type="button">Click on/off</button></div><div class="wiz-slot"></div></div>
+    <div class="wiz-page" data-page="align" hidden><div class="wiz-acts"><button id="wizAlign" type="button">Align to grid</button><button type="button" class="wiz-undo">↶ Undo</button></div></div>
+    <div class="wiz-page" data-page="timed" hidden><span class="small" id="wizTimed"></span></div>
+    <div class="wiz-page" data-page="share" hidden><div class="wiz-acts"><button id="wizShare" type="button">Go to sharing</button><button id="wizAgain" type="button">Add another song</button></div></div>
+    <p class="wiz-msg" id="wizMsg" role="status"></p>
   </section>
 
   <!-- Update and Suggestions: in every tab -->
@@ -714,7 +739,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 
   <!-- the moderator's tools for the song (3.2.55: two folds; before, one long box under the graph) -->
   <div id="pitchTools" data-tab="editor" hidden>
-    <button id="setupShow" type="button" class="link-btn" title="Show the step-by-step set-up guide for the open song">Set-up guide</button>
+    <button id="setupShow" type="button" class="link-btn" title="Set up the open song step by step">Set-up wizard</button>
     <details class="panel ed-sec" id="lineTools">
       <summary>Pitch line</summary>
       <div class="ed-body">
@@ -729,7 +754,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
           <div class="set-row"><label for="gateIn">Pitch line sensitivity</label><span class="val" id="gateV">100% (everything)</span></div>
           <input id="gateIn" type="range" min="0" max="100" step="1" value="100" aria-label="Pitch line sensitivity">
           <span class="small">Lower it to drop quiet bits, such as singers of other parts in the background. Undo takes it back.</span>
-          <div class="row" id="gateDoneRow" hidden><button id="gateDone" type="button" class="primary">Other parts removed ✓</button><span class="small">Tap when only your part is left (remove any leftovers with Edit target line first).</span></div>
         </div>
       </div>
     </details>
@@ -745,7 +769,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
           <button id="bTap" type="button" title="Tap along with the beat while the song plays (keyboard: T)">Tap tempo</button>
           <button id="bOne" type="button" title="Make the beat at the playhead the first beat of a bar">Beat 1 here</button>
           <button id="bTempo" type="button" title="The song changes tempo at the playhead: start a new tempo section here">New tempo here</button>
-          <button id="tempoOk" type="button" class="primary wide" hidden title="Set-up guide: the clicks sit on the beat and beat 1 is right">Tempo is right ✓</button>
           <button id="bTempoMove" type="button" class="wide" hidden title="Move the nearest tempo change to the playhead (on a beat of the new tempo)">Move tempo change here</button>
           <button id="bTempoDel" type="button" class="wide" hidden title="Remove the nearest tempo change">Remove tempo change</button>
         </div>
@@ -776,7 +799,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="admin-tools" id="lyrTools" hidden>
         <h3>For the moderator</h3>
         <div class="ed-pair">
-          <span class="btn">Import from PDF<input id="lyrPdf" type="file" accept="application/pdf,.pdf" aria-label="Import lyrics from a PDF with one column per part"></span>
+          <span class="btn" id="lyrPdfBtn">Import from PDF<input id="lyrPdf" type="file" accept="application/pdf,.pdf" aria-label="Import lyrics from a PDF with one column per part"></span>
           <button id="lyrSnapAll" type="button" title="Move every line to the nearest beat line">Snap all lines now</button>
           <button id="lyrAuto" type="button" class="wide" title="Place every line where its singing seems to start">Place lines automatically</button>
           <button id="lyrClear" type="button" class="wide">Remove lyrics</button>
@@ -1040,17 +1063,8 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div>
     <div class="share-box">
       <b>Add a new song</b>
-      <span class="small">Choose a song (for example a part MP3). The app separates the voice, finds the pitch line and keeps it in the library, in the part chosen in Songs. If you already have the vocals on their own (or a .ntpsession file), use Add vocals from this device.</span>
-      <div class="row"><span class="btn primary">Separate a new song<input id="sepFile" type="file" aria-label="Choose a song to separate the vocals from"></span><button id="admAddVocals" type="button" title="A vocals-only audio file or a .ntpsession file">Add vocals from this device</button></div>
-    <div class="sep-box" id="sepBox" hidden>
-      <div class="sep-row"><b id="sepName"></b><span class="engine" id="engine" hidden></span></div>
-      <div class="sep-row"><div class="bar"><i id="sepFill"></i></div><span class="small" id="sepText"></span></div>
-      <div class="sep-row">
-        <label class="check" for="keepLib"><input id="keepLib" type="checkbox" checked>Keep in library</label>
-        <button id="sepCancel" type="button">Cancel</button>
-      </div>
-      <span class="small">Keep this page open and the screen on while it works. On a laptop this takes a few minutes; on a phone it can take much longer.</span>
-    </div>
+      <span class="small">Choose a song (for example a part MP3). The app separates the voice, finds the pitch line and keeps it in the library; a wizard takes you through every step. If you already have the vocals on their own (or a .ntpsession file), use Add vocals from this device.</span>
+      <div class="row"><button id="wizNew" type="button" class="primary">Separate a new song</button><button id="setupCont" type="button" hidden>Continue set-up</button><button id="admAddVocals" type="button" title="A vocals-only audio file or a .ntpsession file">Add vocals from this device</button></div>
     </div>
     <div class="share-box">
       <b>Parts</b>
@@ -1067,12 +1081,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <option value="high">High voice (alto, soprano)</option>
       </select>
       </div>
-    </div>
-    <div class="share-box setup-box" id="setupBox" hidden>
-      <b>Set up this song: <span id="setupName"></span></b>
-      <span class="small">Work through the steps in order; the next one is highlighted. Steps tick themselves off when the app sees them done.</span>
-      <ol class="setup-steps" id="setupSteps"></ol>
-      <div class="row"><button id="setupHide" type="button" class="link-btn">Hide the guide for this song</button></div>
     </div>
     <div class="share-box">
       <b>Organise songs (<span id="admPart"></span>)</b>
@@ -1132,6 +1140,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <div class="pick-wrap prac-more" data-tab="practise"><button id="pracMore" type="button" class="icon-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pracMenu" aria-label="Warm-up, Check-up and Key" title="Warm-up, Check-up and Key"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="pick-menu prac-menu" id="pracMenu" role="menu" aria-label="Warm-up, Check-up and Key" hidden><button id="warmBtn" type="button" title="Choose a warm-up: whole voice, lower register, passaggio or higher register" role="menuitem"><span class="pm-name">Warm-up</span><span class="pm-meta">choose one</span></button><button id="checkBtn" type="button" title="Sing the song (or a section) once; afterwards you get the sections to work on" role="menuitem"><span class="pm-name">Check-up</span><span class="pm-meta">sing once</span></button><button id="pracKey" type="button" role="menuitem" title="The key of the song: see its notes on a piano"><span class="pm-name">Key</span><span class="pm-meta" id="pracKeyV">–</span></button></div></div>
     <div class="pick-wrap lane-bm"><button id="secBtn" type="button" class="sec-btn" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" role="menu" hidden></div></div>
     </div>
+<div class="wiz-nav" id="wizNav" role="group" aria-label="Wizard" hidden><button id="wizBack" type="button">Back</button><button id="wizSkip" type="button">Skip this step</button><button id="wizNext" type="button" title="Next (Enter)">Next</button></div>
 <nav class="tabbar" id="tabBar" aria-label="Songs, Listen, Practise or Editor">
   <button id="songsBtn" type="button" title="Songs (O): your library; the number is how many songs this part has"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Songs</span><span class="hd-n" id="libN" hidden></span></button>
   <button id="tabListen" type="button" data-go="listen" aria-current="page" title="Listen (1)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg><span>Listen</span></button>
@@ -1184,7 +1193,8 @@ import { initPiano, pianoBack, pnoOpen } from './js/ui/piano.js';
 import { initWarmup, openWarmup } from './js/ui/warmup.js';
 import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, setPart, setPartRange } from './js/ui/library.js';
 import { initOpenSong, openLibSong } from './js/ui/open-song.js';
-import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
+import { paintSetup } from './js/ui/setup-guide.js';
+import { initWizard, wizardBack } from './js/ui/wizard.js';
 import { initEditorFolds } from './js/ui/editor-folds.js';
 import { paintEditView } from './js/ui/edit-view.js';
 import { initSeparate } from './js/ui/separate.js';
@@ -1219,7 +1229,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.7.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.8.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1312,7 +1322,7 @@ paintToggle('toneBtn','Tone',toneIsOn());
 try{ if(localStorage.getItem('pc-guide-muted')==='1') setGuideMuted(true); }catch(x){}
 $('#editBtn').addEventListener('click',()=>{ if(S.editMode){ if(S.tap) setEditMode(false); else closeEditor(false); } else { setEditMode(true); if(document.body.classList.contains('note-view')) setStatus('Hold the graph to select a beat; keep holding and drag for more. The other note buttons then appear. Hold inside the selection to clear it.'); } });   // the two editors can be open together; closing one keeps the other
 // the editor's buttons are shown while the Editor tab is open (js/ui/modes.js): setEdFold(true) brings that tab forward, from anywhere
-function setEdFold(on){ if(on){ closeScreen(); if(S.mode!=='editor'){ enterEditor(); return; } } setTimeout(setupPulse,0); { const rb=$('#reportBtn'); if(rb) rb.hidden=!canReport(); } const ed=S.mode==='editor'; $('#edFold').hidden=!ed; $('#edLyrBox').hidden=!ed||!S.tap; if(document.getElementById('pitchTools')) paintAdminTools(); }
+function setEdFold(on){ if(on){ closeScreen(); if(S.mode!=='editor'){ enterEditor(); return; } } { const rb=$('#reportBtn'); if(rb) rb.hidden=!canReport(); } const ed=S.mode==='editor'; $('#edFold').hidden=!ed; $('#edLyrBox').hidden=!ed||!S.tap; if(document.getElementById('pitchTools')) paintAdminTools(); }
 $('#edClearSel').addEventListener('click',()=>{ S.sel=null; updateSelInfo(); draw(); });
 $('#edTimeBtn').addEventListener('click',()=>{ if(S.tap){ if(S.editMode) stopTap(); else closeEditor(false); return; } startTap(); });
 initBeatEditor();
@@ -1345,7 +1355,7 @@ $('#reqSend').addEventListener('click',reqSend);
 $('#wipeBtn').addEventListener('click',wipeAll);
 initWarmup();
 initOpenSong();
-initSetupGuide();
+initWizard();
 initEditorFolds();
 initSeparate();
 initLoadFiles();
@@ -1370,6 +1380,7 @@ initMedia();
     if(reviewBlocks()) return true;   // Back never throws decisions away
     if(S.editMode){ $('#editBtn').click(); return true; }     // the same as Done editing (asks first when edits are not sent yet)
     if(S.tap){ $('#edTimeBtn').click(); return true; }        // the same as stopping Time lyrics
+    if(wizardBack()) return true;
     return false; };
   window.addEventListener('popstate',()=>{ if(!armed) return;
     if(closeTop()){ try{ history.pushState({pcGuard:1},''); }catch(e){} return; }
@@ -1415,7 +1426,7 @@ canvas.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') setAlt(e.
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'&&e.buttons) setAlt(e.altKey); },true);
 // keyboard while practising (laptop): Space play/pause, ←/→ one beat back/forward
 document.addEventListener('keydown',e=>{
-  if(S.editMode||S.tap||e.ctrlKey||e.metaKey||e.altKey||!$('#dlgView').hidden) return;
+  if(S.editMode||S.tap||e.ctrlKey||e.metaKey||e.altKey||!$('#dlgView').hidden||document.body.classList.contains('wiz-plain')) return;
   const tg=document.activeElement&&document.activeElement.tagName; if(/INPUT|TEXTAREA|SELECT/.test(tg)) return;
   const k=e.key, sheet=!$('#sheetView').hidden; let done=true;
   if(k===' '||e.code==='Space') (S.playing||S.review)?stop():play();
@@ -1465,6 +1476,7 @@ const SHORTCUTS=[
   ['Tabs',[['O','Songs'],['1','Listen'],['2','Practise'],['3','Editor']]],
   ['Practising',[['Space','Play or pause'],['← →','One beat back or forward'],['S','Speed'],['M','Mute or unmute'],['Esc','Close what is open'],['?','This list']]],
   ['Editing the pitch line',[['← →','Half a beat back or forward'],['Ctrl + ← →','Half a screen back or forward'],['Shift + ← →','Select, half a beat at a time'],['↑ ↓','Up or down a semitone'],['Shift + ↑ ↓','Up or down an octave'],['Enter','Fill'],['Delete','Remove'],['T','Tap tempo'],['Alt (hold)','Finer grid'],['Esc','Clear the selection'],['Ctrl + Z','Undo'],['Ctrl + Y','Redo']]],
+  ['New-song wizard',[['Enter','Next step'],['Esc','Close the wizard']]],
   ['Timing the lyrics',[['Space','Place this line at the playhead'],['→','Skip this line'],['←','Back to the previous line'],['Ctrl + Z','Undo the last timing change']]]
 ];
 function openShortcuts(){
@@ -1494,7 +1506,7 @@ $('#lyrApply').addEventListener('click',()=>{ applyLyricText(); lyrPendingCheck(
 $('#lyrTextUndo').addEventListener('click',()=>{ if(lyrTextDiffers()){ $('#lyrText').value=S.lyrics.map(l=>l.text).join('\n'); lyrPendingCheck(false); setStatus('Text changes undone.'); return; }
   const h=S.lyrTextHist&&S.lyrTextHist.pop(); if(!h) return; S.lyrics=h; dropLyricSteps(); $('#lyrText').value=h.map(l=>l.text).join('\n'); $('#lyrCheckNote').hidden=true; S.needTiming=false; lyrChanged(); setStatus('The lyric lines are back as they were.'); });
 $('#lyrText').addEventListener('focusout',()=>setTimeout(()=>{ if(document.activeElement!==$('#lyrText')) lyrPendingCheck(true); },250));
-$('#lyrText').addEventListener('input',()=>{ lyrPendingCheck(false); setupPulse(); });
+$('#lyrText').addEventListener('input',()=>{ lyrPendingCheck(false); });
 $('#lyrAuto').addEventListener('click',()=>autoPlace(false));
 $('#lyrTap').addEventListener('click',()=>S.tap?closeEditor(false):startTap());   // stopping the timing asks about edits not sent yet
 $('#lyrClear').addEventListener('click',e=>{ const b=e.currentTarget; if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Tap again to remove'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Remove lyrics'; },4000); return; } delete b.dataset.armed; b.textContent='Remove lyrics'; stopTap(); S.lyrics=[]; renderLyrics(true); saveLyrics(); draw(); setStatus('Lyrics removed.'); });
@@ -1512,7 +1524,7 @@ renderLyrics(true);
 $('#hintInstall').hidden=isStandalone();
 // the fold-out panels that are left (Lyrics editor, Your recordings) start folded; when the app points at something inside one (a pulsing next step), it opens
 { const openFor=el=>{ const d=el&&el.closest&&el.closest('details.panel'); if(d&&!d.open&&!d.hidden) d.open=true; };
-  new MutationObserver(ms=>{ for(const m of ms){ const el=m.target; if(el.nodeType===1&&/(^|\s)(next-step|setup-pulse)(\s|$)/.test(el.className||'')) openFor(el); } })
+  new MutationObserver(ms=>{ for(const m of ms){ const el=m.target; if(el.nodeType===1&&/(^|\s)(next-step)(\s|$)/.test(el.className||'')) openFor(el); } })
     .observe($('#lyrPanel').parentNode,{subtree:true,attributes:true,attributeFilter:['class']}); }
 // when the app points at something inside Songs (the song picker hint, a link to add), that screen opens
 { new MutationObserver(ms=>{ for(const m of ms){ const el=m.target; if(el.nodeType!==1) continue;
@@ -1571,7 +1583,7 @@ $('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part
     await restoreFrom(new File([blob],'share.zip')); }
   catch(err){ t.textContent='Restore failed: '+((err&&err.message)||'unknown error')+'.'; } finally{ await busyHide(null); } });
 $('#edRedo').addEventListener('click',edRedo);
-{ let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
+{ let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); },60); }); }
 initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, M mute, ? all shortcuts.</p>');
 // Settings → Help: how editing works, for a mouse or a touch screen (3.2.5: it used to replace the help while editing)
