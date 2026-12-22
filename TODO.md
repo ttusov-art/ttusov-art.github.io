@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, sideways: the lyrics sheet with a real song from a PDF: enough lines in sight, the columns clear of the camera hole and Android's buttons, all buttons easy to hit, in both directions (since 3.11.0).
 - Phone, sideways: the notes fall onto the piano: nothing behind the camera hole or the phone's own buttons (turn it both ways), Play under the thumb, the speed of the falling notes, one finger on the keys, dark and light; turn the phone while a song plays (since 3.10.0).
 - Phone, sideways, singing in Practise: is your dot on the line above the keys easy to follow (since 3.10.0)?
 - Phone: the key window (Practise → ⋯ → Key) without Pedal, then Bigger keys; a few other windows (Check-up, New bookmark, Measure delay) in dark and light: easy to read and tap (since 3.9.0).
@@ -144,6 +145,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.11.0: the lyrics sheet sideways has its buttons left and right in columns (your wish).
 - 3.10.2: sideways: shorter keys, the song map on the right, Previous, Next and Start over right above Play (your wishes).
 - 3.10.1: the sideways piano in the look of the upright keys (your wish).
 - 3.10.0: a phone held sideways shows falling notes over a piano (your idea).

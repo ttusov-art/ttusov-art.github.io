@@ -138,10 +138,6 @@ table.sheet td.tap {
   user-select: none;
   -webkit-touch-callout: none;
 }
-#shapesAll[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
 .sheet-body {
   position: relative;
   flex: 1;
@@ -434,6 +430,75 @@ table.sheet td.tap.tl-weak.now {
 }
 
 /* printing: only the sheet, on A4 */
+/* a phone held sideways (3.11.0, the same test as js/ui/fall-view.js): the two bars become narrow columns, so the lyrics get the
+   whole height. Left: how the sheet looks (shapes, text size). Right: Close on top, then Bookmarks, Voice and Play under the thumb */
+@media screen and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .sheet-view {
+    --col: 56px;
+    flex-direction: row;
+  }
+  .sheet-bar,
+  .sheet-nav {
+    flex: none;
+    box-sizing: content-box;
+    width: var(--col);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 4px calc(8px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+  }
+  .sheet-bar {
+    padding-left: calc(4px + env(safe-area-inset-left, 0px));
+    border-right: 1px solid var(--line);
+    align-items: flex-start;
+  }
+  .sheet-nav {
+    padding-right: calc(4px + env(safe-area-inset-right, 0px));
+    border-left: 1px solid var(--line);
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .sheet-top,
+  .sheet-type {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sheet-top button {
+    width: 48px;
+    padding: 0;
+  }
+  /* only its picture; the words stay for screen readers */
+  #shapesAllLbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sheet-nav #sheetPlay {
+    order: -1;
+  }
+  .sheet-top-r {
+    position: absolute;
+    z-index: 1; /* above the right column, which comes later in the page */
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(4px + env(safe-area-inset-right, 0px));
+    width: var(--col);
+    justify-content: center;
+  }
+  .sheet-top-r button {
+    width: 52px;
+    font-size: 13px;
+  }
+  .sheet-body {
+    min-width: 0;
+    padding: 8px 4px 24px;
+  }
+  .sheet-nav .pick-wrap .pick-menu {
+    right: calc(100% + 8px) !important;
+    bottom: 8px;
+    max-height: calc(100dvh - 16px);
+  }
+}
 @media print {
   table.sheet col.off,
   table.sheet th.off,

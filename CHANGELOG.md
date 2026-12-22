@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.11.0 (22/12/2026)
+- **Lyrics sheet on a phone held sideways: the buttons stand in two narrow columns (your wish),** so the lyrics get the whole height. Left: melody shapes, A− and A+. Right: Close on top, then Bookmarks, Voice and Play. Upright and on a laptop the buttons stay where they were.
+- Fixed: with the melody shapes on, their button was teal on teal and hard to read.
+
 ## 3.10.2 (22/12/2026)
 - **Phone held sideways (your wishes):** the piano keys are about a quarter shorter, so the falling notes get more room. The song map stands on the right of the graph. Previous song, Next song and Start over are right above Play; Repeat song (or ⋯) and Bookmarks are above them.
 

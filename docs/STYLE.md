@@ -128,6 +128,8 @@ On a laptop everything fits without scrolling, with Play between Back and Next; 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the
 bottom, in the Listen look. The column headers are the switches for the columns (a hidden one is a thin strip with
 its name sideways); section names run sideways in a narrow first column. The lyrics take the whole width.
+On a phone held sideways (3.11.0) they take the whole height instead: the two bars become columns, looks on the left (shapes as a
+picture only, A− A+), Close, Bookmarks, Voice and Play on the right.
 
 ## Words
 
