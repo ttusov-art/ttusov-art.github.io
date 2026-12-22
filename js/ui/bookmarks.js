@@ -12,7 +12,7 @@ import { stop, updateTime } from './player.js';
 import { isWholeLoop, loopActive, updateLoopUI } from './loop.js';
 import { stopPractice } from './practice.js';
 import { keepRate } from './speed.js';
-import { draw, setWin } from './graph.js';
+import { draw } from './graph.js';
 import { lyricIndexAt, nextTimedAfter } from './lyric-editor.js';
 
 const span = (bm) => fmtT(bm.a) + (bm.b != null ? '–' + fmtT(bm.b) : '');
@@ -66,7 +66,6 @@ export async function addBookmark() {
     name: nameAt(a),
     a,
     b: loop ? S.loop.b : null,
-    win: S.win,
     created: Date.now(),
   };
   if (!loop) bm.pe = phraseEnd(a, S.lyrics, S.dur);
@@ -91,7 +90,6 @@ async function openBookmark(bm) {
     }
     if (!(await openLibSong(song.id))) return;
   }
-  setWin(bm.win || S.win, false);
   if (bm.b != null) setPracticeLoop(bm.a, bm.b);
   else if (!isWholeLoop()) clearLoop(); // else Play would jump back to the other loop
   S.pos = Math.min(S.dur, bm.a);

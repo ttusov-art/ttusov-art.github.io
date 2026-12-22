@@ -8,7 +8,7 @@ import { setStatus } from './messages.js';
 import { play, stop, updateTime } from './player.js';
 import { loopStart } from './loop.js';
 import { keepRate } from './speed.js';
-import { draw, setWin } from './graph.js';
+import { draw } from './graph.js';
 import { leaveEditor } from './edits.js';
 import { checkupEnd } from './checkup.js';
 import { setPracticeLoop } from './bookmarks.js';
@@ -64,7 +64,6 @@ async function prepare(P, { bm, s }) {
     if (!(await openLibSong(s.id))) return false;
     if (S.prac !== P) return false;
   }
-  if (bm.win) setWin(bm.win, false);
   setPracticeLoop(bm.a, Math.min(S.dur, endOf(bm))); // before the speed: then only the loop is slowed down, not the whole song
   await keepRate(rate);
   return true;

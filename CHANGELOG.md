@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.45 (22/12/2026)
+- **Your zoom stays when you open a bookmark (your wish).** Before, a bookmark brought back the zoom it was made with. The same in a bookmark playthrough. Bookmarks no longer store a zoom; the one in older bookmarks is ignored.
+
 ## 3.2.44 (22/12/2026)
 - **See which key you press (your wish).** While you hold or slide a finger on the keys left of the graph, the note's name shows large above your finger, just right of the keys. It follows as you slide and goes when you let go.
 

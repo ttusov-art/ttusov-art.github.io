@@ -180,7 +180,6 @@ function savePractice(weak, btn) {
     a: +x.a.toFixed(2),
     b: +Math.min(S.dur, x.b).toFixed(2),
     rate: 1,
-    win: S.win,
     created: Date.now(),
   }));
   const list = {

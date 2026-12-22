@@ -1,5 +1,6 @@
-// Bookmarks (a passage with its loop and zoom) and practice lists, as this device remembers them. No page access.
-// A bookmark: { id, uid or libId: its song, song, name, a, b: end of the loop or null, pe: end of the phrase when b is null, win }
+// Bookmarks (a passage with its loop) and practice lists, as this device remembers them. No page access.
+// A bookmark: { id, uid or libId: its song, song, name, a, b: end of the loop or null, pe: end of the phrase when b is null }
+// (Bookmarks made before 3.2.45 also carry win, the zoom of that moment; it is no longer used: your zoom stays.)
 // A practice list: { id, name, def: repeats, gap: pause in s, items: [{ id: of the bookmark, rep: own repeats or null }] }
 import { S, partOf } from './state.js';
 import { forget, readJSON, readText, save, saveJSON } from './prefs.js';

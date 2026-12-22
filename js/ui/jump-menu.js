@@ -57,7 +57,7 @@ export function openJumpMenu() {
     if (!here.length)
       note(
         'pm-empty',
-        'No bookmarks in this song yet. Loop a passage (and pick a tempo and zoom), then tap Bookmark this loop.',
+        'No bookmarks in this song yet. Loop a passage, then tap Bookmark this loop.',
       );
     if (sections.length) {
       note('pm-sep');

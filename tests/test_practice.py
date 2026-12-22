@@ -102,10 +102,13 @@ def main():
         check("a tap elsewhere closes the menu", not seen("#secMenu"))
 
         # ---------- opening, renaming, deleting ----------
-        js("S.win = 8")
+        # your zoom stays (3.2.45); bookmarks from before that still carry the zoom they were made with
+        js("() => { const l = JSON.parse(localStorage.getItem('pc-bookmarks')); l.forEach(b => b.win = 8); localStorage.setItem('pc-bookmarks', JSON.stringify(l)); }")
+        js("S.win = 5")
         press("#secBtn")
         pick("★ Hard")
         check("opening one: its loop, at its start", loop() == [12, 14.5, True] and js("S.pos") == 12 and status().startswith("★ Hard <spot> (0:12–0:14)"), f"{loop()} {status()}")
+        check("opening one keeps your zoom", js("S.win") == 5, str(js("S.win")))
         open_song("Evening")
         check("the number belongs to the open song", badge() == "")
         press("#guidePick")
@@ -117,6 +120,7 @@ def main():
         pick("★ Hard")
         page.wait_for_function("$('#songName').textContent === 'Morning' && S.loop.a === 12", timeout=8000)
         check("back in the other song, its bookmark opens", song() == "Morning" and loop() == [12, 14.5, True])
+        check("also when it opens another song", js("S.win") == 5, str(js("S.win")))
         press("#secBtn")
         js("document.querySelectorAll('#secMenu .pm-bm-ed')[1].click()")
         wait(100)
@@ -183,6 +187,7 @@ def main():
         press("#pracPrev")
         page.wait_for_function("S.playing && S.prac.i === 0 && !S.prac.busy", timeout=8000)
         check("back to the one before", song() == "Morning" and loop() == [2, 3, True])
+        check("the playthrough keeps your zoom too", js("S.win") == 5, str(js("S.win")))
         js("S.loop.b = 3.5")
         js("(async () => (await import('/js/ui/loop.js')).updateLoopUI())()")
         check("a changed loop is offered to the bookmark", seen("#pracSave") and "Loop changed to 0:02–0:03 (was 0:02–0:03)" in page.inner_text("#pracSaveT") and page.inner_text("#pracSaveYes") == "Save to ★ One", page.inner_text("#pracSaveT"))
