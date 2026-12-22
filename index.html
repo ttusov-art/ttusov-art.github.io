@@ -891,14 +891,6 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <details class="more-info"><summary>More info</summary><span class="small">If the graph runs ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves it back. It changes only the picture, not the sound or your results.</span></details>
       </div>
       </div>
-      <div class="set-group"><h3 class="set-h">Appearance</h3>
-      <div class="set-row"><label for="themeSel">Dark or light</label>
-        <select id="themeSel">
-          <option value="auto">Same as this device</option>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-        </select></div>
-      </div>
       <div class="set-group"><h3 class="set-h">Sound</h3>
       <div class="set-row"><label for="toneSound">Tone</label>
         <select id="toneSound">
@@ -934,6 +926,14 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
           </ul>
         </details>
       </div>
+      </div>
+      <div class="set-group"><h3 class="set-h">Appearance</h3>
+      <div class="set-row"><label for="themeSel">Dark or light</label>
+        <select id="themeSel">
+          <option value="auto">Same as this device</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select></div>
       </div>
       <div class="set-group"><h3 class="set-h">Graph and feedback</h3>
       <div class="field">
@@ -1237,7 +1237,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.12.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.12.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

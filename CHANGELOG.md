@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.1 (22/12/2026)
+- Settings starts with Delay, then Sound again; Appearance comes after Microphone.
+
 ## 3.12.0 (22/12/2026)
 - **Dark or light (your wish):** Settings → Appearance: *Same as this device* (as before), *Dark* or *Light*. It changes at once and is remembered on this device. Printed lyrics stay light.
 
