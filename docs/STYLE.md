@@ -129,8 +129,9 @@ On a laptop everything fits without scrolling, with Play between Back and Next; 
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the
-bottom, in the Listen look. The column headers are the switches for the columns (a hidden one is a thin strip with
+bottom. The column headers are the switches for the columns (a hidden one is a thin strip with
 its name sideways); section names run sideways in a narrow first column. The lyrics take the whole width.
+The buttons are small and quiet (3.11.4): muted, no fill, soft teal when on; only Play is solid (44). Tapped on 44.
 On a phone held sideways (3.11.0) they take the whole height instead: the two bars become columns, looks on the left (shapes as a
 picture only, A− A+), Close, Bookmarks, Voice and Play on the right.
 

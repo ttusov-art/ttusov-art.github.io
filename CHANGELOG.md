@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.11.4 (22/12/2026)
+- **Lyrics sheet: smaller, quieter buttons (your wish),** upright and sideways: muted pictures without a grey box, a soft teal when something is on, and a smaller Play. You still tap them on 44 px. The lyrics get a little more room.
+
 ## 3.11.3 (22/12/2026)
 - **Phone held sideways: Settings, mute and the title stand at the left edge (your wish),** the title turned by 90° and reading upwards, with the version number. The lyrics get the whole top line; only the time stands at its end.
 

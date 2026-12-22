@@ -93,12 +93,16 @@ def main():
             b = page.evaluate("Object.fromEntries(['shapesAll', 'sheetSmaller', 'sheetBigger', 'sheetClose', 'sheetBm', 'sheetVoice', 'sheetPlay'].map((id) => [id, document.getElementById(id).getBoundingClientRect().toJSON()]))")
             text = page.locator(".sheet-body").bounding_box()
             left, right = text["x"], text["x"] + text["width"]
-            whole = all(r["top"] >= 0 and r["bottom"] <= h and r["left"] >= 0 and r["right"] <= w and r["width"] >= 44 and r["height"] >= 44 for r in b.values())
+            whole = all(r["top"] >= 0 and r["bottom"] <= h and r["left"] >= 0 and r["right"] <= w and 36 <= r["height"] <= 44 and r["width"] <= 44 for r in b.values())
             sides = all(b[k]["right"] <= left for k in list(b)[:3]) and all(b[k]["left"] >= right for k in list(b)[3:])
             order = [b[k]["top"] for k in ("sheetClose", "sheetBm", "sheetVoice", "sheetPlay")]
             apart = all(b[k]["bottom"] < b[n]["top"] for k, n in (("shapesAll", "sheetSmaller"), ("sheetSmaller", "sheetBigger"), ("sheetClose", "sheetBm"), ("sheetBm", "sheetVoice"), ("sheetVoice", "sheetPlay")))
             check(f"{w} × {h}: lyrics sheet: buttons left and right, whole and apart", whole and sides and apart and order == sorted(order), str(b))
-            check(f"{w} × {h}: the lyrics have the whole height", text["height"] == h and text["width"] > w - 140, str(text))
+            check(f"{w} × {h}: the lyrics have the whole height", text["height"] == h and text["width"] > w - 115, str(text))
+            # small to the eye, 44 px to the finger, and no two of them share a place (3.11.4)
+            reach = page.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                return [[-21, 0], [21, 0], [0, -21], [0, 21]].every(([a, c]) => e.contains(document.elementFromPoint(x + a, y + c))); })""", list(b))
+            check(f"{w} × {h}: lyrics sheet: every button can be tapped on 44 px", all(reach), str(dict(zip(b, reach))))
             page.locator("#sheetBm").tap()
             m = page.locator("#secMenu").bounding_box()
             check(f"{w} × {h}: its Bookmarks menu opens beside the buttons", m and m["x"] >= 0 and m["y"] >= 0 and m["y"] + m["height"] <= h and m["x"] + m["width"] <= right, str(m))
