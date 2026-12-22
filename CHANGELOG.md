@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.9.0 (22/12/2026)
+- **All windows look like the main tabs now (your wish):** soft buttons without frames, the same title and ✕, and the main step as a big teal button in the last row. This covers every question and list, Check-up, New bookmark, Keyboard shortcuts, the suggestions, Measure delay, the waiting circle and the full-screen piano.
+- **The key window has no Pedal button any more (your wish).** Play the scale and Bigger keys stand side by side under the keys, Show key is one line below. A key stops when you let it go. The full-screen piano (Bigger keys) keeps its pedal.
+- The note names on the keys of the key window are a little larger.
+- Fixed: the pitch meter in interval practice was light grey in dark mode.
+
 ## 3.8.0 (22/12/2026)
 - **A wizard for new songs (your wish):** Admin → Separate a new song now opens a full-screen wizard with one step at a time: Song, Separate, Lyrics, Other parts, Smooth, Tempo, Align, Play through, Share.
   - **The first page** asks for the song file, its name, the part, the voice range and, if you like, the lyrics PDF. The PDF is used when the separation is ready. You can also drop the files on the page.

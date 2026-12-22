@@ -155,6 +155,26 @@
         }
       ],
       "scope": "#dlgView:not([hidden])"
+    },
+    {
+      "name": "key window",
+      "page": "practise",
+      "open": [
+        {
+          "js": "S.mkey = { tonic: 2, mode: 'major', auto: true, from: 'your part' }; document.querySelector('#pracKey').click()"
+        }
+      ],
+      "scope": "#keyView:not([hidden])"
+    },
+    {
+      "name": "check-up window",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#checkBtn').click()"
+        }
+      ],
+      "scope": "#dlgView:not([hidden])"
     }
   ],
   "typing": [

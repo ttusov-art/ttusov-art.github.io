@@ -1,0 +1,50 @@
+/* The app's windows, in the look of the main tabs (3.9.0, docs/STYLE.md): the shared dialog (#dlgView, every question and list),
+   the key window (#keyView), Measure delay (#calView) and the waiting card (#busyView). Soft fills, no frames, one ✕ on top,
+   the main step big and teal below. The :where() keeps these rules weak, so a window's own styles (css/practice.css) win. */
+.kv-card, .busy-card { border: 0; border-radius: var(--r-big); }
+.kv-card { padding: 14px 16px 16px; }
+.kv-head { margin-bottom: 8px; }
+.kv-head h2, .cal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.cal-card { padding: 16px; }
+
+.kv-card :where(button:not(.link-btn), select, input[type=text], textarea),
+.cal-card :where(button) {
+  border: 0;
+  border-radius: var(--r-pic);
+  background-color: var(--soft);
+  min-height: 44px;
+  box-sizing: border-box;
+  justify-content: center;
+}
+.kv-card :where(select, input[type=text], textarea) { font: inherit; font-size: 16px; color: var(--fg); padding: 9px 14px; }
+.kv-card :where(select) { padding-right: 10px; }
+.kv-card select option { background: var(--surface); color: var(--fg); }
+.kv-card .primary, .cal-card .primary { background: var(--accent); color: var(--accent-ink); }
+.kv-card :where(button:not(.link-btn, .primary, .on, :disabled)):hover { background-color: color-mix(in srgb, var(--fg) 14%, transparent); }
+.kv-head button { flex: none; width: 44px; min-width: 0; padding: 0; }
+
+/* the buttons that end a window share its last row; it stays in sight while a long list scrolls */
+#dlgBtns { bottom: -16px; margin: 12px 0 -16px; padding: 4px 0 16px; }
+#dlgBtns button, .cal-btns button { flex: 1 1 auto; min-height: 48px; border-radius: var(--r-big); }
+#dlgBtns .primary, .cal-btns .primary { font-weight: 600; }
+
+/* ----- the key window ----- */
+.kv-svg { margin: 12px 0; }
+.kv-acts { display: flex; gap: 8px; }
+.kv-acts button { flex: 1 1 0; min-height: 48px; border-radius: var(--r-big); }
+.kv-acts .primary { flex-grow: 1.6; font-weight: 600; }
+.kv-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 12px; }
+.kv-set select { min-width: 132px; }
+#kvUse, #kvAuto { width: 100%; margin-top: 12px; }
+
+/* ----- what stands in the windows ----- */
+.dlg-item:first-child { border-top: 0; }
+.pick-song:last-child { border-bottom: 0; }
+.bm-in { width: 100%; margin-top: 8px; }
+.kv-card .rep-kind.on { background: var(--accent); color: var(--accent-ink); }
+.kv-card .rep-block { border: 0; border-radius: var(--r-pic); background: color-mix(in srgb, var(--warm) 10%, transparent); }
+.kv-card .ap-block { border: 0; border-radius: var(--r-pic); background: var(--accent-soft); }
+.sc-list kbd { border: 0; background: var(--soft); }
+.cal-mic, .cal-res div { border: 0; border-radius: var(--r-pic); background: var(--soft); }
+.cal-mic { margin-top: 10px; padding: 10px 12px; }
+.cal-meter { background: var(--soft); }

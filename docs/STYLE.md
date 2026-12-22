@@ -77,6 +77,13 @@ only when there is more than one.
 A practice session (3.2.47) is one entry: the same two lines for all repeats together, then a line per bookmark with its first → last
 repeat in mono, the word and grade colour of the last one, and Listen (its last repeat, on the graph).
 
+## Windows (3.9.0)
+
+Every window has the look of the main tabs (`css/windows.css`): no frames, a title in Bricolage Grotesque (20 px) with one soft ✕, soft
+fields and buttons, a setting on one line (name left, control right). The buttons that end it share the last row, 48 high with the big
+corner; the main one is teal. A new window gets this by itself when it uses `dlg()`; only its own content needs styles.
+The full-screen piano follows the same rules in `css/piano.css`. The sustain pedal is only there, not in the small key window.
+
 ## Practise bookmarks (3.2.48)
 
 The window follows the main tabs: soft fills, no frames; a setting is one line (name left, control right); a song is one line

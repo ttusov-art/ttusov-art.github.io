@@ -17,7 +17,7 @@ The screen has four tabs at the bottom: **Songs** (your library: tap a song to o
 Useful things to try:
 
 - **Loop** a difficult passage, slow it down with the **speed** button under the microphone, and **bookmark** it (the last button of the play row) to come back later. **Play several in a row…** in the Bookmarks menu plays the ones you tap, in that order, round and round.
-- **Key** (in Practise: the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).
+- **Key** (in Practise: the ⋯ menu) opens a playable piano keyboard (several fingers at once; the full-screen one, Bigger keys, has a sustain pedal).
 - **Check-up**: sing a song once, or part of it (a section; in a song without sections your loop, a bookmark or some lyric lines); afterwards you get the sections to work on (and the hardest line in each), in words, with Listen and Loop, and one tap saves them as a practice list. Your lyrics sheet is coloured by the result.
 - **Warm-up** (in Practise: the ⋯ menu): four fixed warm-ups of about 5 minutes: **Whole voice**, **Lower register**, **Passaggio** (through your break) and **Higher register**. Choose your voice type once (Soprano to Bass); the notes then fit your voice. The app sings each line first (**Listen first**), then you sing it. A warm-up is not recorded; your pitch still shows on the graph. It starts from your part's name, and the phone remembers your choice.
 - **Lyrics** follow along on one line (a long line comes in parts), with a countdown before each entry after a long rest. **Lyrics sheet** shows them all on one page (from a PDF or typed by hand), a calm view with only Voice, Play and Bookmark: tap the lyrics bar (or its corner button) to open it, tap a line to go there, hold it to loop it (Show all shapes draws the melody under every line); tap a column's header to hide it (tap the thin strip to show it again). Print it from the Editor tab's Lyrics editor.
@@ -116,7 +116,7 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/ui/wizard.js`, `css/wizard.css` | The new-song wizard: its pages, Back, Skip and Next, borrowing a step's controls from the Editor |
 | `js/ui/setup-guide.js` | The set-up steps of a new song: which are done, and what Next still needs |
 | `js/ui/edit-view.js` | Edit target line on a phone: the graph fills the screen and the note tools float on it |
-| `css/piano.css`, `css/sheet.css`, `css/practice.css`, `css/screens.css`, `css/editor.css` | Styles of the full-screen piano, of the lyrics sheet (also when printed), of the Practise bookmarks window, of Songs, Settings and Admin, and of the Editor tab |
+| `css/windows.css`, `css/piano.css`, `css/sheet.css`, `css/practice.css`, `css/screens.css`, `css/editor.css` | Styles of every window, of the full-screen piano, of the lyrics sheet (also when printed), of the Practise bookmarks window, of Songs, Settings and Admin, and of the Editor tab |
 | `js/lib/warmup.js` | The four warm-ups and the notes of each voice type (lowest, passaggio, highest) |
 | `js/target.js` | The target line: which note belongs where, and how close a voice is to it |
 | `js/ranges.js` | Voice ranges (low or high, per part) and finding the pitch line in a recording |

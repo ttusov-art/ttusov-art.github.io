@@ -207,12 +207,23 @@ def main():
         check("a key sounds while it is held", js("[...S.kvFingers.values()].map(f => f.m)") == [60])
         page.mouse.move(box["x"] + 5 + box["width"], box["y"] + box["height"] - 8)
         check("sliding goes to the next key", js("[...S.kvFingers.values()].map(f => f.m)") == [62])
-        page.locator("#kvPedal").focus()
-        page.keyboard.press("Enter")
         page.mouse.up()
-        check("the pedal holds it", js("S.kvSus.length") == 1 and js("$('#kvPedal').getAttribute('aria-pressed')") == "true")
+        check("letting go ends it", js("S.kvFingers.size") == 0)
+        page.mouse.down()
         page.keyboard.press("Escape")
-        check("Esc closes the window and lets go of everything", hidden("#keyView") and js("[S.kvSus.length, S.kvFingers.size, S.kvPedal]") == [0, 0, False])
+        check("Esc closes the window and lets go of everything", hidden("#keyView") and js("S.kvFingers.size") == 0)
+        page.mouse.up()
+        check("no pedal in the key window (3.9.0; the full-screen piano has one)", js("!$('#keyView').textContent.includes('Pedal')"))
+
+        # every window has the look of the main tabs: no framed buttons (css/windows.css, css/piano.css, 3.9.0)
+        framed = js("""['#keyView', '#dlgView', '#calView', '#pnoView'].flatMap((id) => {
+          const b = document.createElement('button');
+          $(id).firstElementChild.append(b);
+          const all = [...$(id).querySelectorAll('button:not(.link-btn)')].filter((x) => getComputedStyle(x).borderTopWidth !== '0px').map((x) => id + ' ' + x.id);
+          b.remove();
+          return all;
+        })""")
+        check("no framed buttons in the windows", framed == [], str(framed))
 
         # ---------- bugs found while moving (17/12/2026, fixed in 3.0.13) ----------
         beat(bar=4.0)

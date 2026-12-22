@@ -1,9 +1,5 @@
 /* The window "Practise bookmarks" (js/ui/practice-lists.js), in the look of the main tabs (3.2.48, docs/STYLE.md):
-   soft fills instead of frames, one line per setting, one line per song. The window itself is the shared dialog. */
-.kv-card:has(.pr-dlg) { padding: 14px 16px; }
-.kv-card:has(.pr-dlg) #dlgTitle { margin: 0; font-size: 20px; line-height: 1.2; }
-.kv-card:has(.pr-dlg) #dlgClose { border: 0; border-radius: var(--r-pic); background: var(--soft); }
-.kv-card:has(.pr-dlg) .kv-head { margin-bottom: 12px; }
+   one line per setting, one line per song. The window itself is the shared dialog (css/windows.css). */
 
 .pr-dlg button, .pr-dlg select {
   border: 0;
@@ -56,8 +52,7 @@
 .pr-len { white-space: nowrap; font: 400 12px var(--font-mono); color: var(--muted); }
 
 /* below, always in sight: how much is chosen, and one big Start */
-#dlgBtns:has(.pr-total) { bottom: -14px; padding: 10px 0 14px; margin: 0 0 -14px !important; border-top: 1px solid var(--line); flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
-#dlgBtns:has(.pr-total) .primary { justify-content: center; min-height: 48px; border-radius: var(--r-big); font-weight: 600; }
+#dlgBtns:has(.pr-total) { padding-top: 10px; margin-top: 0; border-top: 1px solid var(--line); flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
 #dlgBtns:has(.pr-total) .primary:disabled { opacity: .45; }
 .pr-total { font-size: 13px; color: var(--muted); text-align: center; }
 

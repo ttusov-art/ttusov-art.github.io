@@ -134,6 +134,7 @@ const APP_FILES = [
   'js/ui/wizard.js',
   'css/piano.css',
   'css/sheet.css',
+  'css/windows.css',
   'css/practice.css',
   'css/screens.css',
   'css/editor.css',

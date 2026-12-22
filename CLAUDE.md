@@ -43,7 +43,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - Tabs (`js/ui/modes.js`): Listen, Practise and Editor are modes (`S.mode`, `data-tab`). **Songs is a tab to the eye only** (3.2.49):
   a screen above the tabs; `S.mode` stays the tab you came from, and an opened song shows there.
 - One Bookmarks menu (`#secMenu`, `js/ui/jump-menu.js`) serves two buttons: it moves to the one you tap, in the play row or in the
-  lyrics sheet (3.2.50). Styles of the look: `css/screens.css` (Songs, Settings), `css/editor.css`, `css/practice.css`.
+  lyrics sheet (3.2.50). Styles of the look: `css/windows.css` (every window), `css/screens.css` (Songs, Settings), `css/editor.css`, `css/practice.css`.
 - Touching the graph: `js/ui/graph-touch.js` decides in `onDown()` what a press is (its header lists them all); the keys on the
   left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`). Speeds: `mobile.md` §2;
   here `Hand` gives each touch its time (`up(quick=True)` for a flick).

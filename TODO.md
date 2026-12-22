@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: the key window (Practise → ⋯ → Key) without Pedal, then Bigger keys; a few other windows (Check-up, New bookmark, Measure delay) in dark and light: easy to read and tap (since 3.9.0).
 - Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
 - Phone, moderator: open the wizard for one song (Editor → Set-up wizard): the graph on top, Back / Skip / Next easy to reach (since 3.8.0).
 - Phone: a warm-up's examples (Listen first) are loud enough next to the chord, and you know when it is your turn (since 3.7.0).
@@ -116,7 +117,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Delete `js/ui/last-run.js` (and its line in `RETIRED` in `tests/test_offline.py`) once every phone runs 3.2.36 or newer (renamed to `run-numbers.js`; older service workers still name it in their file list).
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
-- The calm look for the rest: the check-up's section choice, the warm-up window, the review bar for suggestions, the key window. Done: Practise (3.2.24), Practise bookmarks (3.2.48), Songs (3.2.51), Settings (3.2.52), Editor (3.2.55).
+- The calm look for the rest: the review bar for suggestions. Done: Practise (3.2.24), Practise bookmarks (3.2.48), Songs (3.2.51), Settings (3.2.52), Editor (3.2.55), all windows (3.9.0).
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21, `pc-rec-on` since 3.2.33 (REC went); remove them from phones once, later. Also `pc-trail` since 3.2.26.
 - Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
@@ -139,6 +140,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.9.0: all windows in the look of the main tabs; no Pedal in the key window (your wishes).
 - 3.8.0: a full-screen wizard for new songs, from choosing the file to sharing (your wish).
 - 3.6.0: Edit target line on a phone: the graph fills the screen, the note tools float on it (your wish).
 - 3.7.2: Help in Settings checked against the app and updated.

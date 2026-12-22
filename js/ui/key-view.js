@@ -73,7 +73,6 @@ export function closeKeyView() {
     if (f.v) voiceOff(f.v, true);
   });
   S.kvFingers.clear();
-  kvSetPedal(false);
   $('#keyView').hidden = true;
   kvStop();
 }
@@ -88,7 +87,7 @@ function renderKeyView() {
     'Same notes as ' + keyName(r) + '. Scale: ' + SCALE_STEPS[k.mode].map((st) => sp[(k.tonic + st) % 12]).join(' ');
   $('#kvFrom').textContent = same
     ? S.mkey.auto
-      ? 'Found from ' + (S.mkey.from || 'the song') + '. Pick another key below if it sounds wrong.'
+      ? 'Found from ' + (S.mkey.from || 'the song') + '. Pick another key above if it sounds wrong.'
       : 'Set by you for this song.'
     : 'This song: ' + (S.mkey ? keyName(S.mkey) : '–') + '. Showing ' + keyName(k) + ' to compare.';
   $('#kvSel').value = k.tonic + ':' + k.mode;
@@ -213,35 +212,6 @@ function kvMark(m) {
 // tap a key to hear it; slide the finger (or mouse) over the keys and the sound follows from key to key
 // every finger plays its own key (chords: press several keys at once); sliding a finger moves its own note from key to key
 S.kvFingers = new Map();
-S.kvSus = [];
-S.kvPedal = false;
-// sustain pedal: with the pedal down a released key keeps ringing (the piano's own decay) until the pedal comes up;
-// playing the same key again restarts it. Tap the Pedal button to latch it, or hold it while you play.
-function kvRelease(v, m, slide) {
-  if (S.kvPedal) {
-    S.kvSus.push({ v, m });
-    if (S.kvSus.length > 24) voiceOff(S.kvSus.shift().v);
-  } else voiceOff(v, slide);
-}
-function kvSusCut(m) {
-  S.kvSus = S.kvSus.filter((x) => {
-    if (x.m === m) {
-      voiceOff(x.v, true);
-      return false;
-    }
-    return true;
-  });
-}
-function kvSetPedal(on) {
-  S.kvPedal = on;
-  const b = $('#kvPedal');
-  b.classList.toggle('on', on);
-  b.setAttribute('aria-pressed', String(on));
-  if (!on) {
-    S.kvSus.forEach((x) => voiceOff(x.v));
-    S.kvSus = [];
-  }
-}
 function kvMarks() {
   const on = new Set([...S.kvFingers.values()].map((f) => f.m));
   $('#kvPiano')
@@ -258,8 +228,7 @@ function kvTap(e) {
   S.kvFingers.set(id, f);
   const sound = (m) => {
     if (m === f.m) return;
-    if (f.v) kvRelease(f.v, f.m, true);
-    kvSusCut(m);
+    if (f.v) voiceOff(f.v, true);
     f.v = voiceOn(m + kvShift(), S.keySound, S.limiter, keyVol());
     f.m = m;
     kvMarks();
@@ -273,7 +242,7 @@ function kvTap(e) {
   };
   const up = (ev) => {
     if (ev.pointerId !== id) return;
-    if (f.v) kvRelease(f.v, f.m);
+    if (f.v) voiceOff(f.v);
     S.kvFingers.delete(id);
     kvMarks();
     window.removeEventListener('pointermove', move);
@@ -337,41 +306,6 @@ export function initKeyView() {
   });
   $('#kvPlay').addEventListener('click', kvPlayScale);
   $('#kvPiano').addEventListener('pointerdown', kvTap);
-  {
-    const pb = $('#kvPedal');
-    let down = 0,
-      was = false; // quick tap: latch on/off; held down: pedal while held
-    pb.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      pb.setPointerCapture(e.pointerId);
-      down = performance.now();
-      was = S.kvPedal;
-      if (!was) kvSetPedal(true);
-    });
-    const end = () => {
-      if (!down) return;
-      const held = performance.now() - down > 350;
-      down = 0;
-      if (was) kvSetPedal(false);
-      else if (held) kvSetPedal(false);
-    };
-    pb.addEventListener('pointerup', end);
-    pb.addEventListener('pointercancel', end);
-    pb.addEventListener('contextmenu', (e) => e.preventDefault());
-    pb.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.cancelable) e.preventDefault();
-      },
-      { passive: false },
-    ); // no text selection, menu or buzz on a long press
-    pb.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        kvSetPedal(!S.kvPedal);
-      }
-    });
-  }
   $('#kvBig').addEventListener('click', () => pnoOpen());
   $('#kvPiano').addEventListener(
     'touchstart',

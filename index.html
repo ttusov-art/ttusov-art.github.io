@@ -70,11 +70,10 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .key-view[hidden]{display:none}
 .kv-card{background:var(--surface);color:inherit;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px}
 .kv-head{display:flex;align-items:center;gap:10px}
-.kv-head h2{margin:0;font-size:24px;flex:1}
+.kv-head h2{margin:0;flex:1;min-width:0}
 .kv-sub{color:var(--muted);font-size:14px;margin:4px 0 0}
-.kv-size{gap:10px;align-items:center;margin:-2px 0 10px} #kvPedal{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent} .kv-card{-webkit-touch-callout:none} #keyView .kv-svg,#keyView .kv-size{user-select:none;-webkit-user-select:none}
-#kvPedal.on{background:var(--warm);border-color:var(--warm);color:#fff}
-.kv-svg{display:block;width:100%;height:auto;margin:14px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.kv-card{-webkit-touch-callout:none}
+.kv-svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .kv-w{fill:#d9dee2;stroke:#9aa3a9;stroke-width:1}
 .kv-w.in{fill:#ffffff}
 .kv-b{fill:#26292c;stroke:#111}
@@ -83,13 +82,13 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .kv-b.in{fill:#3c4246}
 .kv-svg rect.on{fill:var(--warm)!important}
 .kv-svg text{pointer-events:none}
-.kv-tw{font:600 15px system-ui,sans-serif;fill:#1d2327;text-anchor:middle}
+.kv-tw{font:600 18px system-ui,sans-serif;fill:#1d2327;text-anchor:middle}
 .kv-tw.home{fill:#0c7165;font-weight:800}
-.kv-tb{font:600 11px system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.kv-tb{font:600 14px system-ui,sans-serif;fill:#fff;text-anchor:middle}
 .kv-tb.home{fill:#fff;font-weight:800}
 .kv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .prac-bar{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))} .prac-bar .row{gap:6px;flex-wrap:wrap}
-#dlgBtns{position:sticky;bottom:-16px;background:var(--surface);padding-bottom:12px;margin-bottom:-12px;z-index:1}
+#dlgBtns{position:sticky;background:var(--surface);z-index:1}
 .sug-bar{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:3px solid #8b5cf6;background:color-mix(in srgb,#8b5cf6 9%,var(--surface))}
 .sug-bar .row{display:flex;flex-wrap:wrap;gap:6px}
 #sgInfo{color:var(--fg)}
@@ -143,7 +142,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .busy-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 28px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);color:var(--fg);font-weight:600;font-size:15px;text-align:center;max-width:300px}
 .busy-spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
 .cal-card{max-width:440px;width:100%;align-items:stretch;text-align:left;font-weight:400;gap:10px}
-.cal-title{font-family:var(--font-display);font-size:18px}
 .cal-card .kv-sub{margin:0}
 .cal-btns{justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .cal-piano{display:block;width:100%;max-width:340px;margin:8px auto 0;user-select:none}
@@ -265,7 +263,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pick-menu .pm-no{flex:none;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;font:600 13px/1 var(--font-mono)} .pick-menu .pm-pick.on .pm-no{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .pick-menu .pm-foot{position:sticky;bottom:-6px;display:flex;gap:8px;margin:4px -6px -6px;padding:8px;background:var(--surface);border-top:1px solid var(--line)} .pick-menu .pm-foot button{width:auto;min-height:44px;justify-content:center;padding:8px 14px;border-radius:var(--r-pic);background:var(--soft)} .pick-menu .pm-foot .primary{flex:1;background:var(--accent);color:var(--accent-ink);font-weight:600} .pick-menu .pm-foot button:disabled{opacity:.45}
 .pick-menu .pm-sep{border-top:1px solid var(--line);margin:4px 0}
-.bm-in{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);margin-top:8px}
+
 .pick-menu .pm-empty{padding:10px;color:var(--muted);font-size:13px}
 .file-name:empty{display:none}
 .upd-btn{border-color:var(--accent);color:var(--accent);font-weight:600}
@@ -542,6 +540,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 </style>
 <link rel="stylesheet" href="css/piano.css">
 <link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/windows.css">
 <link rel="stylesheet" href="css/practice.css">
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/editor.css">
@@ -593,22 +592,18 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <div class="kv-head"><h2 id="kvName">Key</h2><button id="kvClose" type="button" aria-label="Close">✕</button></div>
     <p class="kv-sub" id="kvRel"></p>
     <div id="kvPiano"></div>
-    <div class="kv-size row"><button id="kvPedal" type="button" aria-pressed="false" title="Sustain pedal: tap to keep notes ringing (tap again to release), or hold it down while you play">Pedal</button><button id="kvBig" type="button" title="Bigger keys: the piano full screen, with pedal, chords, a loop pedal and interval practice">Bigger keys</button></div>
-    <p class="kv-sub" id="kvFrom" style="margin-bottom:10px"></p>
-    <div class="kv-row">
-      <button id="kvPlay" type="button" class="primary">▶ Play the scale</button>
-      <label class="small" for="kvSel">Show key</label>
-      <select id="kvSel" class="sel" style="width:auto"></select>
-      <button id="kvUse" type="button" hidden>Use for this song</button>
-      <button id="kvAuto" type="button" hidden>Find it again</button>
-    </div>
+    <div class="kv-acts"><button id="kvPlay" type="button" class="primary">▶ Play the scale</button><button id="kvBig" type="button" title="Bigger keys: the piano full screen, with pedal, chords, a loop pedal and interval practice">Bigger keys</button></div>
+    <div class="kv-set"><label for="kvSel">Show key</label><select id="kvSel"></select></div>
+    <p class="kv-sub" id="kvFrom"></p>
+    <button id="kvUse" type="button" hidden>Use for this song</button>
+    <button id="kvAuto" type="button" hidden>Find it again</button>
   </div>
 </div>
 <div class="key-view" id="dlgView" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <div class="kv-card">
     <div class="kv-head"><h2 id="dlgTitle"></h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
     <div id="dlgBody"></div>
-    <div class="kv-row" id="dlgBtns" style="margin-top:12px"></div>
+    <div class="kv-row" id="dlgBtns"></div>
   </div>
 </div>
 <div class="sheet-view" id="sheetView" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1229,7 +1224,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.8.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.9.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
