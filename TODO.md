@@ -19,7 +19,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   the check-up (`js/ui/checkup.js`, `checkup-report.js`, `run-numbers.js`, `js/judge.js`, `js/timing.js`, `js/lib/onsets.js`),
   bookmarks and practice lists (`js/bookmarks.js`, `js/ui/bookmarks.js`, `jump-menu.js`, `practice-lists.js`, `practice.js`),
   the warm-up (`js/lib/warmup.js`, `js/ui/warmup.js`), the song library and parts (`js/ui/library.js`),
-  opening a song and its backings (`js/ui/open-song.js`), the set-up guide (`js/ui/setup-guide.js`),
+  opening a song and its backings (`js/ui/open-song.js`), the set-up steps and the new-song wizard (`js/ui/setup-guide.js`, `wizard.js`),
   separating a song (`js/ui/separate.js`, `js/encode.js`), loading a song from files (`js/ui/load-files.js`).
   The planned steps are done (3.1.10); the pitch line and voice ranges (3.1.13) and the admin panel and usage count (3.1.15)
   followed. Left in the page's script (about 615 lines): `songReady` and the view, backup and restore, install notes, the boot
@@ -37,7 +37,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone, as a member (a private window without the review key): after a share file with fewer songs, Update asks Remove old songs?; the list is easy to read and tap in dark and light (since 3.3.0).
 - Moderator, laptop: Restore from a file with a real season zip: Select none, tick one song, Restore 1 song (since 3.3.0).
 - Phone: lyrics sheet: tap lines while the song plays and while paused, scroll without jumping by accident, hold still loops (since 3.2.56).
-- Phone, moderator: Editor on a real song: open Pitch line and Beat grid, change the tempo and the sensitivity, time a few lyric lines; go through one step of the set-up guide (since 3.2.55).
+- Phone, moderator: Editor on a real song: open Pitch line and Beat grid, change the tempo and the sensitivity, time a few lyric lines (since 3.2.55).
 - Phone, moderator: Admin (the shield): every tool easy to read and tap in dark and light (since 3.2.52).
 - Phone, moderator: Songs: change the part, ⋯ on a song with a suggestion, switch a kept backing (since 3.2.51).
 - Phone: Bookmarks in the lyrics sheet: the menu fits, opening a bookmark keeps the sheet open at the right line (since 3.2.50).
@@ -71,7 +71,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first song pulses (since 3.2.16, changed in 3.2.51).
 - Phone: the tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
-- Phone, moderator: Admin works as before in its own screen (separate one song, the set-up guide in the Editor tab) (since 3.2.0).
+- Phone, moderator: Admin works as before in its own screen (since 3.2.0).
 - Phone: the new look from 3.2.4 to 3.2.14 in light mode too (soft fills, round play row, picture switches on the graph, the readout's four cells); TalkBack names the picture buttons Voice, Backing, Tone, Click.
 - Phone: a song with long lyric lines: each part on one line, and the next part comes in time with its notes; the header in one row (since 3.2.3).
 - Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
@@ -82,7 +82,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: right after an upload, open the app within a few minutes: it should start straight away, with no second load (since 3.1.13; 3.1.13 itself checked 20/12/2026).
 - Phone or laptop: load a vocals file and a backing file, then Add to library (since 3.1.10).
 - Laptop, moderator: separate one short song with Keep in library on, then Cancel one (since 3.1.9; the model is now kept by `js/storage.js`).
-- Moderator device: open a song that still has the set-up guide and finish one step (since 3.1.8).
 - Phone: open two songs from the library, switch the backing and delete one (since 3.1.7).
 - Moderator device: rename a part and check that its share link is still there (since 3.1.6).
 - Phone: open the warm-up and change the Warm-up voice while it plays (since 3.1.5).
@@ -140,6 +139,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.8.0: a full-screen wizard for new songs, from choosing the file to sharing (your wish).
+- 3.6.0: Edit target line on a phone: the graph fills the screen, the note tools float on it (your wish).
 - 3.7.2: Help in Settings checked against the app and updated.
 - 3.7.1: warm-ups: the example before every chord (your wish).
 - 3.7.0: warm-ups: hear each line before you sing it (your idea).

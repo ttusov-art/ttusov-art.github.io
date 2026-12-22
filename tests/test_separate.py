@@ -1,5 +1,5 @@
 """Separating a new song (moderator): the model download and its errors, the separation engine's messages, the result
-(vocals as the guide, the rest as the backing), keeping it in the library with the set-up guide, Cancel, and a stop with an error.
+(vocals as the guide, the rest as the backing), keeping it in the library with the set-up steps, Cancel, and a stop with an error.
 
 No real model and no real separation: a made-up model file is put where the app keeps the downloaded one, and a small
 stand-in engine (vocals = half of the song) replaces the real one. Nothing is downloaded: the model addresses answer 404.
