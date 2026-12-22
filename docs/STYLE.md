@@ -11,6 +11,9 @@ mode), no decoration that does not help singing.
 
 ## Colours
 
+Dark and light: `js/theme.js` writes `data-theme` on `<html>` (Settings → Appearance, or the device; 3.12.0). Dark styles start with
+`[data-theme="dark"]` inside `@media screen`, never with `prefers-color-scheme`, or they miss the setting.
+
 | Token | For |
 |---|---|
 | `--accent` (teal) | Things that are on or are the main action: Play, a switch that is on, the current tab, the target line |

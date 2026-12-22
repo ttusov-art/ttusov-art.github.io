@@ -45,7 +45,7 @@ def main():
     above = html[:start].count("\n")  # empty lines, so the line numbers match index.html
     (tmp / "index.mjs").write_text("\n" * above + html[start:html.index("</script>", start)], encoding="utf-8")
     for f in (ROOT / "js").rglob("*.js"):
-        if f.name != "errors.js":  # a plain script, not a module
+        if f.name not in ("errors.js", "theme.js"):  # plain scripts, not a module
             shutil.copy(f, tmp / (f.relative_to(ROOT / "js").as_posix().replace("/", "_")[:-3] + ".mjs"))
     (tmp / "eslint.config.mjs").write_text(CONFIG % json.dumps(GLOBALS), encoding="utf-8")
     r = subprocess.run(["npx", "--yes", "eslint@9", "."], cwd=tmp, capture_output=True, text=True, shell=sys.platform == "win32")

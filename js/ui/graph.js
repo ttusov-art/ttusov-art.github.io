@@ -441,7 +441,7 @@ export function initGraph() {
   new ResizeObserver(refit).observe($('#dock'));
   new ResizeObserver(refit).observe($('.lane-wrap')); // sideways: the lyrics bar comes and goes
   window.addEventListener('resize', refit);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  window.addEventListener('themechange', () => {
     colReset();
     draw();
   });

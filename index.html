@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#f5f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1419" media="(prefers-color-scheme: dark)">
 <script src="js/errors.js"></script>
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: sing-along workbench — scrolling pitch lane with the readout on it (target band, your line), transport, setup panels */
@@ -38,7 +39,8 @@
   --dock-h:124px;   /* the play row and the tabs; measured by js/ui/modes.js */
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){ :root{
+/* dark: js/theme.js decides (Settings, or the device). Only on screen: paper stays light */
+@media screen{ :root[data-theme="dark"]{
   --bg:#0e1419; --surface:#151e25; --fg:#e3eaee; --muted:#93a3ae; --line:#25323b;
   --accent:#3bb6a4; --accent-ink:#05201c; --accent-soft:#16302d; --warm:#f0a03c;
   --veil:rgba(6,10,13,.62);
@@ -889,6 +891,14 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <details class="more-info"><summary>More info</summary><span class="small">If the graph runs ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves it back. It changes only the picture, not the sound or your results.</span></details>
       </div>
       </div>
+      <div class="set-group"><h3 class="set-h">Appearance</h3>
+      <div class="set-row"><label for="themeSel">Dark or light</label>
+        <select id="themeSel">
+          <option value="auto">Same as this device</option>
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select></div>
+      </div>
       <div class="set-group"><h3 class="set-h">Sound</h3>
       <div class="set-row"><label for="toneSound">Tone</label>
         <select id="toneSound">
@@ -1166,6 +1176,7 @@ import { startMic, listMics, stopMic, micPitch, initMic } from './js/mic.js';
 import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, dropLyricSteps, initEdits } from './js/ui/edits.js';
 import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, setTarget } from './js/ui/note-editor.js';
 import { partRanges, defaultRange, rangeKey, curRange, pitchLineOf } from './js/ranges.js';
+import { initAppearance } from './js/ui/appearance.js';
 import { initFallView } from './js/ui/fall-view.js';
 import { initModes, enterEditor, closeScreen, openScreen } from './js/ui/modes.js';
 import { initAdmin, paintAdmin, paintAdminTools, endTipMaybe, endTipHide } from './js/ui/admin.js';
@@ -1226,7 +1237,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.11.4';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.12.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1689,7 +1700,7 @@ $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try
 try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
-initGraphTouch(); initFallView();
+initGraphTouch(); initFallView(); initAppearance();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden) return;
   updateTime(); draw();

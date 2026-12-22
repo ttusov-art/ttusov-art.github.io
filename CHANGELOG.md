@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.0 (22/12/2026)
+- **Dark or light (your wish):** Settings → Appearance: *Same as this device* (as before), *Dark* or *Light*. It changes at once and is remembered on this device. Printed lyrics stay light.
+
 ## 3.11.4 (22/12/2026)
 - **Lyrics sheet: smaller, quieter buttons (your wish),** upright and sideways: muted pictures without a grey box, a soft teal when something is on, and a smaller Play. You still tap them on 44 px. The lyrics get a little more room.
 

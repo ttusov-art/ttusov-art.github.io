@@ -256,8 +256,8 @@ table.sheet {
   --edge-chorus: rgba(12, 113, 101, 0.7);
   --edge-bridge: rgba(140, 80, 190, 0.6);
 }
-@media (prefers-color-scheme: dark) {
-  table.sheet {
+@media screen {
+  [data-theme='dark'] table.sheet {
     --sec-intro: rgba(147, 163, 174, 0.07);
     --sec-verse: rgba(138, 164, 255, 0.08);
     --sec-pre: rgba(240, 160, 60, 0.08);

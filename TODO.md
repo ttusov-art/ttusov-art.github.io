@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: Settings → Appearance → the opposite of the phone: no flash of the other colour when the app opens, the status bar fits; from the home screen too (since 3.12.0).
 - Phone, sideways: the lyrics sheet with a real song from a PDF: enough lines in sight, the columns clear of the camera hole and Android's buttons, all buttons easy to hit, in both directions (since 3.11.0).
 - Phone, sideways: the notes fall onto the piano: nothing behind the camera hole or the phone's own buttons (turn it both ways), Play under the thumb, the speed of the falling notes, one finger on the keys, dark and light; turn the phone while a song plays (since 3.10.0).
 - Phone, sideways, singing in Practise: is your dot on the line above the keys easy to follow (since 3.10.0)?
@@ -101,6 +102,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Keys (`/keys/`) still follows the device; it could read the same setting (`pc-theme`, same address) (3.12.0).
 - Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
 - Falling notes: also for the Editor, or as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
 - Wizard: several songs at once, separated one after the other (3.8.0, left out for now).
@@ -145,6 +147,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.12.0: a setting for dark or light (your wish).
 - 3.11.4: smaller, quieter buttons in the lyrics sheet (your wish).
 - 3.11.3: sideways: Settings, mute and the turned title at the left edge, more room for the lyrics (your wish).
 - 3.11.2: sideways: the graph's buttons at the lower right, the tabs beside the play buttons, nothing on the left (your wishes).
