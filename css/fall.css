@@ -86,8 +86,8 @@ body.fall .lane .status:not(.warn) { display: none; }
 /* ----- right: the tabs over the whole height, as they take the whole width upright; beside them the play buttons, calm and in one
    column, with Start over, Previous and Next next to Play at the bottom ----- */
 body.fall .dock { display: contents; }
-body.fall .tabbar { position: fixed; right: var(--r); top: var(--t); bottom: var(--b); width: var(--tabs); display: grid; grid-auto-rows: 1fr; padding: 0; border: 0; z-index: 20; }
-body.fall .tabbar button { min-width: 0; min-height: 0; padding: 0; }
+body.fall .tabbar { position: fixed; right: var(--r); top: var(--t); bottom: var(--b); width: var(--tabs); flex-direction: column-reverse; padding: 0; border: 0; z-index: 20; }   /* Songs lowest: the bar turned with the phone */
+body.fall .tabbar button { width: 100%; min-width: 0; min-height: 0; padding: 0; }
 body.fall .tabbar button svg { padding: 2px 12px; }
 body.fall .tabbar .hd-n { top: calc(50% - 27px); }   /* the number of songs stays at its picture */
 body.fall .dock .tr-play {

@@ -66,7 +66,7 @@ def main():
                 tops = [at[k]["top"] for k in ("secBtn", "restart", "prevSong", "nextSong", "play")]
                 check(f"{w} × {h}: one column, Start over, Previous and Next right above Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.7, str(at))
             tabs = page.evaluate("[...document.querySelectorAll('#tabBar button')].map((b) => b.getBoundingClientRect().toJSON())")
-            check(f"{w} × {h}: the tabs stand right of the play buttons, top to bottom", all(q["left"] >= at["play"]["right"] for q in tabs) and all(a["bottom"] <= b["top"] + 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
+            check(f"{w} × {h}: the tabs stand right of the play buttons, Songs lowest, all the same height", all(q["left"] >= at["play"]["right"] for q in tabs) and all(b["bottom"] <= a["top"] + 1 and abs(a["height"] - b["height"]) < 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
             # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)
             line = page.evaluate("['#lyrNow', '#songName', '.st-row .time', '#muteAll'].map((q) => $(q).getBoundingClientRect().toJSON())")
             lyr, name, time, mute = line

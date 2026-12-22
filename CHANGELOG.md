@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.3 (22/12/2026)
+- **Phone held sideways: Songs is the lowest tab (your wish),** then Listen, Practise and Editor upwards, like the upright bar turned with the phone.
+
 ## 3.12.2 (22/12/2026)
 - Cleanup: the styles of the windows are in one place (`css/windows.css`); the old frames in `index.html` that they overruled are gone. Nothing changes on the screen.
 
