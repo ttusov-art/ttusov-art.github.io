@@ -327,6 +327,17 @@ def main():
         cut = js("[...document.querySelectorAll('#secMenu .pm-name')].filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.textContent)")
         check("its rows look as on the main screen: every name in sight, the pencil small at the right", all(row1) and not cut, f"{row1} {cut}")
         page.screenshot(path="/tmp/sheetbm.png")
+        # on a phone it stays inside the screen (3.2.54: it was cut off at the left; only a laptop was tested)
+        laptop = page.viewport_size
+        for w in (340, 360, 412):
+            page.set_viewport_size({"width": w, "height": 780})
+            wait(200)
+            box = js("(() => { const r = $('#secMenu').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom), Math.round($('#sheetNav').getBoundingClientRect().top)]; })()")
+            check(f"{w} wide: the menu is inside the screen, above the buttons", box[0] >= 4 and box[1] <= w - 4 and box[2] >= 0 and box[3] <= box[4], str(box))
+            if w == 360:
+                page.screenshot(path="/tmp/sheetphone.png")
+        page.set_viewport_size(laptop)
+        wait(200)
         page.keyboard.press("Escape")
         check("Esc closes the menu, the sheet stays", js("$('#secMenu').hidden && !$('#sheetView').hidden"))
         js("S.loop.a = S.loop.b = null; S.loop.on = false")

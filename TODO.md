@@ -120,6 +120,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.54: the Bookmarks menu in the lyrics sheet stays inside the screen on a phone.
 - 3.2.53: Play in the lyrics sheet mirrors the main one, with the red dot in Practise (your wish).
 - 3.2.52: calmer Settings with all texts gone through (your wish).
 - 3.2.51: a cleaner Songs tab, one line per song (your wish).

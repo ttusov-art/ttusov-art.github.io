@@ -101,6 +101,17 @@
 .sheet-nav .pick-wrap .sec-btn {
   position: relative;
 }
+/* the Bookmarks menu lines up with the whole row, not with its button: that sits too far left on a phone (3.2.54) */
+.sheet-nav {
+  position: relative;
+}
+.sheet-nav .pick-wrap {
+  position: static;
+}
+.sheet-nav .pick-wrap .pick-menu {
+  right: 12px !important; /* jump-menu.js sets 0 for the play row */
+  bottom: calc(100% + 8px);
+}
 .sheet-nav #sheetPlay {
   width: 56px;
   height: 56px;

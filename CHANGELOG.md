@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.54 (22/12/2026)
+- **Fixed: the Bookmarks menu in the lyrics sheet was cut off at the left on a phone** (since 3.2.50). It now stays inside the screen.
+
 ## 3.2.53 (22/12/2026)
 - **Play in the lyrics sheet mirrors the tab you are in (your wish):** in Practise it has the red dot and, while recording, the square, exactly like Play on the main screen; in Listen it is a plain Play.
 
