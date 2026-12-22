@@ -32,14 +32,14 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: the mic and the speed at the lower right above the sound switches, Bookmarks last in the play row (its count as a badge, the menu opens upwards, a tap on the graph closes it), in Listen, Practise and Editor, dark and light; reachable with one thumb? (since 3.2.39).
 - Phone: Settings → Feedback shows Gentle on a phone that never chose a level (a private window, or after Remove all Part Coach data); a phone that chose Normal keeps it (since 3.2.38).
 - Phone: tap Voice, Backing, Tone and Click on the graph: the pop-up opens above them, the slider changes the volume while the song plays, Turn off / Turn on works, a tap on the graph or Back closes it; Settings has no Volume section; your old volumes are kept (since 3.2.37).
-- Phone: open a take: only Play, Start over, Voice, Backing and Close take; holding the graph sets no loop; Start over goes to the take's start; after Close everything is back (since 3.2.34).
+- Phone: open a take: only Play, Start over, You, Voice, Backing and Close take; holding the graph sets no loop; Start over goes to the take's start; after Close everything is back (since 3.2.34).
 - Phone: Practise: the red dot on Play, the square while recording, a take after each run; Listen records nothing; mic off: no dot and the hint (since 3.2.33).
 - Phone: with a take open, change Delay compensation in Settings (or Measure delay): the take's line, score and insights move with it (since 3.2.32).
 - Phone: sing a run in Practise, tap the take: the Pitch and Timing lines read clearly and match what you heard; By section with Listen on a longer take (since 3.2.35);  a check-up still shows its report (since 3.2.31).
 - Phone: sing two takes in Practise (one of a loop), tap one: its line on the graph, the view inside it; Play with Voice and Backing on and off; drag and flick stop at its ends; Close take; then sing again (since 3.2.29); the grey outside the take on the graph and the song map, in dark and light (since 3.2.30).
-- Phone: the graph in Listen, Practise and Editor looks the same (Bookmarks, mic, speed, sound switches); Listen: change the speed; Editor: the sound switches don't get in the way while you edit notes near the bottom right; the key from Practise ⋯ (since 3.2.28).
+- Phone: the graph in Listen, Practise and Editor looks the same (mic, speed, sound switches); Listen: change the speed; Editor: the sound switches don't get in the way while you edit notes near the bottom right; the key from Practise ⋯ (since 3.2.28).
 - Phone: Editor tab in dark and light: no framed buttons left (Edit target line, the note groups, Time lyrics with Back/Skip/Undo, the Lyrics editor; moderator: the pitch line and beat grid tools); the teal ones still stand out; the note groups are easy to hit (since 3.2.27).
-- Phone: the graph fills the room down to the play row in all tabs; Practise: speed under the mic, ⋯ → Key; sing, stop: your line appears; a check-up of your loop, a bookmark and a few lyric lines (since 3.2.26).
+- Phone: the graph fills the room down to the play row in all tabs; Practise: ⋯ → Key; sing, stop: your line appears; a check-up of your loop, a bookmark and a few lyric lines (since 3.2.26).
 - Phone: Practise: the graph as high as in Listen; ⋯ in the play row (tap ⋯, then Warm-up; again, then Check-up); the sound switches on the graph; the smaller buttons on the graph hide fewer high notes and are still easy to hit (since 3.2.25).
 - Phone: Your recordings without frames, in dark and light (since 3.2.24).
 - Phone: zoom the graph out on a fast song: the beat lines thin out to bars; the Bookmarks menu in Listen has no Practise entries (since 3.2.22).
@@ -55,7 +55,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: a song with long lyric lines: each part on one line, and the next part comes in time with its notes; the header in one row (since 3.2.3).
 - Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
 - Phone: Editor tab, make one edit, tap Listen: it asks about the edit; during a review the tab stays in Editor (since 3.2.0).
-- Phone: tap Click while a song plays: on (beat 1 higher), tap again: off (since 3.1.16).
 - Moderator phone: unlock admin with the review key in the settings; the usage bars look as before; Lock admin locks it again (since 3.1.15).
 - Phone: flick the graph a few times, also while a song plays and right after opening one: it glides on as before (since 3.1.14).
 - Laptop: open the lyrics sheet and import a PDF once (the PDF reader still goes the old way, outside the sets) (since 3.1.13).
@@ -78,6 +77,10 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- A tap on the song map (under the graph) that closes a pop-up still jumps there; the graph itself no longer reacts to such a tap (3.2.40). Same rule for both?
+- The check-up report's Listen plays your voice at a fixed volume; it could follow **You** (3.2.42).
+- Cleanup: the CSS for the Bookmarks button is written twice since it moved to the play row (3.2.39): the shared `:is(.lane-bm,.lane-mic)` rules from its time on the graph, and `.dock .tr-play .lane-bm` that undoes them. Take `.lane-bm` out of the shared ones. With it, comments that still say "corner buttons" (`index.html`, `js/ui/speed.js`) and "four volume sliders" (`js/ui/sound-pop.js`).
+- `pc-voltake` and `pc-take-muted` (3.2.42) are saved with `localStorage` directly, like the other volumes; move all of them onto `js/prefs.js` together.
 - An open take's sections: *Save as practice list*, as in the check-up report (left out to keep it lean).
 - Cleanup (later): since 3.2.29 the app no longer uses `js/lib/wav.js` (only the tests make backings with it); it could leave `APP_FILES` and move under `tests/`.
 - Cleanup: since 3.2.25 the live scores are hidden (`#liveScores` in `index.html`, marked `later:`), but `player.js` and `live-voice.js` still write them, and the `.rd-scores` styles and the hidden Tempo list are left. Remove together, with the `.rd-score` checks in `tests/test_modes.py`. Also the `export` on `trailShown` in `js/ui/graph.js` (only used in that file). Agreed 21/12/2026: do these next session.
