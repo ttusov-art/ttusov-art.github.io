@@ -6,6 +6,7 @@ import { detectBeatGrid } from '../js/lib/beats.js';
 import { fft } from '../js/lib/fft.js';
 import { audioChroma, combineChroma, keyScores, lineChroma } from '../js/lib/key.js';
 import { barPos, beatSegs, beatsIn, gridAt, lineAt, lineEvery, segAt, stepGrid } from '../js/beat.js';
+import { oldSongs } from '../js/choices.js';
 import { S } from '../js/state.js';
 import { centsDiff, grade, idxAt, targetAt, tgNear } from '../js/target.js';
 import { songTime, visTime } from '../js/time.js';
@@ -591,6 +592,15 @@ await test('a practice session: repeats, the share of each, and which recording 
   lost.g[0].d = NaN; // moved off the melody by another delay
   assert.equal(together([{ reps: [lost] }]).g.length, 19);
   assert.deepEqual([shares({ reps: [] }), repeats({ reps: [] })], [[], 0]);
+});
+
+await test('old songs: from this link, no longer in its share file (3.3.0)', () => {
+  const song = (uid, part, base) => ({ uid, part, base });
+  const mine = [song('a', 'Tenor', {}), song('b', 'Tenor', {}), song('c', 'Tenor', null), song('d', 'Alto 1', {}), song(undefined, 'Tenor', {})];
+  const old = (man) => oldSongs(man, mine).map((x) => x.uid);
+  assert.deepEqual(old({ part: 'Tenor', songs: [{ uid: 'a' }] }), ['b']); // not my own song (c), not another part (d)
+  assert.deepEqual(old({ part: 'Tenor', songs: [] }), []); // an empty file never asks to remove everything
+  assert.deepEqual(old({ part: null, songs: [{ uid: 'z' }] }), []); // a whole-library backup
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

@@ -138,12 +138,11 @@ def main():
         for name, file in (("backup", path), ("compressed backup", packed)):
             other = open_app()
             other.set_input_files("#restFile", str(file))
-            other.get_by_role("button", name="Restore and replace").click()
+            other.get_by_role("button", name="Restore 1 song").click()
             other.evaluate("(async () => { for (let i = 0; i < 150 && !(await libList()).length; i++) await new Promise(r => setTimeout(r, 200)); })()")
             other.wait_for_timeout(1500)
             check(f"restoring the {name} on another device brings back exactly the same song", other.evaluate(song) == before)
         other.set_input_files("#restFile", {"name": "x.zip", "mimeType": "application/zip", "buffer": b"not a zip at all" * 9})
-        other.get_by_role("button", name="Restore and replace").click()
         other.wait_for_function("/not a Part Coach backup/.test($('#restText').textContent)", timeout=10000)
         check("a wrong file is refused with a reason", other.evaluate("libList().then(l => l.length)") == 1)
 

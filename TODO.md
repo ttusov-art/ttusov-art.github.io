@@ -26,6 +26,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, as a member (a private window without the review key): after a share file with fewer songs, Update asks Remove old songs?; the list is easy to read and tap in dark and light (since 3.3.0).
+- Moderator, laptop: Restore from a file with a real season zip: Select none, tick one song, Restore 1 song (since 3.3.0).
 - Phone: lyrics sheet: tap lines while the song plays and while paused, scroll without jumping by accident, hold still loops (since 3.2.56).
 - Phone, moderator: Editor on a real song: open Pitch line and Beat grid, change the tempo and the sensitivity, time a few lyric lines; go through one step of the set-up guide (since 3.2.55).
 - Phone, moderator: Settings → Admin unlocked: every tool easy to read and tap in dark and light (since 3.2.52).
@@ -125,6 +127,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.3.0: members are asked to remove songs you no longer share; Restore lets you choose songs (your wishes).
 - 3.2.58: the share window says Songs tab.
 - 3.2.57: the graph in the Editor is a little higher.
 - 3.2.56: a tap on a line in the lyrics sheet goes there; shapes only with the button (your wish).

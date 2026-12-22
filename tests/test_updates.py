@@ -5,6 +5,7 @@ The inbox and Dropbox are the pretend ones of test_sharing.py. Made-up data only
 """
 import functools
 import json
+import os
 import tempfile
 import threading
 from http.server import ThreadingHTTPServer
@@ -168,11 +169,87 @@ def main():
         check("the backup has the date in its name", backup.name.startswith("Part Coach library 20"), backup.name)
         new = phone()
         new.set_input_files("#restFile", str(backup))
-        check("restoring asks first", "exactly as it was shared" in new.inner_text("#dlgView"))
-        tap(new, "Restore and replace")
+        new.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
+        check("restoring asks which songs first", "exactly as it is in the file" in new.inner_text("#dlgView") and "Restore 4 songs" in new.inner_text("#dlgBtns"), new.inner_text("#dlgView"))
+        tap(new, "Restore 4 songs")
         new.wait_for_function("$('#busyView').hidden && /Done|Restore f/.test($('#restText').textContent)", timeout=20000)
         new.wait_for_timeout(400)
         check("songs and bookmarks arrive", lib(new) == lib(mem) and "bm1" in new.evaluate("localStorage.getItem('pc-bookmarks')"), text(new, "#restText"))
+
+        # ---------- only some songs of a backup (3.3.0) ----------
+        def restore(page, file, *names):
+            page.set_input_files("#restFile", str(file))
+            page.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
+            page.locator("#dlgBody").get_by_role("button", name="Select none").click()
+            none = page.locator("#dlgBtns button.primary").is_disabled()
+            for n in names:
+                page.locator("#dlgBody .pick-song", has_text=n).locator("input").check()
+            return none
+
+        few = phone()
+        check("with nothing ticked there is nothing to restore", restore(few, backup))
+        tap(few, "Cancel")
+        few.wait_for_timeout(300)
+        check("Cancel restores nothing, no bookmarks either", lib(few) == [] and not few.evaluate("localStorage.getItem('pc-bookmarks')") and "Nothing restored" in text(few, "#restText"), text(few, "#restText"))
+        restore(few, backup, "Evening")
+        tap(few, "Restore 1 song")
+        few.wait_for_function("$('#busyView').hidden && /Done|Restore f/.test($('#restText').textContent)", timeout=20000)
+        check("one song is put back, the others are not", [s[0] for s in lib(few)] == ["Evening"] and "1 added" in text(few, "#restText"), text(few, "#restText"))
+        check("a bookmark of a song left out does not come along", not few.evaluate("localStorage.getItem('pc-bookmarks')") or "bm1" not in few.evaluate("localStorage.getItem('pc-bookmarks')"))
+
+        # ---------- a new season: old songs leave the share file (3.3.0) ----------
+        drop = """async (names) => { for (const s of await libList()) if (names.includes(s.name)) await libDel(s.id); await libMeta(); }"""
+        old_zip = download(mod, "S.part = 'Tenor'; void backupLibrary('Old season.zip')")
+        mem.evaluate(SONG, ["My own song", 6])  # not from the link
+        change(mem, "Night", "s.contour[300] = 74")  # my own edit
+        mem.evaluate("async () => { const s = (await libMeta()).find(x => x.name === 'Morning'); await openLibSong(s.id); }")
+        mod.evaluate(drop, ["Morning", "Evening", "Night"])
+        mod.evaluate(SONG, ["Spring", 5])
+        share(mod)
+        check("the check names the old songs", "1 new song and 3 old songs no longer shared" in look(mem), text(mem, "#status"))
+        press(mem, "#updBtn")
+        mem.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
+        tap(mem, next(b for b in mem.locator("#dlgBtns button").all_inner_texts() if b.startswith("Download")))
+        mem.wait_for_function("!$('#dlgView').hidden && $('#dlgTitle').textContent === 'Remove old songs?'", timeout=20000)
+        rows = mem.locator("#dlgBody .pick-song")
+        ticks = {r.inner_text().split("\n")[0]: r.locator("input").is_checked() for r in rows.all()}
+        check("it lists the old songs; one with my own edits has no tick", ticks == {"Morning": True, "Evening": True, "Night": False} and "your own edits" in mem.inner_text("#dlgBody"), str(ticks))
+        check("Enter does not remove", mem.evaluate("document.activeElement.textContent") == "Keep them all", mem.evaluate("document.activeElement.textContent"))
+        for w in (340, 360, 412):
+            mem.set_viewport_size({"width": w, "height": 800})
+            box = mem.evaluate("[...document.querySelectorAll('#dlgBtns button, #dlgBody .pick-song, #dlgBody .pick-all button')].map(e => e.getBoundingClientRect()).every(r => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)")
+            check(f"the window fits at {w} px", box)
+        if os.environ.get("SHOTS_DIR"):
+            mem.set_viewport_size({"width": 360, "height": 800})
+            mem.screenshot(path=os.environ["SHOTS_DIR"] + "old-songs.png")
+        mem.set_viewport_size({"width": 1000, "height": 900})
+        mem.keyboard.press("Escape")
+        mem.wait_for_function("!$('#updBtn').disabled", timeout=20000)
+        check("closing it removes nothing, and it asks again", len(lib(mem)) == 6 and "3 old songs" in look(mem), text(mem, "#status"))
+        press(mem, "#updBtn")
+        mem.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
+        tap(mem, next(b for b in mem.locator("#dlgBtns button").all_inner_texts() if b.startswith("Remove 2 songs")))
+        mem.wait_for_function("!$('#updBtn').disabled", timeout=20000)
+        mem.wait_for_function("$('#songName').textContent !== 'Morning'", timeout=20000)
+        names = sorted(s[0] for s in lib(mem))
+        check("the ticked songs are gone; new, own and kept songs stay", names == ["Dawn", "My own song", "Night", "Spring"], str(names))
+        check("the open song was removed: another one of the part is open", mem.evaluate("S.cur && S.cur.libId != null") and mem.inner_text("#songName") in names, mem.inner_text("#songName"))
+        check("a kept song is not asked about again", "up to date" in look(mem), text(mem, "#status"))
+        check("the moderator is never asked", mod.evaluate("(async () => { await checkShared(true); return S.updReady.length; })()") == 0)
+
+        # one old song comes back from last season's zip, and reaches the member again
+        restore(mod, old_zip, "Evening")
+        tap(mod, "Restore 1 song")
+        mod.wait_for_function("$('#busyView').hidden && /Done|Restore f/.test($('#restText').textContent)", timeout=20000)
+        check("the moderator reuses one old song", sorted(s[0] for s in lib(mod)) == ["Dawn", "Evening", "Spring"], str(lib(mod)))
+        share(mod)
+        check("the member gets it as a new song", "1 new song" in look(mem) and "old song" not in text(mem, "#status"), text(mem, "#status"))
+        press(mem, "#updBtn")
+        mem.wait_for_selector("#dlgView:not([hidden])", timeout=15000)
+        mem.locator("#dlgBtns button.primary").click()
+        mem.wait_for_function("!$('#updBtn').disabled", timeout=20000)
+        mem.wait_for_function("libMeta().then(l => l.some(x => x.name === 'Evening'))", timeout=15000)
+        check("and it is back on the phone", mem.locator("#dlgView").is_hidden())
 
         # ---------- sharing the link ----------
         mod.evaluate("Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied = t; } }, configurable: true })")

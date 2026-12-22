@@ -3,6 +3,7 @@
 import { S, $, partOf } from './state.js';
 import { backsOf } from './storage.js';
 import { sugKey } from './inbox.js';
+import { readJSON, saveJSON } from './prefs.js';
 
 export function ownerParts() {
   try {
@@ -60,6 +61,16 @@ export function songBytes(z, m, cur) {
 }
 export const skipDeleted = (m, man) =>
   !restoreBacks() && !!man.part && !isOwnerPart(man.part) && delSongs().includes(m.uid);
+// songs that came from this part's link and are not in its share file any more; not the ones you chose to keep
+export const keepSongs = () => readJSON('pc-keep-songs', []);
+export const setKeepSongs = (l) => saveJSON('pc-keep-songs', l, 'which old songs you keep');
+export function oldSongs(man, local) {
+  if (!man.part || !(man.songs || []).length || isOwnerPart(man.part)) return [];
+  const shared = new Set(man.songs.map((m) => m.uid)),
+    keep = new Set(keepSongs());
+  // base = the shared version, so only songs from a link have it; your own songs never do
+  return local.filter((x) => x.base && x.uid && partOf(x) === man.part && !shared.has(x.uid) && !keep.has(x.uid));
+}
 export function restoreBacks() {
   try {
     return localStorage.getItem('pc-restore-backs') !== '0';

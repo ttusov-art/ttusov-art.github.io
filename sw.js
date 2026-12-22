@@ -107,6 +107,7 @@ const APP_FILES = [
   'js/ui/piano-intervals.js',
   'js/ui/piano-loop.js',
   'js/ui/piano.js',
+  'js/ui/pick-songs.js',
   'js/ui/player.js',
   'js/ui/practice-lists.js',
   'js/ui/practice.js',

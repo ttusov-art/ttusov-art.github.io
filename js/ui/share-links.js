@@ -13,7 +13,7 @@ import { setStatus } from './messages.js';
 const OPEN_HINT = ' Tap a song to open it.';
 import { refreshCurBase } from './suggest.js';
 import { paintReq } from './approver-request.js';
-import { isOwnerPart, skipGet, isSkipped, skipDeleted, wantsBacksBack, memberBase, shareLinks } from '../choices.js';
+import { isOwnerPart, skipGet, isSkipped, skipDeleted, wantsBacksBack, memberBase, oldSongs, shareLinks } from '../choices.js';
 import { neededBytes, restoreLibrary } from './share-file.js';
 import { checkShared } from './updates.js';
 import { paintMemberTips } from './admin.js';
@@ -76,6 +76,7 @@ export async function sharedChanges(url, bg) {
     added,
     updated,
     reordered,
+    old: oldSongs(man, local).length,
     total: man.songs.length,
     part: man.part || null,
     bytes: neededBytes(z, man, byUid),
@@ -116,6 +117,7 @@ export function changesTxt(c) {
   const p = [];
   if (c.added) p.push(c.added + ' new song' + (c.added > 1 ? 's' : ''));
   if (c.updated) p.push(c.updated + ' changed song' + (c.updated > 1 ? 's' : ''));
+  if (c.old) p.push(c.old + ' old song' + (c.old > 1 ? 's' : '') + ' no longer shared');
   if (c.reordered) p.push('a new song order');
   return (
     p.join(' and ') +

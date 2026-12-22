@@ -81,7 +81,7 @@ export async function checkShared(manual) {
       ),
     ),
   );
-  const ready = res.filter((r) => r.c && (r.c.added || r.c.updated || r.c.reordered));
+  const ready = res.filter((r) => r.c && (r.c.added || r.c.updated || r.c.reordered || r.c.old));
   for (const r of res) {
     if (r.e) failed = failed || { sh: r.sh, e: r.e };
     else if (r.c == null) unknown = unknown || r.sh;

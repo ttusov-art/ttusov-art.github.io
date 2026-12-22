@@ -5,7 +5,7 @@ import { ensurePart, partsSave, renderLib } from './library.js';
 import { blobExt, openLibSong } from './open-song.js';
 import { paintSetup, setupActive, setupSave, setupSteps } from './setup-guide.js';
 import { stop } from './player.js';
-import { fmtT, fmtMB, esc } from '../lib/format.js';
+import { fmtMB } from '../lib/format.js';
 import { toF32, hasUnsent } from '../lib/diff.js';
 import { zipBlob, openZip } from '../lib/zip.js';
 import {
@@ -20,7 +20,8 @@ import {
   saveSongOrder,
   backsOf,
 } from '../storage.js';
-import { dlg } from './messages.js';
+import { busyShow } from './messages.js';
+import { offerOldSongs, pickNew, pickRestore } from './pick-songs.js';
 import { reviewBlocks } from './review.js';
 import { flushEdits } from './edits.js';
 import { liveOf, markPublished, postSuggestion, askUnsent } from './suggest.js';
@@ -35,6 +36,8 @@ import {
   isSkipped,
   songBytes,
   skipDeleted,
+  keepSongs,
+  setKeepSongs,
   restoreBacks,
   wasDeleted,
   wantsBacksBack,
@@ -171,12 +174,7 @@ export async function backupLibrary(fixedName, btn0, txt0) {
       (sharePart
         ? " Now upload it to Dropbox and replace the old file of the same name, so the choir's link stays the same."
         : '');
-    if (
-      sharePart &&
-      setupActive() &&
-      (S.curPart || S.part) === sharePart &&
-      !setupSteps().some((x) => !x.done)
-    ) {
+    if (sharePart && setupActive() && (S.curPart || S.part) === sharePart && !setupSteps().some((x) => !x.done)) {
       S.setup.shared = true;
       setupSave();
       paintSetup();
@@ -213,7 +211,7 @@ export function neededBytes(z, man, byUid, want) {
   return need;
 }
 export async function restoreLibrary(file, out, askBig, force, opts) {
-  // force: every song in the file replaces the one here (the moderator's restore)
+  // force: the chosen songs of the file replace the ones here (the moderator's restore)
   const txt = out || $('#status');
   if (reviewBlocks()) {
     if (out) txt.textContent = 'Finish the open review first.';
@@ -227,14 +225,6 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
     if (!mb) throw new Error('this is not a Part Coach backup file');
     const man = JSON.parse(await mb.text());
     if (man.app !== 'part-coach') throw new Error('this is not a Part Coach backup file');
-    if (!man.part && Array.isArray(man.bookmarks) && man.bookmarks.length) {
-      const l = bookmarks(),
-        have = new Set(l.map((b) => b.id));
-      man.bookmarks.forEach((b) => {
-        if (b && b.id && !have.has(b.id)) l.push(b);
-      });
-      saveBookmarks(l);
-    } // bookmarks from a whole-library backup
     const existing = await libListLight(),
       byUid = {};
     existing.forEach((s) => {
@@ -288,7 +278,7 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       const fresh = man.songs.filter((m) => !byUid[m.uid] && !skipDeleted(m, man) && !isSkipped(m.uid));
       if (fresh.length) {
         const first = !existing.some((x) => partOf(x) === man.part),
-          pick = await pickSongs(fresh, z, man, first);
+          pick = await pickNew(fresh, z, man, first);
         if (pick === null) {
           txt.textContent = 'Nothing downloaded. Tap again when you want to choose your songs.';
           return false;
@@ -297,6 +287,26 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
         skipNew = fresh.filter((m) => !only.has(m.uid));
       }
     }
+    // restoring: choose which songs of the file to put back
+    let some = false;
+    if (force) {
+      const pick = await pickRestore(z, man, byUid);
+      if (!pick) {
+        txt.textContent = 'Nothing restored.';
+        return false;
+      }
+      only = new Set(pick);
+      some = only.size < man.songs.length;
+      busyShow('Restoring ' + (only.size > 1 ? only.size + ' songs' : 'the song') + '…');
+    }
+    if (!man.part && Array.isArray(man.bookmarks) && man.bookmarks.length) {
+      const l = bookmarks(),
+        have = new Set(l.map((b) => b.id));
+      man.bookmarks.forEach((b) => {
+        if (b && b.id && !have.has(b.id) && (!some || only.has(b.uid))) l.push(b);
+      });
+      saveBookmarks(l);
+    } // bookmarks from a whole-library backup (of the chosen songs)
     const want = only ? (u) => only.has(u) : null;
     if (askBig) {
       // how much this will download: only new audio and changed edits
@@ -312,8 +322,9 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       i = 0;
     const updIds = [];
     for (const m of man.songs) {
+      if (force && !only.has(m.uid)) continue;
       i++;
-      txt.textContent = 'Restoring song ' + i + ' of ' + man.songs.length + '…';
+      txt.textContent = 'Restoring song ' + i + ' of ' + (force ? only.size : man.songs.length) + '…';
       const cur = byUid[m.uid] ? await libGet(byUid[m.uid].id) : undefined;
       if (!cur && shared && skipDeleted(m, man)) continue; // you deleted it and restoring is off
       if (!cur && shared && !force && (only ? !only.has(m.uid) : isSkipped(m.uid))) continue; // not chosen for this phone
@@ -445,8 +456,14 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
         } // no longer shared
       if (ch) skipSave(sk);
     }
+    if (shared) {
+      // a song that is shared again needs no "keep" any more
+      const k = keepSongs(),
+        left = k.filter((u) => !man.songs.some((m) => m.uid === u));
+      if (left.length < k.length) setKeepSongs(left);
+    }
     let reordered = false;
-    if (Array.isArray(man.order) && man.order.length) {
+    if (!some && Array.isArray(man.order) && man.order.length) {
       // the sharer's running order
       const all = await libListLight(),
         part = man.part,
@@ -476,9 +493,16 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       await openLibSong(S.cur.libId, true);
       if (ed) app.setEditMode(true);
     } // the open song was replaced: show the new version (never save the old one over it)
+    // songs the moderator no longer shares (not when you only fetched one left-out song)
+    let removed = 0;
+    if (shared && !force && !(opts && opts.only)) {
+      removed = await offerOldSongs(man);
+      if (removed) await renderLib();
+    }
     const parts = [];
     if (added) parts.push(added + ' added');
     if (updated) parts.push(updated + ' updated');
+    if (removed) parts.push(removed + ' removed');
     if (reordered && !added) parts.push('song order updated');
     if (skipped) parts.push(skipped + ' already up to date');
     if (skipNew.length) parts.push(skipNew.length + ' left out (see Not on this phone)');
@@ -487,68 +511,10 @@ export async function restoreLibrary(file, out, askBig, force, opts) {
       (parts.join(', ') || 'nothing to restore') +
       '.' +
       (out && out.id !== 'status' && (added || updated) ? ' Tap a song to open it.' : '');
-    return man.part || true;
+    return some ? true : man.part || true; // a part's name = the whole part is as in the file
   } catch (err) {
     txt.textContent =
       (out ? 'Could not add the songs: ' : 'Restore failed: ') + ((err && err.message) || 'unknown error') + '.';
     return false;
   }
-}
-// choose songs from a share link (all ticked); returns the chosen uids, or null when cancelled
-async function pickSongs(fresh, z, man, first) {
-  const rows = fresh
-    .map(
-      (m, i) =>
-        '<label class="pick-song"><input type="checkbox" checked data-i="' +
-        i +
-        '"><span><b>' +
-        esc(m.name) +
-        '</b><span class="small">' +
-        fmtT(m.dur || 0) +
-        ' · ' +
-        fmtMB(songBytes(z, m, null)) +
-        '</span></span></label>',
-    )
-    .join('');
-  const part = man.part || 'this part';
-  const r = await dlg({
-    title: first ? 'Choose your songs' : 'New songs in ' + part,
-    html:
-      '<p class="kv-sub">' +
-      (first
-        ? 'Download only the songs you need now; this keeps the app small. '
-        : 'The moderator added ' + (fresh.length > 1 ? fresh.length + ' songs' : 'a song') + '. ') +
-      'Songs you leave out stay available under <b>Not on this phone</b> in the Songs tab.</p>' +
-      '<div class="row pick-all"><button type="button" class="link-btn" data-all="1">Select all</button><button type="button" class="link-btn" data-all="0">Select none</button></div><div class="pick-list">' +
-      rows +
-      '</div>',
-    buttons: [
-      { label: 'Download', value: 'ok', primary: true },
-      { label: 'Cancel', value: null },
-    ],
-    onOpen: (b) => {
-      const btn = $('#dlgBtns button.primary'),
-        boxes = [...b.querySelectorAll('input[type=checkbox]')];
-      const upd = () => {
-        const sel = boxes.filter((x) => x.checked),
-          mb = sel.reduce((a, x) => a + songBytes(z, fresh[+x.dataset.i], null), 0);
-        btn.textContent = sel.length
-          ? 'Download ' + sel.length + ' song' + (sel.length > 1 ? 's' : '') + ' (' + fmtMB(mb) + ')'
-          : 'Continue without them';
-      };
-      boxes.forEach((x) => x.addEventListener('change', upd));
-      b.querySelectorAll('[data-all]').forEach((x) =>
-        x.addEventListener('click', () => {
-          boxes.forEach((c) => (c.checked = x.dataset.all === '1'));
-          upd();
-        }),
-      );
-      upd();
-      btn.focus({ preventScroll: true });
-    },
-  });
-  if (r.value !== 'ok') return null;
-  return [...r.body.querySelectorAll('input[type=checkbox]')]
-    .filter((x) => x.checked)
-    .map((x) => fresh[+x.dataset.i].uid);
 }

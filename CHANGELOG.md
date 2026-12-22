@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.3.0 (22/12/2026)
+- **Old songs leave the phones (your wish):** when songs are no longer in a part's share file, members' apps see it as an update ("3 old songs no longer shared") and ask **Remove old songs?** with a tick list.
+  - Songs with a member's own edits that were not sent start without a tick; a member's own songs are never in the list. Songs they keep are not asked about again. Closing the window removes nothing; it asks again later.
+  - Was a removed song open, another one of the part opens. A song you share again one day comes back as a new song.
+  - The moderator's own phone is never asked: delete songs there in the Songs tab.
+- **Restore: choose which songs (your wish).** Restore from a file and Restore from the Dropbox link show the songs in the file with ticks, so one old song can come back alone. From a whole-library backup only the bookmarks of the chosen songs come along. A wrong file is refused before any question.
+- Inside: one tick list (`js/ui/pick-songs.js`) for new, restored and old songs.
+
 ## 3.2.58 (22/12/2026)
 - Wording: the share window says "in the Songs tab" (it still said Song library).
 

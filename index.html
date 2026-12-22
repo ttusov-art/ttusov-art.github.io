@@ -1101,7 +1101,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div>
     <div class="share-box">
       <b>Restore the library</b>
-      <span class="small">Brings the songs back exactly as they are in the share file: after edits you want to throw away, after the app's storage was cleared, or on a new device. Songs in the file replace the same songs here; songs that are not in the file stay.</span>
+      <span class="small">Brings the songs back exactly as they are in the share file: after edits you want to throw away, after the app's storage was cleared, or on a new device. You choose which songs: they replace the same songs here, all others stay.</span>
       <div class="row"><button id="restLink" type="button" class="primary">Restore <span class="rest-part"></span> from its Dropbox link</button><span class="btn">Restore from a file<input id="restFile" type="file" aria-label="Choose a Part Coach share file or backup"></span></div>
       <span class="small"><b>Moving to another browser or phone?</b> Back up the whole library: one file with every part, all your edits (also the ones not shared yet) and your bookmarks. Open Part Coach in the new place and use Restore from a file. Keys, the inbox link and settings are not in the file; type them in again.</span>
       <div class="row"><button id="fullBackup" type="button">Back up the whole library</button></div>
@@ -1113,7 +1113,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <span class="small">Each part is shared on its own. The file contains only the songs of one part (now: <b id="sharePart"></b>); choose it below.</span>
       <span class="small">1. Tap Make share file. 2. Upload “<span id="shareFile"></span>” to Dropbox and copy its share link. 3. Paste the link here and tap Share link. Anyone who opens that link is offered the songs of this part.</span>
       <span class="small">You can change the file name below; the app remembers it for each part.</span>
-      <span class="small"><b>Updating later:</b> tap Make share file again and upload it to the same Dropbox folder with exactly the same name, so it replaces the old file and the link stays the same. Choir members' apps then download only the new songs and changed edits, not the audio they already have.</span>
+      <span class="small"><b>Updating later:</b> tap Make share file again and upload it to the same Dropbox folder with exactly the same name, so it replaces the old file and the link stays the same. Choir members' apps then download only the new songs and changed edits, not the audio they already have. Songs you took out of the part: their app asks if it may remove them.</span>
       <div class="row share-part-row"><label class="small" for="sharePartSel">Part to share</label><select id="sharePartSel" class="sel"></select></div>
       <div class="row">
         <input id="shareName" type="text" autocomplete="off" spellcheck="false" aria-label="File name for the share file">
@@ -1239,7 +1239,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.58';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.3.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1553,8 +1553,6 @@ $('#restoreBacksOn').checked=restoreBacks();
 $('#restoreBacksOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-restore-backs',e.target.checked?'1':'0'); }catch(x){} setStatus(e.target.checked?'Deleted songs and backings come back with the next update (tap Update when it appears).':'Songs and backings you delete now stay deleted after updates.'); if(e.target.checked&&getShared().length) setTimeout(()=>checkShared(false),300); });
 $('#admAddVocals').addEventListener('click',()=>$('#guideFile').click());
 $('#edSplit').addEventListener('click',splitAtPlayhead);
-async function restoreAsk(what){ if(reviewBlocks()) return false; const r=await dlg({title:'Restore '+what+'?',html:'<p class="kv-sub">Every song in the share file replaces the same song on this device, exactly as it was shared: pitch line, lyrics, timing, beat grid and backings. Changes you made here since then are lost. Songs that are not in the file stay as they are.</p>',
-  buttons:[{label:'Restore and replace',value:'go',primary:true},{label:'Cancel',value:null}]}); return r.value==='go'; }
 function restoreDone(part){ if(part&&typeof part==='string') unpubClear(part); }
 // ----- members: move bookmarks, settings and links to another phone or browser (a small file; the songs come from the part link) -----
 const ME_SKIP=/^pc-(libmeta2|lastpos|last|hello|mic|delay|pdelay|iosnote|installtip|errlog)$/;   // device-specific, or pointing at this phone's song numbers
@@ -1581,12 +1579,15 @@ async function meLoad(f){ const t=$('#meText'); let j;
 $('#meSave').addEventListener('click',meSave);
 $('#meLoad').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; if(f) await meLoad(f); e.target.value=''; });
 $('#fullBackup').addEventListener('click',()=>backupLibrary(null,$('#fullBackup'),$('#restText')));
-$('#restFile').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; if(!(await restoreAsk('from this file'))){ e.target.value=''; return; }
-  busyShow('Restoring the library…'); try{ restoreDone(await restoreLibrary(f,$('#restText'),false,true)); } finally{ e.target.value=''; await busyHide(null); } });
-$('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part]; const t=$('#restText');
-  if(!url){ t.textContent='No Dropbox link is saved for '+S.part+' yet: paste it under Share with your choir, or use Restore from a share file.'; return; }
-  if(!(await restoreAsk(S.part+' from Dropbox'))) return;
-  busyShow('Downloading '+S.part+' from Dropbox…'); try{ const du=directUrl(url), rf=await remoteFile(du); if(rf){ restoreDone(await restoreLibrary(rf,t,false,true)); } else { const blob=await fetchBlob(du,(got,total)=>{ t.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); }); if(!blob){ t.textContent='The file could not be downloaded. Download it from Dropbox yourself and use Restore from a share file.'; return; } restoreDone(await restoreLibrary(new File([blob],'share.zip'),t,false,true)); } }
+// restoreLibrary() asks which songs (js/ui/pick-songs.js) and shows the waiting circle after that
+async function restoreFrom(file){ try{ restoreDone(await restoreLibrary(file,$('#restText'),false,true)); } finally{ await busyHide(null); } }
+$('#restFile').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ await restoreFrom(f); } finally{ e.target.value=''; } });
+$('#restLink').addEventListener('click',async()=>{ const url=shareLinks()[S.part]; const t=$('#restText'); if(reviewBlocks()) return;
+  if(!url){ t.textContent='No Dropbox link is saved for '+S.part+' yet: paste it under Share with your choir, or use Restore from a file.'; return; }
+  try{ const du=directUrl(url), rf=await remoteFile(du); if(rf){ await restoreFrom(rf); return; }
+    busyShow('Downloading '+S.part+' from Dropbox…'); const blob=await fetchBlob(du,(got,total)=>{ t.textContent='Downloading… '+mbTxt(got)+(total?' of '+mbTxt(total):''); }); await busyHide(null);
+    if(!blob){ t.textContent='The file could not be downloaded. Download it from Dropbox yourself and use Restore from a file.'; return; }
+    await restoreFrom(new File([blob],'share.zip')); }
   catch(err){ t.textContent='Restore failed: '+((err&&err.message)||'unknown error')+'.'; } finally{ await busyHide(null); } });
 $('#edRedo').addEventListener('click',edRedo);
 { let gt=null; $('#gateIn').addEventListener('input',e=>{ const v=+e.target.value; $('#gateV').textContent=gateLabel(v); clearTimeout(gt); gt=setTimeout(()=>{ applyGate(v); setupPulse(); },60); }); }
