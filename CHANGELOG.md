@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.44 (22/12/2026)
+- **See which key you press (your wish).** While you hold or slide a finger on the keys left of the graph, the note's name shows large above your finger, just right of the keys. It follows as you slide and goes when you let go.
+
 ## 3.2.43 (22/12/2026)
 - Cleanup: the styles of the Bookmarks button stood in two places since it moved to the play row (3.2.39); now in one. Its hidden word "Bookmarks" is gone, and comments name the new places. Nothing looks or works differently.
 

@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: hold and slide on the keys left of the graph: the large note name is clear of your finger, also at the top and bottom, with either hand, in dark and light (since 3.2.44).
 - Phone: open a take, Play: Voice, Backing and You each open their pop-up; turning off and the sliders change the sound at once (since 3.2.42).
 - Phone: mic off, tap Practise: the question; Stay in Listen; again, Turn on microphone: the phone's permission (first time), then Practise listening; close and reopen the app with the mic off while in Practise: it opens in Listen (since 3.2.41).
 - Phone: open a volume pop-up, the speed slider or Bookmarks, tap the empty graph: it closes, the song does not start or stop (also while it plays); the next tap plays or pauses (since 3.2.40).
@@ -111,6 +112,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.44: the pressed key's note shows large beside the finger (your wish).
 - 3.2.43: cleanup of the Bookmarks button's styles.
 - 3.2.42: an open take's Voice and Backing work again; You sets your recorded voice (your wish).
 - 3.2.41: Practise asks to turn on the microphone when it is off (your wish).

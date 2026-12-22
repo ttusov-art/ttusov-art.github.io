@@ -59,6 +59,8 @@ mode), no decoration that does not help singing.
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).
 
+A finger on the keys hides the key, so its note stands large in a teal label above the finger, right of the keys, while it is held (3.2.44).
+
 The graph's buttons are the same in all three tabs (3.2.28): the readout top right; the mic, the speed under it and the sound switches at the lower right, where the thumb is (3.2.39). Bookmarks is in the play row. The key is not on the graph; it is in Practise's ⋯ menu.
 There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.

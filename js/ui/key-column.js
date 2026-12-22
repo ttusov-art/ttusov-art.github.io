@@ -90,6 +90,7 @@ export function keysDown(e, free) {
   kbStart();
   canvas.setPointerCapture(e.pointerId);
   e.preventDefault();
+  S.kbTip = true; // the note's name beside the finger (graph-keys.js)
   if (first) keyNoteOn(laneNoteAt(e.clientY));
   else keyNoteOff(true);
   return true;
@@ -122,6 +123,7 @@ export function keysUp(e) {
   }
   const lastNote = S.kbNote,
     moved = kb.moved;
+  S.kbTip = false;
   keyNoteOff();
   kb = null;
   if (moved) saveView();

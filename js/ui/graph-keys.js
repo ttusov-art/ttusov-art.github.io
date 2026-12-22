@@ -57,6 +57,25 @@ function drawKeyboard(g, v) {
   }
   g.drawImage(S.kbImg.cv, 0, 0, LABELW, h);
 }
+// The finger hides the key it presses, so the note's name also stands above it, clear of the keys (3.2.44).
+// At the top edge there is no room above; it is far enough to the right to be seen there too.
+const TIP = { x: LABELW + 28, h: 44, up: 78, edge: 8, pad: 14 };
+function drawKeyTip(g, v) {
+  if (!S.kbTip || S.kbNote == null) return;
+  const name = noteName(S.kbNote),
+    top = Math.max(TIP.edge, v.yOf(S.kbNote) - TIP.up);
+  g.font = '600 26px ' + colOf('--font-mono');
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillStyle = colOf('--accent');
+  g.beginPath();
+  const w = g.measureText(name).width + 2 * TIP.pad;
+  if (g.roundRect) g.roundRect(TIP.x, top, w, TIP.h, 12);
+  else g.rect(TIP.x, top, w, TIP.h);
+  g.fill();
+  g.fillStyle = colOf('--accent-ink');
+  g.fillText(name, TIP.x + TIP.pad, top + TIP.h / 2 + 1);
+}
 export function drawKeys(g, v) {
   const { lo, hi, h, rh, yOf, now, headX, xOf } = v;
   const tgNow = targetAt(now),
@@ -118,4 +137,5 @@ export function drawKeys(g, v) {
     keyLabel(g, v, m, false);
   });
   if (hit != null && hit >= lo && hit <= hi) keyLabel(g, v, hit, true);
+  drawKeyTip(g, v);
 }

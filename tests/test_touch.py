@@ -181,12 +181,25 @@ def main():
 
         # ---------- the keys on the left ----------
         row = lambda m: js("(m) => { const h = $('#lane').clientHeight, r = (h - 8) / (S.view.hi - S.view.lo + 1); return 4 + (S.view.hi + 0.5 - m) * r; }", m) + box["y"]
+        # the finger hides the key, so a label above it, to the right of the keys, names the note (3.2.44)
+        tip = lambda m: js("""([x, y]) => { const c = $('#lane'), k = c.width / c.clientWidth,
+            d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data;
+            return [d[0], d[1], d[2]].join(); }""", [44 + 28 + 8, max(8, row(m) - box["y"] - 78) + 22])
+        empty = tip(52)
         hand.down(box["x"] + 20, row(52))
         check("a key sounds while held", js("S.kbNote") == 52 and js("!!S.key"))
+        accent = tip(52)
+        check("a label beside the finger shows the note", accent != empty, str([empty, accent]))
+        page.screenshot(path="/tmp/tip-mid.png")
+        top = js("S.view.hi")
+        hand.move(box["x"] + 20, row(top), steps=8)
+        page.screenshot(path="/tmp/tip-top.png")
+        check("also for the highest key", js("S.kbNote") == top and tip(top) == accent, str([js("S.kbNote"), tip(top)]))
         hand.move(box["x"] + 20, row(55), steps=8)
         check("sliding plays the keys you pass", js("S.kbNote") == 55, str(js("S.kbNote")))
         hand.up()
         check("and stops", js("S.kbNote === null && S.key === null"))
+        check("and the label goes with the finger", tip(55) != accent and tip(top) != accent)
         span = js("S.view.hi - S.view.lo")
         hand.down(box["x"] + 20, y(0.4))
         hand.down(box["x"] + 20, y(0.6), 1)
