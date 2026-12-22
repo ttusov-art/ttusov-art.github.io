@@ -301,6 +301,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pick-menu .pm-bm{display:flex;align-items:center;gap:2px} .pick-menu .pm-bm>button[role=menuitem]{flex:1;min-width:0}
 .pick-menu button.pm-bm-ed{width:auto;flex:none;padding:8px 10px;color:var(--muted)}
 .pick-menu .pm-bm-add{color:var(--accent);font-weight:600}
+.pick-menu .pm-pick{justify-content:flex-start;min-height:44px} .pick-menu .pm-pick.on{background:var(--accent-soft)} .pick-menu .pm-pick+.pm-pick{margin-top:2px}
+.pick-menu .pm-no{flex:none;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;font:600 13px/1 var(--font-mono)} .pick-menu .pm-pick.on .pm-no{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pick-menu .pm-foot{position:sticky;bottom:-6px;display:flex;gap:8px;margin:4px -6px -6px;padding:8px;background:var(--surface);border-top:1px solid var(--line)} .pick-menu .pm-foot button{width:auto;min-height:44px;justify-content:center;padding:8px 14px;border-radius:var(--r-pic);background:var(--soft)} .pick-menu .pm-foot .primary{flex:1;background:var(--accent);color:var(--accent-ink);font-weight:600} .pick-menu .pm-foot button:disabled{opacity:.45}
 .pick-menu .pm-head{padding:8px 10px 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .pick-menu .pm-sep{border-top:1px solid var(--line);margin:4px 0}
 .bm-in{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);margin-top:8px}
@@ -1270,7 +1273,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.45';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.46';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

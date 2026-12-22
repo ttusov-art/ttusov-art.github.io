@@ -230,14 +230,24 @@ function bookmarkRow(x) {
 }
 // the open song's bookmarks, in order, straight away (from the bookmark ribbon), with the settings of the current list
 export async function practiseThisSong() {
-  if (!S.cur || S.cur.libId == null) return;
-  const song = (await libMeta()).find((x) => x.id === S.cur.libId),
-    here = bookmarksHere();
-  if (!song || !here.length) return;
   const list = store.practiceLists().find((x) => x.id === store.currentListId());
-  const items = here.map((bm) => {
+  const items = await itemsHere(bookmarksHere(), list ? list.def : 3);
+  if (items.length) startPractice(items, { gap: gapOf(list) });
+}
+// the bookmarks chosen in the Bookmarks menu, in that order, each once, round and round until Stop (3.2.46)
+export async function playInARow(bms) {
+  stopPractice(true);
+  const items = await itemsHere(bms, 1);
+  if (items.length) startPractice(items, { round: true });
+}
+// bookmarks of the open song, ready for the playthrough
+async function itemsHere(bms, rep) {
+  const id = S.cur && S.cur.libId;
+  if (id == null) return [];
+  const song = (await libMeta()).find((x) => x.id === id);
+  if (!song || !S.cur || S.cur.libId !== id) return []; // another song was opened meanwhile
+  return bms.map((bm) => {
     if (bm.b == null && bm.pe == null) bm.pe = phraseEnd(bm.a, S.lyrics, S.dur);
-    return { bm, s: song, rep: list ? list.def : 3 };
+    return { bm, s: song, rep };
   });
-  startPractice(items, { gap: gapOf(list) });
 }

@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.46 (22/12/2026)
+- **Play several bookmarks in a row (your wish).** With two or more bookmarks in a song, the Bookmarks menu has **▶ Play several in a row…** in every tab: tap the bookmarks in the order you want (they get numbers), then ▶ Play. Each plays once and after the last it starts again from the first, until you press Stop. ⏮ and Next go round too. *Practise bookmarks…* (repeats, pauses, other songs) stays as it was.
+
 ## 3.2.45 (22/12/2026)
 - **Your zoom stays when you open a bookmark (your wish).** Before, a bookmark brought back the zoom it was made with. The same in a bookmark playthrough. Bookmarks no longer store a zoom; the one in older bookmarks is ignored.
 

@@ -1,5 +1,6 @@
 // The playthrough: chosen bookmarks one after another, from any song, each looped a number of times, with a pause in between.
-// S.prac = the one that is running: { items: [{ bm, s: song, rep }], i: which one, k: repeats done, gap, listId, busy: opening one }
+// Or round and round (o.round, 3.2.46): chosen in the Bookmarks menu, each once, after the last the first again until Stop.
+// S.prac = the one that is running: { items: [{ bm, s: song, rep }], i: which one, k: repeats done, gap, listId, round, busy: opening one }
 import { S, $ } from '../state.js';
 import { openLibSong } from './open-song.js';
 import { changeBookmark, endOf, forgetProgress, isHere, practiceTime, repeatTime, saveProgress } from '../bookmarks.js';
@@ -13,11 +14,12 @@ import { leaveEditor } from './edits.js';
 import { checkupEnd } from './checkup.js';
 import { setPracticeLoop } from './bookmarks.js';
 
-// o: { gap: pause in s, listId: to continue it another day, from: which one first }
+// o: { gap: pause in s, listId: to continue it another day, from: which one first, round: after the last comes the first again }
 export async function startPractice(items, o = {}) {
   if (!(await leaveEditor('practising'))) return;
   checkupEnd();
-  S.prac = { items, i: -1, k: 0, t0: Date.now(), busy: false, gap: o.gap || 0, listId: o.listId || null };
+  S.prac = { items, i: -1, k: 0, t0: Date.now(), busy: false, gap: o.gap || 0, listId: o.listId || null, round: !!o.round };
+  $('#pracStop').textContent = o.round ? 'Stop' : 'Stop practice';
   $('#pracBar').hidden = false;
   await goTo(o.from || 0);
 }
@@ -26,8 +28,11 @@ async function goTo(i) {
   if (!P) return;
   clearTimeout(P.timer);
   if (i >= P.items.length) {
-    stopPractice(false);
-    return;
+    if (!P.round) {
+      stopPractice(false);
+      return;
+    }
+    i = 0;
   }
   P.i = i;
   P.k = 0;
@@ -47,7 +52,8 @@ async function goTo(i) {
   if (S.prac !== P) return;
   P.busy = false;
   if (!ready) {
-    goTo(i + 1);
+    if (P.round) stopPractice(true); // going round with a song that does not open would never end
+    else goTo(i + 1);
     return;
   }
   S.pos = loopStart();
@@ -99,15 +105,17 @@ function paintPractice(msg) {
     left = repeatTime(bm, Math.max(0, rep - P.k)) + practiceTime(rest, P.gap) + (rest.length ? P.gap : 0);
   $('#pracInfo').innerHTML = msg
     ? esc(msg)
-    : `<b>Practising ${P.i + 1} of ${P.items.length}</b>: ${esc(s.name)} · ★ ${esc(bm.name)} · repeat ${Math.min(P.k + 1, rep)} of ${rep} · about ${fmtDur(left)} left`;
-  $('#pracPrev').disabled = P.i === 0;
-  $('#pracNext').textContent = rest.length ? 'Next ⏭' : 'Finish ⏭';
+    : P.round
+      ? `<b>Playing ${P.i + 1} of ${P.items.length}</b>: ★ ${esc(bm.name)} · goes round until Stop`
+      : `<b>Practising ${P.i + 1} of ${P.items.length}</b>: ${esc(s.name)} · ★ ${esc(bm.name)} · repeat ${Math.min(P.k + 1, rep)} of ${rep} · about ${fmtDur(left)} left`;
+  $('#pracPrev').disabled = P.i === 0 && !P.round;
+  $('#pracNext').textContent = rest.length || P.round ? 'Next ⏭' : 'Finish ⏭';
 }
 export function stopPractice(quiet) {
   const P = S.prac;
   if (!P) return;
   const n = P.items.length,
-    done = P.i >= n - 1 && P.k >= P.items[n - 1].rep - 1;
+    done = !P.round && P.i >= n - 1 && P.k >= P.items[n - 1].rep - 1;
   S.prac = null;
   clearTimeout(P.timer);
   if (S.playing) stop();
@@ -116,7 +124,7 @@ export function stopPractice(quiet) {
   if (P.listId && done) forgetProgress();
   if (quiet) return;
   const took = fmtDur((Date.now() - P.t0) / 1000);
-  setStatus(done ? `Practice done: ${n} bookmark${n > 1 ? 's' : ''} in ${took}. Well sung!` : 'Practice stopped.');
+  setStatus(done ? `Practice done: ${n} bookmark${n > 1 ? 's' : ''} in ${took}. Well sung!` : P.round ? 'Stopped.' : 'Practice stopped.');
 }
 
 // ----- you stretch or move the loop while practising: offer to keep it in the bookmark for next time -----
@@ -159,14 +167,16 @@ export function initPractice() {
   $('#pracNext').addEventListener('click', () => {
     const P = S.prac;
     if (!P) return;
-    if (P.i < P.items.length - 1) goTo(P.i + 1);
+    if (P.round || P.i < P.items.length - 1) goTo(P.i + 1);
     else {
       P.k = P.items[P.i].rep;
       stopPractice(false);
     }
   });
   $('#pracPrev').addEventListener('click', () => {
-    if (S.prac && S.prac.i > 0) goTo(S.prac.i - 1);
+    const P = S.prac;
+    if (P && P.i > 0) goTo(P.i - 1);
+    else if (P && P.round) goTo(P.items.length - 1);
   });
   $('#pracStop').addEventListener('click', () => stopPractice(false));
   $('#pracSaveYes').addEventListener('click', keepLoop);

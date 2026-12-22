@@ -16,7 +16,7 @@ The screen has three tabs at the bottom: **Listen** (Repeat song, the lyrics she
 
 Useful things to try:
 
-- **Loop** a difficult passage, slow it down with the **speed** button under the microphone, and **bookmark** it (the last button of the play row) to come back later.
+- **Loop** a difficult passage, slow it down with the **speed** button under the microphone, and **bookmark** it (the last button of the play row) to come back later. **Play several in a row…** in the Bookmarks menu plays the ones you tap, in that order, round and round.
 - **Key** (in Practise: the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).
 - **Check-up**: sing a song once, or part of it (a section; in a song without sections your loop, a bookmark or some lyric lines); afterwards you get the sections to work on (and the hardest line in each), in words, with Listen and Loop, and one tap saves them as a practice list. Your lyrics sheet is coloured by the result.
 - **Warm-up**: a short session of scales, arpeggios and sirens in your part's range.

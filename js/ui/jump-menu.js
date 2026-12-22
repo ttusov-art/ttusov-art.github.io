@@ -1,4 +1,4 @@
-// The menu behind the bookmark ribbon: report a wrong spot, bookmark, practise, this song's bookmarks, and the sections to jump to.
+// The menu behind the bookmark ribbon: report a wrong spot, bookmark, practise, this song's bookmarks (open one, or play several in a row), and the sections to jump to.
 import { S, $ } from '../state.js';
 import { bookmarksHere, bookmarksOfPart } from '../bookmarks.js';
 import { esc, fmtT } from '../lib/format.js';
@@ -11,12 +11,17 @@ import { loopActive } from './loop.js';
 import { songSections } from './sheet.js';
 import { canReport, repSpot, reportSpot } from './reports.js';
 import { addBookmark, bookmarkRow } from './bookmarks.js';
-import { choosePractice, practiseThisSong } from './practice-lists.js';
+import { choosePractice, playInARow, practiseThisSong } from './practice-lists.js';
 
 let unfolded = false; // the sections; folded again each time the menu closes
+let picked = null; // choosing several bookmarks to play: their ids in the order you tapped them; null = not choosing
 
 const isOpen = () => !$('#secMenu').hidden;
 export function openJumpMenu() {
+  if (picked) {
+    paintPicking();
+    return;
+  }
   const m = $('#secMenu'),
     saved = S.cur && S.cur.libId != null, // only songs in the library can have bookmarks
     sections = songSections();
@@ -54,6 +59,11 @@ export function openJumpMenu() {
     const here = bookmarksHere();
     if (prac && here.length) entry('▶ Practise this song’s bookmarks', here.length, 'pm-bm-add', practiseThisSong);
     m.append(...here.map((bm) => bookmarkRow(bm, bm.name, closeJumpMenu, openJumpMenu)));
+    if (here.length > 1)
+      entry('▶ Play several in a row…', '', 'pm-bm-add', () => {
+        picked = [];
+        openJumpMenu();
+      }, true);
     if (!here.length)
       note(
         'pm-empty',
@@ -88,7 +98,61 @@ export function openJumpMenu() {
   const cur = m.querySelector('.cur');
   if (cur) m.scrollTop = Math.max(0, cur.offsetTop - m.clientHeight / 2 + cur.offsetHeight / 2);
 }
+// choosing several bookmarks: a tap gives one the next number, another tap takes it out; ▶ Play stays in sight below
+function paintPicking() {
+  const m = $('#secMenu'),
+    here = bookmarksHere(),
+    place = m.scrollTop,
+    focused = [...m.querySelectorAll('button')].indexOf(document.activeElement);
+  const button = (cls, html, run) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.innerHTML = html;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      run();
+    });
+    return b;
+  };
+  const head = document.createElement('div');
+  head.className = 'pm-empty';
+  head.textContent = 'Tap bookmarks in the order you want to hear them.';
+  const rows = here.map((bm) => {
+    const n = picked.indexOf(bm.id) + 1;
+    const b = button(
+      'pm-pick' + (n ? ' on' : ''),
+      `<span class="pm-no">${n || ''}</span><span class="pm-name">${esc(bm.name)}</span><span class="pm-meta">${esc(fmtT(bm.a))}</span>`,
+      () => {
+        picked = n ? picked.filter((id) => id !== bm.id) : [...picked, bm.id];
+        paintPicking();
+      },
+    );
+    b.setAttribute('role', 'menuitemcheckbox');
+    b.setAttribute('aria-checked', String(!!n));
+    return b;
+  });
+  const foot = document.createElement('div'),
+    go = button('primary', picked.length ? `▶ Play ${picked.length} in a row` : '▶ Play', () => {
+      const chosen = picked.map((id) => here.find((bm) => bm.id === id)).filter(Boolean);
+      closeJumpMenu();
+      playInARow(chosen);
+    }),
+    back = button('', 'Cancel', () => {
+      picked = null;
+      openJumpMenu();
+    });
+  foot.className = 'pm-foot';
+  go.disabled = !picked.length;
+  go.title = picked.length ? 'Round and round until you press Stop' : 'Tap a bookmark first';
+  foot.append(go, back);
+  m.replaceChildren(head, ...rows, foot);
+  m.scrollTop = place;
+  // painted again: the keyboard stays where it was
+  if (focused >= 0) m.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
+}
 export function closeJumpMenu() {
+  picked = null;
   unfolded = false;
   $('#secMenu').hidden = true;
   $('#secBtn').setAttribute('aria-expanded', 'false');
