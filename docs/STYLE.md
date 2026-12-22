@@ -68,10 +68,11 @@ Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`)
 
 ## A phone held sideways (3.10.0)
 
-Listen and Practise: notes fall onto a piano. Three columns (`css/fall.css`): titles, messages and tabs on the left (148 px); lyrics on one
-line, the graph in the middle with the song map upright on its right; on the right one slim column of play buttons (44, Play 48 and teal):
-Repeat song or ⋯, Bookmarks, Start over, Previous, Next, Play. The graph's own buttons stay on it, see-through, in one row at the top,
-where the notes are still far away; the space above the keys stays free (3.11.1). Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the
+Listen and Practise: notes fall onto a piano. The graph is the stage (`css/fall.css`); the bars of the upright page are turned: at the
+right edge the tabs over the whole height (56 px), beside them the play buttons (44, Play 48 and teal): Repeat song or ⋯, Bookmarks, Start
+over, Previous, Next, Play. One line at the top holds the lyrics, the song name over the time, mute and Settings. Nothing is on the left. The song map stands upright right of the graph.
+The graph's own buttons are where they are upright: readout top right, the rest lower right, above the keys. Only a warning takes a line
+below the keys; everyday messages, the version and Admin wait until the phone is upright (3.11.2). Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the
 target's key is teal with a teal edge, your voice in its grade colour, a pressed key a stronger teal. The orange playhead is the line where the notes touch the keys.
 
 ## An open take (3.2.29 to 3.2.34)

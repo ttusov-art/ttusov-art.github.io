@@ -145,6 +145,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.11.2: sideways: the graph's buttons at the lower right, the tabs beside the play buttons, nothing on the left (your wishes).
 - 3.11.1: sideways: the graph's buttons on the graph again, a slim column of smaller play buttons (your wishes).
 - 3.11.0: the lyrics sheet sideways has its buttons left and right in columns (your wish).
 - 3.10.2: sideways: shorter keys, the song map on the right, Previous, Next and Start over right above Play (your wishes).

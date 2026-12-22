@@ -22,6 +22,12 @@ REACH = """() => [...document.querySelectorAll('button, label.mic-btn, #rTargetB
     return !(at && (b.contains(at) || at.contains(b)));
   }).map((b) => b.id || b.textContent.trim())"""
 
+# what in a pop-up is cut off or covered: its slider, words and buttons
+SEEN = """(sel) => { const p = $(sel), box = p.getBoundingClientRect();
+    return [...p.querySelectorAll('input, button, b, span')].filter((x) => { const r = x.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return r.bottom > box.bottom + 1 || !p.contains(at); }).map((x) => x.id || x.textContent); }"""
+
 
 def main():
     srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
@@ -58,18 +64,26 @@ def main():
             check(f"{w} × {h}: the play buttons are calm: none above 48 px", all(at[k]["width"] <= 48 and at[k]["height"] <= 48 for k in ("prevSong", "nextSong", "restart", "secBtn", "play")), str(at))
             if h > 310:
                 tops = [at[k]["top"] for k in ("secBtn", "restart", "prevSong", "nextSong", "play")]
-                check(f"{w} × {h}: one column, Start over, Previous and Next right above Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.55, str(at))
-            # the graph's own buttons are on it, at the top, apart from each other and clear of the keys (3.11.1)
+                check(f"{w} × {h}: one column, Start over, Previous and Next right above Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.7, str(at))
+            tabs = page.evaluate("[...document.querySelectorAll('#tabBar button')].map((b) => b.getBoundingClientRect().toJSON())")
+            check(f"{w} × {h}: the tabs stand right of the play buttons, top to bottom", all(q["left"] >= at["play"]["right"] for q in tabs) and all(a["bottom"] <= b["top"] + 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
+            # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)
+            line = page.evaluate("['#lyrNow', '#songName', '.st-row .time', '#muteAll'].map((q) => $(q).getBoundingClientRect().toJSON())")
+            check(f"{w} × {h}: lyrics, song name and time share the top line", line[0]["right"] <= line[1]["left"] and line[1]["bottom"] <= line[2]["top"] + 1 and line[2]["bottom"] <= at["lane"]["top"] and line[1]["width"] > 90 and line[1]["right"] <= line[3]["left"] and line[3]["bottom"] <= at["lane"]["top"] + 1, str(line))
             on = page.evaluate("""() => { const g = $('#lane').getBoundingClientRect(), r = ['guideBtn', 'backBtn', 'toneBtn', 'metBtn', 'micLbl', 'spdBtn'].map((id) => document.getElementById(id)).concat($('.lane-read')).map((b) => b.getBoundingClientRect());
-                return [r.every((a) => a.left >= g.left && a.right <= g.right && a.top >= g.top && a.bottom < g.top + 90),
+                const keys = g.bottom - parseFloat(getComputedStyle(document.body).getPropertyValue('--keys-h')), read = r[6];
+                return [r.slice(0, 6).every((a) => a.left > g.left + g.width / 3 && a.right <= g.right && a.top >= read.bottom && a.bottom <= keys) && read.top < g.top + 10,
                   r.every((a, i) => r.every((b, k) => i === k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top))]; }""")
-            check(f"{w} × {h}: the sound buttons and the readout are on the graph, apart", on == [True, True], str(on))
-            check(f"{w} × {h}: no sideways scrolling, the graph has the height", size[0] <= w and size[1] > 0.8 and size[2] > 0.4, str(size))
+            check(f"{w} × {h}: the sound buttons are at the graph's lower right, the readout top right, apart", on == [True, True], str(on))
+            check(f"{w} × {h}: no sideways scrolling, the graph has the height", size[0] <= w and size[1] > 0.77 and size[2] > 0.4, str(size))
             for b, m in (("#secBtn", "#secMenu"), ("#pracMore", "#pracMenu"), ("#guideBtn", "#sndPop"), ("#spdBtn", "#spdPop")):
                 page.locator(b).tap()
                 r = page.locator(m).bounding_box()
                 right = min(page.locator(k).bounding_box()["x"] for k in ("#play", "#prevSong", "#restart"))
                 check(f"{w} × {h}: {m} opens beside the buttons", r and r["x"] >= 0 and r["y"] >= 0 and r["y"] + r["height"] <= h and r["x"] + r["width"] <= right, str(r))
+                if m in ("#sndPop", "#spdPop"):
+                    seen = page.evaluate(SEEN, m)
+                    check(f"{w} × {h}: {m} is whole, nothing lies on it", seen == [], str(seen))
                 page.locator(b).tap()
             # the lyrics sheet: its buttons left and right, the lyrics as high as the screen (3.11.0)
             page.locator("#sheetOpen3").tap()
@@ -91,7 +105,10 @@ def main():
             check(f"{w} × {h}: Close closes it", page.locator("#sheetView").is_hidden())
             page.evaluate("import('./js/ui/messages.js').then((m) => m.setStatus('Couldn’t save the bookmark on this device. Free some storage, then try again.', true))")
             st = page.locator("#status").bounding_box()
-            check(f"{w} × {h}: a warning can be read", st["height"] >= 45, str(st))
+            text = page.evaluate("[$('#status').scrollHeight, $('#status').clientHeight]")
+            check(f"{w} × {h}: a warning can be read", st and st["y"] + st["height"] <= h and st["height"] > 20 and text[0] <= text[1] + 1, str([st, text]))
+            page.evaluate("import('./js/ui/messages.js').then((m) => m.setStatus('Fine.'))")
+            check(f"{w} × {h}: an everyday message takes no room", page.locator("#status").is_hidden())
             page.context.close()
 
         # ---------- fingers ----------
@@ -113,10 +130,10 @@ def main():
             page.wait_for_timeout(40)
             hand.up()
 
-        tap(x(56), line - 60)  # clear of the buttons on the graph
+        tap(x(48), line - 100)  # clear of the buttons on the graph
         page.wait_for_timeout(150)
         on = js("S.playing")
-        tap(x(56), line - 60)  # clear of the buttons on the graph
+        tap(x(48), line - 100)  # clear of the buttons on the graph
         check("a tap plays and pauses", on and not js("S.playing"))
         js("seek(10)")
         far, near_line = y(12), y(10.5)
@@ -203,7 +220,7 @@ def main():
         check("back in Listen the notes fall again", falls(page))
         screen(page, "songs")
         s, t = page.locator("#songsScreen").bounding_box(), page.locator("#tabBar").bounding_box()
-        check("Songs opens beside the tabs", s["x"] >= t["x"] + t["width"] and s["height"] == 336, str([s, t]))
+        check("Songs opens beside the tabs", s["x"] == 0 and s["x"] + s["width"] <= t["x"] and s["height"] == 336, str([s, t]))
         page.locator("#tabListen").tap()
         page.wait_for_timeout(100)
         check("and a tab closes it", page.locator("#songsScreen").is_hidden())
@@ -221,6 +238,10 @@ def main():
         page.wait_for_timeout(200)
         lost = js(REACH)
         check("an open take: its bar and buttons in reach", page.locator("#studyClose").is_visible() and lost == [], str(lost))
+        page.locator("#takeBtn").tap()
+        seen = js(SEEN, "#sndPop")
+        check("an open take: its volume is whole, nothing lies on it", seen == [], str(seen))
+        page.locator("#takeBtn").tap()
         page.locator("#studyClose").tap()
         check("closing it brings the zoom back", js("!S.study") and near(js("S.win"), win, 0.01), str(js("S.win")))
         page.context.close()

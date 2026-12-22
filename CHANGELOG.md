@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.11.2 (22/12/2026)
+- **Phone held sideways (your wishes):**
+  - The sound switches, the microphone and the speed are at the lower right of the graph, in the same pattern as upright.
+  - **The left side is free:** the tabs are a slim column at the right edge, beside the play buttons, like the bars of the upright page turned. The song name, the time, mute and Settings share the top line with the lyrics. The graph is about 90 px wider again.
+  - Only warnings show, in a line below the keys; everyday messages, the version number and Admin are there when you hold the phone upright.
+
 ## 3.11.1 (22/12/2026)
 - **Phone held sideways (your wishes):** the note readout, the sound switches, the microphone and the speed are on the graph again, see-through as in the upright view. They stand at the top, where the notes are still far away. The play buttons are smaller and in one slim column, so the graph is about 100 px wider.
 
