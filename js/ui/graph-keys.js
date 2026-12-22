@@ -130,9 +130,9 @@ export function drawKeys(g, v) {
   }
   if (lane.falls) {
     const on = new Map(); // the last one wins: the key you press, over your voice, over the target
-    if (hit != null) on.set(hit, colOf('--accent'));
-    if (voice) on.set(Math.round(voice.m), voice.color);
-    if (S.kbNote != null) on.set(S.kbNote, colOf('--warm'));
+    if (hit != null) on.set(hit, { color: colOf('--key-hit'), alpha: 1, target: true });
+    if (voice) on.set(Math.round(voice.m), { color: voice.color, alpha: 0.5, target: Math.round(voice.m) === hit });
+    if (S.kbNote != null) on.set(S.kbNote, { color: colOf('--accent'), alpha: 0.55 });
     drawFallKeys(g, v, on, voice);
     return;
   }

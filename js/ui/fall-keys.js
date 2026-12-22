@@ -32,7 +32,7 @@ export function fallKeyAt(x, y) {
   return inside(oct + WHITE[Math.min(6, Math.floor((p - oct) / FRONT))]);
 }
 
-// v: what draw() worked out; lit: Map note → colour; dot: your voice { m, color } or null. Drawn upright, in screen directions
+// v: what draw() worked out; lit: Map note → { color, alpha, target }; dot: your voice { m, color } or null. Drawn upright, in screen directions
 export function drawFallKeys(g, v, lit, dot) {
   const { lo, hi, rh, dpr } = v,
     W = v.h,
@@ -41,39 +41,50 @@ export function drawFallKeys(g, v, lit, dot) {
     X = (p) => W - 4 - (hi + 1 - p) * rh; // semitones → place from the left
   g.save();
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.fillStyle = '#8f999f';
+  // the colours and note names of the upright keys (graph-keys.js): the same keys, only lying down
+  const paint = (m, x, w, h) => {
+    const l = lit.get(m);
+    if (!l) return;
+    g.globalAlpha = l.alpha;
+    g.fillStyle = l.color;
+    g.fillRect(x, top, w, h);
+    g.globalAlpha = 1;
+    if (!l.target) return;
+    g.fillStyle = colOf('--accent'); // the target has a teal edge at the outer end, as upright
+    g.fillRect(x, top + h - 3, w, 3);
+  };
+  const name = (m, x, y, room) => {
+    const isC = m % 12 === 0,
+      black = isBlack(m),
+      target = lit.get(m) && lit.get(m).target,
+      strong = isC || target;
+    if (room < 22 && !isC) return;
+    g.fillStyle = colOf(black ? '--key-black-ink' : target ? '--key-hit-ink' : isC ? '--key-c-ink' : '--key-ink');
+    g.font = (strong ? '600 ' : '400 ') + '12px ' + colOf('--font-mono');
+    g.fillText(noteName(m), x, y);
+  };
+  g.fillStyle = colOf('--key-white');
   g.fillRect(0, top, W, H);
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
-  // one octave more on each side: their fronts reach into the picture
+  // a little more on each side: those fronts reach into the picture
   for (let m = lo - 2; m <= hi + 2; m++) {
     if (isBlack(m)) continue;
     const x = X(frontOf(m)),
       w = FRONT * rh;
-    g.fillStyle = '#e4e9ec';
-    shape(g, x + 0.5, top, w - 1, H - 1, [0, 0, 4, 4]);
-    const color = m >= lo && m <= hi && lit.get(m);
-    if (color) {
-      g.globalAlpha = 0.6;
-      g.fillStyle = color;
-      g.fill();
-      g.globalAlpha = 1;
-    }
-    const isC = m % 12 === 0;
-    if (m < lo || m > hi || (!isC && w < 22)) continue;
-    g.fillStyle = isC || color ? '#13212b' : '#55636d';
-    g.font = (isC || color ? '600 ' : '400 ') + '12px ' + colOf('--font-mono');
-    g.fillText(isC && w >= 18 ? noteName(m) : noteName(m).replace(/\d+$/, ''), x + w / 2, top + H - 8);
+    if (m >= lo && m <= hi) paint(m, x, w, H);
+    g.fillStyle = colOf('--lane-c');
+    g.fillRect(Math.round(x) - 0.5, top, 1, H);
+    if (m >= lo && m <= hi) name(m, x + w / 2, top + H - 9, w);
   }
   for (let m = lo; m <= hi; m++) {
     if (!isBlack(m)) continue;
-    g.fillStyle = '#26292c';
-    shape(g, X(m) + 1, top, rh - 2, H * BLACK_LEN, [0, 0, 3, 3]);
-    if (!lit.get(m)) continue;
-    g.globalAlpha = 0.85;
-    g.fillStyle = lit.get(m);
-    g.fill();
-    g.globalAlpha = 1;
+    const x = X(m) + 0.5,
+      h = Math.round(H * BLACK_LEN);
+    g.fillStyle = colOf('--key-black');
+    g.fillRect(x, top, rh - 1, h);
+    paint(m, x, rh - 1, h);
+    name(m, x + rh / 2 - 0.5, top + h - 8, rh - 6);
   }
   g.fillStyle = colOf('--warm'); // the playhead: here a note is sung
   g.fillRect(0, top - 2, W, 2);
@@ -88,15 +99,15 @@ export function drawFallKeys(g, v, lit, dot) {
   }
   // the finger hides its key: the name stands large above it
   if (S.kbTip && S.kbNote != null) {
-    const name = noteName(S.kbNote);
+    const label = noteName(S.kbNote);
     g.font = '600 26px ' + colOf('--font-mono');
-    const w = g.measureText(name).width + 28,
+    const w = g.measureText(label).width + 28,
       x = Math.max(6, Math.min(W - w - 6, X(S.kbNote + 0.5) - w / 2));
     g.fillStyle = colOf('--accent');
     shape(g, x, top - 64, w, 44, 12);
     g.fillStyle = colOf('--accent-ink');
     g.textBaseline = 'middle';
-    g.fillText(name, x + w / 2, top - 41);
+    g.fillText(label, x + w / 2, top - 41);
   }
   g.restore();
 }

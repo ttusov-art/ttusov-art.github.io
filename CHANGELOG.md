@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.10.1 (22/12/2026)
+- **Phone held sideways: the piano looks like the keys in the upright view (your wish):** the same colours in dark and light, the same note names, and the same teal mark on the target note. Before, it was black and white.
+
 ## 3.10.0 (22/12/2026)
 - **Phone held sideways: the notes fall onto a piano (your idea).** In Listen and Practise the graph lies down: the notes come from the top and land on the keys at the bottom, low notes left, high notes right. Before, only a narrow strip of the graph was left.
   - **Left:** song name, mute and Settings, messages, the tabs. **Right:** the note and your pitch, the sound switches, microphone and speed, the play buttons with Play under your thumb. The song map stands beside the graph, with the start at the bottom.
