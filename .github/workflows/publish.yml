@@ -1,0 +1,33 @@
+# Every push to main: quick tests, then publish, then all other tests (mobile.md §15 in tusov-home/app-standards).
+# Red at "1 Quick tests" = nothing went live. Red at "3 …" = it is live, but something is broken.
+# How it works is in one shared file: tusov-home/app-standards/.github/workflows/publish-app.yml
+name: Test and publish
+
+on:
+  push:
+    branches: [main, "try-*"]     # a try-… branch runs the tests and publishes nothing
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  app:
+    uses: tusov-home/app-standards/.github/workflows/publish-app.yml@main
+    with:
+      quick: |
+        python3 tests/check_code.py
+        node tests/unit.mjs
+        node keys/tests/unit.mjs
+        python3 tests/test_app.py
+      full: |
+        [
+          {"name": "part 1", "run": "python3 tests/all.py --part 1/6"},
+          {"name": "part 2", "run": "python3 tests/all.py --part 2/6"},
+          {"name": "part 3", "run": "python3 tests/all.py --part 3/6"},
+          {"name": "part 4", "run": "python3 tests/all.py --part 4/6"},
+          {"name": "part 5", "run": "python3 tests/all.py --part 5/6"},
+          {"name": "part 6", "run": "python3 tests/all.py --part 6/6"}
+        ]

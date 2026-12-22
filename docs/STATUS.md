@@ -18,3 +18,4 @@ This was not a check of every single rule.
 | 11 | Text at least 12 px | Partly: some labels in the piano and the lyrics sheet are 10 or 11 px |
 | 12 | Content security policy | No: needs the scripts moved out of `index.html` |
 | 13 | `docs/STYLE.md` | Done (20/12/2026, after the tabs redesign) |
+| 15 | Quick tests before publishing, all after | Done (22/12/2026); the shared phone checks are not among them yet, see the top |

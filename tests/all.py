@@ -1,8 +1,12 @@
-"""Runs every check, fast ones first:  python3 tests/all.py   (about 16 minutes; needs Node and: pip install playwright)"""
+"""Runs every check, fast ones first:  python3 tests/all.py   (about 16 minutes; needs Node and: pip install playwright)
+
+python3 tests/all.py --part 2/6   every 6th file, starting with the 2nd: GitHub runs the six parts side by side.
+"""
 import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -11,15 +15,19 @@ RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
          "test_app.py", "test_offline.py")]
 # Keys shares js/lib/music.js; its tests expect the repository on port 8765
 RUNS += [["node", "../keys/tests/unit.mjs"], [sys.executable, "../keys/tests/ui_test.py"], [sys.executable, "../keys/tests/marks_test.py"]]
+if "--part" in sys.argv:
+    part, parts = map(int, sys.argv[sys.argv.index("--part") + 1].split("/"))
+    RUNS = RUNS[part - 1::parts]
 server = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--directory", str(HERE.parent)],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 SHOTS = tempfile.mkdtemp() + "/"
 bad = []
 for cmd, file in RUNS:
+    start = time.time()
     r = subprocess.run([cmd, str(HERE / file)], capture_output=True, text=True,
                        env={**os.environ, "SHOTS_DIR": SHOTS})  # the pictures in keys/tests/shots stay as they are
-    print(("  ok   " if r.returncode == 0 else "  FAIL ") + file, flush=True)
+    print(f"{'  ok   ' if r.returncode == 0 else '  FAIL '}{file} ({time.time() - start:.0f} s)", flush=True)
     if r.returncode:
         bad.append(file)
         print("\n".join(line for line in (r.stdout + r.stderr).split("\n") if line.strip() and not line.startswith("  ok")))

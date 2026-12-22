@@ -125,7 +125,8 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/lib/` | Calculations that need no page: changes between two versions of a song, pitch line, beats, finding note starts, finding claps, WAV files, reading a lyrics table from a PDF, splitting a long lyric line into parts that fit, matching the lyrics sheet to the lines, finding the key, keys and chords, the sums of a practice session, speed change, zip files, times and sizes, version numbers |
 | `sw.js` | Saves the app's files on the device, one complete set per version, so it opens without internet and a start never mixes two versions |
 | `js/errors.js` | Shows a banner when something breaks and keeps the details on the device |
-| `tests/` | Automatic checks: `python3 tests/all.py` runs them all |
+| `tests/` | Automatic checks: `python3 tests/all.py` runs them all; GitHub runs them after every push |
+| `.github/workflows/publish.yml` | Tests and publishes the app on every push to `main` (quick tests first) |
 | `CHANGELOG.md`, `TODO.md`, `docs/STATUS.md` | What changed, what is planned, and what does not fit the phone standard yet |
 | `docs/STYLE.md` | How the app looks and why: colours, type, buttons, the main screen |
 | `CLAUDE.md` | Rules for working on the code with Claude |

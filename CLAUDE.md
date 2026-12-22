@@ -80,24 +80,26 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   (`js/ui/edits.js`); both can say no.
 
 ## Before every push
-1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app):**
-   - **Each request:** `python3 tests/check_code.py`, `node tests/unit.mjs` and the Playwright tests of the screens the
-     change touches (2–5 minutes), then push, so Tõnis can try it on his phone.
-   - **Only at the wrap-up:** the full `python3 tests/all.py` (about 16 minutes, everything must pass), before the last push
-     of a session. Not in between (Tõnis's wish, 22/12/2026: he waits for the next version). Say in each delivery how many
-     requests are pushed since the last full run.
-   - **When members use the app again** (Tõnis says so, or the usage count shows phones): back to the full run before
-     every push.
-   - In a claude.ai chat the full run outlasts the 10-minute limit of one command: run it in the background and wait
-     for its end. Single test files can hang too: give each a `timeout` and write its output to a file, so you see
-     where it stopped.
+1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app; on GitHub since 22/12/2026, `mobile.md` §15):**
+   - **Each request, here:** `python3 ../app-standards/tests/check_public.py`, `python3 tests/check_code.py`,
+     `node tests/unit.mjs` and the Playwright tests of the screens the change touches (2–5 minutes), then push, so Tõnis
+     can try it on his phone.
+   - **After each push, on GitHub** ("Test and publish"): the quick tests, then it goes live, then all of `tests/all.py`
+     in six parts side by side. Tõnis never waits for the parts (his wish, 22/12/2026): deliver when *2 Publish* is
+     green, and look at the parts of the last push when starting the next request. A red part is fixed first.
+   - **At the wrap-up:** every part of the last push is green. No full run here any more; a newer push stops the parts of
+     the older one, so the last push is the one that counts.
+   - **When members use the app again** (Tõnis says so, or the usage count shows phones): push to a `try-…` branch first
+     (all tests, nothing published), and to `main` only when every part is green.
+   - A new test file goes into `RUNS` in `tests/all.py`, or GitHub never runs it. Single test files can hang: give each
+     a `timeout` and write its output to a file, so you see where it stopped.
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0: versions before it ("2026-12-17 a") compare as text, and only "3…" looks newer to them.
    Since 3.0.0 versions are compared number by number (`js/lib/version.js`), so 3.1.10 is newer than 3.1.9.
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it). A file taken out of
    `APP_FILES` stays on the site until every phone runs the new version: older service workers fetch the next version
    with their own list, and one missing file stops that (21/12/2026, the Atkinson font).
-4. Update CHANGELOG, TODO and README together with the code. Afterwards check the "pages build and deployment" run.
+4. Update CHANGELOG, TODO and README together with the code. Afterwards follow the "Test and publish" run (`mobile.md` §15).
 
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 
