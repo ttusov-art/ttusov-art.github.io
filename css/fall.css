@@ -1,14 +1,14 @@
 /* A phone held sideways in Listen and Practise (3.10.0, js/ui/fall-view.js): the notes fall onto a piano at the bottom.
-   The bars of the upright page, turned: at the right edge the tabs, beside them the play buttons, each a slim column. The rest is
-   the graph with the song map; above it one line with the lyrics, the song's name and the time, mute and Settings.
+   The bars of the upright page, turned: at the right edge the tabs, beside them the play buttons, each a slim column; at the
+   left edge the header, its title reading upwards. The rest is the graph with the song map, and one line above it for the lyrics.
    Nothing scrolls here; what stands below the graph (recordings, a check-up's report) waits until the phone is upright. */
 body.fall {
   --tabs: 56px;    /* the column of tabs at the right edge */
-  --name: 206px;   /* the song's name and the time, at the right end of the lyrics line */
+  --head: 40px;    /* the header at the left edge */
+  --time: 96px;    /* the time, at the right end of the lyrics line */
   --play: 48px;    /* the play buttons, left of the tabs */
   --pr: calc(var(--r) + var(--tabs) + 6px);                /* where they stand */
   --mid: calc(var(--pr) + var(--play) + var(--gap));        /* where the middle ends */
-  --hd: 88px;      /* mute and Settings */
   --gap: 8px;
   --l: calc(var(--gap) + env(safe-area-inset-left, 0px));
   --r: calc(var(--gap) + env(safe-area-inset-right, 0px));
@@ -24,7 +24,7 @@ body.fall .wrap {
   position: fixed;
   top: var(--t);
   bottom: var(--b);
-  left: var(--l);
+  left: calc(var(--l) + var(--head) + 6px);
   right: var(--mid);
   max-width: none;
   margin: 0;
@@ -33,7 +33,7 @@ body.fall .wrap {
 body.fall .wrap > :not(header, .lane) { display: none !important; }
 body.fall .lane { flex: 1; min-height: 0; display: grid; grid-template: minmax(40px, auto) minmax(0, 1fr) / minmax(0, 1fr) 34px; }
 body.fall .lane > * { grid-column: 1 / -1; min-width: 0; }
-body.fall .lane > .lyr { grid-row: 1; margin-right: calc(var(--name) + var(--hd)); padding-block: 2px; border: 0; }
+body.fall .lane > .lyr { grid-row: 1; margin-right: var(--time); padding-block: 2px; border: 0; }
 body.fall .lyr-text { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
 body.fall .lyr .lyr-now { flex: 0 1 auto; min-width: 0; font-size: 18px; height: 30px; line-height: 30px; }
 body.fall .lyr .lyr-next { flex: 1 1 0; min-width: 0; font-size: 13px; }
@@ -59,26 +59,29 @@ body.fall .lane-top { left: auto; }
 body.fall .lane-snd { bottom: calc(var(--keys-h, 50px) + 8px); }
 body.fall .lane-mic { bottom: calc(var(--keys-h, 50px) + 8px + var(--h-ov) + 8px); }
 
-/* ----- the line at the top: the lyrics, the song's name over the time, mute and Settings ----- */
+/* ----- left: the header turned like the phone: the title reads upwards, mute and Settings end up on top ----- */
 body.fall header, body.fall .st-row { display: contents; }
-body.fall h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* still there for screen readers; upright it shows, with the version */
-body.fall .hd-btns { position: fixed; z-index: 1; top: calc(var(--t) + 3px); right: calc(var(--mid) + 3px); }
-body.fall .hd-btns > button { width: 41px; min-width: 0; height: 36px; padding: 0; }
-body.fall .hd-btns > #settingsBtn { border-radius: 0 12px 12px 0; }
+body.fall .hd-btns { position: fixed; top: var(--t); left: var(--l); width: var(--head); flex-direction: column-reverse; overflow: hidden; }
+body.fall .hd-btns > button { width: 100%; min-width: 0; height: 44px; padding: 0; border-radius: 0; }
 body.fall .hd-btns > #adminBtn, body.fall .mute-btn .mute-lbl { display: none; }   /* Admin needs the usual page */
 body.fall .hd-title {
   position: fixed;
-  z-index: 1;
-  top: calc(var(--t) + 3px);
-  right: calc(var(--mid) + var(--hd) + 8px);
-  width: calc(var(--name) - 16px);
+  left: var(--l);
+  top: calc(var(--t) + 96px);
+  bottom: var(--b);
+  width: var(--head);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  justify-content: center;
 }
-body.fall .song { font-size: 13px; line-height: 17px; text-align: right; }
-body.fall .lane .time { position: absolute; top: 20px; right: calc(var(--hd) + 7px); font-size: 12px; line-height: 16px; }
+body.fall h1 { font-size: 12px; line-height: 16px; color: var(--muted); }
+body.fall #verMark { margin: 0; margin-inline-start: 5px; }   /* the gap turns with the text */
+body.fall .song { font-size: 15px; line-height: 20px; min-width: 0; max-height: 100%; }
+/* the time at the end of the lyrics line */
+body.fall .lane .time { position: absolute; top: 0; right: 10px; font-size: 13px; line-height: 40px; }
 /* messages: only a warning takes room, below the keys; the everyday ones show upright */
 body.fall .lane .status { grid-column: 1 / -1; padding: 4px 10px; font-size: 12px; line-height: 1.35; min-height: 0; max-height: 5em; overflow-y: auto; }
 body.fall .lane .status:not(.warn) { display: none; }
-@media (max-width: 680px) { body.fall { --name: 130px; } }
 
 /* ----- right: the tabs over the whole height, as they take the whole width upright; beside them the play buttons, calm and in one
    column, with Start over, Previous and Next next to Play at the bottom ----- */

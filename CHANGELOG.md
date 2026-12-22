@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.11.3 (22/12/2026)
+- **Phone held sideways: Settings, mute and the title stand at the left edge (your wish),** the title turned by 90° and reading upwards, with the version number. The lyrics get the whole top line; only the time stands at its end.
+
 ## 3.11.2 (22/12/2026)
 - **Phone held sideways (your wishes):**
   - The sound switches, the microphone and the speed are at the lower right of the graph, in the same pattern as upright.

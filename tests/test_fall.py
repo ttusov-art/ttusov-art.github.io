@@ -69,7 +69,9 @@ def main():
             check(f"{w} × {h}: the tabs stand right of the play buttons, top to bottom", all(q["left"] >= at["play"]["right"] for q in tabs) and all(a["bottom"] <= b["top"] + 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
             # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)
             line = page.evaluate("['#lyrNow', '#songName', '.st-row .time', '#muteAll'].map((q) => $(q).getBoundingClientRect().toJSON())")
-            check(f"{w} × {h}: lyrics, song name and time share the top line", line[0]["right"] <= line[1]["left"] and line[1]["bottom"] <= line[2]["top"] + 1 and line[2]["bottom"] <= at["lane"]["top"] and line[1]["width"] > 90 and line[1]["right"] <= line[3]["left"] and line[3]["bottom"] <= at["lane"]["top"] + 1, str(line))
+            lyr, name, time, mute = line
+            check(f"{w} × {h}: the lyrics have the top line, the time at its end", lyr["right"] <= time["left"] and time["bottom"] <= at["lane"]["top"] + 1 and time["left"] > at["lane"]["right"] - 130, str(line))
+            check(f"{w} × {h}: the title reads upwards at the left edge, under mute and Settings", name["height"] > name["width"] * 3 and name["right"] <= at["lane"]["left"] and name["top"] >= mute["bottom"] and name["bottom"] <= h, str(line))
             on = page.evaluate("""() => { const g = $('#lane').getBoundingClientRect(), r = ['guideBtn', 'backBtn', 'toneBtn', 'metBtn', 'micLbl', 'spdBtn'].map((id) => document.getElementById(id)).concat($('.lane-read')).map((b) => b.getBoundingClientRect());
                 const keys = g.bottom - parseFloat(getComputedStyle(document.body).getPropertyValue('--keys-h')), read = r[6];
                 return [r.slice(0, 6).every((a) => a.left > g.left + g.width / 3 && a.right <= g.right && a.top >= read.bottom && a.bottom <= keys) && read.top < g.top + 10,
