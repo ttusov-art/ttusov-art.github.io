@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.58 (22/12/2026)
+- Wording: the share window says "in the Songs tab" (it still said Song library).
+
 ## 3.2.57 (22/12/2026)
 - The graph in the Editor is a little higher again (the two buttons under it take less room).
 

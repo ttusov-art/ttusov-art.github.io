@@ -132,7 +132,7 @@ export function curSongName() {
   return m ? m.name : null;
 }
 
-// "Loading…" while a song opens: on the pitch lane and on the Add songs button
+// "Loading…" while a song opens: on the graph and on the Add songs button
 function songLoading(on, name) {
   const ov = $('#laneLoading');
   const gp = $('#guidePick');

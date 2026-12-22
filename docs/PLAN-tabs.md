@@ -1,5 +1,8 @@
 # Plan: three tabs (Listen · Practise · Editor)
 
+> Since 3.2.49 there are four tabs: **Songs** is the first one (a screen above the tabs, not a mode; `js/ui/modes.js`).
+> The plan below is from before that.
+
 Agreed with Tõnis on 20/12/2026 (changed the same day: mic, lyrics sheet and bookmarks also in Practise). It replaces today's one long page; there is **no setting to keep the
 old page** (his choice: it would only make things more complicated). **Step 1 is built and live on `main` as 3.2.0** (20/12/2026): nobody was using the app at the time, so the tabs went out before steps 2 and 3. Steps 2 and 3 come as 3.2.x.
 

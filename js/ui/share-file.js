@@ -518,7 +518,7 @@ async function pickSongs(fresh, z, man, first) {
       (first
         ? 'Download only the songs you need now; this keeps the app small. '
         : 'The moderator added ' + (fresh.length > 1 ? fresh.length + ' songs' : 'a song') + '. ') +
-      'Songs you leave out stay available under <b>Not on this phone</b> in the Song library.</p>' +
+      'Songs you leave out stay available under <b>Not on this phone</b> in the Songs tab.</p>' +
       '<div class="row pick-all"><button type="button" class="link-btn" data-all="1">Select all</button><button type="button" class="link-btn" data-all="0">Select none</button></div><div class="pick-list">' +
       rows +
       '</div>',

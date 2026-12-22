@@ -36,7 +36,7 @@ export function forgetSong(s) {
     }
   }
 }
-// songs from a share link that you chose not to download (kept as a list, so you can fetch them later from the Song library)
+// songs from a share link that you chose not to download (kept as a list, so you can fetch them later in the Songs tab)
 export function skipGet() {
   try {
     return JSON.parse(localStorage.getItem('pc-skip-songs') || '{}') || {};

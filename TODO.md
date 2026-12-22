@@ -3,7 +3,7 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- **Three tabs (Listen · Practise · Editor):** plan in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in: the Editor's tool choice, Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
+- **Tabs (Songs is the first one since 3.2.49):** plan for the other three in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in: the Editor's tool choice, Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
 - Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
   `grep -rln localStorage js`), so every failed save is said.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
@@ -58,8 +58,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: tap the lyrics in Listen and Practise: the sheet opens; the corner button; the sheet's new buttons; Print lyrics sheet from the Lyrics editor on a laptop (since 3.2.20).
 - Phone: with your Picture delay set, the note above the graph changes as the playhead reaches the next note (since 3.2.18).
 - Phone: the readout box and mic on the graph in all three tabs (nothing covers the line you need),  the rounded buttons, in dark and light (since 3.2.17).
-- Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first Practise button pulses (since 3.2.16).
-- Phone: the three tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
+- Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first song pulses (since 3.2.16, changed in 3.2.51).
+- Phone: the tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
 - Phone, moderator: Settings → Admin at the bottom works as before (unlock, separate one song, the set-up guide in the Editor tab) (since 3.2.0).
 - Phone: the new look from 3.2.4 to 3.2.14 in light mode too (soft fills, round play row, picture switches on the graph, the readout's four cells); TalkBack names the picture buttons Voice, Backing, Tone, Click.
@@ -88,6 +88,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- The number on Songs counts the songs on the phone, so it goes up only after Update. Show waiting songs too, like "9 +2", so members see that new ones are out? (asked 22/12/2026, no answer yet)
+- Cleanup: style rules nothing uses any more in `index.html`: `.acc-btn`, `.dlg-f`, `.edit-sep`, `.grid2`, `.legend`, `.lib-head`, `.no-score`, `.pm-head`, `.pm-parts`, `.sync`, `.tr-tools`, `.warm-row` (check each once more before removing); and the `export` words nobody needs (a list comes from a search: about 20, e.g. `renderParts`, `openJumpMenu`).
+- `mobile.md` §14: the shared phone checks (`phone_checks.py`) do not run for Part Coach yet; they would have found the Bookmarks menu that was cut off on a phone (3.2.50 to 3.2.53).
 - A repeat that you pause in the middle counts in the session's %, but not as a repeat (its two halves are not joined) (3.2.47).
 - A tap on the song map (under the graph) that closes a pop-up still jumps there; the graph itself no longer reacts to such a tap (3.2.40). Same rule for both?
 - The check-up report's Listen plays your voice at a fixed volume; it could follow **You** (3.2.42).
@@ -98,7 +101,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Delete `js/ui/last-run.js` (and its line in `RETIRED` in `tests/test_offline.py`) once every phone runs 3.2.36 or newer (renamed to `run-numbers.js`; older service workers still name it in their file list).
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
-- The lighter look of 3.2.10 for the rest: the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24, the Editor since 3.2.27.
+- The calm look for the rest: the check-up's section choice, the warm-up window, the review bar for suggestions, the key window. Done: Practise (3.2.24), Practise bookmarks (3.2.48), Songs (3.2.51), Settings (3.2.52), Editor (3.2.55).
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21, `pc-rec-on` since 3.2.33 (REC went); remove them from phones once, later. Also `pc-trail` since 3.2.26.
@@ -122,6 +125,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.58: the share window says Songs tab.
+- 3.2.57: the graph in the Editor is a little higher.
 - 3.2.56: a tap on a line in the lyrics sheet goes there; shapes only with the button (your wish).
 - 3.2.55: a calmer Editor, the moderator's tools in folds (your wish).
 - 3.2.54: the Bookmarks menu in the lyrics sheet stays inside the screen on a phone.
