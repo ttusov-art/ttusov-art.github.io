@@ -13,6 +13,7 @@ import { seek, stop } from './player.js';
 import { loopStart, updateLoopUI } from './loop.js';
 import { CHOIR, ofThisSong, reviewTake } from './takes.js';
 import { songSections } from './sheet.js';
+import { recordingsOf } from './sessions.js';
 import { foldButton, numbersHome } from './run-numbers.js';
 
 // ----- earlier check-ups of this song (the last 6): [{ at, a, b, solid, total, full, ph: [{ t, e, s: score }] }] -----
@@ -81,7 +82,7 @@ export function checkReport(a, b, full) {
     '<button type="button" class="link-btn" id="ckNums" aria-expanded="false">Show the numbers</button><div id="ckNumsBox"></div>';
   wireReport(box, weak);
   S.ckKeep = true; // the report stays while you practise, with the recordings it refers to
-  S.ckTakes = S.takes.slice();
+  S.ckTakes = S.takes.flatMap(recordingsOf);
   remember(run);
   setTimeout(() => $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
 }
@@ -160,7 +161,7 @@ function loopPart(x, name) {
 // your recording of a section, with the part's voice and the backing. First the check-up's own recording, not a later loop
 function listen(x) {
   const covers = (k) => ofThisSong(k) && k.song0 <= x.a + 0.2 && k.song1 >= x.a + 0.5,
-    k = (S.ckTakes || []).findLast(covers) || S.takes.findLast(covers);
+    k = (S.ckTakes || []).findLast(covers) || S.takes.flatMap(recordingsOf).findLast(covers);
   if (!k) {
     setStatus('No recording of this phrase: sing it in Practise with the microphone on to listen back.', true);
     return;

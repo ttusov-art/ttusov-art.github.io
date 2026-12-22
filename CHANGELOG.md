@@ -2,6 +2,15 @@
 
 Earlier changes are in the git history.
 
+## 3.2.47 (22/12/2026)
+- **One entry for a whole practice session (your wish).** In Practise, a bookmark playthrough, several bookmarks in a row, or a loop that goes round no longer fills Your recordings with a take per repeat. There is one entry, such as *Practice 3 · 3 bookmarks · 9 repeats · 62% on pitch*. A tap shows:
+  - Pitch and Timing for all repeats together;
+  - each bookmark from its first to its last repeat (48% → 71%), with solid / nearly / needs work for the last one, and ▶ Listen.
+- All repeats count in the numbers; the sound and the pitch line are kept of each bookmark's **last whole repeat**. A pause does not end the session. Bookmarks from several songs come in the same entry; Listen needs their song open.
+- A loop sung once stays an ordinary take; an open loop entry shows its last round on the graph. Passages under 1.5 s now count too.
+- Opening a recording ends a playthrough that was paused (it could go on in the middle of listening).
+- Fixed on the way: a take of another song showed an on-pitch % measured against the open song's melody, and changing Delay compensation graded it against that melody too.
+
 ## 3.2.46 (22/12/2026)
 - **Play several bookmarks in a row (your wish).** With two or more bookmarks in a song, the Bookmarks menu has **▶ Play several in a row…** in every tab: tap the bookmarks in the order you want (they get numbers), then ▶ Play. Each plays once and after the last it starts again from the first, until you press Stop. ⏮ and Next go round too. *Practise bookmarks…* (repeats, pauses, other songs) stays as it was.
 

@@ -99,10 +99,10 @@ def main():
         sing(1.0, 2)
         check("in Listen nothing is recorded", len(takes()) == 1)
         tab(page, "practise")
-        js("S.loop.a = 10; S.loop.b = 12; S.loop.on = true; seek(10)")
-        sing(10, 4.6)
-        check("a loop makes one take per round", len(takes()) == 3 and near(takes()[1]["a"], takes()[2]["a"], 0.03), str(takes()))
-        js("S.loop.a = S.loop.b = null; S.loop.on = false")
+        # a loop that goes round is one entry since 3.2.47: tests/test_sessions.py
+        sing(10, 2)
+        sing(10, 2)
+        check("every run is a take", len(takes()) == 3 and near(takes()[1]["a"], takes()[2]["a"], 0.03), str(takes()))
 
         # ---------- studying a take on the graph (3.2.29): it opens, Play plays it, the view stays inside it ----------
         win0 = js("S.win")

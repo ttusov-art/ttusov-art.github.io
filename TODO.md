@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, with your real voice: Practise bookmarks with a few repeats: one entry in Your recordings; do first → last and the words match what you heard? Listen plays the last repeat. The same with a loop (since 3.2.47).
 - Phone: Bookmarks → Play several in a row…: tap three, Play: they go round until Stop, also with the screen locked (since 3.2.46).
 - Phone: zoom the graph, open a few bookmarks (also from another song) and play through some: the zoom stays as you set it (since 3.2.45).
 - Phone: hold and slide on the keys left of the graph: the large note name is clear of your finger, also at the top and bottom, with either hand, in dark and light (since 3.2.44).
@@ -80,6 +81,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- A repeat that you pause in the middle counts in the session's %, but not as a repeat (its two halves are not joined) (3.2.47).
 - A tap on the song map (under the graph) that closes a pop-up still jumps there; the graph itself no longer reacts to such a tap (3.2.40). Same rule for both?
 - The check-up report's Listen plays your voice at a fixed volume; it could follow **You** (3.2.42).
 - `pc-voltake` and `pc-take-muted` (3.2.42) are saved with `localStorage` directly, like the other volumes; move all of them onto `js/prefs.js` together.
@@ -114,6 +116,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.47: one entry with a summary for a whole practice session (your wish).
 - 3.2.46: play several bookmarks in a row from the Bookmarks menu, round and round (your wish).
 - 3.2.45: opening a bookmark keeps your zoom (your wish).
 - 3.2.44: the pressed key's note shows large beside the finger (your wish).

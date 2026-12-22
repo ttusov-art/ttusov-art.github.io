@@ -22,6 +22,7 @@ import { forget, onSaveFailed, readJSON, readText, save, saveJSON } from '../js/
 import { newOnsets, scoreOnsets } from '../js/timing.js';
 import { gradeOf, judge } from '../js/judge.js';
 import { clapDelay, findClaps } from '../js/lib/claps.js';
+import { repeats, replacesLast, shares, together } from '../js/lib/session.js';
 import { wavBytes } from '../js/lib/wav.js';
 import { partAt, partStarts, splitToFit } from '../js/lib/lyric-parts.js';
 import { checkupChoices, lineLabel, lineStretch, timedLines } from '../js/lib/checkup-parts.js';
@@ -573,6 +574,23 @@ await test('check-up parts for a song without sections (3.2.26)', () => {
   assert.deepEqual([s.a, s.b, s.label, s.full], [2, 40, 'Lines 1–2', false]); // either order; ends where the next line starts
   assert.deepEqual([lineStretch(lines, 2, 2, 60).b, lineStretch(lines, 2, 2, 60).label], [60, '“Last one”']); // the last line: to the end
   assert.equal(lineLabel({ t: 75, text: 'A very long lyric line that goes on and on and on' }, 4), '5. 1:15 A very long lyric line that…');
+});
+
+await test('a practice session: repeats, the share of each, and which recording stays (3.2.47)', () => {
+  const rep = (good, all, full = true) => ({ g: Array.from({ length: all }, (_, i) => ({ d: 0, good: i < good })), tim: [{ t: 1, off: 0 }], full });
+  const part = { reps: [rep(5, 20), rep(3, 4), rep(15, 20), rep(1, 20, false)], last: {} };
+  assert.deepEqual(shares(part), [0.25, 0.75]); // hardly sung and cut short: left out
+  assert.equal(repeats(part), 3);
+  assert.equal(together([part, part]).g.length, 128);
+  assert.equal(together([part]).tim.length, 4);
+  assert.equal(replacesLast(part, rep(1, 1, false)), false); // a cut-short repeat does not replace a whole one
+  assert.equal(replacesLast(part, rep(1, 1)), true);
+  const stopped = { reps: [rep(5, 20, false)], last: {} };
+  assert.deepEqual([shares(stopped), repeats(stopped), replacesLast(stopped, rep(1, 1, false))], [[0.25], 1, true]);
+  const lost = rep(20, 20);
+  lost.g[0].d = NaN; // moved off the melody by another delay
+  assert.equal(together([{ reps: [lost] }]).g.length, 19);
+  assert.deepEqual([shares({ reps: [] }), repeats({ reps: [] })], [[], 0]);
 });
 
 console.log(`\nAll ${count} unit tests passed.`);

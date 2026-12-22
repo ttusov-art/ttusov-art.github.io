@@ -73,6 +73,9 @@ outside the take is greyed out (`--veil`). Under it in Your recordings, one summ
 line, each with its % (mono), a grade colour on the left edge (`--good`, `--near`, `--off`) and plain words; By section
 only when there is more than one.
 
+A practice session (3.2.47) is one entry: the same two lines for all repeats together, then a line per bookmark with its first → last
+repeat in mono, the word and grade colour of the last one, and Listen (its last repeat, on the graph).
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

@@ -12,7 +12,7 @@ import { judge } from '../judge.js';
 import { songSections } from './sheet.js';
 import { delayAdvice } from './run-numbers.js';
 
-const MIN_GRADED = 30; // less than this is too little to say anything
+export const MIN_GRADED = 30; // less than this is too little to say anything
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 // a share 0..1 as a word: the same limits as the check-up's sections
@@ -20,16 +20,16 @@ export function gradeOf(share) {
   const solid = FB().solid;
   return share >= solid ? 'good' : share >= solid - 0.2 ? 'ok' : 'weak';
 }
-const WORD = { good: 'solid', ok: 'nearly', weak: 'needs work' };
+export const WORD = { good: 'solid', ok: 'nearly', weak: 'needs work' };
 
-// the graded moments: { t, d: cents off the target, note: the target note, good }
-function graded(pts) {
+// the graded moments: { t, m: your note, d: cents off the target, note: the target note, good }
+export function graded(pts) {
   const out = [];
   for (const p of pts) {
     if (!p.c || isNaN(p.m)) continue;
     const tg = tgNear(p.t, p.m);
     if (isNaN(tg)) continue;
-    out.push({ t: p.t, d: centsDiff(p.m, tg), note: Math.round(tg), good: p.c === 'good' });
+    out.push({ t: p.t, m: p.m, d: centsDiff(p.m, tg), note: Math.round(tg), good: p.c === 'good' });
   }
   return out;
 }
@@ -40,7 +40,7 @@ export function takeStat(k) {
 }
 
 // pitch in one line. Sharp and flat by turns cancel out in an average, so a direction is said only when it is clear
-function pitchLine(g) {
+export function pitchLine(g) {
   const share = g.filter((x) => x.good).length / g.length,
     d = g.map((x) => x.d).filter((v) => Math.abs(v) < 400),
     avg = d.length ? mean(d) : 0,
@@ -66,7 +66,7 @@ function pitchLine(g) {
   return { share, grade: gradeOf(share), text: 'on pitch · ' + words.join(' · ') };
 }
 // timing in one line: how many note starts were on time, and which way the others were off
-function timingLine(tim) {
+export function timingLine(tim) {
   if (tim.length < 3) return null;
   const offs = tim.filter((x) => x.off !== null).map((x) => x.off),
     missed = tim.length - offs.length,
@@ -80,7 +80,7 @@ function timingLine(tim) {
   if (missed) words.push(plural(missed, 'note') + ' not heard');
   return { share, grade: gradeOf(share), text: 'of note starts on time · ' + words.join(' · ') };
 }
-const row = (label, line) =>
+export const summaryRow = (label, line) =>
   `<div class="ins-row g-${line.grade}"><span class="ins-k">${label}</span><b>${Math.round(line.share * 100)}%</b><span class="ins-t">${esc(line.text)}</span></div>`;
 
 // the block under the open take; listen(x) plays part x ({ a, b }) of the take
@@ -95,7 +95,7 @@ export function insightsBox(k, { listen }) {
   const tim = k.tim || [],
     pitch = pitchLine(g),
     timing = timingLine(tim);
-  box.innerHTML = '<div class="ins-rows">' + row('Pitch', pitch) + (timing ? row('Timing', timing) : '') + '</div>' + delayAdvice(tim, k.rate);
+  box.innerHTML = '<div class="ins-rows">' + summaryRow('Pitch', pitch) + (timing ? summaryRow('Timing', timing) : '') + '</div>' + delayAdvice(tim, k.rate);
   // the sections, in song order: only when there is more than one (one alone is the summary above)
   const parts = judge(Math.max(0, k.song0), k.song1, songSections(), { pts: k.pts, tim }).filter((x) => x.cover >= 0.15);
   if (parts.length > 1) {

@@ -236,7 +236,7 @@ export function loopRestart() {
     if (o && o.t >= st - 0.05 && o.t <= L.b + 0.05) S.tim.res.delete(k);
   }
   startSources(st);
-  beginTake();
+  beginTake(true);
   updateLoopUI();
 }
 // play button label, mirrored on the editor's play button
