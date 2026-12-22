@@ -1,13 +1,13 @@
-// The warm-up on the screen: its sound (the voice in three kinds and the chords on Backing), opening it like a song,
-// and the Warm-up voice in Settings. What is sung when: js/lib/warmup.js.
+// The warm-ups on the screen: the window to choose one, its sound (the voice in three kinds and the chords on Backing),
+// opening it like a song, and the Warm-up voice in Settings. What is sung when: js/lib/warmup.js.
 import { S, $, app } from '../state.js';
 import { renderBackPick } from './open-song.js';
 import { readText, save } from '../prefs.js';
-import { warmSyl, warmupPlan } from '../lib/warmup.js';
-import { m2f } from '../lib/pitch.js';
+import { typeOfPart, VOICE_TYPES, voiceType, WARM_BEAT, WARM_LEAD, warmupOf, warmupPlan, WARMUPS } from '../lib/warmup.js';
+import { m2f, noteName } from '../lib/pitch.js';
 import { ensureCtx, GRAND_NOTES, grandLoad } from '../sound.js';
 import { RT } from '../mic.js';
-import { setStatus } from './messages.js';
+import { busyHide, busyShow, dlg, setStatus } from './messages.js';
 import { reviewBlocks } from './review.js';
 import { leaveEditor } from './edits.js';
 import { stopTap } from './lyric-editor.js';
@@ -20,12 +20,14 @@ function warmVoice() {
   const v = readText('pc-warmvoice');
   return ['bright', 'ah', 'oo'].includes(v) ? v : 'bright';
 }
-async function makeWarmup(rk) {
+// the singer's voice type: chosen in the warm-up window and remembered, else what the part's name suggests
+const myType = () => voiceType(readText('pc-warmtype')) || typeOfPart(S.part, rangeKey(S.part));
+
+async function makeWarmup(plan) {
   const sr = 22050,
-    beat = 0.5,
-    lead = 2.0,
-    { P, lines, BG } = warmupPlan(rk);
-  const total = lead + P.reduce((a, x) => a + (x.rest || x.b), 0) * beat + 1,
+    beat = WARM_BEAT,
+    lead = WARM_LEAD,
+    { P, lines, secs: total } = plan,
     oc = new OfflineAudioContext(1, Math.ceil(total * sr), sr);
   // the chords go on their own track (the Backing button), played with the piano recordings when they are on the phone, else a simple piano-like tone
   const cc = new OfflineAudioContext(1, Math.ceil(total * sr), sr),
@@ -33,53 +35,6 @@ async function makeWarmup(rk) {
   cbus.gain.value = 0.55;
   cbus.connect(cc.destination);
   const chordNotes = (r) => [r - 12, r, r + 4, r + 7];
-  // a soft sustained tone for drones and held chords (the piano would die away), and a soft sung "oo" for the second line
-  const padNote = (m, st, dur) => {
-    const v = m < 45 ? 0.16 : 0.12;
-    [
-      [1, 1],
-      [2, 0.35],
-      [3, 0.15],
-      [4, 0.06],
-    ].forEach(([h, a], k) => {
-      const o = cc.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = m2f(m) * h;
-      o.detune.value = k % 2 ? 3 : -3;
-      const g = cc.createGain();
-      g.gain.setValueAtTime(0, st);
-      g.gain.linearRampToValueAtTime(v * a, st + 0.25);
-      g.gain.setValueAtTime(v * a, st + dur - 0.1);
-      g.gain.linearRampToValueAtTime(0, st + dur + 0.4);
-      o.connect(g).connect(cbus);
-      o.start(st);
-      o.stop(st + dur + 0.45);
-    });
-  };
-  const lineNote = (m, st, dur) => {
-    const o = cc.createOscillator();
-    o.type = 'triangle';
-    o.frequency.value = m2f(m);
-    const lf = cc.createOscillator();
-    lf.frequency.value = 5;
-    const lg = cc.createGain();
-    lg.gain.value = 9;
-    lf.connect(lg).connect(o.detune);
-    const f = cc.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.value = 900;
-    const g = cc.createGain(),
-      en = st + dur - 0.06;
-    g.gain.setValueAtTime(0, st);
-    g.gain.linearRampToValueAtTime(0.5, st + 0.08);
-    g.gain.setValueAtTime(0.5, en - 0.06);
-    g.gain.linearRampToValueAtTime(0, en);
-    o.connect(f).connect(g).connect(cbus);
-    o.start(st);
-    o.stop(en + 0.02);
-    lf.start(st);
-    lf.stop(en + 0.02);
-  };
   const need = [...new Set(P.filter((x) => x.chord != null).flatMap((x) => chordNotes(x.chord)))],
     smp = {};
   const nearest = (m) => {
@@ -98,7 +53,7 @@ async function makeWarmup(rk) {
       ),
       new Promise((_, no) => setTimeout(() => no(new Error('slow')), 6000)),
     ]);
-  } catch (e) {}
+  } catch (e) {} // offline or a slow connection: the simple piano-like tone below fills in
   const playChordNote = (m, st, dur) => {
     const g = nearest(m),
       buf = smp[g],
@@ -183,11 +138,14 @@ async function makeWarmup(rk) {
     bus.gain.value = 0.5;
     vf.connect(bus);
   }
-  (BG || []).forEach((e) => {
-    const st = lead + e.at * beat,
-      d = e.b * beat;
-    e.notes.forEach((m) => (e.kind === 'pad' ? padNote : lineNote)(m, st, d));
-  });
+  // one voice sings all notes: its pitch and loudness move from note to note (a sound source per note took seconds on a phone)
+  const osc = oc.createOscillator(),
+    env = oc.createGain();
+  osc.type = kind === 'bright' ? 'sawtooth' : 'triangle';
+  vg.connect(osc.detune);
+  env.gain.setValueAtTime(0, 0);
+  osc.connect(env).connect(vf);
+  osc.start(0);
   const seg = [],
     lyr = [];
   let t = lead;
@@ -206,20 +164,12 @@ async function makeWarmup(rk) {
     const d = x.b * beat,
       st = t,
       en = t + d - (x.to != null ? 0.02 : 0.08);
-    const osc = oc.createOscillator();
-    osc.type = kind === 'bright' ? 'sawtooth' : 'triangle';
     osc.frequency.setValueAtTime(m2f(x.m), st);
     if (x.to != null) osc.frequency.exponentialRampToValueAtTime(m2f(x.to), en);
-    vg.connect(osc.detune);
-    const at = kind === 'bright' ? 0.05 : 0.09,
-      gn = oc.createGain();
-    gn.gain.setValueAtTime(0, st);
-    gn.gain.linearRampToValueAtTime(1, st + at);
-    gn.gain.setValueAtTime(1, en - 0.06);
-    gn.gain.linearRampToValueAtTime(0, en);
-    osc.connect(gn).connect(vf);
-    osc.start(st);
-    osc.stop(en + 0.01);
+    env.gain.setValueAtTime(0, st);
+    env.gain.linearRampToValueAtTime(1, st + (kind === 'bright' ? 0.05 : 0.09));
+    env.gain.setValueAtTime(1, en - 0.06);
+    env.gain.linearRampToValueAtTime(0, en);
     seg.push({ st, en, m: x.m, to: x.to });
     t += d;
   });
@@ -243,25 +193,35 @@ async function makeWarmup(rk) {
     lyrics: lyr,
     lead,
     bpm: (1 / beat) * 60,
-    Y: warmSyl(),
   };
 }
-export async function openWarmup(auto) {
+const mins = (secs) => Math.max(1, Math.round(secs / 60)) + ' min';
+let making = 0; // counts up with every warm-up that is made; an older one that is ready later is dropped
+
+// Opens a warm-up like a song. auto: the app does it by itself (no song to open, a new Warm-up voice)
+export async function openWarmup(auto, id = 'whole') {
   if (reviewBlocks() || !(await leaveEditor('opening the warm-up'))) return;
+  const no = ++making,
+    before = S.guideBuf,
+    w = warmupOf(id),
+    type = myType(),
+    plan = warmupPlan(w.id, type);
   try {
     stop();
     if (S.tap) stopTap();
     if (S.editMode) app.setEditMode(false);
     ensureCtx();
-    const rk = rangeKey(S.part);
-    if (!auto) setStatus('Making the warm-up…');
-    const w = await makeWarmup(rk);
-    S.guideBuf = w.buf;
-    S.backBuf = w.chords;
+    if (!$('#bootView')) busyShow('Making the warm-up…'); // the start screen says it itself
+    await new Promise((r) => setTimeout(r, 30)); // let the circle show before the work starts
+    const made = await makeWarmup(plan);
+    if (no !== making || S.guideBuf !== before) return false; // something else was opened meanwhile
+    if (S.playing) stop(); // Space during the wait starts the song before
+    S.guideBuf = made.buf;
+    S.backBuf = made.chords;
     S.curBackBlob = null;
     $('#backName').textContent = 'Warm-up chords';
     $('#backClear').hidden = true;
-    S.cur = { libId: null, fromFile: false, warmup: true };
+    S.cur = { libId: null, fromFile: false, warmup: w.id };
     S.curPart = S.part;
     RT.cm = null;
     S.sheet = null;
@@ -269,29 +229,62 @@ export async function openWarmup(auto) {
     S.curBackSel = -1;
     renderBackPick();
     $('#addLib').hidden = true;
-    S.beat = { bpm: w.bpm, offset: w.lead, auto: false, bar: w.lead, bpb: 4 };
+    S.beat = { bpm: made.bpm, offset: made.lead, auto: false, bar: made.lead, bpb: 4 };
     S.beatTok++;
     S.pendingKey = null;
-    S.lyrics = w.lyrics;
+    S.lyrics = made.lyrics;
     S.openRec = null;
-    setTarget(w.tt, w.mm);
-    app.songReady('Warm-up (' + (rk === 'high' ? 'high' : 'low') + ' voice)', 'Warm-up');
-    setStatus(
-      (auto ? '' : 'Warm-up ready. ') +
-        'About 3½ minutes: scales on “' +
-        w.Y.scale +
-        '”, arpeggios on “' +
-        w.Y.arp +
-        '”, sirens on “' +
-        w.Y.siren +
-        "” (new syllables every day), then three harmony exercises: holding over a drone, two parts, and chord tones. The app's own part is on Backing; turn Voice off to sing your line on your own. Press Play and sing along.",
-    );
+    setTarget(made.tt, made.mm);
+    app.songReady('Warm-up: ' + w.name, 'Warm-up');
+    setStatus('Press Play and sing along (' + type.name.toLowerCase() + ', ' + mins(plan.secs) + '). ' + w.tip + ' The chords are on Backing; turn Voice off to sing on your own.');
     if (!auto) window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;
   } catch (e) {
-    setStatus('Could not make the warm-up: ' + ((e && e.message) || 'unknown error') + '.', true);
+    setStatus('Could not make the warm-up: ' + ((e && e.message) || 'unknown error') + '. Try again, or reload the app.', true);
     return false;
+  } finally {
+    if (no === making) busyHide();
   }
+}
+
+// what a warm-up does for this voice, in a few words with its notes
+function aboutWarmup(w, type, plan) {
+  if (w.id === 'lower') return 'Down to ' + noteName(plan.lo);
+  if (w.id === 'passaggio') return 'Through your break, ' + type.turn.map(noteName).join('–');
+  if (w.id === 'higher') return 'Up to ' + noteName(plan.hi);
+  return 'A bit of everything, ' + noteName(plan.lo) + '–' + noteName(plan.hi);
+}
+// the window behind ⋯ → Warm-up: your voice type, and the warm-ups for it
+async function chooseWarmup() {
+  const rows = () =>
+    WARMUPS.map((w) => {
+      const type = myType(),
+        plan = warmupPlan(w.id, type);
+      return `<button type="button" class="wu-row" data-id="${w.id}"><span class="wu-txt"><b>${w.name}</b><span class="wu-what">${aboutWarmup(w, type, plan)}</span></span><span class="wu-min">${mins(plan.secs)}</span></button>`;
+    }).join('');
+  const r = await dlg({
+    title: 'Warm-up',
+    html:
+      '<div class="pr-dlg"><div class="pr-set"><label for="warmType">Your voice type</label><select id="warmType">' +
+      VOICE_TYPES.map((v) => `<option value="${v.id}">${v.name}</option>`).join('') +
+      '</select></div><div class="wu-list" id="warmList"></div></div>',
+    onOpen: (body, done) => {
+      const sel = $('#warmType'),
+        list = $('#warmList');
+      sel.value = myType().id;
+      list.innerHTML = rows();
+      sel.addEventListener('change', () => {
+        save('pc-warmtype', sel.value, 'your voice type');
+        list.innerHTML = rows();
+      });
+      list.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-id]');
+        if (b) done(b.dataset.id);
+      });
+      list.querySelector('button').focus({ preventScroll: true });
+    },
+  });
+  if (r.value) openWarmup(false, r.value);
 }
 // called once at the start
 export function initWarmup() {
@@ -302,7 +295,7 @@ export function initWarmup() {
       const pos = S.pos,
         was = S.playing;
       if (was) stop();
-      await openWarmup(true);
+      await openWarmup(true, S.cur.warmup);
       S.pos = Math.min(pos, S.dur);
       updateTime();
       draw();
@@ -310,5 +303,5 @@ export function initWarmup() {
       setStatus('Warm-up voice: ' + e.target.selectedOptions[0].text + '.');
     } else setStatus('Warm-up voice: ' + e.target.selectedOptions[0].text + '. It is used the next time you open the warm-up.');
   });
-  $('#warmBtn').addEventListener('click', () => openWarmup(false));
+  $('#warmBtn').addEventListener('click', chooseWarmup);
 }

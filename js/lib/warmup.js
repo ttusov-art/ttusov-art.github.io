@@ -1,117 +1,124 @@
-// The warm-up's exercises: 5-note scales, arpeggios, sirens, then three harmony exercises, for a low or a high voice.
-// Pure: no page and no sound. The sound is made from this plan in js/ui/warmup.js.
-import { noteName } from './pitch.js';
+// The warm-ups: four fixed ones (whole voice, lower register, passaggio, higher register), fitted to a voice type.
+// Pure: no page and no sound. The sound is made from the plan in js/ui/warmup.js.
 
-// syllables of the day: a new mix every day (the same all day), shown in the lyric line of each exercise
-export function warmSyl(d = new Date()) {
-  let h = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  const rnd = () => {
-      h = (h * 1103515245 + 12345) & 0x7fffffff;
-      return h / 0x7fffffff;
-    },
-    pick = (a) => a[Math.floor(rnd() * a.length)];
-  for (let i = 0; i < 5; i++) rnd();
-  const scale = pick(['nay', 'zee', 'mum', 'ma', 'vee', 'yah', 'bah', 'no']);
-  let arp = pick(['mi', 'nay', 'zee', 'mum', 'vee', 'yah', 'noo', 'lah']);
-  if (arp === scale) arp = 'mi';
-  return {
-    scale,
-    arp,
-    siren: pick(['lip trill', 'ng', 'oo', 'vee', 'zz', 'hum']),
-    hold: pick(['oo', 'ah', 'noo', 'loo']),
-    two: pick(['loo', 'noo', 'dah', 'mah']),
-  };
+// Notes as MIDI numbers (60 = C4). low, high: how far the warm-ups go, inside what most choir singers of that type reach.
+// turn: the zone of the passaggio, its first and last note. For women it is the upper one (into head voice).
+// Typical values after Richard Miller's tables; a single voice can sit a tone away (then choose the neighbouring type).
+export const VOICE_TYPES = [
+  { id: 'soprano', name: 'Soprano', low: 60, turn: [73, 78], high: 81 },
+  { id: 'mezzo', name: 'Mezzo', low: 57, turn: [71, 76], high: 79 },
+  { id: 'alto', name: 'Alto', low: 53, turn: [69, 74], high: 76 },
+  { id: 'tenor', name: 'Tenor', low: 48, turn: [62, 67], high: 69 },
+  { id: 'baritone', name: 'Baritone', low: 43, turn: [59, 64], high: 67 },
+  { id: 'bass', name: 'Bass', low: 40, turn: [57, 62], high: 64 },
+];
+export const voiceType = (id) => VOICE_TYPES.find((v) => v.id === id) || null;
+
+// the voice type a part's name suggests; other names go by the part's range ('low' or 'high')
+export function typeOfPart(part, range) {
+  const p = part || '';
+  for (const [words, id] of [
+    [/mezzo/i, 'mezzo'],
+    [/sopran|treble/i, 'soprano'],
+    [/alt/i, 'alto'],
+    [/tenor/i, 'tenor'],
+    [/bari/i, 'baritone'],
+    [/bass/i, 'bass'],
+  ])
+    if (words.test(p)) return voiceType(id);
+  return voiceType(range === 'high' ? 'mezzo' : 'baritone');
 }
-export function warmupPlan(rk, Y = warmSyl()) {
-  const o = rk === 'high' ? 12 : 0,
-    P = [],
-    lines = [],
-    BG = [];
-  let pos = 0; // P: what you sing {m, b (beats), to (glide)}, {rest:b}, {chord:root,b}; BG: the app's own part in the harmony exercises {at (beat), b, notes, kind}
-  const push = (x) => {
-    P.push(x);
-    pos += x.rest != null ? x.rest : x.b;
+
+export const WARM_BEAT = 0.5; // seconds: 120 beats a minute
+export const WARM_LEAD = 2; // seconds before the first chord
+
+// patterns: [semitones above the root, beats] or [from, beats, to] for a slide
+const FIVE_DOWN = [[7, 1], [5, 1], [4, 1], [2, 1], [0, 3]];
+const SCALE = [[0, 1], [2, 1], [4, 1], [5, 1], [7, 1], [5, 1], [4, 1], [2, 1], [0, 2]];
+const ARPEGGIO = [[0, 1], [4, 1], [7, 1], [12, 1], [7, 1], [4, 1], [0, 2]];
+const ARPEGGIO_DOWN = [[12, 1], [7, 1], [4, 1], [0, 4]];
+const SIREN = [[0, 4, 12], [12, 4, 0]];
+const FIFTH_SLIDE = [[0, 3, 7], [7, 1], [7, 3, 0]];
+const SLOW_DOWN = [[4, 2], [2, 2], [0, 5]];
+const SLOW_ARCH = [[0, 2], [2, 2], [4, 3], [2, 2], [0, 3]];
+const OCTAVE_LEAP = [[0, 1], [12, 2], [7, 1], [4, 1], [0, 2]];
+
+// each exercise: what you sing, what it is called (short: both fit one line on a narrow phone), the pattern, and the root of every repeat
+const top = (span, notes) => notes.map((n) => n - span); // roots from the highest note of each repeat
+export const WARMUPS = [
+  {
+    id: 'whole',
+    name: 'Whole voice',
+    tip: 'Easy volume, nothing forced.',
+    steps: ({ low, turn: [, t] }) => [
+      ['mm', 'five notes down', FIVE_DOWN, [8, 7, 6, 5].map((k) => low + k)],
+      ['mah', 'scale', SCALE, [4, 5, 6, 7, 8, 9].map((k) => low + k)],
+      ['nay', 'arpeggio', ARPEGGIO, top(12, [t - 4, t - 3, t - 2, t - 1, t])],
+      ['lip trill', 'siren', SIREN, top(12, [t - 1, t, t + 1])],
+      ['noo', 'five notes down', FIVE_DOWN, [6, 4, 2, 1].map((k) => low + k)],
+    ],
+  },
+  {
+    id: 'lower',
+    name: 'Lower register',
+    tip: 'Get softer as you go down, not louder. Leave out a note that only creaks.',
+    steps: ({ low }) => [
+      ['mum', 'five notes down', FIVE_DOWN, [9, 8, 7, 6, 5, 4, 3].map((k) => low + k)],
+      ['zoo', 'slide up and down', FIFTH_SLIDE, [6, 5, 4, 3, 2].map((k) => low + k)],
+      ['vee', 'arpeggio down', ARPEGGIO_DOWN, [5, 4, 3, 2, 1, 0].map((k) => low + k)],
+      ['mah', 'slow, hold the end', SLOW_DOWN, [4, 3, 2, 1, 0].map((k) => low + k)],
+      ['mah', 'scale', SCALE, [2, 4, 6].map((k) => low + k)],
+    ],
+  },
+  {
+    id: 'passaggio',
+    name: 'Passaggio',
+    tip: 'Stay light and let the vowel get narrower on the way up. Pushing makes the voice flip.',
+    steps: ({ turn: [, t] }) => [
+      ['lip trill', 'siren', SIREN, top(12, [t - 1, t, t + 1, t + 2])],
+      ['noo', 'five notes down', FIVE_DOWN, top(7, [t - 2, t - 1, t, t + 1, t + 2, t + 1])],
+      ['vee', 'slide up and down', FIFTH_SLIDE, top(7, [t - 2, t - 1, t, t + 1, t + 2])],
+      ['mum', 'arpeggio', ARPEGGIO, top(12, [t - 3, t - 2, t - 1, t, t + 1, t - 1])],
+      ['oo', 'slow and even', SLOW_ARCH, top(4, [t - 3, t - 2, t - 1, t])],
+    ],
+  },
+  {
+    id: 'higher',
+    name: 'Higher register',
+    tip: 'Light and short. Leave out the top notes when your throat gets tight.',
+    steps: ({ high: h }) => [
+      ['lip trill', 'siren', SIREN, top(12, [h - 6, h - 4, h - 2, h])],
+      ['woo', 'five notes down', FIVE_DOWN, top(7, [h - 6, h - 5, h - 4, h - 3, h - 2])],
+      ['nee', 'arpeggio, light', ARPEGGIO, top(12, [h - 5, h - 4, h - 3, h - 2, h - 1, h])],
+      ['vee', 'octave leap', OCTAVE_LEAP, top(12, [h - 4, h - 3, h - 2, h - 1, h])],
+      ['mum', 'five notes down', FIVE_DOWN, top(7, [h - 4, h - 6, h - 8, h - 10, h - 12])],
+    ],
+  },
+];
+export const warmupOf = (id) => WARMUPS.find((w) => w.id === id) || WARMUPS[0];
+
+// What is sung when. P: one thing after the other: { m, b (beats), to (slide) }, { rest: b } or { chord: root, b };
+// lines: the lyric line of each repeat and where it starts in P; secs: how long it all takes; lo, hi: lowest and highest note.
+export function warmupPlan(id, type) {
+  const P = [],
+    lines = [];
+  warmupOf(id)
+    .steps(type)
+    .forEach(([syl, what, pattern, roots], i) => {
+      if (i) P.push({ rest: 4 });
+      for (const r of roots) {
+        lines.push({ text: '“' + syl + '” · ' + what, at: P.length });
+        P.push({ chord: r, b: 2 }, { rest: 1 }); // like a teacher: the chord first, then you sing
+        for (const [d, b, to] of pattern) P.push(to == null ? { m: r + d, b } : { m: r + d, b, to: r + to });
+        P.push({ rest: 2 });
+      }
+    });
+  const notes = P.filter((x) => x.m != null).flatMap((x) => [x.m, x.to ?? x.m]);
+  return {
+    P,
+    lines,
+    secs: WARM_LEAD + P.reduce((a, x) => a + (x.rest || x.b), 0) * WARM_BEAT + 1,
+    lo: Math.min(...notes),
+    hi: Math.max(...notes),
   };
-  const rep = (text, notes, root) => {
-    lines.push({ text, at: P.length });
-    push({ chord: root, b: 2 });
-    push({ rest: 1 });
-    notes.forEach(push);
-  }; // like a teacher: the chord first, then you sing
-  for (const k of [0, 1, 2, 3, 4, 5, 4, 2, 0]) {
-    const r = 48 + o + k,
-      sc = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-    rep(
-      '“' + Y.scale + '” · scale from ' + noteName(r),
-      sc.map((d, i) => ({ m: r + d, b: i === 8 ? 2 : 1 })).concat([{ rest: 2 }]),
-      r,
-    );
-  }
-  push({ rest: 4 });
-  for (const k of [0, 1, 2, 3, 2, 0]) {
-    const r = 45 + o + k,
-      ar = [0, 4, 7, 12, 7, 4, 0],
-      bb = [1, 1, 1, 2, 1, 1, 2];
-    rep('“' + Y.arp + '” · arpeggio from ' + noteName(r), ar.map((d, i) => ({ m: r + d, b: bb[i] })).concat([{ rest: 3 }]), r);
-  }
-  push({ rest: 4 });
-  for (let n = 0; n < 2; n++) {
-    const r = 48 + o;
-    rep('“' + Y.siren + '” · siren: slide up and down', [{ m: r, b: 8, to: r + 12 }, { m: r + 12, b: 8, to: r }, { rest: 4 }], r);
-  }
-  push({ rest: 4 });
-  // harmony 1: hold over a drone. The app keeps the root sounding; you hold 1, 3, 5, 8 and back, until each one rings with it
-  {
-    const r = 48 + o;
-    lines.push({ text: '“' + Y.hold + '” · harmony: hold over the drone (1 · 3 · 5 · 8)', at: P.length });
-    BG.push({ at: pos, b: 2 + 7 * 4 + 2, notes: [r - 12, r - 5, r], kind: 'pad' });
-    push({ rest: 2 });
-    [0, 4, 7, 12, 7, 4, 0].forEach((d) => push({ m: r + d, b: 4 }));
-    push({ rest: 2 });
-    push({ rest: 3 });
-  }
-  // harmony 2: two parts. The app sings a line a third above you; then you take the upper line and the app sings below
-  {
-    const r = 48 + o,
-      sc = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
-      deg = [0, 1, 2, 3, 4, 3, 2, 1, 0],
-      bb = [2, 2, 2, 2, 3, 1, 2, 2, 4];
-    lines.push({ text: '“' + Y.two + '” · two parts: you the lower line, the app a third above', at: P.length });
-    push({ chord: r, b: 2 });
-    push({ rest: 1 });
-    deg.forEach((g, i) => {
-      BG.push({ at: pos, b: bb[i], notes: [r + sc[g + 2]], kind: 'line' });
-      push({ m: r + sc[g], b: bb[i] });
-    });
-    push({ rest: 3 });
-    lines.push({ text: '“' + Y.two + '” · two parts: now you the upper line, the app below', at: P.length });
-    push({ chord: r, b: 2 });
-    push({ rest: 1 });
-    deg.forEach((g, i) => {
-      BG.push({ at: pos, b: bb[i], notes: [r + sc[g]], kind: 'line' });
-      push({ m: r + sc[g + 2], b: bb[i] });
-    });
-    push({ rest: 3 });
-  }
-  // harmony 3: chord tones. A chord sounds (I, IV, V, I); you find and sing its root, third and fifth
-  {
-    const r = 45 + o;
-    lines.push({ text: '“' + Y.hold + '” · harmony: sing the chord tones (root · 3rd · 5th)', at: P.length });
-    for (const [nm, c] of [
-      ['I', 0],
-      ['IV', 5],
-      ['V', 7],
-      ['I', 0],
-    ]) {
-      const t = [r + c, r + c + (nm === 'V' || nm === 'I' || nm === 'IV' ? 4 : 3), r + c + 7];
-      BG.push({ at: pos, b: 9, notes: [r + c - 12, ...t], kind: 'pad' });
-      push({ rest: 1 });
-      push({ m: t[0], b: 2 });
-      push({ m: t[1], b: 2 });
-      push({ m: t[2], b: 3 });
-      push({ rest: 1 });
-    }
-    push({ rest: 3 });
-  }
-  return { P, lines, BG, Y };
 }

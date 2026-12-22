@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.5.0 (22/12/2026)
+- **Four fixed warm-ups instead of the daily mix (your wish):** ⋯ → Warm-up opens a window with **Whole voice**, **Lower register**, **Passaggio** and **Higher register**, about 3 minutes each, the same every time.
+- **Your voice type** (Soprano, Mezzo, Alto, Tenor, Baritone, Bass) decides the notes. It starts from the part's name and the phone remembers it. Before, bass, baritone and tenor all got A2 to C4, which never reached a man's passaggio.
+- **A waiting circle shows at once** while a warm-up is made (your wish), also after changing the Warm-up voice.
+- **Made about 4× faster** (0.7 s instead of about 3 s on a slowed-down computer): one voice sings all notes, instead of a new sound source for every note.
+- Removed: the syllables of the day and the three harmony exercises.
+- A warm-up that is ready only after something else was opened is dropped.
+
 ## 3.4.0 (22/12/2026)
 - **Admin has its own button (your wish):** a teal shield at the top right, next to Settings. It is there only while admin is unlocked with the review key, so you see at once which device has admin rights. It opens all the moderator's tools in their own screen; Close, Esc and Back close it.
 - Settings is only settings then. Unlocking stays at the bottom of Settings and opens Admin right away; **Lock admin on this device** (at the end of Admin) takes the shield away. Approvers keep their part in Settings and have no shield.

@@ -72,6 +72,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   `js/ui/usage.js` (members only, after a yes). `tests/test_admin.py` has a pretend inbox with the keys MODKEY and APPKEY.
 - The volumes (`#volGuide`, `#volBack`, `#volTone`, `#volMet`, and `#volTake` for your voice in an open take, 3.2.42) sit in the sound pop-up on the graph (`js/ui/sound-pop.js`, 3.2.37), not in
   Settings. A switch there only opens the pop-up; on/off goes through `toggleGuide`, `toggleBack`, `toggleTone`, `toggleTake` (index.html) and `toggleMet` (`metronome.js`).
+- Warm-ups (3.5.0): the four fixed ones and `VOICE_TYPES` (low, passaggio, high) are tables in `js/lib/warmup.js`; a new one is one more entry in `WARMUPS`.
+  `S.cur.warmup` = the id of the open one. **Voice type** (Baritone …, `pc-warmtype`) is the singer; **Warm-up voice** (Bright …, `pc-warmvoice`) is the app's sound.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
 - Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
   only with `setTarget()` (`js/ui/note-editor.js`).

@@ -60,3 +60,11 @@
 #dlgBtns:has(.pr-total) .primary { justify-content: center; min-height: 48px; border-radius: var(--r-big); font-weight: 600; }
 #dlgBtns:has(.pr-total) .primary:disabled { opacity: .45; }
 .pr-total { font-size: 13px; color: var(--muted); text-align: center; }
+
+/* The warm-up window (js/ui/warmup.js, 3.5.0): your voice type on one line, then one row per warm-up */
+.wu-list { margin-top: 4px; border-top: 1px solid var(--line); }
+.pr-dlg .wu-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; background: none; border-radius: 0; font: inherit; text-align: left; color: var(--fg); }
+.pr-dlg .wu-row + .wu-row { border-top: 1px solid var(--line); }
+.wu-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wu-what { font-size: 13px; color: var(--muted); }
+.wu-min { flex: none; font: 400 12px var(--font-mono); color: var(--muted); }

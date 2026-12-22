@@ -81,6 +81,11 @@ repeat in mono, the word and grade colour of the last one, and Listen (its last 
 The window follows the main tabs: soft fills, no frames; a setting is one line (name left, control right); a song is one line
 (tick box, name, how many, ▸). One ✕ on top, one big Start below with the total above it. A model for the other windows.
 
+## The warm-up window (3.5.0)
+
+Same look as Practise bookmarks: one ✕, the voice type on one line, then one row per warm-up (name, its notes below, minutes right).
+A tap on a row opens it, so there is no Start button.
+
 ## Songs and Settings (3.2.51, 3.2.52)
 
 No boxes: headings in Bricolage Grotesque and space keep things apart, thin lines only between rows of one list. A song is one

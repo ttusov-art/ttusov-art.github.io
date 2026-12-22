@@ -18,7 +18,7 @@ import { openZip, readZip, zipBlob } from '../js/lib/zip.js';
 import { esc, fmtDur, fmtLeft, fmtMB, fmtT, fmtT1 } from '../js/lib/format.js';
 import { newerVersion } from '../js/lib/version.js';
 import { phraseEnd, practiceTime } from '../js/bookmarks.js';
-import { warmSyl, warmupPlan } from '../js/lib/warmup.js';
+import { typeOfPart, VOICE_TYPES, WARMUPS, warmupPlan } from '../js/lib/warmup.js';
 import { forget, onSaveFailed, readJSON, readText, save, saveJSON } from '../js/prefs.js';
 import { newOnsets, scoreOnsets } from '../js/timing.js';
 import { gradeOf, judge } from '../js/judge.js';
@@ -522,23 +522,24 @@ await test('device storage: reads, saves, and says when a save fails', () => {
   onSaveFailed(() => {});
 });
 
-await test('warm-up: syllables of the day and the plan for low and high voices', () => {
-  const day = new Date(2026, 11, 18, 9), later = new Date(2026, 11, 18, 22), next = new Date(2026, 11, 19, 9);
-  assert.deepEqual(warmSyl(day), warmSyl(later)); // the same all day
-  const days = Array.from({ length: 10 }, (_, k) => JSON.stringify(warmSyl(new Date(2026, 11, 18 + k))));
-  assert.ok(new Set(days).size > 5); // and changes from day to day
-  for (const k of [day, next, new Date(2027, 0, 1)]) assert.notEqual(warmSyl(k).scale, warmSyl(k).arp);
-  const Y = warmSyl(day), low = warmupPlan('low', Y), high = warmupPlan('high', Y);
-  assert.equal(low.lines.length, 9 + 6 + 2 + 4);
-  assert.ok(low.lines[0].text.startsWith('“' + Y.scale + '” · scale from C3'));
-  assert.ok(high.lines[0].text.endsWith('scale from C4'));
-  const notes = (p) => p.P.filter((x) => x.m != null).map((x) => x.m);
-  assert.deepEqual(notes(high), notes(low).map((m) => m + 12));
-  assert.equal(Math.min(...notes(low)), 45);
-  assert.equal(Math.max(...notes(low)), 60);
-  assert.equal(low.BG.length, 1 + 9 + 9 + 4); // the app's part: the drone, two lines of nine notes, four chords
-  const beats = low.P.reduce((a, x) => a + (x.rest != null ? x.rest : x.b), 0);
-  assert.ok(190 < 2 + beats * 0.5 && 2 + beats * 0.5 < 240); // about 3½ minutes at 120 bpm
+await test('warm-ups: four fixed ones that fit every voice type', () => {
+  assert.deepEqual(WARMUPS.map((w) => w.id), ['whole', 'lower', 'passaggio', 'higher']);
+  for (const v of VOICE_TYPES) {
+    const [whole, lower, pass, higher] = WARMUPS.map((w) => warmupPlan(w.id, v));
+    for (const p of [whole, lower, pass, higher]) {
+      assert.ok(p.secs > 150 && p.secs < 210, v.id + ' ' + p.secs); // about 3 minutes
+      assert.ok(p.lo >= v.low && p.hi <= v.high, v.id + ' ' + p.lo + ' ' + p.hi); // never outside the voice type
+      assert.ok(p.lines.every((l) => p.P[l.at].chord != null)); // every repeat starts with its chord
+    }
+    assert.equal(lower.lo, v.low);
+    assert.equal(higher.hi, v.high);
+    // the passaggio warm-up goes through the zone from both sides
+    assert.ok(pass.lo < v.turn[0] && pass.hi > v.turn[1]);
+  }
+  assert.deepEqual(warmupPlan('lower', VOICE_TYPES[4]), warmupPlan('lower', VOICE_TYPES[4])); // the same every time
+  const of = (part, range) => typeOfPart(part, range).id;
+  assert.deepEqual(['Soprano 1', 'Mezzo-soprano', 'Alto 2', 'Tenor', 'Bariton', 'Bass'].map((p) => of(p, 'low')), ['soprano', 'mezzo', 'alto', 'tenor', 'baritone', 'bass']);
+  assert.deepEqual([of('Men', 'low'), of('Kids', 'high'), of('', 'low')], ['baritone', 'mezzo', 'baritone']);
 });
 
 await test('lyrics bar: a long line in parts that fit, and when each part starts', () => {

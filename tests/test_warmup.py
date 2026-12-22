@@ -1,8 +1,7 @@
-"""The warm-up: made by the app for the part's range, with syllables of the day, three voices and the app's own part on Backing.
+"""The warm-ups: the window to choose one, the voice type, the waiting circle, three voices, and the chords on Backing.
 
 Run from the repository folder:  python3 tests/test_warmup.py   (needs: pip install playwright)
-With PRINT=1 it also prints a fingerprint of what the warm-up made (sound, target line, lyrics), to compare two versions
-of the code on the same day (the syllables change every day).
+With PRINT=1 it also prints a fingerprint of what the warm-ups made (sound, target line, lyrics), to compare two versions.
 """
 import functools
 import json
@@ -29,7 +28,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     prints = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         errors = []
         page = browser.new_context(viewport={"width": 1000, "height": 900}).new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -37,38 +36,103 @@ def main():
         ready(page)
         js, wait = page.evaluate, page.wait_for_timeout
         status = lambda: page.inner_text("#status")
+        song = lambda: page.inner_text("#songName")
 
-        # an empty library opens the warm-up by itself
+        # an empty library opens the whole-voice warm-up by itself
         page.wait_for_function("S.cur && S.cur.warmup && S.tM && S.tM.length > 0")
-        check("an empty library opens the warm-up", page.inner_text("#songName").startswith("Warm-up"), page.inner_text("#songName"))
+        check("an empty library opens a warm-up", song().startswith("Warm-up: Whole voice"), song())
 
-        def open_warmup(part, voice="bright"):
-            js("([p, v]) => { S.part = p; localStorage.setItem('pc-warmvoice', v); }", [part, voice])
-            ok = js("() => openWarmup(false)")
-            page.wait_for_function("S.cur && S.cur.warmup")
-            return ok
+        def open_warmup(id, voice="bright", kind="baritone"):
+            js("([v, k]) => { localStorage.setItem('pc-warmvoice', v); localStorage.setItem('pc-warmtype', k); }", [voice, kind])
+            return js("(id) => openWarmup(false, id)", id)
 
-        for part in ("Bass", "Tenor", "Alto 1", "Soprano 1"):
-            for voice in ("bright", "ah", "oo"):
-                ok = open_warmup(part, voice)
-                prints[part + " " + voice] = js(PRINT)
-                check(f"{part}, {voice}: made", ok is True and prints[part + " " + voice]["voice"] is not None, status())
+        for id in ("whole", "lower", "passaggio", "higher"):
+            for voice in ("bright", "ah", "oo") if id == "passaggio" else ("bright",):
+                ok = open_warmup(id, voice)
+                prints[id + " " + voice] = js(PRINT)
+                check(f"{id}, {voice}: made", ok is True and prints[id + " " + voice]["voice"][3] > 100, status())
+        ends = {k: v["tM"][2:] for k, v in prints.items()}
+        check("a baritone's lower register goes down to G2", ends["lower bright"][0] == 43, str(ends))
+        check("…his passaggio through B3 to E4", ends["passaggio bright"][0] < 59 and 64 < ends["passaggio bright"][1] <= 67, str(ends))
+        check("…his higher register up to G4", 66.5 < ends["higher bright"][1] <= 67, str(ends))
+        pas = prints["passaggio bright"]
+        check("the same target line in every voice", all(prints[f"passaggio {v}"]["tM"] == pas["tM"] for v in ("ah", "oo")))
+        check("the voices sound different", len({json.dumps(prints[f"passaggio {v}"]["voice"]) for v in ("bright", "ah", "oo")}) == 3)
+        check("about 3 minutes each", all(150 < v["tT"][1] < 210 for v in prints.values()), str([v["tT"][1] for v in prints.values()]))
+        check("the beat: 120 bpm after a lead-in of 2 s", pas["beat"] == [120, 2, 2, 4], str(pas["beat"]))
+        check("the chords are on Backing", pas["back"] == "Warm-up chords" and pas["backing"][3] > 10)
+        open_warmup("passaggio")
+        check("the same warm-up is the same every time", js(PRINT) == pas)
+        check("the status says what to do", status().startswith("Press Play and sing along (baritone, 3 min)."), status())
+        # what the voice really sings, heard by the app's own pitch finder, against the line on the graph
+        off = js("""async () => { const r = await pitchLineOf(S.guideBuf, null, 'low'); let n = 0, bad = 0;
+            for (let i = 0; i < r.tt.length; i++) { const k = Math.round(r.tt[i] * 100), t = S.tM[k], h = r.mm[i]; if (t !== t || h !== h || t !== Math.round(t) || S.tM[k - 12] !== t || S.tM[k + 12] !== t) continue; n++; if (Math.abs(t - h) > 0.5) bad++; }
+            return [n, bad]; }""")
+        check("the voice sings the notes of the line", off[0] > 1000 and off[1] < off[0] * 0.02, str(off))
 
-        low, high = prints["Bass bright"], prints["Soprano 1 bright"]
-        check("low and high voices are an octave apart", abs(high["tM"][1] / high["tM"][0] - low["tM"][1] / low["tM"][0] - 12) < 0.01, f"{low['tM']} {high['tM']}")
-        check("the range of the low warm-up", low["tM"][2:] == [45, 60], str(low["tM"]))
-        check("the same target line in every voice", all(prints[f"Bass {v}"]["tM"] == low["tM"] for v in ("ah", "oo")))
-        check("the voices sound different", len({json.dumps(prints[f'Bass {v}']['voice']) for v in ('bright', 'ah', 'oo')}) == 3)
-        check("about 3½ minutes", 190 < low["tT"][1] < 240, str(low["tT"]))
-        lines = [t for _, t in low["lyrics"]]
-        check("one lyric line per exercise", len(lines) == 9 + 6 + 2 + 4, str(len(lines)))
-        check("ends with the harmony exercises", "two parts" in lines[-3] and "chord tones" in lines[-1], lines[-1])
-        check("the beat: 120 bpm after a lead-in of 2 s", low["beat"] == [120, 2, 2, 4], str(low["beat"]))
-        check("the chords are on Backing", low["back"] == "Warm-up chords" and low["backing"] is not None)
-        check("the status names the syllables", "scales on “" in status() and "Press Play and sing along." in status(), status())
-        check("the name says low or high", low["name"].startswith("Warm-up (low") and high["name"].startswith("Warm-up (high"), low["name"])
-        again = open_warmup("Bass") and js(PRINT)
-        check("the same all day", again == low)
+        # the phone: ⋯ → Warm-up opens the window; a slow piano download shows the waiting circle until the warm-up is there
+        ctx = browser.new_context(**p.devices["Pixel 7"], service_workers="block")
+        phone = ctx.new_page()
+        phone.on("pageerror", lambda e: errors.append(str(e)))
+        phone.goto(f"http://localhost:{srv.server_port}/")
+        ready(phone)
+        pjs = phone.evaluate
+        rows = lambda: pjs("[...document.querySelectorAll('.wu-row')].map(b => [b.querySelector('b').textContent, b.querySelector('.wu-what').textContent])")
+        pjs("() => { S.part = 'Tenor'; }")
+        phone.evaluate("startMic()")
+        phone.tap("#tabPractise")
+        phone.wait_for_function("S.mode === 'practise' || !$('#dlgView').hidden")
+        if pjs("!$('#dlgView').hidden"):
+            phone.tap("#dlgBtns button.primary")
+        phone.wait_for_function("S.mode === 'practise' && $('#dlgView').hidden")
+
+        def window():
+            phone.tap("#pracMore")
+            phone.tap("#warmBtn")
+            phone.wait_for_selector(".wu-row")
+
+        window()
+        check("the window: four warm-ups", [r[0] for r in rows()] == ["Whole voice", "Lower register", "Passaggio", "Higher register"], str(rows()))
+        check("the voice type starts from the part", pjs("$('#warmType').value") == "tenor" and rows()[2][1] == "Through your break, D4–G4", str(rows()))
+        phone.select_option("#warmType", "baritone")
+        check("another voice type: other notes, and it is remembered", rows()[2][1] == "Through your break, B3–E4" and pjs("localStorage.getItem('pc-warmtype')") == "baritone", str(rows()))
+        for w in (340, 360, 412):
+            phone.set_viewport_size({"width": w, "height": 740})
+            phone.wait_for_function("innerWidth === " + str(w))
+            fit = pjs("[...document.querySelectorAll('.wu-row')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44 && r.height < 70; }) && document.documentElement.scrollWidth <= innerWidth")
+            check(f"{w} px wide: every row fits", fit)
+            phone.screenshot(path=f"/tmp/warm{w}.png")
+        phone.keyboard.press("Escape")
+        check("Esc closes it and nothing changes", pjs("$('#dlgView').hidden") and "Whole voice" in phone.inner_text("#songName"))
+        window()
+        held = []
+        pjs("async () => { for (const k in S.grand) delete S.grand[k]; await caches.delete('pc-grand-v1'); }")
+        phone.route("**/piano/**", lambda r: held.append(r))
+        phone.tap(".wu-row[data-id=passaggio]")
+        phone.wait_for_selector("#busyView:not([hidden])", timeout=1000)
+        check("the waiting circle shows while it is made", "Making the warm-up" in phone.inner_text("#busyText") and pjs("$('#dlgView').hidden"))
+        phone.screenshot(path="/tmp/warmbusy.png")
+        check("the piano is being fetched meanwhile", len(held) > 0)
+        for r in held:
+            r.continue_()
+        phone.unroute("**/piano/**")
+        phone.wait_for_selector("#busyView[hidden]", state="attached", timeout=20000)
+        check("then the chosen warm-up is open", phone.inner_text("#songName") == "Warm-up: Passaggio", phone.inner_text("#songName"))
+        phone.screenshot(path="/tmp/warmopen.png")
+        # something else is opened while a warm-up is made: the late warm-up is dropped, and the circle goes
+        late = pjs("async () => { const w = openWarmup(false, 'higher'); await new Promise(r => setTimeout(r, 10)); S.guideBuf = S.backBuf; return [await w, $('#busyView').hidden]; }")
+        check("a warm-up that is no longer wanted is dropped", late == [False, True] and "Passaggio" in phone.inner_text("#songName"), str(late))
+        phone.set_viewport_size({"width": 340, "height": 740})
+        phone.wait_for_function("innerWidth === 340")
+        cut = pjs("""async () => { const bad = [], c = document.createElement('canvas').getContext('2d'), el = $('#songName');
+            await document.fonts.ready;
+            for (const id of ['whole', 'lower', 'passaggio', 'higher']) { await openWarmup(false, id); if (el.scrollWidth > el.clientWidth) bad.push(el.textContent);
+              c.font = "700 20px 'Bricolage Grotesque'"; for (const l of S.lyrics) if (c.measureText(l.text).width > 270) bad.push(l.text); }
+            return bad; }""")
+        check("340 px wide: titles and exercise lines are not cut", cut == [], str(cut))
+        phone.screenshot(path="/tmp/warm340open.png")
+        ctx.close()
+        open_warmup("passaggio")
 
         # changing the voice in Settings while the warm-up plays: it is made again and goes on at the same place
         js("() => { localStorage.setItem('pc-warmvoice', 'bright'); seek(30); play(); }")
@@ -76,6 +140,7 @@ def main():
         js("() => { const s = $('#warmVoice'); s.value = 'oo'; s.dispatchEvent(new Event('change')); }")  # Settings is closed
         page.wait_for_function("S.playing && /Warm-up voice: /.test($('#status').textContent)", timeout=20000)
         check("a new voice goes on at the same place", 29 < js("songTime()") < 40 and js("localStorage.getItem('pc-warmvoice')") == "oo", str(js("songTime()")))
+        check("…with the same warm-up", song() == "Warm-up: Passaggio", song())
         js("stop()")
         check("the voice is remembered", js("$('#warmVoice').value") == "oo")
 

@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, singing: Practise → ⋯ → Warm-up → each of the four as Baritone: do the notes fit (low G2, break B3–E4, top G4), is the pace right, is 2 s after the chord enough? The waiting circle shows at once (since 3.5.0).
 - Phone and laptop, moderator: the shield at the top right in dark and light, easy to tell from Settings; lock and unlock once (since 3.4.0).
 - Phone, as a member (a private window without the review key): after a share file with fewer songs, Update asks Remove old songs?; the list is easy to read and tap in dark and light (since 3.3.0).
 - Moderator, laptop: Restore from a file with a real season zip: Select none, tick one song, Restore 1 song (since 3.3.0).
@@ -91,6 +92,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Warm-ups (3.5.0): for altos and mezzos also the lower break (chest to mix, about E4–G4); today Passaggio is the upper one.
 - A small dot on the Admin shield when something waits there (changes to share, approver requests).
 - Songs or Admin: delete several songs at once (a new season means deleting every old song one by one, in each part).
 - The number on Songs counts the songs on the phone, so it goes up only after Update. Show waiting songs too, like "9 +2", so members see that new ones are out? (asked 22/12/2026, no answer yet)
@@ -130,6 +132,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.5.0: four fixed warm-ups for your voice type, a waiting circle, and made 4× faster (your wishes).
 - 3.4.0: Admin has its own button and screen, shown only with admin rights (your wish).
 - 3.3.0: members are asked to remove songs you no longer share; Restore lets you choose songs (your wishes).
 - 3.2.58: the share window says Songs tab.
