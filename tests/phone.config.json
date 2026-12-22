@@ -157,6 +157,16 @@
       "scope": "#dlgView:not([hidden])"
     },
     {
+      "name": "interval practice",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#pracInts').click(); document.querySelector('#intGo').click()"
+        }
+      ],
+      "scope": "#pnoView:not([hidden])"
+    },
+    {
       "name": "key window",
       "page": "practise",
       "open": [

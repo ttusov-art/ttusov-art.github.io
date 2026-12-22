@@ -4,6 +4,7 @@ import { S, $ } from '../state.js';
 import { keyVol, voiceOff, voiceOn } from '../sound.js';
 import { chordOf, keyName, scaleSpelling } from '../lib/music.js';
 import { LP, initLoop, loopNoteOff, loopNoteOn, loopStop } from './piano-loop.js';
+import { stop } from './player.js';
 import { INT, initIntervals, intOpen, intStop } from './piano-intervals.js';
 
 const PNO_LO = 36,
@@ -49,7 +50,20 @@ export async function pnoOpen() {
   pnoRender();
   pnoInfo();
 }
+// Practise → ⋯ → Intervals (3.12.7): the piano with interval practice open. Closing the panel then closes both: you never asked for the piano
+function pnoIntervals() {
+  stop(); // you are to hear the two notes, not the song
+  S.kvKey = null; // the song's own key, not one looked at in the key window
+  PN.forInts = true;
+  INT.q = null; // begin with Start, not with a question left open last time
+  void pnoOpen();
+  intOpen(true);
+  const go = $('#intGo');
+  if (go) go.focus({ preventScroll: true });
+}
 function pnoClose() {
+  if (PN.forInts) intOpen(false);
+  PN.forInts = false;
   pnoAllOff();
   pnoSetPedal(false);
   loopStop(true);
@@ -278,7 +292,7 @@ function pnoTap(e) {
 // Back and Esc close the top layer: first the interval panel, then the piano. Says whether there was something to close.
 export function pianoBack() {
   if ($('#pnoView').hidden) return false;
-  if (!$('#pnoInt').hidden) intOpen(false);
+  if (!$('#pnoInt').hidden && !PN.forInts) intOpen(false);
   else pnoClose();
   return true;
 }
@@ -286,7 +300,8 @@ export function pianoBack() {
 // called once at the start: connects the buttons
 export function initPiano() {
   initLoop({ marks: pnoMarks, info: pnoInfo });
-  initIntervals({ marks: pnoMarks, key: pnoKey, voiceMid: pnoVoiceMid });
+  initIntervals({ marks: pnoMarks, render: pnoRender, key: pnoKey, voiceMid: pnoVoiceMid, back: pianoBack });
+  $('#pracInts').addEventListener('click', pnoIntervals);
   $('#pnoKeys').addEventListener('pointerdown', pnoTap);
   $('#pnoKeys').addEventListener(
     'touchstart',

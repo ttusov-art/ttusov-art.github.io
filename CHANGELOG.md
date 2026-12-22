@@ -2,6 +2,12 @@
 
 Earlier changes are in the git history.
 
+## 3.12.7 (22/12/2026)
+- **Practise → ⋯ → Intervals (your wish):** interval practice opens at once: *Guess* the interval you hear, or *Sing* it. Before, it was only inside Key → Bigger keys. A playing song pauses; Back or ✕ goes straight back to Practise.
+- Fixed: the hint to turn the phone no longer lies over the interval exercise.
+- The answers are 44 px high, the octave names on the keys a little larger; on a very low screen the exercise gets the whole height.
+- Fixed: Space on a button of the interval exercise presses that button; it started the song.
+
 ## 3.12.6 (22/12/2026)
 - **Phone held sideways: the dot of your voice is on the piano keys (your wish),** no longer on the orange line. Between two notes it stands between their keys, as before.
 

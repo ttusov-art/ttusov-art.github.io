@@ -7,8 +7,8 @@ import { micPitch, startMic, stopMic } from '../mic.js';
 import { median, noteName } from '../lib/pitch.js';
 import { scaleSpelling } from '../lib/music.js';
 
-// from the piano, handed over by initIntervals: marks (repaint the keys), the key and the middle of the voice
-let marks, key, voiceMid;
+// from the piano, handed over by initIntervals: marks (repaint the keys), render (draw them again at their new height), the key, the middle of the voice and Back
+let marks, render, key, voiceMid, back;
 
 const INTS = [
   [1, 'minor 2nd', 'm2'],
@@ -92,10 +92,11 @@ export function intOpen(on) {
   $('#pnoInts').setAttribute('aria-pressed', String(on));
   if (!on) {
     intStop();
-    marks();
+    render();
     return;
   }
   intRender();
+  render();
 }
 function intRender() {
   const el = $('#pnoInt'),
@@ -203,7 +204,7 @@ function intRender() {
     intStop();
     intRender();
   });
-  el.querySelector('#intClose').addEventListener('click', () => intOpen(false));
+  el.querySelector('#intClose').addEventListener('click', () => back());
   const go = el.querySelector('#intGo');
   if (go) go.addEventListener('click', () => intAsk());
   const nx = el.querySelector('#intNext');
@@ -337,6 +338,6 @@ function intListen() {
 }
 
 export function initIntervals(piano) {
-  ({ marks, key, voiceMid } = piano);
+  ({ marks, render, key, voiceMid, back } = piano);
   $('#pnoInts').addEventListener('click', () => intOpen());
 }

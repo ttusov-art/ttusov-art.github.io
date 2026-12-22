@@ -540,7 +540,7 @@ def main():
         pwait(200)
         inside = pjs("(() => { const m = $('#pracMenu').getBoundingClientRect(); return m.top >= 0 && m.bottom <= $('.dock').getBoundingClientRect().top; })()")
         items = pjs("[...document.querySelectorAll('#pracMenu .pm-name')].map(e => e.textContent)")
-        check("phone, Practise: ⋯ opens the menu above the play row: Warm-up, Check-up, Key (3.2.26)", menu() == [True, "true"] and inside and items == ["Warm-up", "Check-up", "Key"], str([menu(), items]))
+        check("phone, Practise: ⋯ opens the menu above the play row: Warm-up, Check-up, Intervals, Key (3.12.7)", menu() == [True, "true"] and inside and items == ["Warm-up", "Check-up", "Intervals", "Key"], str([menu(), items]))
         check("phone: the menu says the song's key", pjs("$('#pracKeyV').textContent") not in ("", "–"), pjs("$('#pracKeyV').textContent"))
         phone.tap("#pracKey")
         pwait(400)

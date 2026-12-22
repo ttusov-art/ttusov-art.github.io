@@ -315,6 +315,48 @@ def main():
         back()
         check("Back: then the key window", hidden("#keyView") and hidden("#backToast"))
 
+        # ---------- Practise → ⋯ → Intervals (3.12.7) ----------
+        whole = """[...document.querySelectorAll('#pnoInt button, #pnoInt select')].filter((b) => { const r = b.getBoundingClientRect(),
+            at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(at && b.contains(at)); }).map((b) => b.textContent)"""
+        for w, h in ((340, 640), (360, 740), (412, 839), (640, 280), (725, 336), (915, 412)):
+            page.set_viewport_size({"width": w, "height": h})
+            page.wait_for_timeout(300)
+            page.locator("#pracMore").tap()
+            page.locator("#pracInts").tap()
+            page.wait_for_timeout(600)  # the hint to turn the phone comes after 0.4 s
+            check(f"{w} × {h}: Intervals opens the exercise, no hint over it", not hidden("#pnoInt") and hidden("#pnoTurn") and hidden("#pracMenu") and hidden("#keyView"))
+            page.evaluate("heard.length = 0")
+            page.locator("#intGo").tap()
+            check(f"{w} × {h}: Start plays two notes; every button can be tapped", len(heard()) == 2 and page.evaluate(whole) == [], str([heard(), page.evaluate(whole)]))
+            if w == 360:
+                page.locator("#intClose").tap()
+            else:
+                back()
+            check(f"{w} × {h}: {'✕' if w == 360 else 'Back'} goes straight back to Practise", hidden("#pnoView") and hidden("#keyView") and hidden("#backToast"))
+        # very low screen, the exercise opened inside the piano: the keys fill their room before and after (3.12.7)
+        page.set_viewport_size({"width": 640, "height": 280})
+        page.evaluate("void pnoOpen()")
+        page.wait_for_timeout(300)
+        fits = lambda: page.evaluate("Math.abs(document.querySelector('#pnoSvg').getAttribute('height') - document.querySelector('#pnoKeys').clientHeight) < 2")
+        page.locator("#pnoInts").tap()
+        during = fits()
+        back()
+        check("the keys are drawn again when the exercise opens and closes", during and fits() and not hidden("#pnoView"))
+        back()
+        page.evaluate("void pnoOpen()")
+        check("the piano opened from the key window has no exercise open", hidden("#pnoInt") and not hidden("#pnoView"))
+        back()
+        page = open_app(viewport={"width": 1366, "height": 768})
+        tab(page, "practise")
+        page.locator("#pracMore").click()
+        page.locator("#pracInts").click()
+        page.evaluate("heard.length = 0")
+        page.keyboard.press("Space")
+        page.wait_for_timeout(200)
+        check("laptop: Space presses Start, not Play", len(heard()) == 2 and not page.evaluate("S.playing"), str(heard()))
+        page.keyboard.press("Escape")
+        check("laptop: Esc goes straight back to Practise", hidden("#pnoView"))
+
         check("no page errors", not errors, str(errors))
         browser.close()
     print("\nAll checks passed." if not failed else f"\n{len(failed)} failed: {failed}")

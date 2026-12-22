@@ -482,7 +482,7 @@ header .mute-btn,header .hd-btn{justify-content:center}   /* the header buttons 
 /* The play row (3.2.10, after the Claude app): round buttons without frames on a soft fill, evenly spaced; Play is
    the one big button. The rest of the look is in docs/STYLE.md. */
 .dock .tr-play>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
-/* Practise (3.2.25): the ⋯ menu (Warm-up, Check-up, Key) in the play row, in the same look; Play records there (3.2.33) */
+/* Practise (3.2.25): the ⋯ menu (Warm-up, Check-up, Intervals, Key) in the play row, in the same look; Play records there (3.2.33) */
 .dock .prac-more>button{flex:none;width:var(--h-main);height:var(--h-main);min-width:0;min-height:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft)}
 .dock .prac-more{flex:none;position:relative}
 .dock .prac-more>button[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent)}
@@ -570,7 +570,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <div class="pno-keys" id="pnoKeys"><div class="pno-int" id="pnoInt" hidden></div><div class="pno-hint" id="pnoTurn" hidden>Turn your phone sideways for more keys.<br><button type="button" id="pnoTurnOk" class="link-btn">OK</button></div></div>
   <div class="pno-strip">
     <button id="pnoPedal" type="button" aria-pressed="false" title="Sustain pedal: hold it while you play, or tap to latch it on and off">Pedal</button>
-    <button id="pnoDn" type="button" aria-label="One octave lower">◀ Oct</button><button id="pnoUp" type="button" aria-label="One octave higher">Oct ▶</button>
+    <button id="pnoDn" type="button" aria-label="Oct down: one octave lower">◀ Oct</button><button id="pnoUp" type="button" aria-label="Oct up: one octave higher">Oct ▶</button>
     <button id="pnoChord" type="button" aria-pressed="false" title="Chord mode: each key plays the triad of the key you are in, with that note at the bottom">Chord</button>
     <button id="pnoLoop" type="button" title="Loop pedal: record a pattern, it repeats underneath while you play on top"><span id="pnoLoopT">● Loop</span><span class="lp-bar" id="pnoLoopBar"></span></button>
     <span class="pno-lpx" id="pnoLpx" hidden><button id="pnoLpMute" type="button" aria-label="Pause the loop">❚❚</button><button id="pnoLpUndo" type="button" aria-label="Undo the last layer">↶</button><button id="pnoLpClear" type="button" aria-label="Clear the loop">✕</button></span>
@@ -1130,7 +1130,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <button id="nextSong" type="button" class="icon-btn" aria-label="Next song in this part" title="Next song in this part"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/></svg></button>
     <button id="restart" type="button" class="icon-btn" aria-label="Start over from the beginning" title="Start over from the beginning"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
     <button id="songLoop" type="button" data-tab="listen" aria-pressed="false" aria-label="Repeat the whole song" title="Repeat the whole song: off" class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
-    <div class="pick-wrap prac-more" data-tab="practise"><button id="pracMore" type="button" class="icon-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pracMenu" aria-label="Warm-up, Check-up and Key" title="Warm-up, Check-up and Key"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="pick-menu prac-menu" id="pracMenu" role="menu" aria-label="Warm-up, Check-up and Key" hidden><button id="warmBtn" type="button" title="Choose a warm-up: whole voice, lower register, passaggio or higher register" role="menuitem"><span class="pm-name">Warm-up</span><span class="pm-meta">choose one</span></button><button id="checkBtn" type="button" title="Sing the song (or a section) once; afterwards you get the sections to work on" role="menuitem"><span class="pm-name">Check-up</span><span class="pm-meta">sing once</span></button><button id="pracKey" type="button" role="menuitem" title="The key of the song: see its notes on a piano"><span class="pm-name">Key</span><span class="pm-meta" id="pracKeyV">–</span></button></div></div>
+    <div class="pick-wrap prac-more" data-tab="practise"><button id="pracMore" type="button" class="icon-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="pracMenu" aria-label="Warm-up, Check-up, Intervals and Key" title="Warm-up, Check-up, Intervals and Key"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="pick-menu prac-menu" id="pracMenu" role="menu" aria-label="Warm-up, Check-up, Intervals and Key" hidden><button id="warmBtn" type="button" title="Choose a warm-up: whole voice, lower register, passaggio or higher register" role="menuitem"><span class="pm-name">Warm-up</span><span class="pm-meta">choose one</span></button><button id="checkBtn" type="button" title="Sing the song (or a section) once; afterwards you get the sections to work on" role="menuitem"><span class="pm-name">Check-up</span><span class="pm-meta">sing once</span></button><button id="pracInts" type="button" role="menuitem" title="Interval practice: guess the interval you hear, or sing it"><span class="pm-name">Intervals</span><span class="pm-meta">guess or sing</span></button><button id="pracKey" type="button" role="menuitem" title="The key of the song: see its notes on a piano"><span class="pm-name">Key</span><span class="pm-meta" id="pracKeyV">–</span></button></div></div>
     <div class="pick-wrap lane-bm"><button id="secBtn" type="button" class="sec-btn" aria-haspopup="menu" aria-expanded="false" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-n" id="bmCount" hidden></span></button><div class="pick-menu" id="secMenu" role="menu" hidden></div></div>
     </div>
 <div class="wiz-nav" id="wizNav" role="group" aria-label="Wizard" hidden><button id="wizBack" type="button">Back</button><button id="wizSkip" type="button">Skip this step</button><button id="wizNext" type="button" title="Next (Enter)">Next</button></div>
@@ -1225,7 +1225,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.12.6';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.12.7';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1423,6 +1423,7 @@ canvas.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'&&e.buttons
 // keyboard while practising (laptop): Space play/pause, ←/→ one beat back/forward
 document.addEventListener('keydown',e=>{
   if(S.editMode||S.tap||e.ctrlKey||e.metaKey||e.altKey||!$('#dlgView').hidden||document.body.classList.contains('wiz-plain')) return;
+  if(!$('#pnoView').hidden&&!$('#pnoInt').hidden) return;   // interval practice: Space presses its button, it does not start the song (3.12.7)
   const tg=document.activeElement&&document.activeElement.tagName; if(/INPUT|TEXTAREA|SELECT/.test(tg)) return;
   const k=e.key, sheet=!$('#sheetView').hidden; let done=true;
   if(k===' '||e.code==='Space') (S.playing||S.review)?stop():play();

@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: Practise → ⋯ → Intervals, upright and sideways: Guess and Sing a few; the microphone hears you in Sing; Back returns to Practise (since 3.12.7).
 - Phone, sideways: a song with a small range (tap Auto if it shows): the keys look right and the notes are still easy to follow (since 3.12.5).
 - Phone, sideways, singing in Practise: is your dot on the keys easy to follow (since 3.12.6)?
 - Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
@@ -100,7 +101,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Ideas
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).
-- Bigger keys: its hint to turn the phone and its Intervals box overlap on a small phone held upright; seen on 22/12/2026, older than that.
 - Keys (`/keys/`) still follows the device; it could read the same setting (`pc-theme`, same address) (3.12.0).
 - Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
 - Falling notes: also for the Editor, or as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
@@ -146,6 +146,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.12.7: Practise → ⋯ → Intervals (your wish).
 - 3.12.6: sideways: your voice's dot is on the keys (your wish).
 - 3.12.5: sideways: keys of a normal width, also in songs with a small range (your wish).
 - 3.12.4: sideways: the play buttons in the upright order (your wish).

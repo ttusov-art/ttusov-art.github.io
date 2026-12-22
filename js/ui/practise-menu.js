@@ -1,5 +1,5 @@
-// The ⋯ button in the play row (Practise tab, since 3.2.25): a small menu with Warm-up, Check-up and Key (3.2.26).
-// The menu items keep their own ids (#warmBtn, #checkBtn, #pracKey); warmup.js, checkup.js and key-view.js listen to them;
+// The ⋯ button in the play row (Practise tab, since 3.2.25): a small menu with Warm-up, Check-up, Intervals (3.12.7) and Key (3.2.26).
+// The menu items keep their own ids (#warmBtn, #checkBtn, #pracInts, #pracKey); warmup.js, checkup.js, piano.js and key-view.js listen to them;
 // this file only opens and closes the menu.
 import { $ } from '../state.js';
 
@@ -22,7 +22,7 @@ export function initPracMenu() {
     if (isOpen()) closePracMenu();
     else openPracMenu();
   });
-  // a choice closes the menu; warmup.js or checkup.js then does the rest
+  // a choice closes the menu; the file of that choice then does the rest
   for (const b of $('#pracMenu').querySelectorAll('button')) b.addEventListener('click', closePracMenu);
   // a touch anywhere else closes it. On pointerdown and before anyone else (capture): the graph keeps its
   // touches to itself, so no click would come from there
