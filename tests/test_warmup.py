@@ -70,6 +70,15 @@ def main():
             return [n, bad]; }""")
         check("the voice sings the notes of the line", off[0] > 1000 and off[1] < off[0] * 0.02, str(off))
 
+        # a slide is one breath (3.5.2): no gap and no jump in the line, no dip in the sound
+        slide = js('''() => { const L = S.lyrics.filter(l => /slide|siren/.test(l.text)), sr = S.guideBuf.sampleRate, d = S.guideBuf.getChannelData(0), out = [];
+            for (const l of L) { const a = l.t + 1.5, len = /siren/.test(l.text) ? 4 : 3.5; let gaps = 0, jump = 0, low = 9, high = 0;
+              for (let k = Math.round((a + .05) * 100); k < (a + len - .1) * 100; k++) { if (S.tM[k] !== S.tM[k]) gaps++; else jump = Math.max(jump, Math.abs(S.tM[k + 1] - S.tM[k]) || 0); }
+              for (let s = a + .15; s < a + len - .2; s += .05) { let q = 0; for (let i = 0; i < sr * .05; i++) q += d[Math.round(s * sr) + i] ** 2; q = Math.sqrt(q / (sr * .05)); low = Math.min(low, q); high = Math.max(high, q); }
+              out.push([gaps, +jump.toFixed(2), +(low / high).toFixed(2)]); }
+            return out; }''')
+        check("slides have no gap in the line or the sound", len(slide) == 9 and all(g == 0 and j < 0.12 and r > 0.4 for g, j, r in slide), str(slide))
+
         # the phone: ⋯ → Warm-up opens the window; a slow piano download shows the waiting circle until the warm-up is there
         ctx = browser.new_context(**p.devices["Pixel 7"], service_workers="block")
         phone = ctx.new_page()

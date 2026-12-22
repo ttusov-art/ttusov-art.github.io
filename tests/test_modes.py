@@ -474,8 +474,11 @@ def main():
             phone.tap("#tabListen")
             pwait(400)
             listen_h = lane_h()
+            places = lambda: pjs("['#prevSong', '#play', '#nextSong', '#restart', '#secBtn'].map(s => Math.round($(s).getBoundingClientRect().left))")
+            listen_at = places()
             phone.tap("#tabPractise")
             pwait(400)
+            check(f"phone {w} wide: the play row's shared buttons stay in place between Listen and Practise (3.5.2)", places() == listen_at, f"{listen_at} {places()}")
             row = pjs("""(() => { const r = $('.dock .tr-play').getBoundingClientRect(), hs = [...document.querySelectorAll('.dock .tr-play > *')].filter(e => e.getClientRects().length)
                 .map(e => e.getBoundingClientRect()); return { fits: hs.every(b => b.left >= r.left && b.right <= r.right), n: hs.length,
                 h: [$('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")

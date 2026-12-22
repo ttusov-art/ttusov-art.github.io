@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.5.2 (22/12/2026)
+- **The play row is the same in Listen and Practise (your wish):** Start over sits next to Next song in both tabs. Repeat song (Listen) moved one place to the right, where Practise has ⋯.
+- **Warm-up slides are one smooth line (your wish):** no gap at the top of a siren or a slide, neither in the voice nor on the graph, and the turn is round instead of a sharp corner.
+
 ## 3.5.1 (22/12/2026)
 - **The shared phone checks now run for Part Coach too** (six screens and six menus or windows; on GitHub after every push). They found, and this version fixes:
   - Lyrics sheet: Show all shapes, A−, A+ and Close are 44 px high (they were 40).

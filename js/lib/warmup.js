@@ -97,7 +97,10 @@ export const WARMUPS = [
 ];
 export const warmupOf = (id) => WARMUPS.find((w) => w.id === id) || WARMUPS[0];
 
-// What is sung when. P: one thing after the other: { m, b (beats), to (slide) }, { rest: b } or { chord: root, b };
+// Where a slide is after a share x (0 to 1) of its time: slow at both ends, so the turn at the top is round, like a voice
+export const slideAt = (from, to, x) => from + ((to - from) * (1 - Math.cos(Math.PI * x))) / 2;
+
+// What is sung when. P: one thing after the other: { m, b (beats), to (slide), tie (goes on into the next without a gap) }, { rest: b } or { chord: root, b };
 // lines: the lyric line of each repeat and where it starts in P; secs: how long it all takes; lo, hi: lowest and highest note.
 export function warmupPlan(id, type) {
   const P = [],
@@ -109,7 +112,13 @@ export function warmupPlan(id, type) {
       for (const r of roots) {
         lines.push({ text: '“' + syl + '” · ' + what, at: P.length });
         P.push({ chord: r, b: 2 }, { rest: 1 }); // like a teacher: the chord first, then you sing
-        for (const [d, b, to] of pattern) P.push(to == null ? { m: r + d, b } : { m: r + d, b, to: r + to });
+        pattern.forEach(([d, b, to], k) => {
+          const x = to == null ? { m: r + d, b } : { m: r + d, b, to: r + to },
+            next = pattern[k + 1];
+          // a slide and what follows it on the same note are one breath: no gap between them
+          if (next && (to ?? d) === next[0] && (to != null || next[2] != null)) x.tie = true;
+          P.push(x);
+        });
         P.push({ rest: 2 });
       }
     });

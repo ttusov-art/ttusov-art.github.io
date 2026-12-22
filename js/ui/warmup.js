@@ -3,7 +3,7 @@
 import { S, $, app } from '../state.js';
 import { renderBackPick } from './open-song.js';
 import { readText, save } from '../prefs.js';
-import { typeOfPart, VOICE_TYPES, voiceType, WARM_BEAT, WARM_LEAD, warmupOf, warmupPlan, WARMUPS } from '../lib/warmup.js';
+import { slideAt, typeOfPart, VOICE_TYPES, voiceType, WARM_BEAT, WARM_LEAD, warmupOf, warmupPlan, WARMUPS } from '../lib/warmup.js';
 import { m2f, noteName } from '../lib/pitch.js';
 import { ensureCtx, GRAND_NOTES, grandLoad } from '../sound.js';
 import { RT } from '../mic.js';
@@ -163,14 +163,23 @@ async function makeWarmup(plan) {
     }
     const d = x.b * beat,
       st = t,
-      en = t + d - (x.to != null ? 0.02 : 0.08);
-    osc.frequency.setValueAtTime(m2f(x.m), st);
-    if (x.to != null) osc.frequency.exponentialRampToValueAtTime(m2f(x.to), en);
-    env.gain.setValueAtTime(0, st);
-    env.gain.linearRampToValueAtTime(1, st + (kind === 'bright' ? 0.05 : 0.09));
-    env.gain.setValueAtTime(1, en - 0.06);
-    env.gain.linearRampToValueAtTime(0, en);
-    seg.push({ st, en, m: x.m, to: x.to });
+      held = P[i - 1].tie, // the note before goes on into this one
+      en = x.tie ? t + d : t + d - (x.to != null ? 0.02 : 0.08);
+    if (x.to == null) osc.frequency.setValueAtTime(m2f(x.m), st);
+    else {
+      const curve = Float32Array.from({ length: 101 }, (_, k) => m2f(slideAt(x.m, x.to, k / 100)));
+      osc.frequency.setValueCurveAtTime(curve, st, en - st - 0.001); // 1 ms short: it must not overlap the next note
+    }
+    if (!held) {
+      env.gain.setValueAtTime(0, st);
+      env.gain.linearRampToValueAtTime(1, st + (kind === 'bright' ? 0.05 : 0.09));
+    }
+    if (!x.tie) {
+      env.gain.setValueAtTime(1, en - 0.06);
+      env.gain.linearRampToValueAtTime(0, en);
+    }
+    // the line on the graph starts and ends a little inside the sound, but has no gap inside a slide
+    seg.push({ st, en, m: x.m, to: x.to, from: held ? st : st + 0.03, till: x.tie ? en : en - 0.04 });
     t += d;
   });
   const tt = [],
@@ -181,7 +190,7 @@ async function makeWarmup(plan) {
     while (j < seg.length - 1 && x >= seg[j].en) j++;
     const g = seg[j];
     let v = NaN;
-    if (g && x >= g.st + 0.03 && x < g.en - 0.04) v = g.to != null ? g.m + ((g.to - g.m) * (x - g.st)) / (g.en - g.st) : g.m;
+    if (g && x >= g.from && x < g.till) v = g.to != null ? slideAt(g.m, g.to, (x - g.st) / (g.en - g.st)) : g.m;
     mm.push(v);
   }
   const [buf, chords] = await Promise.all([oc.startRendering(), cc.startRendering()]);

@@ -54,7 +54,8 @@ mode), no decoration that does not help singing.
 3. The dock: the play row above the tabs (Songs with the number of songs, 3.2.49; Listen, Practise, Editor), with a thin line between them; Bookmarks is the
    play row's last button (3.2.39). In Practise
    Play records (a red dot on it while the microphone is on; a square while it records, 3.2.33), and the play row has ⋯,
-   a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).
+   a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26). The row's order: Previous, Play, Next, Start over, then the tab's own
+   button (Repeat song in Listen, ⋯ in Practise), Bookmarks; so the shared ones never move between tabs (3.5.2).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).
