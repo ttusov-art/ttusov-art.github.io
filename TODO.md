@@ -137,6 +137,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.7.2: Help in Settings checked against the app and updated.
 - 3.7.1: warm-ups: the example before every chord (your wish).
 - 3.7.0: warm-ups: hear each line before you sing it (your idea).
 - 3.5.3: warm-ups are not recorded (your wish).

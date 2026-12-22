@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.7.2 (22/12/2026)
+- **Help in Settings is up to date again:** the four warm-ups, your voice type and Listen first; warm-ups are not recorded; Update asks about songs that are no longer shared; editing notes on a phone (the graph fills the screen). Sound → More info says what Warm-up voice is.
+
 ## 3.7.1 (22/12/2026)
 - **Warm-ups: the example comes before every chord (your wish),** not only once per exercise: listen, chord, sing, a step higher, listen, chord, sing. A warm-up now takes 4½ to 5 minutes.
 - Still quick to make: the voice sings once and is copied for the example, and each chord is made on its own.

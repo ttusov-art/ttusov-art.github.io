@@ -111,7 +111,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it). A file taken out of
    `APP_FILES` stays on the site until every phone runs the new version: older service workers fetch the next version
    with their own list, and one missing file stops that (21/12/2026, the Atkinson font).
-4. Update CHANGELOG, TODO and README together with the code. Afterwards follow the "Test and publish" run (`mobile.md` §15).
+4. Update CHANGELOG, TODO and README together with the code, and Help in Settings (`#laneHint` and the text after it in the script) when what it describes changes. Afterwards follow the "Test and publish" run (`mobile.md` §15).
 
 **Rollback:** revert the commit and publish it with a *higher* version number; phones only move forward.
 

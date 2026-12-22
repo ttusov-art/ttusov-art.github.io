@@ -87,6 +87,9 @@ def main():
             return [Math.min(...out), Math.max(...out)]; }''')
         check("every example is exactly the line you then sing", 0.8 < same[0] and same[1] < 1.2, str(same))
         check("the example over the chord is not distorted", demo[6] < 1, str(demo[6]))
+        # Help in Settings names what the warm-up window offers (3.7.2: it still described the old one)
+        gone = js("() => [...['Whole voice', 'Lower register', 'Passaggio', 'Higher register', 'Listen first'].filter(n => !$('#laneHint').textContent.includes(n))]")
+        check("Help in Settings names every warm-up", gone == [], str(gone))
         # a slide is one breath (3.5.2): no gap and no jump in the line, no dip in the sound
         slide = js('''() => { const L = S.lyrics.filter(l => /slide|siren/.test(l.text)), sr = S.guideBuf.sampleRate, d = S.guideBuf.getChannelData(0), out = [];
             for (const l of L) { const a = l.t + 1.5, len = /siren/.test(l.text) ? 4 : 3.5; let gaps = 0, jump = 0, low = 9, high = 0;
