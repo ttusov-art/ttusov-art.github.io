@@ -1,11 +1,9 @@
-// Phrases in the lyrics sheet: holding a line to loop it, the frame around the loop, and the bookmark button.
-import { addBookmark } from './bookmarks.js';
+// Phrases in the lyrics sheet: holding a line to loop it and the frame around the loop.
 import { S, $ } from '../state.js';
 import { seek } from './player.js';
-import { loopActive, loopStart, updateLoopUI } from './loop.js';
+import { loopStart, updateLoopUI } from './loop.js';
 import { draw } from './graph.js';
 import { setStatus } from './messages.js';
-import { songTime } from '../time.js';
 import { fmtT } from '../lib/format.js';
 
 const lines = () => [...document.querySelectorAll('#sheetTable td.tap')];
@@ -164,7 +162,7 @@ function frameHandle(h, edge) {
 }
 
 // holding a line, no questions asked: with no loop it loops that line; outside the loop it stretches the loop to it
-// (a section of several lines); inside the loop it stops looping. The bookmark button saves the loop.
+// (a section of several lines); inside the loop it stops looping.
 function holdLine(td) {
   const p = { a: +td.dataset.a, b: +td.dataset.b },
     L = S.loop;
@@ -186,19 +184,7 @@ function holdLine(td) {
   } else loopPhrase(p);
   setStatus('Looping ' + fmtT(L.a) + '–' + fmtT(L.b) + '. Long-press inside the loop to stop.');
 }
-// without a loop the phrase you are in is looped first, so the bookmark has a start and an end
-function sheetBookmark() {
-  if (!loopActive()) {
-    const P = phrases(),
-      t = songTime(),
-      p = P.filter((x) => x.a <= t + 0.05).pop() || P[0];
-    if (p) loopPhrase(p);
-  }
-  return addBookmark();
-}
-
 export function initSheetLoop() {
-  $('#sheetBm').addEventListener('click', sheetBookmark);
   const table = $('#sheetTable');
   // line heights change with shapes, text size and screen width: keep the frame on the lines
   if (window.ResizeObserver) requestAnimationFrame(() => new ResizeObserver(drawFrame).observe(table));

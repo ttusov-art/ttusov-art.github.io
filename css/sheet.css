@@ -34,7 +34,8 @@
 } /* the title is only printed: on screen the song name is already known */
 /* the buttons look like the Listen tab's (3.2.20): no frames, a soft fill, rounded corners; on = teal */
 .sheet-bar button,
-.sheet-nav button {
+.sheet-nav > button,
+.sheet-nav .sec-btn {
   border: 0;
   border-radius: var(--r-pic);
   background: var(--soft);
@@ -91,10 +92,14 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
-.sheet-nav button {
+.sheet-nav > button,
+.sheet-nav .sec-btn {
   width: var(--h-main);
   height: var(--h-main);
   padding: 0;
+}
+.sheet-nav .pick-wrap .sec-btn {
+  position: relative;
 }
 .sheet-nav #sheetPlay {
   width: 56px;
@@ -112,7 +117,8 @@
 }
 @media (pointer: coarse) {
   .sheet-bar button,
-  .sheet-nav button {
+  .sheet-nav > button,
+  .sheet-nav .sec-btn {
     min-width: 0;
   }
 }

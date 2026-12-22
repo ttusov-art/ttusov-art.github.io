@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.50 (22/12/2026)
+- **Practise this song's bookmarks opens the window first (your wish),** with all of them ticked, so you choose the repeats and the pause before you start. It leaves your own lists alone and remembers its repeats.
+- **The lyrics sheet's Bookmarks button is the one of the main screen (your wish):** the ribbon with the number of bookmarks, and the same menu (bookmark this loop or from here, open one, play several in a row, sections). It no longer loops the phrase you are in by itself. A playthrough started there closes the sheet, because Next and Stop are on the main screen.
+
 ## 3.2.49 (22/12/2026)
 - **Songs is a tab (your wish):** the first one at the bottom, Songs · Listen · Practise · Editor, in reach of the thumb; the header keeps Mute and Settings, so long song names have more room. The number of songs in the part sits on the tab. No Close button: any tab leaves Songs, and so do Back and Esc (to the tab you came from). Laptop: key `O`; `1` `2` `3` stay as they were.
 - **In the song list,** a tap on the song itself opens it in the tab you came from; **Practise** opens it in Practise (before, it stayed in Listen when you came from there).

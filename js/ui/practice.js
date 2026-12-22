@@ -13,11 +13,13 @@ import { draw } from './graph.js';
 import { leaveEditor } from './edits.js';
 import { checkupEnd } from './checkup.js';
 import { setPracticeLoop } from './bookmarks.js';
+import { closeSheet } from './sheet.js';
 
 // o: { gap: pause in s, listId: to continue it another day, from: which one first, round: after the last comes the first again }
 export async function startPractice(items, o = {}) {
   if (!(await leaveEditor('practising'))) return;
   checkupEnd();
+  if (!$('#sheetView').hidden) closeSheet(); // started from the lyrics sheet: Next and Stop are on the main screen
   S.prac = { items, i: -1, k: 0, t0: Date.now(), busy: false, gap: o.gap || 0, listId: o.listId || null, round: !!o.round };
   $('#pracStop').textContent = o.round ? 'Stop' : 'Stop practice';
   $('#pracBar').hidden = false;

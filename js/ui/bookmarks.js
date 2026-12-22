@@ -158,9 +158,12 @@ export function bookmarkRow(bm, label, closeMenu, openMenu) {
 // the ribbon: filled when the open song has bookmarks, with their number
 export function paintRibbon() {
   const n = bookmarksHere().length;
-  $('#secBtn').classList.toggle('has-bm', n > 0);
-  $('#bmCount').hidden = !n;
-  $('#bmCount').textContent = n;
+  for (const b of [$('#secBtn'), $('#sheetBm')]) {
+    const count = b.querySelector('.bm-n');
+    b.classList.toggle('has-bm', n > 0);
+    count.hidden = !n;
+    count.textContent = n;
+  }
 }
 export function initBookmarks() {
   onBookmarksChanged(paintRibbon);

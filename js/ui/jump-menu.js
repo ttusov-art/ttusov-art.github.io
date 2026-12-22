@@ -16,6 +16,8 @@ import { choosePractice, playInARow, practiseThisSong } from './practice-lists.j
 let unfolded = false; // the sections; folded again each time the menu closes
 let picked = null; // choosing several bookmarks to play: their ids in the order you tapped them; null = not choosing
 
+// two buttons open the one menu: in the play row, and in the lyrics sheet (3.2.50). The menu moves to the button that asked
+let opener = '#secBtn';
 const isOpen = () => !$('#secMenu').hidden;
 export function openJumpMenu() {
   if (picked) {
@@ -57,7 +59,7 @@ export function openJumpMenu() {
     const prac = S.mode !== 'listen';
     if (prac && bookmarksOfPart(metaNow() || []).length) entry('▶ Practise bookmarks…', S.part, 'pm-bm-add', choosePractice);
     const here = bookmarksHere();
-    if (prac && here.length) entry('▶ Practise this song’s bookmarks', here.length, 'pm-bm-add', practiseThisSong);
+    if (prac && here.length) entry('▶ Practise this song’s bookmarks…', here.length, 'pm-bm-add', practiseThisSong);
     m.append(...here.map((bm) => bookmarkRow(bm, bm.name, closeJumpMenu, openJumpMenu)));
     if (here.length > 1)
       entry('▶ Play several in a row…', '', 'pm-bm-add', () => {
@@ -93,7 +95,7 @@ export function openJumpMenu() {
   m.style.left = 'auto';
   m.style.right = '0px';
   m.hidden = false;
-  $('#secBtn').setAttribute('aria-expanded', 'true');
+  $(opener).setAttribute('aria-expanded', 'true');
   // scroll the menu only, never the page
   const cur = m.querySelector('.cur');
   if (cur) m.scrollTop = Math.max(0, cur.offsetTop - m.clientHeight / 2 + cur.offsetHeight / 2);
@@ -155,25 +157,32 @@ export function closeJumpMenu() {
   picked = null;
   unfolded = false;
   $('#secMenu').hidden = true;
-  $('#secBtn').setAttribute('aria-expanded', 'false');
+  $(opener).setAttribute('aria-expanded', 'false');
 }
 export function initJumpMenu() {
-  $('#secBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isOpen()) closeJumpMenu();
-    else openJumpMenu();
-  });
+  for (const id of ['#secBtn', '#sheetBm'])
+    $(id).addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isOpen()) {
+        closeJumpMenu();
+        return;
+      }
+      opener = id;
+      $(id).after($('#secMenu'));
+      openJumpMenu();
+    });
   // a touch anywhere else closes it; pointerdown with capture, because the graph keeps its touches to itself (no click comes from there; 3.2.39)
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (isOpen() && !e.target.closest('#secMenu, #secBtn')) closeJumpMenu();
+      if (isOpen() && !e.target.closest('#secMenu, #secBtn, #sheetBm')) closeJumpMenu();
     },
     true,
   );
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !isOpen()) return;
+    e.stopImmediatePropagation(); // the lyrics sheet behind it stays open
     closeJumpMenu();
-    $('#secBtn').focus();
+    $(opener).focus();
   });
 }

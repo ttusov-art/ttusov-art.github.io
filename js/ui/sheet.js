@@ -341,7 +341,7 @@ export function initSheet() {
   });
   $('#sheetClose').addEventListener('click', closeSheet);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Escape' && $('#secMenu').hidden) closeSheet(); // an open Bookmarks menu closes first
   });
   $('#sheetPrint').addEventListener('click', printSheet);
   $('#sheetPlay').addEventListener('click', () => (S.playing || S.review ? stop() : play()));

@@ -2,7 +2,8 @@
 // where you stopped. The playthrough itself: practice.js.
 import { S, $ } from '../state.js';
 import * as store from '../bookmarks.js';
-import { bookmarksHere, endOf, gapOf, phraseEnd, practiceTime } from '../bookmarks.js';
+import { endOf, gapOf, phraseEnd, practiceTime } from '../bookmarks.js';
+import { readJSON, saveJSON } from '../prefs.js';
 import { esc, fmtDur } from '../lib/format.js';
 import { newSugId } from '../inbox.js';
 import { libGet, libMeta } from '../storage.js';
@@ -30,6 +31,7 @@ function shortName(name) {
   return name.length > end.length && name.toLowerCase().endsWith(end.toLowerCase()) ? name.slice(0, -end.length) : name;
 }
 
+const SONG_KEY = 'pc-prac-song'; // repeats and pause of Practise this song
 let all = [], // the bookmarks of this part: [{ bm, s: song }]
   lists = [],
   L = null, // the chosen list
@@ -42,22 +44,36 @@ export async function choosePractice() {
     setStatus('No bookmarks in ' + S.part + ' yet. Loop a passage and tap ☆ Bookmark this loop first.', true);
     return;
   }
-  await findPhraseEnds();
   lists = store.practiceLists();
   L = lists.find((x) => x.id === store.currentListId()) || lists[0];
   if (!L) {
     L = { id: newSugId(), name: 'My practice', def: 3, items: [] };
     lists.push(L);
   }
+  await openWindow('Practise bookmarks');
+}
+// the open song's bookmarks (3.2.50): the same window, all ticked, so you choose the repeats first. It has no named lists:
+// your own lists stay as they are, only its repeats and pause are remembered
+export async function practiseThisSong() {
+  stopPractice(true);
+  all = store.bookmarksOfPart(await libMeta()).filter((x) => store.isHere(x.bm));
+  if (!all.length) return;
+  const { def = 3, gap = 2 } = readJSON(SONG_KEY, {});
+  lists = [];
+  L = { own: true, id: '', def, gap, items: all.map((x) => ({ id: x.bm.id, rep: null })) };
+  await openWindow('Practise this song');
+}
+async function openWindow(title) {
+  await findPhraseEnds();
   save();
   open = new Set(all.filter((x) => store.isHere(x.bm)).map((x) => x.s.name));
   const r = await dlg({
-    title: 'Practise bookmarks',
+    title,
     html: HTML,
     buttons: [{ label: '▶ Start', value: 'go', primary: true }], // ✕, Back or Esc closes it
     onOpen: wire,
   });
-  const o = { gap: gapOf(L), listId: L.id };
+  const o = { gap: gapOf(L), listId: L.own ? null : L.id };
   if (r.value === 'go') startPractice(chosen(), o);
   if (r.value === 'resume') resume(o);
 }
@@ -84,6 +100,10 @@ async function findPhraseEnds() {
   }
 }
 function save() {
+  if (L.own) {
+    saveJSON(SONG_KEY, { def: L.def, gap: L.gap }, 'the number of repeats');
+    return;
+  }
   store.savePracticeLists(lists);
   store.setCurrentList(L.id);
 }
@@ -102,6 +122,7 @@ function wire(body, done) {
   total.id = 'prTotal';
   $('#dlgBtns').prepend(total);
   $('#prPart').textContent = S.part || 'Songs';
+  $('#prSel').parentElement.hidden = !!L.own;
   const on = (sel, type, run) => $(sel).addEventListener(type, run);
   const click = (sel, run) => on(sel, 'click', run);
   const changed = () => {
@@ -167,7 +188,7 @@ function paintLists() {
   $('#prDel').hidden = lists.length < 2;
   $('#prGap').value = String(gapOf(L));
   const p = store.practiceProgress(),
-    unfinished = !!p && p.listId === L.id && p.i > 0 && p.i < p.ids.length;
+    unfinished = !L.own && !!p && p.listId === L.id && p.i > 0 && p.i < p.ids.length;
   $('#prResume').hidden = !unfinished;
   if (unfinished)
     $('#prResume span').textContent = 'Last time you stopped at bookmark ' + (p.i + 1) + ' of ' + p.ids.length + '.';
@@ -245,26 +266,20 @@ function bookmarkRow(x) {
   more.addEventListener('click', () => step(1));
   return row;
 }
-// the open song's bookmarks, in order, straight away (from the bookmark ribbon), with the settings of the current list
-export async function practiseThisSong() {
-  const list = store.practiceLists().find((x) => x.id === store.currentListId());
-  const items = await itemsHere(bookmarksHere(), list ? list.def : 3);
-  if (items.length) startPractice(items, { gap: gapOf(list) });
-}
 // the bookmarks chosen in the Bookmarks menu, in that order, each once, round and round until Stop (3.2.46)
 export async function playInARow(bms) {
   stopPractice(true);
-  const items = await itemsHere(bms, 1);
+  const items = await itemsHere(bms);
   if (items.length) startPractice(items, { round: true });
 }
 // bookmarks of the open song, ready for the playthrough
-async function itemsHere(bms, rep) {
+async function itemsHere(bms) {
   const id = S.cur && S.cur.libId;
   if (id == null) return [];
   const song = (await libMeta()).find((x) => x.id === id);
   if (!song || !S.cur || S.cur.libId !== id) return []; // another song was opened meanwhile
   return bms.map((bm) => {
     if (bm.b == null && bm.pe == null) bm.pe = phraseEnd(bm.a, S.lyrics, S.dur);
-    return { bm, s: song, rep };
+    return { bm, s: song, rep: 1 };
   });
 }
