@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.2 (22/12/2026)
+- Cleanup: the styles of the windows are in one place (`css/windows.css`); the old frames in `index.html` that they overruled are gone. Nothing changes on the screen.
+
 ## 3.12.1 (22/12/2026)
 - Settings starts with Delay, then Sound again; Appearance comes after Microphone.
 

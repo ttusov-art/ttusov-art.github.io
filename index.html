@@ -70,11 +70,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .key-view *{overscroll-behavior:contain} .pick-menu{overscroll-behavior:contain}
 .key-view{overscroll-behavior:contain;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .key-view[hidden]{display:none}
-.kv-card{background:var(--surface);color:inherit;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px}
-.kv-head{display:flex;align-items:center;gap:10px}
-.kv-head h2{margin:0;flex:1;min-width:0}
 .kv-sub{color:var(--muted);font-size:14px;margin:4px 0 0}
-.kv-card{-webkit-touch-callout:none}
 .kv-svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .kv-w{fill:#d9dee2;stroke:#9aa3a9;stroke-width:1}
 .kv-w.in{fill:#ffffff}
@@ -90,7 +86,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .kv-tb.home{fill:#fff;font-weight:800}
 .kv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .prac-bar{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))} .prac-bar .row{gap:6px;flex-wrap:wrap}
-#dlgBtns{position:sticky;background:var(--surface);z-index:1}
 .sug-bar{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:3px solid #8b5cf6;background:color-mix(in srgb,#8b5cf6 9%,var(--surface))}
 .sug-bar .row{display:flex;flex-wrap:wrap;gap:6px}
 #sgInfo{color:var(--fg)}
@@ -141,11 +136,8 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 @media (prefers-reduced-motion:reduce){.boot-keys i b{animation:none}}
 .boot-card span{color:var(--muted);font-size:14px;min-height:1.4em;text-align:center}
 .busy-view{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);padding:16px}
-.busy-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 28px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);color:var(--fg);font-weight:600;font-size:15px;text-align:center;max-width:300px}
 .busy-spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
-.cal-card{max-width:440px;width:100%;align-items:stretch;text-align:left;font-weight:400;gap:10px}
 .cal-card .kv-sub{margin:0}
-.cal-btns{justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .cal-piano{display:block;width:100%;max-width:340px;margin:8px auto 0;user-select:none}
 .cal-piano .cw{fill:#fff;stroke:#9aa3ad;stroke-width:1.2}
 .cal-piano .cb{fill:#1f2933;stroke:#1f2933}
@@ -155,15 +147,13 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .cal-count{display:flex;justify-content:center;gap:10px;min-height:14px;margin-top:4px}
 .cal-count i{width:12px;height:12px;border-radius:50%;background:var(--line)} .cal-count i.on{background:var(--accent)}
 .cal-prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden} .cal-prog i{display:block;height:100%;width:0;background:var(--accent)}
-.cal-mic{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .cal-mic .cal-meter{flex:1 1 100%;order:3}
 .cal-mic-lab{font-size:13px;color:var(--muted);flex:none}
-.cal-meter{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden} .cal-meter i{display:block;height:100%;width:0;background:var(--accent)} .cal-meter i.q{background:#dc2626} .cal-meter i.m{background:#f59e0b}
+.cal-meter{flex:1;height:10px;border-radius:5px;overflow:hidden} .cal-meter i{display:block;height:100%;width:0;background:var(--accent)} .cal-meter i.q{background:#dc2626} .cal-meter i.m{background:#f59e0b}
 .cal-mic-note{min-width:64px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .cal-diag{display:flex;flex-direction:column;gap:6px} .cal-hits{display:flex;flex-wrap:wrap;gap:4px}
 .cal-hits span{min-width:24px;padding:3px 4px;text-align:center;border-radius:5px;font-size:12px;background:var(--line);color:var(--muted)} .cal-hits span.ok{background:var(--accent);color:#fff}
 .cal-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cal-res div{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .cal-res span{font-size:12px;color:var(--muted)} .cal-res b{font-size:22px} .cal-res small{font-size:12px;color:var(--muted)}
 .busy-ok{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
 .kb-arrow{position:absolute;left:3px;width:38px;height:26px;padding:0;justify-content:center;border:0;border-radius:8px;background:color-mix(in srgb,var(--surface) 75%,transparent);touch-action:manipulation}
@@ -345,7 +335,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .lyr-tapbtns .lyr-place:disabled{opacity:.45}
 @media (max-width:480px){.lyr-tapbtns .lyr-sheet:not(.lyr-place) span{display:none}.lyr-tapbtns{gap:5px}.lyr-tapbtns .lyr-sheet{padding:7px 8px}}
 .lyr-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
-.ap-block{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .ap-note{color:var(--accent)}
 .key-in{-webkit-text-security:disc;text-security:disc}
 .req-form{gap:8px} .req-form input{flex:1 1 140px;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)} .req-form select{flex:0 1 auto}
@@ -380,7 +369,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 #admSongs .adm-arrows{display:flex;gap:6px;flex:none;margin-left:auto} #admSongs .song-row{align-items:center} #admSongs .take-info{flex:1 1 140px;min-width:0}
 #admSongs .adm-n{color:var(--muted);font-family:var(--font-mono);font-weight:600} #admSongs .adm-moved{color:var(--accent)}
 .rep-kinds{gap:6px;flex-wrap:wrap} .rep-note-lab{display:block;margin-top:10px} .rep-note{width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);resize:vertical;margin-top:4px} .rep-note-show{color:var(--fg);font-style:italic} .rep-kind.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.rep-block{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid color-mix(in srgb,#d97706 50%,var(--line));border-radius:10px;background:color-mix(in srgb,#d97706 7%,var(--surface))}
 .pick-menu .pm-rep{color:#b45309;font-weight:600}
 .rep-offer{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;padding:8px 10px;margin-top:6px;border:1px solid color-mix(in srgb,#8b5cf6 50%,var(--line));border-radius:10px;background:color-mix(in srgb,#8b5cf6 7%,var(--surface));font-size:14px}
 .rep-offer .row{gap:6px;flex-wrap:wrap;align-items:center} .rep-chip{padding:4px 10px;font-family:var(--font-mono);font-size:13px;opacity:.55} .rep-chip.on{opacity:1;border-color:#8b5cf6;color:#6d28d9}
@@ -437,7 +425,6 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 #verMark{font-size:12px;vertical-align:baseline;margin-left:6px}
 /* keyboard shortcut list */
 .sc-h{font-size:14px;margin:14px 0 6px} .sc-list{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0;font-size:14px;align-items:baseline} .sc-list dd{margin:0}
-.sc-list kbd{font-family:var(--font-mono);font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
 /* fingers need 44 px. Only on touch screens: on the laptop everything stays compact.
    Where a bigger button would cover the pitch lane or push things apart, only its invisible tap area (::after) grows. */
 @media (pointer:coarse){
@@ -1237,7 +1224,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.12.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.12.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

@@ -26,11 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
-- Phone: Settings → Appearance → the opposite of the phone: no flash of the other colour when the app opens, the status bar fits; from the home screen too (since 3.12.0).
-- Phone, sideways: the lyrics sheet with a real song from a PDF: enough lines in sight, the columns clear of the camera hole and Android's buttons, all buttons easy to hit, in both directions (since 3.11.0).
-- Phone, sideways: the notes fall onto the piano: nothing behind the camera hole or the phone's own buttons (turn it both ways), Play under the thumb, the speed of the falling notes, one finger on the shorter keys, dark and light; do the sound switches at the lower right cover the high notes too much; does the turned song name fit; turn the phone while a song plays (since 3.10.0, layout of 3.11.3).
 - Phone, sideways, singing in Practise: is your dot on the line above the keys easy to follow (since 3.10.0)?
-- Phone: the key window (Practise → ⋯ → Key) without Pedal, then Bigger keys; a few other windows (Check-up, New bookmark, Measure delay) in dark and light: easy to read and tap (since 3.9.0).
 - Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
 - Phone, moderator: open the wizard for one song (Editor → Set-up wizard): the graph on top, Back / Skip / Next easy to reach (since 3.8.0).
 - Phone: a warm-up's examples (Listen first) are loud enough next to the chord, and you know when it is your turn (since 3.7.0).
@@ -104,7 +100,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 ## Ideas
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).
 - Bigger keys: its hint to turn the phone and its Intervals box overlap on a small phone held upright; seen on 22/12/2026, older than that.
-- Cleanup: old frames in `index.html` that `css/windows.css` overrules since 3.9.0 (`.kv-card`, `.cal-mic`, `.cal-res div`, `.sc-list kbd`, `.rep-block`, `.ap-block`): move each rule whole into `css/windows.css`, about 10 lines fewer.
 - Keys (`/keys/`) still follows the device; it could read the same setting (`pc-theme`, same address) (3.12.0).
 - Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
 - Falling notes: also for the Editor, or as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
@@ -150,6 +145,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.12.2: cleanup: the windows' styles are in one file.
+- Checked on the phone by Tõnis (22/12/2026): the windows (3.9.0), the falling notes and the lyrics sheet sideways (3.11.4), dark or light (3.12.1).
 - 3.12.1: Settings starts with Delay and Sound again.
 - 3.12.0: a setting for dark or light (your wish).
 - 3.11.4: smaller, quieter buttons in the lyrics sheet (your wish).
