@@ -13,7 +13,7 @@ import { reviewBlocks } from './review.js';
 import { leaveEditor } from './edits.js';
 import { closeScreen } from './modes.js';
 import { draw } from './graph.js';
-import { resetRun, stop, updateTime } from './player.js';
+import { resetRun, stop, updateTime, setPlayLbl } from './player.js';
 import { updateLoopUI } from './loop.js';
 import { renderBackPick } from './open-song.js';
 import { renderLib } from './library.js';
@@ -71,6 +71,7 @@ async function loadGuide(file) {
     S.mkeyTok++;
     renderKeyBtn();
     S.cur = { libId: null, fromFile: true };
+    setPlayLbl(); // after a warm-up: a song is recorded again (3.5.3)
     S.curPart = S.part;
     RT.cm = null;
     S.sheet = null;

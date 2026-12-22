@@ -1218,7 +1218,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.5.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.5.3';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1231,6 +1231,7 @@ function songReady(name,label){
   normalize(); S.stretch=null; S.stretchHQ=null; S.rate=1; $('#tempo').value='1'; setTimeout(paintTempo,0);
   $('#songName').textContent=name; $('#guideName').textContent=label||name;
   closeTake(); S.songOpening=true; updateDur(); resetRun(true); S.pos=0; S.loop.a=S.loop.b=null; S.loop.on=false; S.passes=[]; S.tPasses=[]; S.ghost=[]; updateLoopUI(); stopTap(); renderLyrics(true); draw(); updateTime();
+  setPlayLbl();   // a warm-up is not recorded, a song is (3.5.3)
   if(S.pmode==='song') loopWholeSong(); S.songOpening=false; paintSongLoop(); renderTakes();
 }
 function updateDur(){

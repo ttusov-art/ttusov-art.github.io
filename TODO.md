@@ -94,7 +94,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
-- Timing of a warm-up take: `findOnsets` (`js/lib/onsets.js`) finds about 14 note starts inside one siren and 6 inside a slide, so the Timing % can be off. Leave slides out there, without changing it for songs (found 3.5.2, older than that).
+- Warm-ups: a "Record this one" choice, to hear your passaggio from outside now and then, if it is missed (3.5.3).
+- Note starts in a warm-up: `findOnsets` (`js/lib/onsets.js`) finds about 14 inside one siren and 6 inside a slide. Since 3.5.3 warm-ups are not recorded, so it only matters for a check-up of one. Leave slides out there, without changing it for songs.
 - `interactive-widget=resizes-content` in the viewport tag (`mobile.md` §1): the graph takes the room that is left, so it may shrink when the keyboard opens. Try it on a real phone, then take it out of `known` in `tests/phone.config.json`.
 - Warm-ups (3.5.0): for altos and mezzos also the lower break (chest to mix, about E4–G4); today Passaggio is the upper one.
 - A small dot on the Admin shield when something waits there (changes to share, approver requests).
@@ -132,6 +133,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.5.3: warm-ups are not recorded (your wish).
 - 3.5.2: the play row's buttons stay in place between Listen and Practise; warm-up slides without gaps (your wishes).
 - 3.5.1: The shared phone checks run for Part Coach; the hidden live scores, unused styles and needless exports are out.
 - 3.5.0: four fixed warm-ups for your voice type, a waiting circle, and made 4× faster (your wishes).

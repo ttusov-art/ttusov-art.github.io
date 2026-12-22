@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.5.3 (22/12/2026)
+- **Warm-ups are not recorded (your wish).** Play has no red dot there, and nothing is added to Your recordings, so warm-ups no longer push out takes of your songs. You still see the dot while you sing and your line when you stop. Songs are recorded in Practise as before.
+
 ## 3.5.2 (22/12/2026)
 - **The play row is the same in Listen and Practise (your wish):** Start over sits next to Next song in both tabs. Repeat song (Listen) moved one place to the right, where Practise has ⋯.
 - **Warm-up slides are one smooth line (your wish):** no gap at the top of a siren or a slide, neither in the voice nor on the graph, and the turn is round instead of a sharp corner.

@@ -58,7 +58,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - Recordings (`js/ui/takes.js`) belong to one song: `ofThisSong(take)` before playing or scoring one. `S.review` = listening to one now.
   `S.study` = the take open on the graph (3.2.29): `inTake()` (`js/time.js`) keeps the playhead inside it, so anything that sets
   `S.pos` from a touch, a key or the song map goes through it; `play()` then hands over to `playTake()`. Whether a run records:
-  `recordsNow()` (Practise, or a check-up), used by `beginTake()` and the Play label (`setPlayLbl()`). Takes follow `S.delay`:
+  `recordsNow()` (Practise but not a warm-up, or a check-up), used by `beginTake()` and the Play label (`setPlayLbl()`). Takes follow `S.delay`:
   `setDelay()` calls `followDelay()`. What a take says about your singing: `js/ui/take-insights.js`, from the take's own `pts` and `tim`.
   `S.takes` also holds **sessions** (3.2.47, `js/ui/sessions.js`): `{ no, kind, parts }` without `data` or `pts`, all repeats of a playthrough
   or a loop. Going over all recordings: `S.takes.flatMap(recordingsOf)`. A repeat is graded in `endTake()`, while its song is still open.

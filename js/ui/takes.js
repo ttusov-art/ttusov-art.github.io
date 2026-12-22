@@ -48,7 +48,9 @@ export function onRecChunk(t, d) {
 }
 // Play records in Practise (3.2.33, Tõnis's wish: Play and REC are one button there): every run with the microphone on
 // is a take. Listen and the Editor never record; a check-up always does, whatever tab is open while it runs.
-export const recordsNow = () => !!S.check || (S.mode === 'practise' && !S.study && $('#micOn').checked);
+// A warm-up is not recorded (3.5.3, Tõnis's wish): it is about how it feels, and it would push out takes of songs.
+const warmingUp = () => !!(S.cur && S.cur.warmup);
+export const recordsNow = () => !!S.check || (S.mode === 'practise' && !S.study && !warmingUp() && $('#micOn').checked);
 // again: the loop comes round
 export function beginTake(again) {
   const session = sessionNow(again);
