@@ -192,8 +192,6 @@ export function resetRun(clearPts) {
   }
   S.stat = { n: 0, hit: 0, sum: 0 };
   S.timStat = { n: 0, good: 0, list: [] };
-  $('#rScore').textContent = '–';
-  $('#rTime').textContent = '–';
   $('#result').hidden = true;
 }
 export function updateTime() {
@@ -364,32 +362,11 @@ export function step() {
   } else S.playYou = null;
   // readout
   // the target note: the one under the playhead, as the graph shows it (Picture delay, 3.2.18); before, it waited for the
-  // Voice delay too and changed later than the graph. The cents below still compare your voice with the note you sang against.
+  // Voice delay too and changed later than the graph.
   const tgHead = targetAt(visTime());
   $('#rTarget').textContent = isNaN(tgHead) ? '–' : noteName(Math.round(tgHead));
-  const tgShow = targetAt(now - (S.delay + ANA_LAG) * S.rate);
-  const ry = $('#rYou'),
-    rc = $('#rCents');
-  if (!isNaN(you)) {
-    ry.textContent = noteName(Math.round(you));
-    if (!isNaN(tgShow)) {
-      const d = Math.round(centsDiff(you, tgShow));
-      rc.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + ' ¢';
-      rc.className = 'c-' + grade(d);
-    } else {
-      rc.textContent = '–';
-      rc.className = '';
-    }
-  } else {
-    ry.textContent = '–';
-    rc.textContent = '–';
-    rc.className = '';
-  }
+  $('#rYou').textContent = isNaN(you) ? '–' : noteName(Math.round(you));
   if (document.hidden) return;
-  const st = loopActive() ? S.pass : S.stat;
-  $('#rScore').textContent = st.n > 20 ? Math.round((100 * st.hit) / st.n) + '%' : '–';
-  const ts = loopActive() ? S.timPass : S.timStat;
-  $('#rTime').textContent = ts.n >= 2 ? Math.round((100 * ts.good) / ts.n) + '%' : '–';
   updateTime();
   draw();
 }

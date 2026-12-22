@@ -102,6 +102,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 2. Raise `APP_VERSION` in `index.html`. Keep the line exactly `const APP_VERSION='x.y.z';`: installed apps search the
    page for that text to find updates. Never go below 3.0.0: versions before it ("2026-12-17 a") compare as text, and only "3…" looks newer to them.
    Since 3.0.0 versions are compared number by number (`js/lib/version.js`), so 3.1.10 is newer than 3.1.9.
+   A new screen, menu or window also goes into `tests/phone.config.json` (shared phone checks, `mobile.md` §14).
 3. A new file goes into `APP_FILES` in `sw.js`, or the app breaks offline (`test_offline.py` checks it). A file taken out of
    `APP_FILES` stays on the site until every phone runs the new version: older service workers fetch the next version
    with their own list, and one missing file stops that (21/12/2026, the Atkinson font).
@@ -130,6 +131,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   key action uses Enter (21/12/2026: a header's Space handler never ran).
 - **A menu that closes on a tap elsewhere listens to `pointerdown` with capture** (`js/ui/practise-menu.js`): the graph
   keeps its touches to itself, so no `click` ever comes from there and the menu stayed open (3.2.25).
+- **Style a bar's own buttons with `>`** (`.sheet-nav > button`, not `.sheet-nav button`): menus open inside these bars, and a
+  broad rule also squeezes the menu's rows (22/12/2026, the Bookmarks menu in the lyrics sheet, three places).
 - A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
   `tests/check_code.py` looks for it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script

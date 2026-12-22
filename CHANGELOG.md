@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.5.1 (22/12/2026)
+- **The shared phone checks now run for Part Coach too** (six screens and six menus or windows; on GitHub after every push). They found, and this version fixes:
+  - Lyrics sheet: Show all shapes, A−, A+ and Close are 44 px high (they were 40).
+  - The numbers on Songs and Bookmarks, the version number and Auto on the keys are 12 px (they were 11).
+  - Screen readers: the Bookmarks button says its name and number (it said only the number), and every row of its menu is read as part of the menu.
+  - Admin: the grey explanations are darker, easier to read in light mode.
+- Cleanup: the live scores, hidden since 3.2.25, are out of the code; so are 12 unused style groups and 18 `export` words nobody needs. Nothing looks different.
+
 ## 3.5.0 (22/12/2026)
 - **Four fixed warm-ups instead of the daily mix (your wish):** ⋯ → Warm-up opens a window with **Whole voice**, **Lower register**, **Passaggio** and **Higher register**, about 3 minutes each, the same every time.
 - **Your voice type** (Soprano, Mezzo, Alto, Tenor, Baritone, Bass) decides the notes. It starts from the part's name and the phone remembers it. Before, bass, baritone and tenor all got A2 to C4, which never reached a man's passaggio.

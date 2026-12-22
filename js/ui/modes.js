@@ -16,7 +16,7 @@ import { setPlayLbl } from './player.js';
 import { dlg } from './messages.js';
 import { markOpenSong } from './library.js';
 
-export const MODES = ['listen', 'practise', 'editor'];
+const MODES = ['listen', 'practise', 'editor'];
 const KEY = 'pc-mode';
 const SCREENS = ['songs', 'settings', 'admin'];
 

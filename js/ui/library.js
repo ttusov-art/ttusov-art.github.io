@@ -32,7 +32,7 @@ import { sugStateFor } from './suggest.js';
 S.parts = [];
 S.part = null;
 
-export async function showStorage() {
+async function showStorage() {
   try {
     if (!navigator.storage || !navigator.storage.estimate) return;
     const e = await navigator.storage.estimate();
@@ -87,13 +87,13 @@ export function setPart(name) {
   partsSave();
   renderLib();
 }
-export function cleanPartName(v) {
+function cleanPartName(v) {
   return String(v || '')
     .replace(/[\\/:*?"<>|]/g, '')
     .trim()
     .slice(0, 40);
 }
-export function renderParts(songs) {
+function renderParts(songs) {
   if (S.parts.length > 1 && S.parts.includes('My songs') && !songs.some((x) => x.part === 'My songs')) {
     S.parts = S.parts.filter((n) => n !== 'My songs');
     if (S.part === 'My songs') S.part = S.parts[0];
@@ -277,7 +277,7 @@ function songExtra(s) {
   box.append(facts, practise, del);
   return box;
 }
-export function renderAdmSongs(songs) {
+function renderAdmSongs(songs) {
   const box = $('#admSongs');
   if (!box) return;
   $('#admPart').textContent = S.part;
@@ -406,7 +406,7 @@ export async function copySongTo(id, part) {
   unpubMark(part, src.name, same ? 'replaced by a copy from ' + partOf(src) : 'copied here from ' + partOf(src));
   renderLib();
 }
-export async function moveSong(id, dir) {
+async function moveSong(id, dir) {
   unpubMark(S.part, 'Song order', 'changed');
   const m = $('#admSongs'),
     list = sortSongs((await libListLight()).filter((x) => partOf(x) === S.part)),

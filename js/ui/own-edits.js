@@ -38,7 +38,7 @@ async function ownPub(rec) {
   await libUpdate(rec.id, { pub }, { quiet: true }).catch(() => {});
   return pub;
 }
-export async function openOwnEdits(name) {
+async function openOwnEdits(name) {
   if (reviewBlocks()) return;
   const part = S.part,
     l0 = (await libListLight()).find((x) => x.name === name && partOf(x) === part),

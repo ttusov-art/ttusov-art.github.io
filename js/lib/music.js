@@ -9,8 +9,8 @@ const BLACK_PCS = [1, 3, 6, 8, 10];
 const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11];
 const LETTERS = 'CDEFGAB';
 
-export const KEY_MAJ_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-export const KEY_MIN_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+const KEY_MAJ_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const KEY_MIN_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
 export const SCALE_STEPS = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
 
 export const pc = (m) => ((m % 12) + 12) % 12; // pitch class: 0 = C … 11 = B

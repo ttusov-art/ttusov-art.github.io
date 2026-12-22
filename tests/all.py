@@ -15,6 +15,8 @@ RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
          "test_app.py", "test_offline.py")]
 # Keys shares js/lib/music.js; its tests expect the repository on port 8765
 RUNS += [["node", "../keys/tests/unit.mjs"], [sys.executable, "../keys/tests/ui_test.py"], [sys.executable, "../keys/tests/marks_test.py"]]
+# the checks that are the same in every phone app (mobile.md §14); app-standards lies next to this repository
+RUNS += [[sys.executable, "../../app-standards/tests/phone_checks.py", str(HERE / "phone.config.json")]]
 if "--part" in sys.argv:
     part, parts = map(int, sys.argv[sys.argv.index("--part") + 1].split("/"))
     RUNS = RUNS[part - 1::parts]
@@ -23,9 +25,9 @@ server = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--direc
 
 SHOTS = tempfile.mkdtemp() + "/"
 bad = []
-for cmd, file in RUNS:
+for cmd, file, *args in RUNS:
     start = time.time()
-    r = subprocess.run([cmd, str(HERE / file)], capture_output=True, text=True,
+    r = subprocess.run([cmd, str(HERE / file), *args], capture_output=True, text=True,
                        env={**os.environ, "SHOTS_DIR": SHOTS})  # the pictures in keys/tests/shots stay as they are
     print(f"{'  ok   ' if r.returncode == 0 else '  FAIL '}{file} ({time.time() - start:.0f} s)", flush=True)
     if r.returncode:

@@ -55,14 +55,14 @@ export function keyFollow(m) {
 }
 
 // ===== the range of notes on screen =====
-export function setViewRange(lo, hi) {
+function setViewRange(lo, hi) {
   const span = Math.max(8, Math.min(60, hi - lo)),
     low = Math.max(21, Math.min(108 - span, Math.round(lo)));
   S.view = { lo: low, hi: low + span };
   S.viewManual = true;
   draw();
 }
-export function saveView() {
+function saveView() {
   if (S.cur && S.cur.libId != null) saveSoon(S.cur.libId, { view: S.viewManual ? { ...S.view } : null });
 }
 

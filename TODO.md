@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: lyrics sheet: Show all shapes, A−, A+ and Close fit in one row and are easy to tap (since 3.5.1).
 - Phone, singing: Practise → ⋯ → Warm-up → each of the four as Baritone: do the notes fit (low G2, break B3–E4, top G4), is the pace right, is 2 s after the chord enough? The waiting circle shows at once (since 3.5.0).
 - Phone and laptop, moderator: the shield at the top right in dark and light, easy to tell from Settings; lock and unlock once (since 3.4.0).
 - Phone, as a member (a private window without the review key): after a share file with fewer songs, Update asks Remove old songs?; the list is easy to read and tap in dark and light (since 3.3.0).
@@ -92,19 +93,17 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- `interactive-widget=resizes-content` in the viewport tag (`mobile.md` §1): the graph takes the room that is left, so it may shrink when the keyboard opens. Try it on a real phone, then take it out of `known` in `tests/phone.config.json`.
 - Warm-ups (3.5.0): for altos and mezzos also the lower break (chest to mix, about E4–G4); today Passaggio is the upper one.
 - A small dot on the Admin shield when something waits there (changes to share, approver requests).
 - Songs or Admin: delete several songs at once (a new season means deleting every old song one by one, in each part).
 - The number on Songs counts the songs on the phone, so it goes up only after Update. Show waiting songs too, like "9 +2", so members see that new ones are out? (asked 22/12/2026, no answer yet)
-- Cleanup: style rules nothing uses any more in `index.html`: `.acc-btn`, `.dlg-f`, `.edit-sep`, `.grid2`, `.legend`, `.lib-head`, `.no-score`, `.pm-head`, `.pm-parts`, `.sync`, `.tr-tools`, `.warm-row` (check each once more before removing); and the `export` words nobody needs (a list comes from a search: about 20, e.g. `renderParts`, `openJumpMenu`).
-- `mobile.md` §14: the shared phone checks (`phone_checks.py`) do not run for Part Coach yet; they would have found the Bookmarks menu that was cut off on a phone (3.2.50 to 3.2.53).
 - A repeat that you pause in the middle counts in the session's %, but not as a repeat (its two halves are not joined) (3.2.47).
 - A tap on the song map (under the graph) that closes a pop-up still jumps there; the graph itself no longer reacts to such a tap (3.2.40). Same rule for both?
 - The check-up report's Listen plays your voice at a fixed volume; it could follow **You** (3.2.42).
 - `pc-voltake` and `pc-take-muted` (3.2.42) are saved with `localStorage` directly, like the other volumes; move all of them onto `js/prefs.js` together.
 - An open take's sections: *Save as practice list*, as in the check-up report (left out to keep it lean).
 - Cleanup (later): since 3.2.29 the app no longer uses `js/lib/wav.js` (only the tests make backings with it); it could leave `APP_FILES` and move under `tests/`.
-- Cleanup: since 3.2.25 the live scores are hidden (`#liveScores` in `index.html`, marked `later:`), but `player.js` and `live-voice.js` still write them, and the `.rd-scores` styles and the hidden Tempo list are left. Remove together, with the `.rd-score` checks in `tests/test_modes.py`. Also the `export` on `trailShown` in `js/ui/graph.js` (only used in that file). Agreed 21/12/2026: do these next session.
 - Delete `js/ui/last-run.js` (and its line in `RETIRED` in `tests/test_offline.py`) once every phone runs 3.2.36 or newer (renamed to `run-numbers.js`; older service workers still name it in their file list).
 - Delete `fonts/atkinson*` and `fonts/OFL-Atkinson-Hyperlegible.txt` once every phone runs 3.2.23 or newer (nothing reports versions yet; a few weeks after the last member opened an older one is a fair guess); older service workers still list them (3.2.23). `tests/test_file_sets.py` plays a 3.1.12 phone and needs them too.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
@@ -120,7 +119,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   Clear it when the old backing belonged to another song? Found while moving the code (3.1.10, `tests/test_load_files.py` shows it).
 - Practice lists: "Delete list" deletes at once; a toast with Undo would be safer.
 - Lyrics sheet from typed lyrics: section names (a line like `[Chorus]`) as coloured sections and in the Jump menu.
-- Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it. Seven `export` words nobody needs (`openOwnEdits`, `voicedIn`, `setViewRange`, `saveView`, `rle`, `KEY_MAJ_NAMES`, `KEY_MIN_NAMES`).
+- Cleanup: `js/ui/lyric-editor.js` (about 600 lines) does two things, the lyric lines and Tap to time; split it.
 - Practising with ←: just after a tempo change to a slower tempo, one press can jump over two beats (it steps by the beat length at the playhead, not the one before it).
 - Lyrics: rewording a line and adding one next to it in the same go can give the old time to the new line (`alignLines` in `js/lib/diff.js` pairs them by place, not by how similar they are).
 - The functions modules still borrow from index.html are listed in `app` (`js/state.js`, marked `later:`): 14 since 3.1.15, all defined in `index.html`; the list gets shorter with every part that moves out.
@@ -132,6 +131,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.5.1: The shared phone checks run for Part Coach; the hidden live scores, unused styles and needless exports are out.
 - 3.5.0: four fixed warm-ups for your voice type, a waiting circle, and made 4× faster (your wishes).
 - 3.4.0: Admin has its own button and screen, shown only with admin rights (your wish).
 - 3.3.0: members are asked to remove songs you no longer share; Restore lets you choose songs (your wishes).

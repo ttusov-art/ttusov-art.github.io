@@ -142,6 +142,7 @@ export function bookmarkRow(bm, label, closeMenu, openMenu) {
     closeMenu();
     openBookmark(bm);
   });
+  edit.setAttribute('role', 'menuitem');
   edit.className = 'pm-bm-ed';
   edit.textContent = '✎';
   edit.title = 'Rename or delete';
@@ -163,6 +164,7 @@ export function paintRibbon() {
     b.classList.toggle('has-bm', n > 0);
     count.hidden = !n;
     count.textContent = n;
+    b.setAttribute('aria-label', n ? 'Bookmarks, ' + n : 'Bookmarks');
   }
 }
 export function initBookmarks() {

@@ -237,7 +237,7 @@ def main():
         # ---------- what you sing while paused ----------
         js("seek(1.2)")
         wait(300)
-        check("paused: the note you sing", page.inner_text("#rYou") == "C3" and page.inner_text("#rCents").endswith("¢"), page.inner_text("#rYou"))
+        check("paused: the note you sing", page.inner_text("#rYou") == "C3", page.inner_text("#rYou"))
 
         # ---------- bugs found when recording moved to its own files (3.1.1) ----------
         slide("#delay", 800)

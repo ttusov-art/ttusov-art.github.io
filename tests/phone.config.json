@@ -1,0 +1,171 @@
+{
+  "app": "Part Coach",
+  "error_banner": "#errBanner",
+  "block": [
+    "https://script.google.com/**",
+    "https://www.dropbox.com/**",
+    "https://dl.dropboxusercontent.com/**"
+  ],
+  "setup": [
+    {
+      "js": "new Promise((done) => { const t = setInterval(() => !document.querySelector('#bootView') && window.libMeta && (clearInterval(t), done()), 50); })"
+    },
+    {
+      "js_file": "tests/phone-songs.js"
+    },
+    {
+      "reload": true,
+      "wait": 1500
+    },
+    {
+      "js": "new Promise((done) => { const t = setInterval(() => !document.querySelector('#bootView') && window.libMeta && (clearInterval(t), done()), 50); })"
+    },
+    {
+      "js": "libMeta().then((l) => openLibSong(l.find((x) => x.name.startsWith('A Morning')).id))",
+      "wait": 600
+    }
+  ],
+  "pages": {
+    "listen": [
+      {
+        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabListen').click()"
+      }
+    ],
+    "practise": [
+      {
+        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabPractise').click()"
+      }
+    ],
+    "editor": [
+      {
+        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#tabEditor').click(); document.querySelectorAll('details').forEach((d) => (d.open = true))"
+      }
+    ],
+    "songs": [
+      {
+        "js": "document.querySelectorAll('#settingsClose, #adminClose').forEach((b) => b.closest('.screen:not([hidden])') && b.click()); document.querySelector('#songsScreen').hidden && document.querySelector('#songsBtn').click()"
+      }
+    ],
+    "settings": [
+      {
+        "js": "document.querySelector('#settingsScreen').hidden && document.querySelector('#settingsBtn').click()"
+      }
+    ],
+    "admin": [
+      {
+        "js": "document.querySelector('#adminBtn').hidden = document.querySelector('#adminTools').hidden = false; document.querySelector('#adminScreen').hidden && document.querySelector('#adminBtn').click(); document.querySelectorAll('#adminScreen details').forEach((d) => (d.open = true))"
+      }
+    ]
+  },
+  "dialogs": [
+    {
+      "name": "lyrics sheet",
+      "page": "listen",
+      "open": [
+        {
+          "js": "document.querySelector('#sheetOpen3').click()"
+        }
+      ],
+      "scope": "#sheetView:not([hidden])"
+    },
+    {
+      "name": "bookmarks menu",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#secBtn').click()"
+        }
+      ],
+      "scope": "#secMenu:not([hidden])",
+      "still": false
+    },
+    {
+      "name": "play several in a row",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#secBtn').click()"
+        },
+        {
+          "js": "[...document.querySelectorAll('#secMenu button')].find((b) => b.textContent.includes('in a row')).click()"
+        }
+      ],
+      "scope": "#secMenu:not([hidden])",
+      "still": false
+    },
+    {
+      "name": "sound pop-up",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#sndBtn, [aria-controls=sndPop]').click()"
+        }
+      ],
+      "scope": "#sndPop:not([hidden])",
+      "still": false
+    },
+    {
+      "name": "speed pop-up",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#spdBtn, [aria-controls=spdPop]').click()"
+        }
+      ],
+      "scope": "#spdPop:not([hidden])",
+      "still": false
+    },
+    {
+      "name": "bookmarks window",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#secBtn').click()"
+        },
+        {
+          "js": "[...document.querySelectorAll('#secMenu button')].find((b) => b.textContent.includes('Practise bookmarks')).click()"
+        }
+      ],
+      "scope": "#dlgView:not([hidden])"
+    }
+  ],
+  "typing": [
+    {
+      "name": "lyrics",
+      "page": "editor",
+      "open": [
+        {
+          "js": "document.querySelector('#lyrPanel').open = true"
+        }
+      ],
+      "field": "#lyrText",
+      "bars": [
+        "#tabBar"
+      ],
+      "bars_back": true
+    }
+  ],
+  "offline": {
+    "text": "A Morning Song"
+  },
+  "skip_targets": [
+    "#status",
+    "#guideFile",
+    "#sheetTable"
+  ],
+  "retired": [
+    "js/ui/last-run.js"
+  ],
+  "known": {
+    "static: viewport tag has interactive-widget=resizes-content": "the graph takes the room that is left, so it would shrink with every keyboard; needs a try on a real phone first",
+    "static: content security policy: default-src 'self', script-src 'self', object-src 'none'": "the page still holds its script and styles (docs/STATUS.md, moving out step by step)",
+    "static: no inline <script> (the policy forbids them)": "the page still holds its script and styles (docs/STATUS.md, moving out step by step)",
+    "safety: a request to another site is blocked (CSP)": "the page still holds its script and styles (docs/STATUS.md, moving out step by step)",
+    "speed: configured (speed: ready, interactions, big_data)": "opening takes about 3 s, the budget is 1 s (docs/STATUS.md §7); set this up when the start is made faster"
+  },
+  "wait_gone": "#bootView",
+  "finger": [
+    200,
+    700
+  ]
+}

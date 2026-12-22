@@ -16,7 +16,7 @@ import { refreshCurBase } from './suggest.js';
 import { curSongName } from './open-song.js';
 import { usageFetch } from './usage.js';
 
-export function memberTips() {
+function memberTips() {
   return !sugKey() && !!sugUrl();
 }
 export function paintMemberTips() {
@@ -76,7 +76,7 @@ export function paintAdminTools() {
   $('#lyrTools').hidden = !ok;
   $('#pitchTools').hidden = !ok || $('#edFold').hidden;
 }
-export async function unlockAdmin() {
+async function unlockAdmin() {
   const key = $('#sugKeyIn').value,
     lu = $('#lockUrl').value.trim(),
     t = $('#lockText');

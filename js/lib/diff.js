@@ -2,7 +2,7 @@
 // rec is a song record from the library: rec.base is the shared version, rec.sent the version last suggested.
 
 export const toF32 = (x) => (x == null ? null : x instanceof Float32Array ? x : new Float32Array(x));
-export function rle(a) {
+function rle(a) {
   const out = [];
   for (const v of a) {
     const x = isNaN(v) ? null : Math.round(v * 100) / 100,

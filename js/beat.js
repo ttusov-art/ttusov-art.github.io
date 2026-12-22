@@ -103,7 +103,7 @@ export function barPos(k, s) {
 }
 // zoomed out, beat lines would crowd the graph (3.2.22): how many beats apart the drawn lines are.
 // 1 = every beat; otherwise whole bars (beats per bar × 1, 2, 4 …), so a line is always a beat 1
-export const BEAT_MIN_PX = 14,
+const BEAT_MIN_PX = 14,
   BAR_MIN_PX = 24;
 export function lineEvery(beatPx, perBar) {
   if (beatPx >= BEAT_MIN_PX) return 1;

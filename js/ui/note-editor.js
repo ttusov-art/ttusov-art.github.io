@@ -26,7 +26,7 @@ export function selRange() {
   }
   return i0 < 0 ? null : { a, b, i0, i1 };
 }
-export function voicedIn(r) {
+function voicedIn(r) {
   const v = [];
   for (let i = r.i0; i <= r.i1; i++) if (!isNaN(S.tM[i])) v.push(S.tM[i]);
   return v;

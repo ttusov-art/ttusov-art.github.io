@@ -93,8 +93,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .sug-bar{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:3px solid #8b5cf6;background:color-mix(in srgb,#8b5cf6 9%,var(--surface))}
 .sug-bar .row{display:flex;flex-wrap:wrap;gap:6px}
 #sgInfo{color:var(--fg)}
-.dlg-f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:14px}
-.dlg-f input,.dlg-f textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .dlg-item{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dlg-item .row{display:flex;gap:6px;align-items:center}
 #verMark{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--muted);margin-left:3px;vertical-align:super;letter-spacing:0}
@@ -111,11 +109,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .lane-read>div{display:flex;align-items:center;height:100%;padding:0 8px;min-width:0}
 .lane-read b{font-family:var(--font-mono);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 .lane-read .you-cell b{color:var(--fg);min-width:2em}
-.rd-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:-4px 0 2px}
-.rd-scores>div{display:flex;flex-direction:column;padding:2px 8px 8px;min-width:0}
-.rd-scores b{font-family:var(--font-mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
-.rd-scores span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-.rd-scores.no-score{display:none}   /* pitch line off: no scores either */
 #rTargetBox{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 /* the two pressable boxes: the value sits in a pill with an icon, so it reads as a button */
 .lane-read b.rd-pill{display:inline-flex;align-items:center;gap:7px;align-self:center;max-width:100%;padding:0;margin:0;border:0;background:none;color:var(--accent)}
@@ -127,7 +120,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 #rTargetBox:hover,#rTargetBox:focus-visible{background:var(--soft)}
 #rTargetBox.on{background:var(--accent-soft)}
 
-.c-good{color:var(--good)}.c-near{color:var(--near)}.c-off{color:var(--off)}
 
 .lane{overflow:hidden;position:relative}
 .lane-wrap{position:relative}
@@ -184,7 +176,7 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .sec-btn.has-bm .bm-ic path{fill:var(--accent);stroke:var(--accent)}
 .sec-btn .bm-n{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
 .pick-menu .pm-secs{color:var(--muted);font-weight:600}
-#kbAuto{position:absolute;left:3px;bottom:34px;width:38px;padding:3px 0;justify-content:center;font-size:11px;font-weight:600;border-radius:6px;background:var(--surface);opacity:.92}
+#kbAuto{position:absolute;left:3px;bottom:34px;width:38px;padding:3px 0;justify-content:center;font-size:12px;font-weight:600;border-radius:6px;background:var(--surface);opacity:.92}
 #lane{display:block;width:100%;touch-action:none;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .edit-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--accent-soft)}
 .edit-bar button{padding:6px 10px;font-size:14px}
@@ -199,12 +191,8 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .ed-info-row .link-btn{margin-left:auto;flex:none;font-size:13px}
 .edit-info{flex:1 1 auto;min-width:0;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
 .edit-info b{font-family:var(--font-mono)}
-.edit-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
-.sync{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
 .pd-row{gap:8px}
 .pd-row button{padding:5px 12px;flex:none}
-.sync .val{min-width:5ch;text-align:center}
-.sync button{padding:5px 10px}
 .icon-btn{padding:8px 12px;line-height:0}
 .play-btn{padding:8px 20px}
 .tempo-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -213,7 +201,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .ed-row{gap:8px}
 #edTimeBtn[aria-pressed="true"],#editBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lane-foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:6px 12px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .sw{display:inline-block;width:18px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
 
 /* playback · where you are and how fast · tools: one job per row, all on the same grid */
@@ -229,10 +216,6 @@ body:is([data-mode="listen"],[data-mode="practise"]) .lyr:not(.tap):has(.lyr-ope
 .spd-pop{position:absolute;top:calc(100% + 6px);right:0;width:min(300px,calc(100vw - 48px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px 14px;z-index:6;display:flex;flex-direction:column;gap:10px}
 .spd-head{display:flex;align-items:baseline;gap:8px} .spd-head b{font-size:18px} .spd-row{display:flex;align-items:center;gap:8px} .spd-row input{flex:1;min-width:0;accent-color:var(--accent);height:28px} .spd-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .lane-mic .sec-btn svg{width:18px;height:18px} .lane-mic .sec-btn[aria-expanded="true"]{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
-.tr-tools{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:8px} .tr-tools>button,.tr-tools>label,.tr-tools .pick-wrap>button{width:100%;height:100%;justify-content:center;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}
-.tr-tools .pick-wrap>button{gap:5px}
-.tr-tools .pick-wrap{min-width:0} .tr-tools .sec-btn span:not(.bm-n){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:370px){ .tr-tools>button,.tr-tools>label,.tr-tools .pick-wrap>button{font-size:14px} }
 button,.btn{font:inherit;font-weight:500;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
 button:hover,.btn:hover{border-color:var(--lane-c)}
 button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -265,8 +248,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .dot.live{background:var(--off);box-shadow:0 0 0 4px color-mix(in srgb,var(--off) 25%,transparent)}
 .btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .pick-wrap{position:relative}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .pick-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:min(340px,calc(100vw - 32px));max-height:min(60vh,420px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px}
@@ -279,13 +260,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pick-menu .pm-add{border-top:1px solid var(--line);border-radius:0 0 6px 6px;margin-top:4px;color:var(--accent);font-weight:600}
 #songList .song-row button.pm-mv{padding:7px 14px}
 #songList .song-row button.pm-mv:disabled{opacity:.3}
-.pick-menu .pm-bm{display:flex;align-items:center;gap:2px} .pick-menu .pm-bm>button[role=menuitem]{flex:1;min-width:0}
+.pick-menu .pm-bm{display:flex;align-items:center;gap:2px} .pick-menu .pm-bm>button:not(.pm-bm-ed){flex:1;min-width:0}
 .pick-menu button.pm-bm-ed{width:auto;flex:none;padding:8px 10px;color:var(--muted)}
 .pick-menu .pm-bm-add{color:var(--accent);font-weight:600}
 .pick-menu .pm-pick{justify-content:flex-start;min-height:44px} .pick-menu .pm-pick.on{background:var(--accent-soft)} .pick-menu .pm-pick+.pm-pick{margin-top:2px}
 .pick-menu .pm-no{flex:none;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--muted);border-radius:7px;display:grid;place-items:center;font:600 13px/1 var(--font-mono)} .pick-menu .pm-pick.on .pm-no{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .pick-menu .pm-foot{position:sticky;bottom:-6px;display:flex;gap:8px;margin:4px -6px -6px;padding:8px;background:var(--surface);border-top:1px solid var(--line)} .pick-menu .pm-foot button{width:auto;min-height:44px;justify-content:center;padding:8px 14px;border-radius:var(--r-pic);background:var(--soft)} .pick-menu .pm-foot .primary{flex:1;background:var(--accent);color:var(--accent-ink);font-weight:600} .pick-menu .pm-foot button:disabled{opacity:.45}
-.pick-menu .pm-head{padding:8px 10px 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .pick-menu .pm-sep{border-top:1px solid var(--line);margin:4px 0}
 .bm-in{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);margin-top:8px}
 .pick-menu .pm-empty{padding:10px;color:var(--muted);font-size:13px}
@@ -297,9 +277,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .part-row .sel{flex:1 1 140px;min-width:0}
 .part-row button{padding:7px 12px}
 .song-row .move{flex:0 1 auto;max-width:140px}
-.pick-menu .pm-parts{display:flex;flex-wrap:wrap;gap:6px;padding:6px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.pick-menu .pm-parts button{width:auto;flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px}
-.pick-menu .pm-parts button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .link-box,.share-box{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .share-box{margin-top:10px}
 .share-box #shareName{flex:1 1 200px}
@@ -336,7 +313,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .fold>summary .count{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--muted);margin-left:6px}
 .link-btn{background:none;border:0;padding:4px 0;color:var(--accent);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;width:auto}
 .fold-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
-.lib-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .sep-box{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:8px;background:var(--lane-alt)}
 .sep-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .bar{flex:1 1 160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:320px}
@@ -350,12 +326,9 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .danger{color:var(--off);border-color:var(--off)}
 .lyr{padding:8px 10px 6px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--surface)}
 .lyr-text{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.lyr-sheet{flex:none;flex-direction:column;gap:2px;padding:6px 10px;font-size:11px;color:var(--muted)}
+.lyr-sheet{flex:none;flex-direction:column;gap:2px;padding:6px 10px;font-size:12px;color:var(--muted)}
 .lyr-sheet:hover{color:var(--fg)}
 /* the lyrics-sheet shortcuts: same teal look as the Target note and Key buttons */
-.acc-btn,.lyr-sheet.acc-btn{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));color:var(--accent);border-radius:8px}
-.acc-btn:hover,.lyr-sheet.acc-btn:hover{background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.acc-btn:active{background:var(--accent);color:var(--accent-ink)}
 .lyr-now{font-family:var(--font-display);font-weight:700;font-size:clamp(18px,3.6vw,24px);line-height:1.25;min-height:1.25em;overflow-wrap:anywhere;color:var(--fg)}
 .lyr-now.waiting{color:var(--muted)}
 .lyr-prev{opacity:.75}
@@ -374,7 +347,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .lyr-tapbtns .lyr-place:disabled{opacity:.45}
 @media (max-width:480px){.lyr-tapbtns .lyr-sheet:not(.lyr-place) span{display:none}.lyr-tapbtns{gap:5px}.lyr-tapbtns .lyr-sheet{padding:7px 8px}}
 .lyr-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
-.warm-row{align-items:center;gap:8px;margin-bottom:6px} .warm-row .small{flex:1 1 160px}
 .ap-block{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .ap-note{color:var(--accent)}
 .key-in{-webkit-text-security:disc;text-security:disc}
@@ -471,7 +443,7 @@ button.confirmed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px;max-width:75ch}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 /* the version sits under the title, in the gap, so it takes no room from the song name */
-#verMark{font-size:11px;vertical-align:baseline;margin-left:6px}
+#verMark{font-size:12px;vertical-align:baseline;margin-left:6px}
 /* keyboard shortcut list */
 .sc-h{font-size:14px;margin:14px 0 6px} .sc-list{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0;font-size:14px;align-items:baseline} .sc-list dd{margin:0}
 .sc-list kbd{font-family:var(--font-mono);font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:nowrap}
@@ -504,7 +476,7 @@ body.typing .dock{display:none}   /* the keyboard is open: the bar steps aside (
 .hd-btns>button:first-child{border-radius:12px 0 0 12px} .hd-btns>button:last-child,.hd-btns>#settingsBtn:has(+[hidden]){border-radius:0 12px 12px 0}
 header .mute-btn,header .hd-btn{justify-content:center}   /* the header buttons are one size */
 .hd-btn{padding:6px 8px;line-height:0;position:relative}
-.hd-n{position:absolute;top:2px;left:calc(50% + 8px);z-index:1;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 11px/18px var(--font-mono);text-align:center}
+.hd-n{position:absolute;top:2px;left:calc(50% + 8px);z-index:1;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:600 12px/18px var(--font-mono);text-align:center}
 .hd-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
 /* Songs and Settings: a full screen over any tab, with its own Close button */
 .screen{position:fixed;inset:0;z-index:55;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -563,7 +535,7 @@ body.studying :is(#prevSong,#nextSong,.prac-more,.lane-bm,.lane-mic,#toneBtn,#me
 .dock .tr-play .lane-bm .sec-btn{position:relative;width:var(--h-main);height:var(--h-main);min-width:0;padding:0;justify-content:center;border:0;border-radius:var(--r-pic);background:var(--soft);opacity:1}
 .dock .tr-play .lane-bm .sec-btn svg{width:20px;height:20px}
 .dock .tr-play .lane-bm .sec-btn[aria-expanded="true"]{color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
-.lane-bm .bm-n{position:absolute;top:3px;right:5px;font-size:11px;line-height:1}
+.lane-bm .bm-n{position:absolute;top:3px;right:5px;font-size:12px;line-height:1}
 .lane-bm .pick-menu{left:auto;right:0;top:auto;bottom:calc(100% + 18px)}
 body.lane-editing .dock .lane-bm{display:none}
 @media (max-width:370px){ .dock .tr-play>button,.dock .prac-more>button,.dock .tr-play .lane-bm .sec-btn{width:44px;height:44px} }   /* six in a row on a narrow phone, 8 px apart */
@@ -650,7 +622,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <div class="sheet-view" id="sheetView" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-bar">
     <b id="sheetTitle">Lyrics</b>
-    <div class="sheet-top"><button id="shapesAll" type="button" aria-pressed="false" title="Show or hide the melody shape of every line"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-6 6-6s3 8 6 8 3-5 6-5"/></svg><span id="shapesAllLbl">Show all shapes</span></button><span class="sheet-type" role="group" aria-label="Text size"><button id="sheetSmaller" type="button" aria-label="Smaller text" title="Smaller text">A−</button><button id="sheetBigger" type="button" aria-label="Bigger text" title="Bigger text">A+</button></span><span class="sheet-top-r"><button id="sheetClose" type="button">Close</button></span></div>
+    <div class="sheet-top"><button id="shapesAll" type="button" aria-pressed="false" title="Show or hide the melody shape of every line"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-6 6-6s3 8 6 8 3-5 6-5"/></svg><span id="shapesAllLbl">Show all shapes</span></button><span class="sheet-type" role="group" aria-label="Text size"><button id="sheetSmaller" type="button" aria-label="A−, smaller text" title="Smaller text">A−</button><button id="sheetBigger" type="button" aria-label="A+, bigger text" title="Bigger text">A+</button></span><span class="sheet-top-r"><button id="sheetClose" type="button">Close</button></span></div>
   </div>
   <div class="sheet-body"><table class="sheet" id="sheetTable"></table><p class="small" id="sheetHint">Tap a line of your part to go there. Long-press to loop it.</p></div>
   <div class="sheet-nav" id="sheetNav"><button id="sheetVoice" type="button" aria-pressed="true" aria-label="Voice" title="Guide voice on or off"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M17 5.5c1.3 1.4 1.3 4.1 0 5.5"/><path d="M20 3c2.6 2.8 2.6 8.2 0 11"/></svg></button><button id="sheetPlay" type="button" class="primary" aria-label="Play" title="Play / pause (Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button><div class="pick-wrap lane-bm"><button id="sheetBm" type="button" class="sec-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Bookmarks" title="Bookmarks: save a passage or open a saved one (sections of the song inside too)"><svg class="bm-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span class="bm-n" hidden></span></button></div></div>
@@ -712,12 +684,8 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   <button id="sugBtn" type="button" class="upd-btn" hidden>Suggestions</button>
   <button id="updBtn" type="button" class="upd-btn" hidden><span class="upd-dot" aria-hidden="true"></span><span id="updLbl">Update</span></button>
   </div>
-  <!-- 3.2.25: the live scores are no longer shown (an open take has them since 3.2.31); Warm-up and Check-up are in the ⋯ menu; Play records (3.2.33).
-       later: remove this hidden section once player.js and live-voice.js stop writing the scores -->
-  <section id="liveScores" hidden>
-    <div class="rd-scores" aria-live="off"><div class="rd-score" data-tab="practise"><span>Off by</span><b id="rCents">–</b></div><div class="rd-score" data-tab="practise"><span>On pitch</span><b id="rScore">–</b></div><div class="rd-score" data-tab="practise"><span>On time</span><b id="rTime">–</b></div></div>
-    <span class="tempo-grp" hidden><select id="tempo" class="sel" aria-label="Tempo" title="Tempo: slower or faster, the pitch stays the same"><option value="1" selected>Tempo 100%</option></select></span>
-  </section>
+  <!-- the chosen speed; the speed pop-up on the graph sets it (js/ui/speed.js), so the list itself is not shown -->
+  <span class="tempo-grp" hidden><select id="tempo" class="sel" aria-label="Tempo" title="Tempo: slower or faster, the pitch stays the same"><option value="1" selected>Tempo 100%</option></select></span>
 
   <section class="panel result" id="result" data-tab="practise" hidden>
     <h2>Check-up</h2>
@@ -1250,7 +1218,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.5.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.5.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====

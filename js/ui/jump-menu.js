@@ -19,7 +19,7 @@ let picked = null; // choosing several bookmarks to play: their ids in the order
 // two buttons open the one menu: in the play row, and in the lyrics sheet (3.2.50). The menu moves to the button that asked
 let opener = '#secBtn';
 const isOpen = () => !$('#secMenu').hidden;
-export function openJumpMenu() {
+function openJumpMenu() {
   if (picked) {
     paintPicking();
     return;
@@ -109,6 +109,7 @@ function paintPicking() {
   const button = (cls, html, run) => {
     const b = document.createElement('button');
     b.type = 'button';
+    b.setAttribute('role', 'menuitem');
     b.className = cls;
     b.innerHTML = html;
     b.addEventListener('click', (e) => {

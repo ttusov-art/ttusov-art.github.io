@@ -41,7 +41,7 @@ export function renderBackPick() {
   }
 }
 
-export async function useBacking(i) {
+async function useBacking(i) {
   const b = S.curBacks[i];
   if (!b) return;
   stop();
