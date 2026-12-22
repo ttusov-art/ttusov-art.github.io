@@ -121,7 +121,7 @@ async function prepareTempo0() {
     if (!S.prepP || S.prepP.rate === r || S.rate === 1) tempoLoading(null);
   }
 }
-// speed: a quick slider in the graph's corner, 50–100 %, applied when you let go (the slowed sound takes a moment to prepare)
+// speed: a quick slider beside the speed button on the graph, 50–100 %, applied when you let go (the slowed sound takes a moment to prepare)
 export function spdPaint() {
   const b = document.getElementById('spdBtn');
   if (!b) return;

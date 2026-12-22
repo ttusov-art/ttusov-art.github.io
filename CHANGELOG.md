@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.43 (22/12/2026)
+- Cleanup: the styles of the Bookmarks button stood in two places since it moved to the play row (3.2.39); now in one. Its hidden word "Bookmarks" is gone, and comments name the new places. Nothing looks or works differently.
+
 ## 3.2.42 (21/12/2026)
 - **Fixed: with a take open, Voice and Backing did nothing visible.** Their pop-up (3.2.37) was hidden while a take is open, so a tap seemed to do nothing. It shows now; Voice and Backing can be turned on and off and set while the take plays. (The test pressed the buttons through code, so it missed this; it now clicks them like a finger.)
 - **New: You, your recorded voice (your wish).** While a take is open, a third switch, **You**, sits next to Voice and Backing: on/off and the volume of your own recording, also while it plays. The phone remembers it.

@@ -79,7 +79,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 ## Ideas
 - A tap on the song map (under the graph) that closes a pop-up still jumps there; the graph itself no longer reacts to such a tap (3.2.40). Same rule for both?
 - The check-up report's Listen plays your voice at a fixed volume; it could follow **You** (3.2.42).
-- Cleanup: the CSS for the Bookmarks button is written twice since it moved to the play row (3.2.39): the shared `:is(.lane-bm,.lane-mic)` rules from its time on the graph, and `.dock .tr-play .lane-bm` that undoes them. Take `.lane-bm` out of the shared ones. With it, comments that still say "corner buttons" (`index.html`, `js/ui/speed.js`) and "four volume sliders" (`js/ui/sound-pop.js`).
 - `pc-voltake` and `pc-take-muted` (3.2.42) are saved with `localStorage` directly, like the other volumes; move all of them onto `js/prefs.js` together.
 - An open take's sections: *Save as practice list*, as in the check-up report (left out to keep it lean).
 - Cleanup (later): since 3.2.29 the app no longer uses `js/lib/wav.js` (only the tests make backings with it); it could leave `APP_FILES` and move under `tests/`.
@@ -112,6 +111,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.43: cleanup of the Bookmarks button's styles.
 - 3.2.42: an open take's Voice and Backing work again; You sets your recorded voice (your wish).
 - 3.2.41: Practise asks to turn on the microphone when it is off (your wish).
 - 3.2.40: a tap on the graph that closes a pop-up or menu does not play or pause (your wish).

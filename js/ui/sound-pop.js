@@ -1,5 +1,5 @@
-// The sound pop-up: a tap on Voice, Backing, Tone or Click on the graph opens it, with that sound's on/off and its volume (3.2.37).
-// The four volume sliders (#volGuide, #volBack, #volTone, #volMet) live here since 3.2.37; before, they were in Settings → Volume.
+// The sound pop-up: a tap on Voice, Backing, Tone, Click or You (an open take) on the graph opens it, with that sound's on/off and its volume (3.2.37).
+// The volume sliders (#volGuide, #volBack, #volTone, #volMet; #volTake since 3.2.42) live here since 3.2.37; before, they were in Settings → Volume.
 // Their own 'input' listeners (index.html, metronome.js) still show the %, set the gains and save the volume (pc-vol… keys).
 import { $ } from '../state.js';
 
