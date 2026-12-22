@@ -3,7 +3,7 @@
 import { sheetColours } from './checkup-report.js';
 import { S, $ } from '../state.js';
 import { readJSON, readText, save, saveJSON } from '../prefs.js';
-import { stop, play } from './player.js';
+import { stop, play, seek } from './player.js';
 import { dlg } from './messages.js';
 import { songTime } from '../time.js';
 import { linesInCell, sectionsOf, sectionType, sheetFromLyrics, sheetMap } from '../lib/lyric-sheet.js';
@@ -65,13 +65,13 @@ const el = (tag, cls, text) => {
   if (text != null) e.textContent = text;
   return e;
 };
-// a line of your part with a time: tap for its shape, hold for a loop. Row numbers: see subRows
+// a line of your part with a time: a tap goes there, holding loops it. Row numbers: see subRows
 function makeTappable(td, row, span) {
   td.classList.add('tap');
   td.dataset.r = row;
   td.dataset.a = span.a;
   td.dataset.b = span.b;
-  td.title = 'Tap to see the melody shape';
+  td.title = 'Tap to go to this line, hold to loop it';
   td.setAttribute('role', 'button');
   td.tabIndex = 0;
 }
@@ -93,8 +93,8 @@ export function openSheet() {
     bodyRows(sh, show, labels, mine, spans, split),
   );
   $('#sheetHint').textContent = spans.some(Boolean)
-    ? 'Tap a line of your part to see the shape of its melody. Long-press to loop it.'
-    : 'Time your lines first (Lyrics, Tap to time). Then you can tap a line for its melody and the sheet follows the song.';
+    ? 'Tap a line of your part to go there. Long-press to loop it.'
+    : 'Time your lines first (Editor, Time lyrics). Then you can tap a line to go there, and the sheet follows the song.';
   applySheetType();
   $('#sheetView').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -347,7 +347,19 @@ export function initSheet() {
   $('#sheetPlay').addEventListener('click', () => (S.playing || S.review ? stop() : play()));
   $('#sheetSmaller').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs - 1) }));
   $('#sheetBigger').addEventListener('click', () => setSheetType({ fs: textSize(sheetType().fs + 1) }));
-  initSheetLoop(); // before the shapes: a long press must be able to stop the tap
+  initSheetLoop(); // before the tap: a long press must be able to stop it
+  // a tap (or Enter) moves the playhead to the line; a song that plays goes on from there (3.2.56)
+  const goToLine = (td) => {
+    if (!td) return;
+    if (S.review) stop(); // a recording that plays
+    seek(+td.dataset.a);
+  };
+  $('#sheetTable').addEventListener('click', (e) => goToLine(e.target.closest('td.tap')));
+  $('#sheetTable').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.matches('td.tap')) return;
+    e.preventDefault();
+    goToLine(e.target);
+  });
   initShapes();
   initSheetPdf();
 }

@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.56 (22/12/2026)
+- **Lyrics sheet: a tap on a line goes there (your wish).** The playhead moves to the start of that line; if the song is playing, it goes on from there. Holding a line still loops it.
+- **Melody shapes only with the button** Show all shapes / Hide all shapes: for every line or for none. The phone remembers it per song. Single lines you had open before are closed.
+
 ## 3.2.55 (22/12/2026)
 - **A calmer Editor (your wish),** in the look of the other tabs:
   - **Edit target line** and **Time lyrics** stand right under the graph and stay there: Done editing and Stop timing are where you tapped (they slid out of sight below the note tools).

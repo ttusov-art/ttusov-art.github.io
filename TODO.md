@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: lyrics sheet: tap lines while the song plays and while paused, scroll without jumping by accident, hold still loops (since 3.2.56).
 - Phone, moderator: Editor on a real song: open Pitch line and Beat grid, change the tempo and the sensitivity, time a few lyric lines; go through one step of the set-up guide (since 3.2.55).
 - Phone, moderator: Settings → Admin unlocked: every tool easy to read and tap in dark and light (since 3.2.52).
 - Phone, moderator: Songs: change the part, ⋯ on a song with a suggestion, switch a kept backing (since 3.2.51).
@@ -121,6 +122,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.56: a tap on a line in the lyrics sheet goes there; shapes only with the button (your wish).
 - 3.2.55: a calmer Editor, the moderator's tools in folds (your wish).
 - 3.2.54: the Bookmarks menu in the lyrics sheet stays inside the screen on a phone.
 - 3.2.53: Play in the lyrics sheet mirrors the main one, with the red dot in Practise (your wish).

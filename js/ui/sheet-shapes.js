@@ -1,37 +1,19 @@
 // The melody of a line, drawn as a thin line under its words in the lyrics sheet, with a dot that runs along.
 import { S, $ } from '../state.js';
 import { targetAt } from '../target.js';
+import { forget, readText, save } from '../prefs.js';
 
 const lines = () => [...document.querySelectorAll('#sheetTable td.tap')];
 const shapeOf = (td) => td.querySelector('.shape');
 
-// which lines show their shape is remembered per song
+// shapes are shown for all lines or for none (3.2.56: a tap on a line goes there now); remembered per song.
+// Until 3.2.55 the device kept a list of lines here; such a list counts as "none".
 const storeKey = () => (S.cur && S.cur.libId != null ? 'pc-shapes-' + S.cur.libId : null);
-function savedRows() {
-  const k = storeKey();
-  if (!k) return [];
-  try {
-    return JSON.parse(localStorage.getItem(k) || '[]');
-  } catch (e) {
-    return [];
-  }
-}
-function saveShapes() {
-  const k = storeKey();
-  if (!k) return;
-  const r = lines()
-    .filter(shapeOf)
-    .map((td) => +td.dataset.r);
-  try {
-    if (r.length) localStorage.setItem(k, JSON.stringify(r));
-    else localStorage.removeItem(k);
-  } catch (e) {}
-}
-// the rows got other contents (a new PDF, a rebuilt sheet): the remembered numbers would point to other lines
-export function forgetShapes() {
-  try {
-    localStorage.removeItem(storeKey());
-  } catch (e) {}
+const showsAll = () => !!storeKey() && readText(storeKey()) === 'all';
+function remember(on) {
+  if (!storeKey()) return;
+  if (on) save(storeKey(), 'all', 'that the shapes are shown');
+  else forget(storeKey());
 }
 function paintButton() {
   const all = lines(),
@@ -40,28 +22,15 @@ function paintButton() {
   $('#shapesAllLbl').textContent = on ? 'Hide all shapes' : 'Show all shapes';
   $('#shapesAll').hidden = !all.length;
 }
-// the sheet was drawn again: the shapes that were open come back
+// the sheet was drawn again: shapes that were shown come back
 export function reopenShapes() {
-  const rows = savedRows();
   paintButton();
-  if (!rows.length) return;
-  requestAnimationFrame(() => {
-    lines().forEach((td) => {
-      if (rows.includes(+td.dataset.r) && !shapeOf(td)) toggleShape(td);
-    });
-    paintButton();
-  });
+  if (showsAll()) requestAnimationFrame(() => setShapesAll(true));
 }
 function setShapesAll(on) {
   lines().forEach((td) => {
     if (!!shapeOf(td) !== on) toggleShape(td);
   });
-  saveShapes();
-  paintButton();
-}
-function tapShape(td) {
-  toggleShape(td);
-  saveShapes();
   paintButton();
 }
 function toggleShape(td) {
@@ -172,18 +141,10 @@ export function moveDots(t) {
 const redrawAll = (ink) => document.querySelectorAll('#sheetTable .shape').forEach((b) => b._draw && b._draw(ink));
 
 export function initShapes() {
-  $('#shapesAll').addEventListener('click', () =>
-    setShapesAll($('#shapesAll').getAttribute('aria-pressed') !== 'true'),
-  );
-  $('#sheetTable').addEventListener('click', (e) => {
-    const td = e.target.closest('td.tap');
-    if (td) tapShape(td);
-  });
-  $('#sheetTable').addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td.tap')) {
-      e.preventDefault();
-      tapShape(e.target);
-    }
+  $('#shapesAll').addEventListener('click', () => {
+    const on = $('#shapesAll').getAttribute('aria-pressed') !== 'true';
+    setShapesAll(on);
+    remember(on);
   });
   window.addEventListener('beforeprint', () =>
     redrawAll(document.body.classList.contains('print-light') ? '#888' : '#000'),

@@ -10,7 +10,6 @@ import { unpubMark } from './unpublished.js';
 import { applyLyricText, lyrPendingCheck, lyrSnapping } from './lyric-editor.js';
 import { readPdfTable } from '../lib/pdf-table.js';
 import { bestColumn, fitRows, sheetColumns } from '../lib/lyric-sheet.js';
-import { forgetShapes } from './sheet-shapes.js';
 import { openSheet, renderSheetBtns, sheetIsOpen } from './sheet.js';
 
 const part = () => S.curPart || S.part;
@@ -99,7 +98,6 @@ function useColumn(again) {
 
 // ----- "Rebuild sheet from these lines", and back to the PDF's own rows -----
 function saveSheet() {
-  forgetShapes();
   if (!S.cur || S.cur.libId == null) return;
   saveSoon(S.cur.libId, { sheet: S.sheet });
   unpubMark(S.curPart, curSongName());
