@@ -42,7 +42,7 @@ export function size() {
     w = canvas.clientWidth || canvas.parentElement.clientWidth,
     h = laneH();
   if (lane.falls) {
-    lane.label = Math.round(Math.max(52, Math.min(76, h * 0.26))); // the piano's height
+    lane.label = Math.round(Math.max(44, Math.min(60, h * 0.19))); // the piano's height
     document.body.style.setProperty('--keys-h', lane.label + 'px');
   }
   S.laneCW = lane.falls ? h - lane.label + LABELW : canvas.clientWidth || 0; // how long time runs on screen, for beat.js

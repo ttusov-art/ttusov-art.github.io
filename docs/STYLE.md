@@ -69,8 +69,8 @@ Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`)
 ## A phone held sideways (3.10.0)
 
 Listen and Practise: notes fall onto a piano. Three columns (`css/fall.css`): titles, messages and tabs on the left (148 px); lyrics on one
-line, the song map upright and the graph in the middle; on the right what the upright graph carries on top, then the play buttons, Play
-lowest and widest. Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the
+line, the graph in the middle with the song map upright on its right; on the right what the upright graph carries on top, then the play
+buttons: Repeat song or ⋯ and Bookmarks, under them Previous, Next and Start over, Play lowest and widest. Nothing scrolls. The piano has the colours of the upright keys (`--key-white`, `--key-black` …, 3.10.1), so it is dark in dark mode; the
 target's key is teal with a teal edge, your voice in its grade colour, a pressed key a stronger teal. The orange playhead is the line where the notes touch the keys.
 
 ## An open take (3.2.29 to 3.2.34)

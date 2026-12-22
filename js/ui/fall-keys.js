@@ -8,7 +8,7 @@ import { canvas } from './graph.js';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const FRONT = 12 / 7; // a white key's width at the front, in semitones
-const BLACK_LEN = 0.6; // how far the black keys reach
+const BLACK_LEN = 0.56; // how far the black keys reach
 const isBlack = (m) => BLACK.includes(((m % 12) + 12) % 12);
 // the left edge of a white key's front, counted in semitones (C of an octave starts at 12 × octave, as its row does)
 const frontOf = (m) => 12 * Math.floor(m / 12) + WHITE.indexOf(((m % 12) + 12) % 12) * FRONT;
@@ -75,7 +75,7 @@ export function drawFallKeys(g, v, lit, dot) {
     if (m >= lo && m <= hi) paint(m, x, w, H);
     g.fillStyle = colOf('--lane-c');
     g.fillRect(Math.round(x) - 0.5, top, 1, H);
-    if (m >= lo && m <= hi) name(m, x + w / 2, top + H - 9, w);
+    if (m >= lo && m <= hi) name(m, x + w / 2, top + H - 6, w);
   }
   for (let m = lo; m <= hi; m++) {
     if (!isBlack(m)) continue;
@@ -84,7 +84,7 @@ export function drawFallKeys(g, v, lit, dot) {
     g.fillStyle = colOf('--key-black');
     g.fillRect(x, top, rh - 1, h);
     paint(m, x, rh - 1, h);
-    name(m, x + rh / 2 - 0.5, top + h - 8, rh - 6);
+    name(m, x + rh / 2 - 0.5, top + h - 7, rh - 6);
   }
   g.fillStyle = colOf('--warm'); // the playhead: here a note is sung
   g.fillRect(0, top - 2, W, 2);

@@ -144,6 +144,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.10.2: sideways: shorter keys, the song map on the right, Previous, Next and Start over right above Play (your wishes).
 - 3.10.1: the sideways piano in the look of the upright keys (your wish).
 - 3.10.0: a phone held sideways shows falling notes over a piano (your idea).
 - 3.9.0: all windows in the look of the main tabs; no Pedal in the key window (your wishes).

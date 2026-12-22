@@ -53,6 +53,11 @@ def main():
                 lost = page.evaluate(REACH)
                 check(f"{w} × {h}, {name}: all buttons in reach", falls(page) and lost == [], str(lost))
             size = page.evaluate("[document.documentElement.scrollWidth, $('#lane').clientHeight / innerHeight, $('#lane').clientWidth / innerWidth]")
+            at = page.evaluate("Object.fromEntries(['prevSong', 'nextSong', 'restart', 'secBtn', 'play', 'lane', 'ovw'].map((id) => [id, document.getElementById(id).getBoundingClientRect().toJSON()]))")
+            check(f"{w} × {h}: the song map is right of the graph", at["ovw"]["left"] >= at["lane"]["right"] - 1, str(at))
+            if h > 310:
+                row = [at[b] for b in ("prevSong", "nextSong", "restart")]
+                check(f"{w} × {h}: Previous, Next and Start over right above Play", all(0 < at["play"]["top"] - r["bottom"] < 10 for r in row) and at["secBtn"]["bottom"] < row[0]["top"], str(at))
             check(f"{w} × {h}: no sideways scrolling, the graph has the height", size[0] <= w and size[1] > 0.8 and size[2] > 0.4, str(size))
             for b, m in (("#secBtn", "#secMenu"), ("#pracMore", "#pracMenu"), ("#guideBtn", "#sndPop"), ("#spdBtn", "#spdPop")):
                 page.locator(b).tap()

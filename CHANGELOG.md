@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.10.2 (22/12/2026)
+- **Phone held sideways (your wishes):** the piano keys are about a quarter shorter, so the falling notes get more room. The song map stands on the right of the graph. Previous song, Next song and Start over are right above Play; Repeat song (or ⋯) and Bookmarks are above them.
+
 ## 3.10.1 (22/12/2026)
 - **Phone held sideways: the piano looks like the keys in the upright view (your wish):** the same colours in dark and light, the same note names, and the same teal mark on the target note. Before, it was black and white.
 
