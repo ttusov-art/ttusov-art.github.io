@@ -2,7 +2,7 @@
    the rows line up; a setting has its name left and its control right; what is used now and then is folded. */
 
 /* the two tools, always in the same place right under the graph; Done editing / Stop timing stands where you tapped */
-#edFold { padding: 10px 12px; gap: 8px; }
+#edFold { padding: 6px 12px; gap: 8px; }   /* what stands here is taken from the graph's height */
 #edFold > button { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 14px; }
 #edFold > #playDone { flex: 1 1 100%; }
 #edFold .member-tip { order: 9; flex: 1 1 100%; }

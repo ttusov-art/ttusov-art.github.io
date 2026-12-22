@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.2.57 (22/12/2026)
+- The graph in the Editor is a little higher again (the two buttons under it take less room).
+
 ## 3.2.56 (22/12/2026)
 - **Lyrics sheet: a tap on a line goes there (your wish).** The playhead moves to the start of that line; if the song is playing, it goes on from there. Holding a line still loops it.
 - **Melody shapes only with the button** Show all shapes / Hide all shapes: for every line or for none. The phone remembers it per song. Single lines you had open before are closed.

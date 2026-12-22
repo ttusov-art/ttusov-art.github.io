@@ -65,8 +65,15 @@ def main():
             page.wait_for_timeout(1200)
             page.evaluate("S.beat = { bpm: 120, offset: 0, auto: false }; S.win = 8; S.pdelay = 0; seek(10)")
             box = page.locator("#lane").bounding_box()
-            x = lambda t: box["x"] + 44 + (box["width"] - 44) * 0.3 + (t - page.evaluate("S.pos")) * (box["width"] - 44) / page.evaluate("S.win")
-            y = lambda part: box["y"] + box["height"] * part
+            # where a time or a height is on the graph as it stands now: its size differs per tab (3.2.57: an old
+            # measurement hit the loop handle by luck, until the Editor's rows moved the graph 7 px)
+            now = lambda: page.locator("#lane").bounding_box()
+            def x(t):
+                b = now()
+                return b["x"] + 44 + (b["width"] - 44) * 0.3 + (t - page.evaluate("S.pos")) * (b["width"] - 44) / page.evaluate("S.win")
+            def y(part):
+                b = now()
+                return b["y"] + b["height"] * part
             return page, box, x, y
 
         # ========== phone ==========
