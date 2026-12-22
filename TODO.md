@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: the Songs tab: in reach, the number readable, the last song in a long list not hidden behind the tabs; scrolling the list does not scroll the page behind; searching or typing a link there with the keyboard open (since 3.2.49).
 - Phone: Practise bookmarks in dark mode with your real lists: easy to read and tap, no row wraps, also with large phone text (since 3.2.48).
 - Phone, with your real voice: Practise bookmarks with a few repeats: one entry in Your recordings; do first → last and the words match what you heard? Listen plays the last repeat. The same with a loop (since 3.2.47).
 - Phone: Bookmarks → Play several in a row…: tap three, Play: they go round until Stop, also with the screen locked (since 3.2.46).
@@ -117,6 +118,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.49: Songs is the first tab at the bottom (your wish).
 - 3.2.48: a calmer Practise bookmarks window (your wish).
 - 3.2.47: one entry with a summary for a whole practice session (your wish).
 - 3.2.46: play several bookmarks in a row from the Bookmarks menu, round and round (your wish).

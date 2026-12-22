@@ -58,7 +58,7 @@ def main():
 
         # ---------- a new phone starts in Listen ----------
         check("a new phone starts in Listen", mode() == "listen" and current() == ["listen"] and js("S.mode") == "listen", f"{mode()} {current()}")
-        check("the tab buttons say their key", js("[...document.querySelectorAll('#tabBar button')].map(b => b.title)") == ["Listen (1)", "Practise (2)", "Editor (3)"])
+        check("the tab buttons say their key", js("[...document.querySelectorAll('#tabBar button')].map(b => b.title)") == ["Songs (O): your library; the number is how many songs this part has", "Listen (1)", "Practise (2)", "Editor (3)"])
 
         # ---------- each tab shows its controls and hides the others ----------
         open_song("Morning")
@@ -223,7 +223,32 @@ def main():
         tab(page, "listen")
 
         # ---------- Songs and Settings ----------
-        for name, other in (("songs", "settings"), ("settings", "songs")):
+        # Songs is the first tab (3.2.49): a screen above the tabs, which stay in sight
+        check("Songs is the first tab, not in the header", js("$('#tabBar').firstElementChild.id") == "songsBtn" and js("$('.hd-btns').children.length") == 2)
+        page.click("#songsBtn")
+        fit = js("(() => { const r = $('#songsScreen').getBoundingClientRect(), t = $('#tabBar').getBoundingClientRect(); return [r.top, r.width === innerWidth, Math.abs(r.bottom - t.top) < 1.5]; })()")
+        check("Songs opens above the tabs", fit == [0, True, True] and js("[...document.querySelectorAll('#tabBar [aria-current]')].map(b => b.id)") == ["songsBtn"], str(fit))
+        check("the page and the play row behind it cannot be reached, the tabs can", js("[$('.wrap').inert, $('#dock .tr-play').inert, $('#dock').inert]") == [True, True, False] and js("document.activeElement.id") == "songsTitle")
+        page.click("#tabListen")
+        check("the tab you came from closes it", not seen("#songsScreen") and mode() == "listen" and current() == ["listen"] and js("!$('.wrap').inert && !$('#dock .tr-play').inert"))
+        for m in ("practise", "editor", "listen"):
+            tab(page, m)
+            key("o")
+            ok = seen("#songsScreen")
+            page.keyboard.press("Escape")
+            check(f"key O opens Songs, Esc goes back to {m}", ok and not seen("#songsScreen") and mode() == m)
+        key("o")
+        page.go_back()
+        wait(400)
+        check("the phone's Back leaves Songs, not the app", not seen("#songsScreen") and not seen("#backToast") and page.url.startswith(base))
+        page.click("#songsBtn")
+        page.click("#tabEditor")
+        page.wait_for_function("document.body.dataset.mode === 'editor'")
+        check("another tab from Songs", not seen("#songsScreen") and current() == ["editor"])
+        page.click("#songsBtn")
+        key("1")
+        check("and with its key", not seen("#songsScreen") and mode() == "listen")
+        for name in ("settings",):
             box, opener = f"#{name}Screen", f"#{name}Btn"
             check(f"{name}: closed at the start", not seen(box) and js("(s) => document.querySelector(s).getAttribute('aria-expanded')", opener) == "false")
             page.locator(opener).click()
@@ -251,12 +276,21 @@ def main():
         # in the Songs screen: its contents, and opening a song closes it
         screen(page, "songs")
         check("Songs holds the part list, the song list, Add songs and Load backing", all(seen(s) for s in ("#partSel", "#songList", "#guidePick", "#songPanel", "#libPanel")))
-        check("the Songs button shows how many songs", js("$('#libN').textContent") == "2" and seen("#libN"))
+        check("the Songs tab shows how many songs", js("$('#libN').textContent") == "2" and seen("#libN"))
         rows = js("[...document.querySelectorAll('#songList .song-row b')].map(b => b.textContent)")
         check("both songs are listed", sorted(rows) == ["Evening", "Morning"], str(rows))
         js("[...document.querySelectorAll('#songList .song-row')].find(r => r.querySelector('b').textContent === 'Evening').querySelector('button').click()")
         page.wait_for_function("$('#songName').textContent === 'Evening'")
         check("opening a song closes the Songs screen", not seen("#songsScreen") and mode() == "listen")
+        # Practise goes to Practise; with the microphone off it asks first
+        was = js("$('#micOn').checked")
+        js("$('#micOn').checked = true")
+        screen(page, "songs")
+        page.locator("#songList .song-row", has_text="Morning").get_by_role("button", name="Practise").click()
+        page.wait_for_function("$('#songName').textContent === 'Morning' && document.body.dataset.mode === 'practise'")
+        check("a song's Practise button opens it in Practise", not seen("#songsScreen") and current() == ["practise"])
+        tab(page, "listen")
+        js("(on) => { $('#micOn').checked = on; }", was)
         # in the Settings screen: Settings, then Admin at the bottom
         screen(page, "settings")
         order = js("(() => { const a = $('#setPanel'), b = $('#leadPanel'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); })()")
@@ -396,8 +430,14 @@ def main():
             graph: [...h('#micLbl'), ...h('.lane-read'), ...h('.lane-snd button')] }; })()""")
         check("phone: main rows are 48 high, other buttons 40, those on the graph 34 (3.2.25), Play 56", set(sc["main"]) == {48} and set(sc["small"]) == {40} and set(sc["graph"]) == {34} and sc["play"] == 56, str(sc))
         check("phone: the play row has rounded rectangles without frames (3.2.17), Play's corner bigger", sc["corner"] == ["14px", "18px"] and sc["frame"] == "0px", str(sc))
-        badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
-        check("phone: the song count on Songs stays clear of the dividing lines", badge[0] and badge[1] and badge[2] == "1", str(badge))
+        badge = pjs("(() => { const n = $('#libN'); n.hidden = false; n.textContent = '9'; const r = n.getBoundingClientRect(), b = $('#songsBtn').getBoundingClientRect(); return [r.left >= b.left && r.top >= b.top, r.right <= b.right, getComputedStyle(n).zIndex]; })()")
+        check("phone: the song count stays inside the Songs tab", badge[0] and badge[1] and badge[2] == "1", str(badge))
+        phone.tap("#songsBtn")
+        pwait(300)
+        phone.screenshot(path="/tmp/songs.png")
+        phone.tap("#tabListen")
+        pwait(300)
+        phone.screenshot(path="/tmp/songs2.png")
         pjs("$('#libN').hidden = true")
         # ---------- 3.2.25: Practise has no panel under the graph; REC and ⋯ (Warm-up, Check-up) sit in the play row ----------
         lane_h = lambda: pjs("Math.round($('#lane').getBoundingClientRect().height)")

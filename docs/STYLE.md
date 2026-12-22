@@ -37,7 +37,7 @@ mode), no decoration that does not help singing.
   3.2.25), so they hide fewer notes.
 - **Rounded rectangles** where a button is a single picture (the play row, the mic, the buttons on the graph), with a
   big corner (`--r-pic` 14, Play `--r-big` 18; Tõnis's wish 21/12/2026: no circles); **pills**
-  for words; a 12 px corner for groups (the header's three buttons).
+  for words; a 12 px corner for groups (the header's two buttons).
 - **One big button:** Play is 56 and teal. Nothing else on the main screen is that size.
 - **Practise** has the same look (3.2.24): the buttons in Your recordings and the running bars; the main step stays teal.
 - **The Editor** too (3.2.27): every button there; the note buttons keep their small groups, each one soft block (12 px corner, no frame, no lines between), like the header's group.
@@ -47,11 +47,11 @@ mode), no decoration that does not help singing.
 
 ## The main screen, top to bottom
 
-1. Header, one row: Part Coach and the version, the song name; mute, Songs and Settings as one group.
+1. Header, one row: Part Coach and the version, the song name; mute and Settings as one group.
 2. One card: the lyrics bar (always one line; a long line comes in parts; a see-through teal sheet symbol in its
    top right corner, and a tap anywhere on it opens the lyrics sheet), the graph (takes the room that is left; on it, top right: the readout box with note and your pitch; lower right,
    near the thumb: the mic, the speed under it, the sound switches under them, 3.2.39), the song map, the status line with the time.
-3. The dock: the play row above the tabs (Listen, Practise, Editor), with a thin line between them; Bookmarks is the
+3. The dock: the play row above the tabs (Songs with the number of songs, 3.2.49; Listen, Practise, Editor), with a thin line between them; Bookmarks is the
    play row's last button (3.2.39). In Practise
    Play records (a red dot on it while the microphone is on; a square while it records, 3.2.33), and the play row has ⋯,
    a small menu with Warm-up, Check-up and Key (3.2.25, 3.2.26).

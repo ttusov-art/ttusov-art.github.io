@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.2.49 (22/12/2026)
+- **Songs is a tab (your wish):** the first one at the bottom, Songs · Listen · Practise · Editor, in reach of the thumb; the header keeps Mute and Settings, so long song names have more room. The number of songs in the part sits on the tab. No Close button: any tab leaves Songs, and so do Back and Esc (to the tab you came from). Laptop: key `O`; `1` `2` `3` stay as they were.
+- **In the song list,** a tap on the song itself opens it in the tab you came from; **Practise** opens it in Practise (before, it stayed in Listen when you came from there).
+
 ## 3.2.48 (22/12/2026)
 - **A calmer Practise bookmarks window (your wish),** in the look of the main tabs: no frames, every setting and every song on one line.
   - One ✕ to close (Back and Esc work too); at the bottom only a big **▶ Start** with how much is chosen above it, always in sight.

@@ -38,9 +38,9 @@ def tab(page, name, wait=True):
 
 
 def screen(page, name, open=True):
-    """Open or close the full screen 'songs' or 'settings' with its top-bar button or its Close button"""
+    """Open or close 'songs' (a tab: closed by going back to the tab you were in) or 'settings' (its button, its Close button)"""
     shown = page.evaluate("(n) => !document.querySelector('#' + n + 'Screen').hidden", name)
     if shown == open:
         return
-    page.evaluate("([n, o]) => document.querySelector(o ? '#' + n + 'Btn' : '#' + n + 'Close').click()", [name, open])
+    page.evaluate("([n, o]) => document.querySelector(o ? '#' + n + 'Btn' : n === 'songs' ? '#tabBar [data-go="' + S.mode + '"]' : '#' + n + 'Close').click()", [name, open])
     page.wait_for_function("([n, o]) => document.querySelector('#' + n + 'Screen').hidden === !o", arg=[name, open])

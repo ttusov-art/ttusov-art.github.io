@@ -21,6 +21,7 @@ import { forgetSong, shareFileName, shareLinks, shareNames } from '../choices.js
 import { shortUrlFor } from '../share.js';
 import { esc, fmtMB, fmtT } from '../lib/format.js';
 import { dlg, setStatus } from './messages.js';
+import { setMode } from './modes.js';
 import { RANGES } from '../lib/ranges.js';
 import { partRanges, rangeKey } from '../ranges.js';
 import { RT } from '../mic.js';
@@ -197,14 +198,15 @@ export async function renderLib() {
   list.innerHTML = '';
   $('#libEmpty').hidden = songs.length > 0;
   $('#libCount').textContent = ' · ' + S.part + (songs.length ? ' (' + songs.length + ')' : '');
-  $('#libN').hidden = !songs.length; // the number on the Songs button
+  $('#libN').hidden = !songs.length; // the number on the Songs tab
   $('#libN').textContent = songs.length;
   renderAdmSongs(songs);
   for (const s of songs) {
     const row = document.createElement('div');
     row.className = 'song-row';
     const d = new Date(s.created);
-    row.innerHTML = `<div class="take-info"><b></b><span>${fmtT(s.dur)} · ${s.nb > 1 ? 'vocals + ' + s.nb + ' backings' : s.nb ? 'vocals + backing' : 'vocals only'} · added ${d.toLocaleDateString()}${s.uid && sugStateFor(s.uid) ? ' · ' + sugStateFor(s.uid) : ''}</span></div>`;
+    row.innerHTML = `<button type="button" class="take-info song-open" title="Open this song"><b></b><span>${fmtT(s.dur)} · ${s.nb > 1 ? 'vocals + ' + s.nb + ' backings' : s.nb ? 'vocals + backing' : 'vocals only'} · added ${d.toLocaleDateString()}${s.uid && sugStateFor(s.uid) ? ' · ' + sugStateFor(s.uid) : ''}</span></button>`;
+    row.querySelector('.song-open').addEventListener('click', () => openLibSong(s.id)); // in the tab you came from
     row.querySelector('b').textContent = s.name;
     const mk = (label, fn, cls) => {
       const b = document.createElement('button');
@@ -215,7 +217,7 @@ export async function renderLib() {
       row.appendChild(b);
       return b;
     };
-    mk('Practise', () => openLibSong(s.id), 'primary');
+    mk('Practise', async () => (await openLibSong(s.id)) && setMode('practise'), 'primary');
     mk('Delete', (b) => {
       if (b.dataset.armed) {
         forgetSong(s);
