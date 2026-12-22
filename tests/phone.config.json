@@ -133,6 +133,16 @@
         }
       ],
       "scope": "#dlgView:not([hidden])"
+    },
+    {
+      "name": "warm-up window",
+      "page": "practise",
+      "open": [
+        {
+          "js": "document.querySelector('#warmBtn').click()"
+        }
+      ],
+      "scope": "#dlgView:not([hidden])"
     }
   ],
   "typing": [

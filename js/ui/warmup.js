@@ -23,6 +23,89 @@ function warmVoice() {
 // the singer's voice type: chosen in the warm-up window and remembered, else what the part's name suggests
 const myType = () => voiceType(readText('pc-warmtype')) || typeOfPart(S.part, rangeKey(S.part));
 
+// The app's voice in this sound (ctx). Gives sing(note, start, held): puts one note of the plan there and returns its end;
+// held: the note before goes on into this one.
+function makeSinger(ctx) {
+  // the voice: bright (sawtooth, as before), warm "ah" (vowel formants around 700 and 1150 Hz, gentle vibrato) or soft "oo" (rounded, few overtones)
+  const kind = warmVoice(),
+    vib = ctx.createOscillator();
+  vib.frequency.value = kind === 'bright' ? 5.4 : 5.0;
+  const vg = ctx.createGain();
+  vg.gain.value = kind === 'bright' ? 14 : kind === 'ah' ? 11 : 8;
+  vib.connect(vg);
+  vib.start(0);
+  const bus = ctx.createGain();
+  bus.connect(ctx.destination);
+  let vf;
+  if (kind === 'bright') {
+    vf = ctx.createBiquadFilter();
+    vf.type = 'lowpass';
+    vf.frequency.value = 1500;
+    bus.gain.value = 0.3;
+    vf.connect(bus);
+  } else if (kind === 'ah') {
+    vf = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1150;
+    lp.Q.value = 0.5;
+    lp.connect(bus);
+    [
+      [700, 5, 1],
+      [1150, 6, 0.6],
+      [2500, 7, 0.1],
+    ].forEach(([f, q, g]) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      const gg = ctx.createGain();
+      gg.gain.value = g;
+      vf.connect(bp).connect(gg).connect(lp);
+    });
+    const body = ctx.createBiquadFilter();
+    body.type = 'lowpass';
+    body.frequency.value = 450;
+    const bg = ctx.createGain();
+    bg.gain.value = 0.35;
+    vf.connect(body).connect(bg).connect(lp);
+    bus.gain.value = 0.9;
+  } else {
+    vf = ctx.createBiquadFilter();
+    vf.type = 'lowpass';
+    vf.frequency.value = 700;
+    vf.Q.value = 0.4;
+    bus.gain.value = 0.5;
+    vf.connect(bus);
+  }
+  // one voice sings all notes: its pitch and loudness move from note to note (a sound source per note took seconds on a phone)
+  const osc = ctx.createOscillator(),
+    env = ctx.createGain();
+  osc.type = kind === 'bright' ? 'sawtooth' : 'triangle';
+  vg.connect(osc.detune);
+  env.gain.setValueAtTime(0, 0);
+  osc.connect(env).connect(vf);
+  osc.start(0);
+  return (x, st, held) => {
+    const d = x.b * WARM_BEAT,
+      en = x.tie ? st + d : st + d - (x.to != null ? 0.02 : 0.08);
+    if (x.to == null) osc.frequency.setValueAtTime(m2f(x.m), st);
+    else {
+      const curve = Float32Array.from({ length: 101 }, (_, k) => m2f(slideAt(x.m, x.to, k / 100)));
+      osc.frequency.setValueCurveAtTime(curve, st, en - st - 0.001); // 1 ms short: it must not overlap the next note
+    }
+    if (!held) {
+      env.gain.setValueAtTime(0, st);
+      env.gain.linearRampToValueAtTime(1, st + (kind === 'bright' ? 0.05 : 0.09));
+    }
+    if (!x.tie) {
+      env.gain.setValueAtTime(1, en - 0.06);
+      env.gain.linearRampToValueAtTime(0, en);
+    }
+    return en;
+  };
+}
+
 async function makeWarmup(plan) {
   const sr = 22050,
     beat = WARM_BEAT,
@@ -86,98 +169,33 @@ async function makeWarmup(plan) {
       o.stop(st + dur + 0.35);
     });
   };
-  // the voice: bright (sawtooth, as before), warm "ah" (vowel formants around 700 and 1150 Hz, gentle vibrato) or soft "oo" (rounded, few overtones)
-  const kind = warmVoice(),
-    vib = oc.createOscillator();
-  vib.frequency.value = kind === 'bright' ? 5.4 : 5.0;
-  const vg = oc.createGain();
-  vg.gain.value = kind === 'bright' ? 14 : kind === 'ah' ? 11 : 8;
-  vib.connect(vg);
-  vib.start(0);
-  const bus = oc.createGain();
-  bus.connect(oc.destination);
-  let vf;
-  if (kind === 'bright') {
-    vf = oc.createBiquadFilter();
-    vf.type = 'lowpass';
-    vf.frequency.value = 1500;
-    bus.gain.value = 0.3;
-    vf.connect(bus);
-  } else if (kind === 'ah') {
-    vf = oc.createGain();
-    const lp = oc.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 1150;
-    lp.Q.value = 0.5;
-    lp.connect(bus);
-    [
-      [700, 5, 1],
-      [1150, 6, 0.6],
-      [2500, 7, 0.1],
-    ].forEach(([f, q, g]) => {
-      const bp = oc.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = f;
-      bp.Q.value = q;
-      const gg = oc.createGain();
-      gg.gain.value = g;
-      vf.connect(bp).connect(gg).connect(lp);
-    });
-    const body = oc.createBiquadFilter();
-    body.type = 'lowpass';
-    body.frequency.value = 450;
-    const bg = oc.createGain();
-    bg.gain.value = 0.35;
-    vf.connect(body).connect(bg).connect(lp);
-    bus.gain.value = 0.9;
-  } else {
-    vf = oc.createBiquadFilter();
-    vf.type = 'lowpass';
-    vf.frequency.value = 700;
-    vf.Q.value = 0.4;
-    bus.gain.value = 0.5;
-    vf.connect(bus);
-  }
-  // one voice sings all notes: its pitch and loudness move from note to note (a sound source per note took seconds on a phone)
-  const osc = oc.createOscillator(),
-    env = oc.createGain();
-  osc.type = kind === 'bright' ? 'sawtooth' : 'triangle';
-  vg.connect(osc.detune);
-  env.gain.setValueAtTime(0, 0);
-  osc.connect(env).connect(vf);
-  osc.start(0);
+  // your line on Voice; the example before it on Backing, so you still hear it with Voice off
+  const sing = makeSinger(oc),
+    show = makeSinger(cc);
   const seg = [],
     lyr = [];
   let t = lead;
   P.forEach((x, i) => {
     const L = lines.find((l) => l.at === i);
-    if (L) lyr.push({ text: L.text, t: +t.toFixed(3) });
+    if (L) lyr.push({ text: L.text, t: +t.toFixed(3), listen: x.demo != null });
     if (x.rest) {
       t += x.rest * beat;
       return;
     }
     if (x.chord != null) {
       chordNotes(x.chord).forEach((m) => playChordNote(m, t, x.b * beat));
+      let at = t + beat;
+      (x.demo || []).forEach((n, k) => {
+        show(n, at, k > 0 && x.demo[k - 1].tie);
+        at += n.b * beat;
+      });
       t += x.b * beat;
       return;
     }
     const d = x.b * beat,
       st = t,
       held = P[i - 1].tie, // the note before goes on into this one
-      en = x.tie ? t + d : t + d - (x.to != null ? 0.02 : 0.08);
-    if (x.to == null) osc.frequency.setValueAtTime(m2f(x.m), st);
-    else {
-      const curve = Float32Array.from({ length: 101 }, (_, k) => m2f(slideAt(x.m, x.to, k / 100)));
-      osc.frequency.setValueCurveAtTime(curve, st, en - st - 0.001); // 1 ms short: it must not overlap the next note
-    }
-    if (!held) {
-      env.gain.setValueAtTime(0, st);
-      env.gain.linearRampToValueAtTime(1, st + (kind === 'bright' ? 0.05 : 0.09));
-    }
-    if (!x.tie) {
-      env.gain.setValueAtTime(1, en - 0.06);
-      env.gain.linearRampToValueAtTime(0, en);
-    }
+      en = sing(x, st, held);
     // the line on the graph starts and ends a little inside the sound, but has no gap inside a slide
     seg.push({ st, en, m: x.m, to: x.to, from: held ? st : st + 0.03, till: x.tie ? en : en - 0.04 });
     t += d;
@@ -245,7 +263,7 @@ export async function openWarmup(auto, id = 'whole') {
     S.openRec = null;
     setTarget(made.tt, made.mm);
     app.songReady('Warm-up: ' + w.name, 'Warm-up');
-    setStatus('Press Play and sing along (' + type.name.toLowerCase() + ', ' + mins(plan.secs) + '). ' + w.tip + ' The chords are on Backing; turn Voice off to sing on your own.');
+    setStatus('Press Play: listen to each exercise once, then sing (' + type.name.toLowerCase() + ', ' + mins(plan.secs) + '). ' + w.tip + ' The chords and examples are on Backing; turn Voice off to sing on your own.');
     if (!auto) window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;
   } catch (e) {

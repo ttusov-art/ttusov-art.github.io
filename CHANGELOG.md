@@ -2,6 +2,10 @@
 
 Earlier changes are in the git history.
 
+## 3.7.0 (22/12/2026)
+- **Warm-ups: hear the line before you sing it (your idea).** Each exercise starts with an example: the app sings the line over its chord while the lyrics bar says **Listen first**. Then you sing it; the next repeats are the same line a step higher or lower, with the short chord as before. A warm-up is about half a minute longer.
+- The example is on Backing, so you hear it also with Voice off.
+
 ## 3.6.0 (22/12/2026)
 - **Edit target line on a phone: the graph gets the screen (your wish).** It is almost three times as high (613 instead of 220 px on a 412 × 820 phone).
   - The note buttons are see-through and float on the graph: Undo, Redo and Done editing on top, pitch at the right edge, the rest at the bottom.

@@ -100,7 +100,18 @@ export const warmupOf = (id) => WARMUPS.find((w) => w.id === id) || WARMUPS[0];
 // Where a slide is after a share x (0 to 1) of its time: slow at both ends, so the turn at the top is round, like a voice
 export const slideAt = (from, to, x) => from + ((to - from) * (1 - Math.cos(Math.PI * x))) / 2;
 
-// What is sung when. P: one thing after the other: { m, b (beats), to (slide), tie (goes on into the next without a gap) }, { rest: b } or { chord: root, b };
+// the notes of a pattern from this root
+function notesOf(pattern, r) {
+  return pattern.map(([d, b, to], k) => {
+    const x = to == null ? { m: r + d, b } : { m: r + d, b, to: r + to },
+      next = pattern[k + 1];
+    // a slide and what follows it on the same note are one breath: no gap between them
+    if (next && (to ?? d) === next[0] && (to != null || next[2] != null)) x.tie = true;
+    return x;
+  });
+}
+
+// What is sung when. P: one thing after the other: { m, b (beats), to (slide), tie (goes on into the next without a gap) }, { rest: b } or { chord: root, b, demo (notes the app sings over the chord, from its 2nd beat) };
 // lines: the lyric line of each repeat and where it starts in P; secs: how long it all takes; lo, hi: lowest and highest note.
 export function warmupPlan(id, type) {
   const P = [],
@@ -109,17 +120,16 @@ export function warmupPlan(id, type) {
     .steps(type)
     .forEach(([syl, what, pattern, roots], i) => {
       if (i) P.push({ rest: 4 });
-      for (const r of roots) {
+      for (const [n, r] of roots.entries()) {
+        const sung = notesOf(pattern, r);
+        // like a teacher: before the first repeat you hear the line over its chord; then every repeat gets a short chord
+        // and you sing. The next repeats are the same line a step higher or lower, so they need no example.
+        if (!n) {
+          lines.push({ text: 'Listen first: “' + syl + '”', at: P.length });
+          P.push({ chord: r, b: 1 + sung.reduce((a, x) => a + x.b, 0), demo: sung }, { rest: 1 });
+        }
         lines.push({ text: '“' + syl + '” · ' + what, at: P.length });
-        P.push({ chord: r, b: 2 }, { rest: 1 }); // like a teacher: the chord first, then you sing
-        pattern.forEach(([d, b, to], k) => {
-          const x = to == null ? { m: r + d, b } : { m: r + d, b, to: r + to },
-            next = pattern[k + 1];
-          // a slide and what follows it on the same note are one breath: no gap between them
-          if (next && (to ?? d) === next[0] && (to != null || next[2] != null)) x.tie = true;
-          P.push(x);
-        });
-        P.push({ rest: 2 });
+        P.push({ chord: r, b: 2 }, { rest: 1 }, ...sung, { rest: 2 });
       }
     });
   const notes = P.filter((x) => x.m != null).flatMap((x) => [x.m, x.to ?? x.m]);

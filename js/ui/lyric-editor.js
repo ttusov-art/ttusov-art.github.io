@@ -596,6 +596,7 @@ export function updateLyricBar(now) {
       nextTxt = nxt && nxt.t - now < 60 ? startsIn : '';
       waiting = true;
     } else if (
+      !cur.listen && // a warm-up's example has no notes to sing: its line stays until it is your turn (3.7.0)
       nxt &&
       nxt.t > now &&
       now > lineGap(cur, nxt, j) + 0.05 &&

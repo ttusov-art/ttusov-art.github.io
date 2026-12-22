@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: a warm-up's examples (Listen first) are loud enough next to the chord, and you know when it is your turn (since 3.7.0).
 - Phone: Editor → Edit target line on a real song: the graph fills the screen; hold to select, then all the buttons are easy to read and hit, in dark and light; notes behind the bottom buttons can still be reached (the arrows on the keys); Done editing brings everything back; the same during a review of a suggestion (since 3.6.0).
 - Phone, singing: a siren and a slide in the Passaggio warm-up sound and look like one smooth line (since 3.5.2).
 - Phone: lyrics sheet: Show all shapes, A−, A+ and Close fit in one row and are easy to tap (since 3.5.1).
@@ -135,6 +136,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.7.0: warm-ups: hear each line before you sing it (your idea).
 - 3.5.3: warm-ups are not recorded (your wish).
 - 3.5.2: the play row's buttons stay in place between Listen and Practise; warm-up slides without gaps (your wishes).
 - 3.5.1: The shared phone checks run for Part Coach; the hidden live scores, unused styles and needless exports are out.

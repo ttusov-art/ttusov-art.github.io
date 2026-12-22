@@ -531,6 +531,10 @@ await test('warm-ups: four fixed ones that fit every voice type', () => {
       assert.ok(p.lo >= v.low && p.hi <= v.high, v.id + ' ' + p.lo + ' ' + p.hi); // never outside the voice type
       assert.ok(p.lines.every((l) => p.P[l.at].chord != null)); // every repeat starts with its chord
     }
+    // each of the five exercises has one example, and you then sing exactly those notes
+    const shown = lower.P.flatMap((x, i) => (x.demo ? [[x.demo, lower.P.slice(i + 4, i + 4 + x.demo.length)]] : []));
+    assert.equal(shown.length, 5);
+    for (const [demo, sung] of shown) assert.deepEqual(demo, sung);
     assert.equal(lower.lo, v.low);
     assert.equal(higher.hi, v.high);
     // the passaggio warm-up goes through the zone from both sides
