@@ -119,11 +119,11 @@ export function updateLoopUI() {
   const el = $('#loopInfo');
   if (L.a == null && L.b == null) {
     el.textContent =
-      'Hold your finger on the pitch lane where the loop should start, then hold again where it should end. It repeats until you hold inside the loop to clear it. Holding outside it starts a new loop.';
+      'Hold your finger on the graph where the loop should start, then hold again where it should end. It repeats until you hold inside the loop to clear it. Holding outside it starts a new loop.';
     return;
   }
   if (L.a != null && L.b == null) {
-    el.innerHTML = 'Start ' + fmtT1(L.a) + ' · hold again on the lane where the loop should end.';
+    el.innerHTML = 'Start ' + fmtT1(L.a) + ' · hold again on the graph where the loop should end.';
     return;
   }
   let s = (L.a != null ? fmtT1(L.a) : '…') + ' – ' + (L.b != null ? fmtT1(L.b) : '…');

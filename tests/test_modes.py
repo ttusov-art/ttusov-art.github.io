@@ -300,6 +300,9 @@ def main():
         heads = js("[...document.querySelectorAll('#settingsScreen .set-h')].map(h => h.textContent)")
         top = js("(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(); return R('#delay').top < R('#helpPanel').top; })()")
         check("Settings starts with Delay, then Sound; Help further down; no volumes in Settings (3.2.37)", heads[:2] == ["Delay", "Sound"] and top and "Volume" not in heads and not js("!!$('#settingsScreen #volGuide')"), str(heads))
+        # the main buttons keep their teal, the others are a soft fill without a frame (3.2.52: Unlock had lost it)
+        look = js("(() => { const c = (s) => getComputedStyle($(s)); const teal = c('#play').backgroundColor; return [c('#adminUnlock').backgroundColor === teal, c('#linkGo').backgroundColor === teal, c('#calBtn').backgroundColor !== teal, c('#calBtn').borderTopWidth]; })()")
+        check("Settings and Songs: calm buttons, teal main ones", look == [True, True, True, "0px"], str(look))
         screen(page, "settings", False)
         check("no page errors", not errors, "; ".join(errors[:3]))
 

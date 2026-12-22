@@ -328,7 +328,7 @@ export function startTap() {
   updateLyricBar(from);
   app.edLaneClass();
   setStatus(
-    'Tap the pitch graph to play when you are ready, then tap Place here (or press Space) at the start of each line. You can also pause, drag the playhead to the exact spot and tap Place here. Drag a line’s label at the bottom of the lane to nudge it. Undo takes back the last placement or nudge (not Back or Skip).',
+    'Tap the pitch graph to play when you are ready, then tap Place here (or press Space) at the start of each line. You can also pause, drag the playhead to the exact spot and tap Place here. Drag a line’s label on the graph to nudge it. Undo takes back the last placement or nudge (not Back or Skip).',
   );
   if (S.playing) stop();
   seek(from); // stay paused: the singer gets ready and presses play

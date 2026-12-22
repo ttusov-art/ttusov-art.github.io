@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, moderator: Settings → Admin unlocked: every tool easy to read and tap in dark and light (since 3.2.52).
 - Phone, moderator: Songs: change the part, ⋯ on a song with a suggestion, switch a kept backing (since 3.2.51).
 - Phone: Bookmarks in the lyrics sheet: the menu fits, opening a bookmark keeps the sheet open at the right line (since 3.2.50).
 - Phone: the Songs tab: in reach, the number readable, the last song in a long list not hidden behind the tabs; scrolling the list does not scroll the page behind; searching or typing a link there with the keyboard open (since 3.2.49).
@@ -98,7 +99,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - The lighter look of 3.2.10 for the rest: the app's dialogs (the check-up's section choice, the warm-up). Practise has it since 3.2.24, the Editor since 3.2.27.
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
 - Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
-- Settings screen: each section is a card inside the screen's own card (two borders); one could go (3.2.0).
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21, `pc-rec-on` since 3.2.33 (REC went); remove them from phones once, later. Also `pc-trail` since 3.2.26.
 - Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
 - Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).
@@ -120,6 +120,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.2.52: calmer Settings with all texts gone through (your wish).
 - 3.2.51: a cleaner Songs tab, one line per song (your wish).
 - 3.2.50: Practise this song opens the window first; the same Bookmarks button in the lyrics sheet (your wishes).
 - 3.2.49: Songs is the first tab at the bottom (your wish).

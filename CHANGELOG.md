@@ -2,6 +2,16 @@
 
 Earlier changes are in the git history.
 
+## 3.2.52 (22/12/2026)
+- **Calmer Settings (your wish),** in the look of the main tabs: no boxes in boxes, soft buttons, the name of a setting left and its control right, no CAPITAL labels.
+- **All texts there gone through,** shorter and in the words of the new layout:
+  - Measure delay comes first, then the two delays it sets, each with its own explanation.
+  - How colours and feedback work now matches the Feedback you choose (it said 50 cents and 80 ms for everyone, and spoke of a live score that is gone).
+  - The microphone's "More info" inside "More info" is one short text. Usage count is part of Privacy. Keyboard shows only on a computer.
+  - Help starts from the Songs tab and covers bookmarks, practice sessions and the lyrics sheet; the help for editing was wrong in two places (lyric labels are at the top; a long press inside the selection clears it).
+  - "Pitch lane" is "graph" everywhere. The credits and version are at the very bottom.
+- Fixed: the main buttons on the Songs tab (Add these songs) had lost their teal in 3.2.51.
+
 ## 3.2.51 (22/12/2026)
 - **A cleaner Songs tab (your wish),** in the look of the main tabs: no boxes, one line per song, so about twice as many fit on the screen.
   - The part is chosen at the top, next to the title. Song names no longer repeat it ("Angels", not "Angels - Tenor").

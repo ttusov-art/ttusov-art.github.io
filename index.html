@@ -431,9 +431,7 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .ed-row .member-tip{flex:1 1 100%;order:9}
 .ed-row{gap:6px}.ed-row>button{flex:1 1 auto;padding:8px 5px;font-size:13px;white-space:nowrap;min-width:0}
 .ed-row>#playDone{flex-basis:100%}
-.set-group{display:grid;gap:14px;padding:12px 14px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
 .set-h{margin:0;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--fg)}
-.set-danger{border-color:color-mix(in srgb,var(--off) 35%,var(--line))} .set-danger .wipe-field{margin-top:0;padding-top:0;border-top:0}
 .set-tips ul.tips{margin:6px 0 0}
 .set-group label.check{font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--fg)}
 .more-info{margin-top:2px} .more-info summary{cursor:pointer;color:var(--accent);font-size:13px;padding:2px 0} .more-info>span{display:block;margin-top:6px}
@@ -713,7 +711,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
       <div class="ed-send"><button id="edSuggest" type="button" class="primary" hidden title="Send your edits of this song to the moderator">Suggest my edits</button><button id="edDiscard" type="button" hidden title="Remove your note changes and go back to the pitch line as shared">Cancel note edits</button><button id="edLyrDiscard" type="button" hidden title="Remove your lyric changes and go back to the lyrics as shared">Cancel lyric edits</button><span class="small" id="sugState"></span></div>
       <span hidden><button id="edPlay" type="button" hidden style="display:none">▶ Play</button><button id="edKey" type="button" hidden style="display:none" disabled>Key: –</button><button id="edLoop" type="button" hidden style="display:none">Loop this</button></span>
       <input id="snapOn" type="checkbox" checked hidden aria-hidden="true">
-      <div class="ed-info-row"><span class="edit-info" id="selInfo">Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it.</span><button id="edInfoBtn" type="button" class="link-btn" aria-expanded="true" aria-controls="selInfo">Hide info</button></div>
+      <div class="ed-info-row"><span class="edit-info" id="selInfo">Long-press the graph to select a beat; keep holding and drag to select more; hold inside a selection to clear it.</span><button id="edInfoBtn" type="button" class="link-btn" aria-expanded="true" aria-controls="selInfo">Hide info</button></div>
     </div>
     <div class="study-bar" id="studyBar" data-tab="practise" hidden role="status"><span id="studyTxt"></span><button id="studyClose" type="button" title="Close the take and sing again (Esc)">Close take</button></div>
     <div class="st-row"><div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div><span class="time" id="time">0:00 / 0:00</span></div>
@@ -792,7 +790,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <label class="small" for="lead">Lead-in</label>
     <select id="lead"><option value="0" selected>0 s</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option></select>
     <button id="clearLoop" type="button" hidden>Clear</button>
-      <span class="loop-info" id="loopInfo">Hold your finger on the pitch lane where the loop should start, then hold again where it should end. It repeats until you hold inside the loop to clear it. Holding outside it starts a new loop.</span>
+      <span class="loop-info" id="loopInfo">Hold your finger on the graph where the loop should start, then hold again where it should end. It repeats until you hold inside the loop to clear it. Holding outside it starts a new loop.</span>
   </div>
   </div>
 
@@ -893,154 +891,138 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <div class="screen" id="settingsScreen" data-opener="settingsBtn" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="screen-in">
   <div class="screen-bar"><h2 id="settingsTitle" tabindex="-1">Settings</h2><button id="settingsClose" type="button" class="screen-x" data-close="settings">Close</button></div>
-    <section class="panel" id="setPanel">
+    <section class="panel" id="setPanel" aria-label="Settings">
       <div class="fold-body">
       <div class="set-group"><h3 class="set-h">Delay</h3>
+      <div class="field"><span class="small" id="calText">Clap along with the piano, then with the picture (about 30 seconds). It sets both delays below. Do it once for each pair of headphones.</span>
+        <div class="row"><button id="calBtn" type="button">Measure delay</button></div></div>
+      <span class="small warn" id="delayHint" hidden></span>
       <div class="field">
-        <label for="delay">Delay compensation</label>
-        <div class="field-row"><input id="delay" type="range" min="0" max="1500" step="10" value="80"><span class="val" id="delayV">80 ms</span></div>
+        <div class="set-row"><label for="delay">Delay compensation</label><span class="val" id="delayV">80 ms</span></div>
+        <input id="delay" type="range" min="0" max="1500" step="10" value="80">
         <span class="small">How late your voice reaches the app. Your recordings move with it.</span>
+        <details class="more-info"><summary>More info</summary><span class="small">If your line always looks a little late compared with the target, raise this. Wired headphones: about 50–100 ms. Bluetooth: often 200–300 ms, sometimes more.</span></details>
       </div>
       <div class="field">
-        <label for="pdelay">Picture delay</label>
-        <div class="field-row pd-row"><button id="pdDown" type="button" aria-label="Show the picture earlier" title="Earlier">−</button><input id="pdelay" type="range" min="0" max="600" step="10" value="0" aria-label="Picture delay"><button id="pdUp" type="button" aria-label="Show the picture later" title="Later">+</button><span class="val" id="pdelayV">0 ms</span><span id="pdV" hidden></span></div>
-        <details class="more-info"><summary>More info</summary><span class="small">Lines up what you see with what you hear. If the playhead and moving lane run ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves them back. It changes only the picture, not the sound or your score.</span></details>
-      </div>
-      <div class="field">
-        <span class="small warn" id="delayHint" hidden></span>
-        <div class="row"><button id="calBtn" type="button">Measure delay</button><span class="small" id="calText">Clap along with the piano, then with the picture (about 30 seconds). Sets the delay compensation and the picture delay.</span></div>
-        <details class="more-info"><summary>More info</summary><span class="small">If your line always looks slightly late compared with the target, raise this or tap Measure delay. Wired headphones: about 50–100 ms. Bluetooth: often 200–300 ms.</span></details>
+        <div class="set-row"><label for="pdelay">Picture delay</label><span class="val" id="pdelayV">0 ms</span><span id="pdV" hidden></span></div>
+        <div class="field-row pd-row"><button id="pdDown" type="button" aria-label="Show the picture earlier" title="Earlier">−</button><input id="pdelay" type="range" min="0" max="600" step="10" value="0" aria-label="Picture delay"><button id="pdUp" type="button" aria-label="Show the picture later" title="Later">+</button></div>
+        <span class="small">How late the music reaches your ears. The graph waits for it.</span>
+        <details class="more-info"><summary>More info</summary><span class="small">If the graph runs ahead of the music (common with Bluetooth headphones, often 150–300 ms), press + until they match; − moves it back. It changes only the picture, not the sound or your results.</span></details>
       </div>
       </div>
       <div class="set-group"><h3 class="set-h">Sound</h3>
-      <div class="field">
-        <label for="toneSound">Sound of the guide tone</label>
-        <select id="toneSound" class="sel">
-          <option value="tone">Guide tone</option>
-          <option value="piano">Piano (simple)</option>
-          <option value="grand">Grand piano (recorded)</option>
-        </select>
-        <label for="warmVoice">Warm-up voice</label>
-        <select id="warmVoice" class="sel">
-          <option value="bright">Bright (the original)</option>
+      <div class="set-row"><label for="toneSound">Tone</label>
+        <select id="toneSound">
+          <option value="tone">Simple tone</option>
+          <option value="piano">Simple piano</option>
+          <option value="grand">Grand piano</option>
+        </select></div>
+      <div class="set-row"><label for="keySound">Piano keys</label>
+        <select id="keySound">
+          <option value="tone">Simple tone</option>
+          <option value="piano">Simple piano</option>
+          <option value="grand">Grand piano</option>
+        </select></div>
+      <div class="set-row"><label for="warmVoice">Warm-up voice</label>
+        <select id="warmVoice">
+          <option value="bright">Bright</option>
           <option value="ah">Warm “ah”</option>
           <option value="oo">Soft “oo”</option>
-        </select>
-        <label for="keySound">Sound of the keyboard keys</label>
-        <select id="keySound" class="sel">
-          <option value="tone">Guide tone</option>
-          <option value="piano">Piano (simple)</option>
-          <option value="grand">Grand piano (recorded)</option>
-        </select>
-        <details class="more-info"><summary>More info</summary><span class="small">Tap a key on the keyboard left of the pitch lane to hear its note, also while the song plays. Its volume follows the Tone volume (tap Tone on the graph). The recorded grand piano downloads about 1.5 MB the first time (Salamander Grand Piano by Alexander Holm, CC BY 3.0).</span></details>
-      </div>
+        </select></div>
+      <details class="more-info"><summary>More info</summary><span class="small">Tone plays the notes of your part (the tuning fork on the graph). Piano keys are the keys left of the graph and the piano under Key: tap or slide to hear a note, also while the song plays; they are as loud as Tone. The volumes are on the graph: tap Voice, Backing, Tone or Click. The grand piano downloads about 1.5 MB the first time.</span></details>
       </div>
       <div class="set-group"><h3 class="set-h">Microphone</h3>
       <div class="field" id="micSelField">
-        <label for="micSel">Microphone</label>
-        <select id="micSel" style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%"></select>
+        <select id="micSel" aria-label="Microphone"></select>
         <span class="small" id="micNote">With Bluetooth headphones, choose the phone’s own microphone.</span>
         <details class="more-info"><summary>More info</summary>
-          <span class="small">The headset’s own microphone switches it into phone-call mode: the sound gets quiet and thin, and the volume can’t be changed.</span>
-          <details class="more-info"><summary>More info</summary><span class="small">Why not the headset’s microphone? Bluetooth headphones have two modes. Music mode gives full stereo sound but the microphone is off. Call mode turns the microphone on, but the sound drops to thin mono, gets quiet and the volume can’t be changed. No app can get around this, so Part Coach listens through the phone’s own microphone and the headphones stay in music mode. That works well: the backing plays only in your ears, so the phone hears just your voice, and Measure delay makes up for the Bluetooth delay.</span></details>
+          <span class="small">Bluetooth headphones cannot play good sound and use their own microphone at the same time: with the microphone on, the music gets quiet and thin. So Part Coach listens through the phone’s microphone. The backing plays only in your ears, so the phone hears just your voice, and Measure delay makes up for the Bluetooth delay.</span>
           <span class="small">Want a microphone closer to your mouth?</span>
           <ul class="small more-list">
-            <li><b>Wired or USB-C headset with a microphone:</b> full sound and the headset microphone at the same time, with almost no delay. The most reliable choice.</li>
-            <li><b>Small clip-on USB-C microphone:</b> keep your Bluetooth headphones for listening and plug the microphone into the phone. Good in a noisy room or when the phone is on a music stand.</li>
-            <li><b>Newer “LE Audio” earbuds with a recent Android phone</b> can send microphone and good sound at the same time, but it depends on the phone, the earbuds and the browser, so it may not work here.</li>
+            <li><b>Wired or USB-C headset with a microphone:</b> full sound, almost no delay. The most reliable choice.</li>
+            <li><b>Small clip-on USB-C microphone:</b> plug it into the phone and keep your Bluetooth headphones for listening. Good in a noisy room.</li>
+            <li><b>Newer “LE Audio” earbuds with a recent Android phone</b> can do both at once, but not every phone and browser supports it.</li>
           </ul>
         </details>
       </div>
       </div>
-      <div class="set-group"><h3 class="set-h">Display and scoring</h3>
+      <div class="set-group"><h3 class="set-h">Graph and feedback</h3>
       <div class="field">
-        <label for="zoom">Seconds on screen</label>
-        <div class="field-row"><input id="zoom" type="range" min="0.5" max="30" step="0.5" value="8"><span class="val" id="zoomV">8 s</span></div>
+        <div class="set-row"><label for="zoom">Seconds on screen</label><span class="val" id="zoomV">8 s</span></div>
+        <input id="zoom" type="range" min="0.5" max="30" step="0.5" value="8">
       </div>
-      <label class="check" for="lyrShow"><input id="lyrShow" type="checkbox" checked>Show lyrics above the pitch lane</label>
-      <div class="field">
-        <label for="fbLevel">Feedback</label>
-        <select id="fbLevel" class="sel"><option value="gentle">Gentle: close is good enough (default)</option><option value="normal">Normal</option><option value="strict">Strict: for polishing</option></select>
-        <details class="more-info"><summary>More info</summary><span class="small">How close counts as good. <b>Gentle</b>: within ¾ of a semitone, and note starts within 0.15 s. <b>Normal</b>: within half a semitone and 0.08 s. <b>Strict</b>: within a third of a semitone and 0.06 s. In all three, singing a note a moment early or late is not counted as a wrong note, and fast passages with many short notes (where the target line is least exact) are judged more loosely. Changes apply from your next run.</span></details>
-      </div>
-      <label class="check" for="ignoreOct"><input id="ignoreOct" type="checkbox">Ignore octave (count the right note in any octave)</label>
-      <div class="field">
-        <label for="timMarks">Timing marks on the pitch lane</label>
-        <select id="timMarks" class="sel">
-          <option value="gentle">Gentle: small dots, no numbers</option>
-          <option value="detailed">Detailed: coloured bars with ms</option>
-          <option value="off">Off: only the summary after singing</option>
-        </select>
-      </div>
-      <details class="more-info set-tips"><summary>How the colours and scores work</summary>
-        <ul class="tips">
-          <li>Your line is green within 50 cents of the target, amber within a semitone and red further off. The faint blue line is your previous loop pass.</li>
-          <li>Score counts only moments where both the target and you have a clear pitch.</li>
-          <li>On time: at each note start the app checks when you reached the new note; within 80 ms counts as on time. With gentle marks, a small green dot means on time and a faint ring means early or late. Detailed marks add colours and the offset in ms (+ late, − early). The summary after singing tells you if you tend to be early or late.</li>
-          <li>Turn the guide voice down once you know the part, and sing it alone over the backing.</li>
-          <li>You can turn the screen off while singing. The song, scoring and recording keep going, and lock-screen controls can pause it.</li>
+      <label class="check" for="lyrShow"><input id="lyrShow" type="checkbox" checked>Show the lyrics above the graph</label>
+      <div class="set-row"><label for="fbLevel">Feedback</label>
+        <select id="fbLevel"><option value="gentle">Gentle</option><option value="normal">Normal</option><option value="strict">Strict</option></select></div>
+      <div class="set-row"><label for="timMarks">Timing marks</label>
+        <select id="timMarks">
+          <option value="gentle">Small dots</option>
+          <option value="detailed">Bars with ms</option>
+          <option value="off">Off</option>
+        </select></div>
+      <label class="check" for="ignoreOct"><input id="ignoreOct" type="checkbox">Count the right note in any octave</label>
+      <details class="more-info set-tips"><summary>How colours and feedback work</summary>
+        <ul class="tips small">
+          <li><b>Your line:</b> green is on pitch, amber is close, red is off. While the song plays you see only a dot; the whole line shows when it stops. In a loop, the faint line is your round before.</li>
+          <li><b>Feedback</b> sets how close counts as on pitch and on time. Gentle: ¾ of a semitone and 0.15 s. Normal: half a semitone and 0.08 s. Strict: a third of a semitone and 0.06 s. It counts from your next run.</li>
+          <li><b>Always fair:</b> only moments where both the target and you have a clear note count, a note a moment early or late is not a wrong note, and fast passages are judged more loosely.</li>
+          <li><b>Timing marks</b> show each note start after you sing. Small dots: filled is on time, a ring is early or late. Bars add the difference in ms (+ late, − early).</li>
         </ul>
       </details>
       </div>
-      <div class="set-group"><h3 class="set-h">Playback and updates</h3>
+      <div class="set-group"><h3 class="set-h">Playing and updates</h3>
       <div class="field">
         <label class="check" for="hsResume"><input id="hsResume" type="checkbox" checked>Headset button can resume playback</label>
-        <details class="more-info"><summary>More info</summary><span class="small">On: the play/pause button on your headphones both pauses and continues. The phone then keeps showing the Pause symbol on the lock screen even while paused (for up to 10 minutes). Off: the lock screen shows the right symbol, but the headset button can only pause.</span></details>
+        <details class="more-info"><summary>More info</summary><span class="small">On: the button on your headphones pauses and continues. The lock screen then keeps showing the Pause symbol while paused (for up to 10 minutes). Off: the lock screen shows the right symbol, but the headset button can only pause.</span></details>
       </div>
       <div class="field">
-        <label class="check" for="restoreBacksOn"><input id="restoreBacksOn" type="checkbox" checked>Restore deleted songs and backings with updates</label>
-        <details class="more-info"><summary>More info</summary><span class="small">On: when the moderator's update arrives, songs and backing tracks you deleted come back. Off: what you deleted stays deleted (saves space on this device).</span></details>
+        <label class="check" for="restoreBacksOn"><input id="restoreBacksOn" type="checkbox" checked>Updates bring back what you deleted</label>
+        <details class="more-info"><summary>More info</summary><span class="small">On: with the moderator’s next update, songs and backings you deleted come back. Off: they stay deleted, which saves space on this device.</span></details>
       </div>
       </div>
       <div class="set-group"><h3 class="set-h">Privacy</h3>
       <div class="field">
-        <span class="small">Your songs, recordings, singing scores and settings stay on this phone. The microphone is only analysed here and never sent anywhere.</span>
+        <span class="small">Your songs, recordings, results and settings stay on this device. The microphone is only analysed here and never sent anywhere.</span>
         <details class="more-info"><summary>What is sent, and where</summary><span class="small">
-          <b>Suggestions and “sounds off” reports</b> you send: the changes or the spot and your comment, the song and part, and a random number for this phone (so you can't approve your own suggestion). No name.<br>
+          <b>Suggestions and “sounds off” reports</b> you send: the changes or the spot and your comment, the song and part, and a random number for this device (so you can't approve your own suggestion). No name.<br>
           <b>Asking to become an approver:</b> the name and part you type. The name is removed 30 days after the moderator decides.<br>
-          <b>Usage count</b>, only if you said yes: a random number for this phone and the date, once a day. Removed after 12 months.<br>
+          <b>Usage count</b>, only if you said yes: a random number for this device and the date, once a day. Removed after 12 months.<br>
           These go to a Google spreadsheet that only the moderator can read (Google stores it). The app itself comes from GitHub Pages and the songs from Dropbox; like any website, these services see your internet address when you download. Fonts and the piano sounds come with the app, so nothing goes to other sites.<br>
-          You can ask the moderator to see or delete what was sent from your phone. “Remove all Part Coach data” below deletes everything on this phone.
+          You can ask the moderator to see or delete what was sent from your device. “Remove all Part Coach data” below deletes everything on this device.
         </span></details>
       </div>
       <div class="field">
-        <label>Problem details</label>
+        <label class="check" for="usageOn"><input id="usageOn" type="checkbox">Count this device</label>
+        <span class="small">Off unless you said yes. It sends a random number and the date once a day: no name, nothing about your singing. The moderator sees whether the app is used, and so whether keeping the songs up to date is worth it.</span>
+      </div>
+      <div class="field">
+        <b class="set-sub">Problem details</b>
         <span class="small" id="errText"></span>
         <div class="row" id="errRow"><button id="errCopy" type="button">Copy details</button><button id="errClear" type="button">Clear details</button></div>
       </div>
       </div>
-      <div class="set-group"><h3 class="set-h">Usage count</h3>
+      <div class="set-group set-keys"><h3 class="set-h">Keyboard</h3>
+      <div class="set-row"><span class="small">On a laptop you can do most things with the keyboard.</span><button id="keysBtn" type="button" title="Keyboard shortcuts (?)">Show shortcuts</button></div>
+      </div>
+      <div class="set-group"><h3 class="set-h">This device</h3>
       <div class="field">
-        <label class="check" for="usageOn"><input id="usageOn" type="checkbox">Count this phone</label>
-        <span class="small">Off unless you said yes. When on, once a day only a random number for this phone and the date are sent, no names and nothing about your singing. The moderator uses this to see whether the app is worth the effort: if nobody uses it, there is no point in keeping the songs up to date.</span>
-      </div>
-      </div>
-      <div class="set-group"><h3 class="set-h">Keyboard</h3>
-      <div class="field">
-        <span class="small">On a laptop you can do most things with the keyboard.</span>
-        <div class="row"><button id="keysBtn" type="button" title="Keyboard shortcuts (?)">Show shortcuts</button></div>
-      </div>
-      </div>
-      <div class="set-group set-danger"><h3 class="set-h">This device</h3>
-      <div class="field">
-        <label>Move to another phone or browser</label>
-        <span class="small">Saves your bookmarks, settings, analysis history and song links in a small file (no songs). In the new place: open your part link to get the songs, then tap Load my things.</span>
-        <div class="row"><button id="meSave" type="button">Save my things to a file</button><span class="btn">Load my things<input id="meLoad" type="file" accept=".json,application/json" aria-label="Choose a Part Coach file with your things"></span></div>
+        <b class="set-sub">Move to another phone or browser</b>
+        <span class="small">Saves your bookmarks, practice lists, settings and check-up results in a small file (no songs). In the new place, open your part link first to get the songs, then load the file.</span>
+        <div class="row"><button id="meSave" type="button">Save my things</button><span class="btn">Load my things<input id="meLoad" type="file" accept=".json,application/json" aria-label="Choose a Part Coach file with your things"></span></div>
         <span class="small" id="meText"></span>
       </div>
       <div class="field wipe-field">
-        <label>Remove Part Coach from this device</label>
-        <span class="small">Deletes all songs, backings, recordings, lyrics edits, settings, keys and the downloaded piano from this phone or computer. Nothing on Dropbox or in the choir's inbox is touched; open your share link again to get the songs back.</span>
+        <b class="set-sub">Remove Part Coach from this device</b>
+        <span class="small">Deletes all songs, backings, recordings, edits, settings, keys and the downloaded piano here. Nothing on Dropbox or in the suggestions inbox is touched; open your part link again to get the songs back.</span>
         <div class="row"><button id="wipeBtn" type="button" class="danger-btn">Remove all Part Coach data…</button></div>
       </div>
-
-      </div>      <span class="small" id="appVer"></span><span class="small credits">Piano sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Fonts: Bricolage Grotesque, IBM Plex (SIL Open Font License).</span>
+      </div>
       </div>
     </section>
     <section class="panel" id="helpPanel">
       <div class="fold-body">
       <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs to your phone (you can choose which ones).</li><li><b>Choose a song</b> and press <b>Play</b>. You hear the voice of your part and the backing. Tap <b>Voice</b> or <b>Backing</b> on the graph to turn one off or change its volume.</li><li><b>Turn on the microphone</b> to see your own pitch as you sing. The box on the graph shows the target note and your note. While the song plays you see a dot where you sing; when it stops, your whole line is there to compare. In Practise every run is recorded; tap your take under Your recordings: it shows how much of the time you were on pitch and on time, and which sections to work on.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage, slow it down with the <b>speed</b> button under the microphone, and <b>bookmark</b> it to come back later.</li><li><b>Your recordings</b> (Practise: Play records every run while the microphone is on; the red dot on Play says so): tap a take to see your pitch line on the graph, only that part of the song. Play listens to it; Voice and Backing add the part and the backing. Close take (or Esc) to sing again. Practising bookmarks, or a loop that goes round, gives one entry for the whole session: how it went in all and per bookmark, from the first to the last repeat.</li><li><b>Key</b> (Practise: in the ⋯ menu) opens a playable piano keyboard (several fingers at once, with a sustain pedal).</li><li><b>Check-up</b> (Practise: in the ⋯ menu): sing a song, a section, your loop, a bookmark or some lyric lines once; afterwards you get the 3–4 sections to work on, in words, with Listen and Loop, and one tap saves them as a practice list.</li><li><b>Warm-up</b> (Practise: in the ⋯ menu): a short session of scales, arpeggios and sirens in your part’s range.</li><li><b>Lyrics</b> follow along, with a countdown before each entry after a long rest.</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. You can fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If you can hear that something is off but don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous, and editing and suggesting is very welcome: it makes the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app itself is out, a banner offers to reload.</p></div>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs (you can choose which ones).</li><li><b>Tap a song</b> in the <b>Songs</b> tab, then press <b>Play</b> in <b>Listen</b>. You hear the voice of your part and the backing. Tap <b>Voice</b> or <b>Backing</b> on the graph to turn one off or change its volume.</li><li><b>Sing in Practise.</b> It uses the microphone and records every run. The box on the graph shows the target note and your note; when you stop, your whole line is there to compare. Tap your take under <b>Your recordings</b> to see how it went.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage: hold your finger on the graph where it should start, then where it should end. Slow it down with the <b>speed</b> button under the microphone.</li><li><b>Bookmarks</b> (the last button of the play row): save a passage, open one, or play several in a row.</li><li><b>Practise bookmarks</b> (in Practise, under Bookmarks): choose what to practise and how many times. You get one entry in Your recordings for the whole session, from the first to the last repeat.</li><li><b>Lyrics:</b> tap the line above the graph for the whole lyrics sheet.</li><li><b>In Practise’s ⋯ menu:</b> <b>Warm-up</b> (scales, arpeggios and sirens in your range), <b>Check-up</b> (sing a song or a part of it once and see what to work on) and <b>Key</b> (a piano to play on).</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. Fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If something sounds off but you don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous and very welcome: they make the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. When a new version of the app is out, a banner offers to reload.</p></div>
       <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
@@ -1165,6 +1147,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     </div><!-- /adminTools -->
     </div>
   </section>
+  <div class="lib-foot"><span class="small" id="appVer"></span><span class="small credits">Piano sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0). Fonts: Bricolage Grotesque, IBM Plex (SIL Open Font License).</span></div>
   </div>
 </div>
 <div class="dock" id="dock">
@@ -1263,7 +1246,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.51';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.52';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1616,7 +1599,7 @@ $('#edRedo').addEventListener('click',edRedo);
 initParts().then(renderLib);
 if(matchMedia('(pointer:fine)').matches) $('#laneHint').insertAdjacentHTML('beforeend','<p><b>Keys:</b> Space play/pause, ← → one beat back/forward, M mute, ? all shortcuts.</p>');
 // Settings → Help: how editing works, for a mouse or a touch screen (3.2.5: it used to replace the help while editing)
-{ const p=document.createElement('p'); p.innerHTML='<b>Editing the pitch line</b><br>'; p.append((matchMedia('(pointer:fine)').matches?'Right-drag (or middle-drag) to select, starting on the row of the note you want to add; right-click selects half a beat; a long press also selects. Click plays and pauses, drag moves along the song. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Zoom in (or hold Alt) for quarter beats. Keys: ← → move half a beat, Shift+← → select from the playhead, Ctrl+← → jump half a screen, Space play/pause, ↑ ↓ semitone (Shift: octave), Enter fill, Delete remove, Ctrl+Z undo, Esc clear.':'The lane works as when practising: tap plays and pauses, drag moves along the song, two fingers zoom. Long-press to select a beat (start on the row of the note you want to add); keep holding and drag to select more, or long-press elsewhere to extend. A long press inside the selection starts a new one. Drag a selection’s edge handle to stretch it. Drag a lyric label at the bottom to move it. Two fingers: move and zoom. Tap a key to hear it; ▲ ▼ or a pinch on the keyboard change the note range.')); $('#laneHint').append(p); }
+{ const p=document.createElement('p'); p.innerHTML='<b>Editing the pitch line</b><br>'; p.append((matchMedia('(pointer:fine)').matches?'Right-drag (or middle-drag) to select, starting on the row of the note you want to add; right-click selects half a beat; a long press also selects. Click plays and pauses, drag moves along the song. Drag the edges of a selection to stretch it. Drag a lyric label at the top of the graph to move it. Zoom in (or hold Alt) for quarter beats. Keys: ← → move half a beat, Shift+← → select from the playhead, Ctrl+← → jump half a screen, Space play/pause, ↑ ↓ semitone (Shift: octave), Enter fill, Delete remove, Ctrl+Z undo, Esc clear.':'A tap still plays and pauses, dragging moves along the song and two fingers zoom. Long-press to select a beat (on the row of the note you want to add); keep holding and drag to select more, or long-press somewhere else to extend. A long press inside the selection clears it. Drag its edges to stretch it. Drag a lyric label at the top of the graph to move it. Tap a key left of the graph to hear it, or to fill the selection with its note; ▲ ▼ or a pinch on the keys change the note range.')); $('#laneHint').append(p); }
 $('#appVer').textContent='Part Coach version '+APP_VERSION; $('#verMark').textContent=APP_VERSION; $('#verMark').title='Version '+APP_VERSION;
 initLoop();
 initPlaylist();

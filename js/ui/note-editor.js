@@ -52,8 +52,8 @@ export function updateSelInfo() {
   }
   if (!r) {
     el.textContent = matchMedia('(pointer:fine)').matches
-      ? 'Right-drag (or middle-drag) across the lane to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.'
-      : 'Long-press the lane to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.';
+      ? 'Right-drag (or middle-drag) across the graph to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.'
+      : 'Long-press the graph to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.';
     return;
   }
   const v = voicedIn(r),

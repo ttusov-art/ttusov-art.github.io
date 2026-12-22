@@ -2,7 +2,7 @@
    soft fills, no frames, one line per thing. js/ui/modes.js opens them; js/ui/library.js draws the songs. */
 .screen .panel { border: 0; background: none; border-radius: 0; }
 .screen .fold-body, .screen #setPanel > .fold-body { padding: 0; }
-.screen :is(button, .btn):not(.link-btn, .song-open, .pick-menu button) { border: 0; border-radius: var(--r-pic); background: var(--soft); min-height: 44px; }
+.screen :where(button, .btn):where(:not(.link-btn, .song-open, .pick-menu button)) { border: 0; border-radius: var(--r-pic); background: var(--soft); min-height: 44px; }
 .screen :is(button, .btn).primary { background: var(--accent); color: var(--accent-ink); }
 .screen select {
   border: 0;
@@ -57,3 +57,32 @@
 #songsScreen .skip-list { border-top: 0; padding: 0; margin: 0; }
 #songsScreen .skip-head { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
 .screen .link-box { border: 0; border-radius: var(--r-pic); background: var(--soft); }
+
+/* ----- Settings ----- */
+#settingsScreen .screen-in { gap: 32px; }
+#setPanel > .fold-body { gap: 32px; }
+.screen .set-group { display: flex; flex-direction: column; gap: 14px; padding: 0; border: 0; background: none; }
+/* name left, control right */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.set-row > :first-child { flex: 1; min-width: 0; }
+.set-row select { flex: none; min-width: 150px; max-width: 60%; }
+.set-row button { flex: none; }
+.field > .set-row { min-height: 32px; }
+.screen :is(.set-row, .field) > label:not(.check), .screen .lbl, .set-sub { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.set-group label.check { flex-direction: row-reverse; justify-content: space-between; gap: 16px; min-height: 44px; box-sizing: border-box; padding: 0; }
+.set-group label.check input { flex: none; width: 22px; height: 22px; margin: 0; }
+.screen #micSel { width: 100%; }
+.screen .val { font-family: var(--font-mono); font-size: 14px; color: var(--muted); min-width: 0; }
+.more-info summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.more-info summary::-webkit-details-marker { display: none; }
+.more-info summary::after { content: "▾"; font-size: 12px; }
+.more-info[open] summary::after { content: "▴"; }
+.screen ul.tips { padding-left: 18px; }
+.screen ul.tips li { margin: 6px 0; }
+.screen .danger-btn { background: color-mix(in srgb, var(--off) 14%, transparent); }
+@media (pointer: coarse) { .screen .set-keys { display: none; } }   /* a phone has no keyboard; ? still opens the list with one */
+#settingsScreen .more-info { margin: -4px 0 -10px; }
+#settingsScreen .hint-install:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+/* Admin: one soft block per job */
+.screen .share-box { border: 0; border-radius: var(--r-pic); background: var(--soft); }
+.screen .part-row { border: 0; }
