@@ -1,8 +1,9 @@
 // The still parts of the pitch graph: rows, beat grid and target line, drawn live or from saved pieces.
 import { S } from '../state.js';
 import { BLACK } from '../lib/pitch.js';
-import { LABELW, beatSegs, beatsIn, hasBars, visDiv, barPos, beatP, beatsPerBar, lineEvery, lineAt } from '../beat.js';
+import { beatSegs, beatsIn, hasBars, visDiv, barPos, beatP, beatsPerBar, lineEvery, lineAt } from '../beat.js';
 import { colOf } from './colors.js';
+import { lane, lineLabel } from './lane-box.js';
 
 // the still parts of the graph (background rows, beat grid, target line) are drawn by these, either straight onto the screen
 // or once into a wide hidden picture that is then slid along as the song plays (much less drawing per frame)
@@ -69,9 +70,7 @@ export function laneBgDraw(c, xOf, t0, t1, X0, W, h, lo, hi, rh, yOf, now) {
       c.restore();
       c.font = '600 11px system-ui,sans-serif';
       c.fillStyle = col('--accent');
-      c.textAlign = 'left';
-      c.textBaseline = 'top';
-      c.fillText(Math.round(s.ref.bpm) + ' BPM', x + 4, 3);
+      lineLabel(c, Math.round(s.ref.bpm) + ' BPM', x + 4, 3);
     });
   } else {
     c.fillStyle = col('--lane-line');
@@ -156,6 +155,7 @@ export function laneTiles(g, lay, v) {
     S.beat ? JSON.stringify(S.beat) : '',
     visDiv(now),
     S.dur,
+    lane.falls, // the words in a piece are written for one way only
   ].join('|');
   if (key !== LTILES.key) {
     LTILES.key = key;
@@ -167,7 +167,7 @@ export function laneTiles(g, lay, v) {
     k1 = Math.floor(t1 / span);
   g.save();
   g.beginPath();
-  g.rect(LABELW, 0, w - LABELW, h);
+  g.rect(lane.label, 0, w - lane.label, h);
   g.clip();
   for (let k = k0; k <= k1; k++) {
     const t = laneTile(k, lay, v);

@@ -12,6 +12,7 @@ import { importLyricsPdf } from './sheet-pdf.js';
 import { cancelSeparation, separateSong } from './separate.js';
 import { curSongName } from './open-song.js';
 import { closeScreen, openScreen, showEditor } from './modes.js';
+import { paintFall } from './fall-view.js';
 import { dlg, setStatus } from './messages.js';
 import { reviewBlocks } from './review.js';
 import { setPart, setPartRange } from './library.js';
@@ -69,6 +70,7 @@ function show(page) {
   at = page;
   borrow(page);
   document.body.classList.add('wizard');
+  paintFall();
   document.body.classList.toggle('wiz-plain', !GRAPH.includes(page));
   document.body.dataset.wiz = page;
   for (const id of ['wizTop', 'wizBody', 'wizNav']) $('#' + id).hidden = false;
@@ -86,6 +88,7 @@ function close() {
   at = null;
   file = pdf = null;
   document.body.classList.remove('wizard', 'wiz-plain', 'wiz-ready');
+  paintFall();
   delete document.body.dataset.wiz;
   for (const id of ['wizTop', 'wizBody', 'wizNav']) $('#' + id).hidden = true;
   paintWizard();

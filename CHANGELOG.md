@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.10.0 (22/12/2026)
+- **Phone held sideways: the notes fall onto a piano (your idea).** In Listen and Practise the graph lies down: the notes come from the top and land on the keys at the bottom, low notes left, high notes right. Before, only a narrow strip of the graph was left.
+  - **Left:** song name, mute and Settings, messages, the tabs. **Right:** the note and your pitch, the sound switches, microphone and speed, the play buttons with Play under your thumb. The song map stands beside the graph, with the start at the bottom.
+  - The keys play when you tap or slide on them, as before. At the front the white keys are equally wide, as on a real piano; at the back each key is exactly under its notes.
+  - The same fingers as upright: tap = play or pause, pull the notes down or push them up to move in the song, two fingers = zoom, hold = loop. The zoom sideways is remembered on its own.
+  - The Editor, a tablet and a laptop keep the usual page. Your recordings and a check-up's report show when you hold the phone upright.
+
 ## 3.9.0 (22/12/2026)
 - **All windows look like the main tabs now (your wish):** soft buttons without frames, the same title and ✕, and the main step as a big teal button in the last row. This covers every question and list, Check-up, New bookmark, Keyboard shortcuts, the suggestions, Measure delay, the waiting circle and the full-screen piano.
 - **The key window has no Pedal button any more (your wish).** Play the scale and Bigger keys stand side by side under the keys, Show key is one line below. A key stops when you let it go. The full-screen piano (Bigger keys) keeps its pedal.

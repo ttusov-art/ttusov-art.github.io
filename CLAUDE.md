@@ -47,6 +47,10 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 - Touching the graph: `js/ui/graph-touch.js` decides in `onDown()` what a press is (its header lists them all); the keys on the
   left are in `key-column.js`. Use real touch events in tests (`Hand` in `tests/test_touch.py`). Speeds: `mobile.md` §2;
   here `Hand` gives each touch its time (`up(quick=True)` for a flick).
+- **Falling notes** (3.10.0, a phone held sideways in Listen and Practise): `js/ui/fall-view.js` decides when (`lane.falls`, `body.fall`), `css/fall.css` has the
+  layout. The graph is drawn and touched as ever, x = time, y = pitch; `js/ui/lane-box.js` turns the drawing (`turn()`, `words()` for text) and the fingers
+  (`boxOf()`, `evOn()`). So in graph code: never `canvas.clientWidth`, `getBoundingClientRect()`, a fixed 0.3 or `LABELW` for the keys' room, but `boxOf(canvas)`,
+  `headAt(w)`, `lane.label`; text on the graph through `words()`. The Editor's own drawing is only ever upright. The piano is `js/ui/fall-keys.js`.
 - Playing: `js/ui/player.js` has one frame loop, started only through `startTicking()`. Never call `requestAnimationFrame(tick)`
   yourself: two loops do everything twice (3.0.16). The screen lock is only in `media.js` (`screenOn()`, `screenOff()`).
 - Lyrics sheet: `openSheet()` in `js/ui/sheet.js` draws the whole table again; never keep a cell (`td`) across it. Something that takes long

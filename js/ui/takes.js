@@ -13,6 +13,7 @@ import { setPlayLbl, startBg, stop, stopBg, updateTime } from './player.js';
 import { prepareTempo, tempoReady } from './speed.js';
 import { paintTempo } from './beat-editor.js';
 import { draw, setWin } from './graph.js';
+import { lane } from './lane-box.js';
 import { mediaOff, mediaOn } from './media.js';
 import { graded, insightsBox, takeStat } from './take-insights.js';
 import { stopPractice } from './practice.js';
@@ -192,7 +193,7 @@ export function openTake(k) {
   if (!S.study) S.studyWin = S.win; // your zoom, brought back on Close
   S.study = k;
   // the whole take from the playhead (30 % from the left) to the right edge
-  setWin(Math.max(2, ((k.song1 - Math.max(0, k.song0)) / 0.7) * 1.04));
+  setWin(Math.max(2, ((k.song1 - Math.max(0, k.song0)) / (1 - lane.head)) * 1.04));
   S.pos = inTake(Math.max(0, k.song0));
   $('#studyBar').hidden = false;
   studyLook(true);

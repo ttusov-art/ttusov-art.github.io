@@ -1,9 +1,10 @@
 // The keys left of the pitch graph: tap or slide to hear notes, two fingers for fewer or more rows, ▲ ▼ to move the range.
 import { S, $, app } from '../state.js';
-import { LABELW } from '../beat.js';
 import { m2f } from '../lib/pitch.js';
 import { voiceOn, voiceOff, keyVol } from '../sound.js';
 import { canvas, draw, laneNoteAt } from './graph.js';
+import { boxOf, lane } from './lane-box.js';
+import { fallKeyAt } from './fall-keys.js';
 import { setStatus } from './messages.js';
 import { saveSoon } from './edits.js';
 import { fillSelWith } from './note-editor.js';
@@ -70,7 +71,7 @@ function saveView() {
 let kb = null; // { pts: finger → y, moved: the range was changed, and how it was when the fingers came down }
 function kbStart() {
   const v = [...kb.pts.values()],
-    rect = canvas.getBoundingClientRect();
+    rect = boxOf(canvas);
   kb.lo0 = S.view.lo;
   kb.hi0 = S.view.hi;
   kb.rh0 = (rect.height - 8) / (S.view.hi - S.view.lo + 1);
@@ -81,9 +82,10 @@ function kbStart() {
   kb.c0 = kb.hi0 + 0.5 - (mid - kb.top - 4) / kb.rh0; // the note between the fingers stays there
 }
 export const keysHeld = () => !!kb;
+const keyAt = (e) => (lane.falls ? fallKeyAt(e.clientX, e.clientY) : laneNoteAt(e.clientY));
 // a finger comes down; free = no other finger is on the graph. true = it belongs to the keys
 export function keysDown(e, free) {
-  if (!kb && !(free && e.clientX - canvas.getBoundingClientRect().left < LABELW)) return false;
+  if (!kb && !(free && e.clientX - boxOf(canvas).left < lane.label)) return false;
   const first = !kb;
   if (first) kb = { pts: new Map(), moved: false };
   kb.pts.set(e.pointerId, e.clientY);
@@ -91,7 +93,7 @@ export function keysDown(e, free) {
   canvas.setPointerCapture(e.pointerId);
   e.preventDefault();
   S.kbTip = true; // the note's name beside the finger (graph-keys.js)
-  if (first) keyNoteOn(laneNoteAt(e.clientY));
+  if (first) keyNoteOn(keyAt(e));
   else keyNoteOff(true);
   return true;
 }
@@ -101,7 +103,7 @@ export function keysMove(e) {
   const v = [...kb.pts.values()];
   if (v.length === 1) {
     // sliding over the keys plays each key you pass (the ▲ ▼ buttons move the range)
-    const m = laneNoteAt(v[0]);
+    const m = keyAt(e);
     if (S.key && m !== S.kbNote) keyNoteOn(m);
     return true;
   }
@@ -109,7 +111,7 @@ export function keysMove(e) {
   keyNoteOff(true);
   const d = Math.max(20, Math.abs(v[0] - v[1])),
     span = Math.max(8, Math.min(60, Math.round(((kb.hi0 - kb.lo0 + 1) * kb.d0) / d) - 1)),
-    rh = (canvas.getBoundingClientRect().height - 8) / (span + 1),
+    rh = (boxOf(canvas).height - 8) / (span + 1),
     hi = kb.c0 - 0.5 + ((v[0] + v[1]) / 2 - kb.top - 4) / rh;
   setViewRange(Math.round(hi) - span, Math.round(hi));
   return true;
@@ -132,7 +134,7 @@ export function keysUp(e) {
 }
 // the mouse wheel over the keys moves the range; with Ctrl it shows more or fewer notes
 export function keysWheel(e) {
-  if (e.clientX - canvas.getBoundingClientRect().left >= LABELW) return false;
+  if (e.clientX - boxOf(canvas).left >= lane.label) return false;
   const { lo, hi } = S.view;
   if (e.ctrlKey) {
     const span = Math.round((hi - lo) * Math.exp(e.deltaY * 0.01)),

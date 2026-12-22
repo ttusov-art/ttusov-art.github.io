@@ -6,6 +6,7 @@ import { beatSegs } from '../beat.js';
 import { inTake, visTime } from '../time.js';
 import { colOf, laneDpr } from './colors.js';
 import { draw } from './graph.js';
+import { boxOf, evOn, lane, lineLabel, turn } from './lane-box.js';
 import { stopGlide } from './flick.js';
 import { tapFollow } from './lyric-editor.js';
 
@@ -18,13 +19,15 @@ export function drawOverview(t0, t1) {
     dpr = laneDpr(),
     W = S.ovwW || ovw.clientWidth || 300,
     H = 34; // width from the resize watcher: reading it every frame forces the browser to re-lay out the page
-  if (ovw.width !== Math.round(W * dpr)) {
-    ovw.width = Math.round(W * dpr);
-    ovw.height = Math.round(H * dpr);
+  // sideways the map stands beside the graph, the start of the song at the bottom
+  const [cw, ch] = (lane.falls ? [H, W] : [W, H]).map((n) => Math.round(n * dpr));
+  if (ovw.width !== cw || ovw.height !== ch) {
+    ovw.width = cw;
+    ovw.height = ch;
     S.ovwImg = null;
     S.stripTok = (S.stripTok || 0) + 1;
   }
-  og.setTransform(dpr, 0, 0, dpr, 0, 0);
+  turn(og, dpr, H, W);
   og.clearRect(0, 0, W, H);
   const dur = S.dur || 0;
   if (!dur) return;
@@ -34,8 +37,8 @@ export function drawOverview(t0, t1) {
   ovwDur = dur;
   if (!S.ovwImg && S.tT && S.tM) {
     const c = document.createElement('canvas');
-    c.width = ovw.width;
-    c.height = ovw.height;
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
     const g2 = c.getContext('2d');
     g2.scale(dpr, dpr);
     let lo = 1e9,
@@ -79,7 +82,6 @@ export function drawOverview(t0, t1) {
   // sections
   const secs = songSections().filter((s) => s.sec);
   og.font = '600 9px ' + col('--font-body');
-  og.textBaseline = 'top';
   let lastX = -99;
   for (const sc of secs) {
     const x = X(sc.t);
@@ -93,7 +95,7 @@ export function drawOverview(t0, t1) {
       .slice(0, 4);
     if (x - lastX > 22) {
       og.fillStyle = col('--muted');
-      og.fillText(ab, x + 2, 2);
+      lineLabel(og, ab, x + 2, 2);
       lastX = x;
     }
   }
@@ -124,7 +126,7 @@ export function drawOverview(t0, t1) {
 // overview bar: tap or drag to jump anywhere in the song
 let ovDrag = null;
 function ovTime(e) {
-  const r = ovw.getBoundingClientRect();
+  const r = boxOf(ovw);
   return Math.max(0, Math.min(S.dur, ((e.clientX - r.left) / r.width) * S.dur));
 }
 // mouse: jumps at once. Thumb: nothing happens until it is clear what you mean — a sideways drag scrubs, a tap jumps,
@@ -146,13 +148,14 @@ function ovStart(e) {
 // called once at the start
 export function initOverview() {
   new ResizeObserver(() => {
-    S.ovwW = ovw.clientWidth;
+    S.ovwW = lane.falls ? ovw.clientHeight : ovw.clientWidth;
   }).observe(ovw);
   // A click listener makes the map a tap target in Chrome's eyes. Without it, Chrome's touch adjustment moved a tap that
   // landed near the map's lower edge onto the status line below, which does listen for clicks (3.2.9). The work is
   // done by the pointer events below; this listener only says "taps belong here".
   ovw.addEventListener('click', () => {});
-  ovw.addEventListener('pointerdown', (e) => {
+  ovw.addEventListener('pointerdown', (ev) => {
+    const e = evOn(ovw, ev);
     if (!S.dur || S.review) return;
     if (e.pointerType === 'touch') {
       ovTouch = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -161,7 +164,8 @@ export function initOverview() {
     ovStart(e);
     e.preventDefault();
   });
-  ovw.addEventListener('pointermove', (e) => {
+  ovw.addEventListener('pointermove', (ev) => {
+    const e = evOn(ovw, ev);
     if (ovTouch && !ovDrag && e.pointerId === ovTouch.id) {
       const dx = Math.abs(e.clientX - ovTouch.x),
         dy = Math.abs(e.clientY - ovTouch.y);
@@ -181,7 +185,8 @@ export function initOverview() {
     tapFollow();
     draw();
   });
-  ovw.addEventListener('pointerup', (e) => {
+  ovw.addEventListener('pointerup', (ev) => {
+    const e = evOn(ovw, ev);
     if (ovTouch && e.pointerId === ovTouch.id) {
       ovTouch = null;
       ovStart(e);

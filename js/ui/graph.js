@@ -1,6 +1,7 @@
 // The pitch graph: the target line, your voice, the loop, the selection, lyrics and the keys on the left.
 import { S, $ } from '../state.js';
 import { LABELW } from '../beat.js';
+import { boxOf, lane, turn, words } from './lane-box.js';
 import { visTime } from '../time.js';
 import { lowerOnset } from '../target.js';
 import { colOf, colReset, laneDpr } from './colors.js';
@@ -23,6 +24,7 @@ const EXTRAS = '#result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox
 const EXTRAS_LISTEN = EXTRAS + ', .lane-foot';
 
 function laneH() {
+  if (lane.falls) return canvas.parentElement.clientHeight; // the page is as high as the screen, the graph takes its place (css/fall.css)
   const now = canvas.getBoundingClientRect().height;
   const sel = S.mode === 'listen' ? EXTRAS_LISTEN : EXTRAS;
   let extras = 0;
@@ -39,7 +41,11 @@ export function size() {
   const dpr = laneDpr(),
     w = canvas.clientWidth || canvas.parentElement.clientWidth,
     h = laneH();
-  S.laneCW = canvas.clientWidth || 0;
+  if (lane.falls) {
+    lane.label = Math.round(Math.max(52, Math.min(76, h * 0.26))); // the piano's height
+    document.body.style.setProperty('--keys-h', lane.label + 'px');
+  }
+  S.laneCW = lane.falls ? h - lane.label + LABELW : canvas.clientWidth || 0; // how long time runs on screen, for beat.js
   canvas.style.height = h + 'px';
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -57,17 +63,17 @@ function refit() {
   });
 }
 export function laneNoteAt(clientY) {
-  const rect = canvas.getBoundingClientRect(),
+  const rect = boxOf(canvas),
     { lo, hi } = S.view,
     rh = (rect.height - 8) / (hi - lo + 1);
   return Math.max(lo, Math.min(hi, Math.round(hi + 0.5 - (clientY - rect.top - 4) / rh)));
 }
+// where the playhead stands on a graph that is w long
+export const headAt = (w) => lane.label + (w - lane.label) * lane.head;
 export function laneTimeAt(clientX) {
-  const rect = canvas.getBoundingClientRect(),
-    w = rect.width,
-    pps = (w - LABELW) / S.win,
-    headX = LABELW + (w - LABELW) * 0.3;
-  return visTime() + (clientX - rect.left - headX) / pps;
+  const rect = boxOf(canvas),
+    pps = (rect.width - lane.label) / S.win;
+  return visTime() + (clientX - rect.left - headAt(rect.width)) / pps;
 }
 // lyric labels on the graph: shortened to fit, remembered so it isn't measured letter by letter every frame
 const LYRFIT = new Map();
@@ -87,11 +93,11 @@ function drawLoop(v) {
   const { w, h, xOf } = v;
   const L = S.loop;
   if (!S.study && (L.a != null || L.b != null)) {
-    const xa = L.a != null ? xOf(L.a) : LABELW,
+    const xa = L.a != null ? xOf(L.a) : lane.label,
       xb = L.b != null ? xOf(L.b) : w;
     if (L.a != null && L.b != null) {
       g.fillStyle = colOf('--loop');
-      g.fillRect(Math.max(LABELW, xa), 0, Math.max(0, Math.min(w, xb) - Math.max(LABELW, xa)), h);
+      g.fillRect(Math.max(lane.label, xa), 0, Math.max(0, Math.min(w, xb) - Math.max(lane.label, xa)), h);
     }
     g.fillStyle = colOf('--loop-edge');
     g.font = '600 11px ' + colOf('--font-mono');
@@ -111,14 +117,19 @@ function drawLoop(v) {
         g.fillRect(hx - 2.5, gy + 7, 1.2, 12);
         g.fillRect(hx + 1.3, gy + 7, 1.2, 12);
         g.fillStyle = colOf('--loop-edge');
-        if (lab === 'A') {
+        if (lane.falls) {
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          words(g, lab, hx + (lab === 'A' ? -16 : 16), h / 2);
+          g.textBaseline = 'top';
+        } else if (lab === 'A') {
           g.textAlign = 'right';
           g.fillText(lab, hx - 10, gy + 7);
           g.textAlign = 'left';
         } else g.fillText(lab, hx + 10, gy + 7);
       };
-    if (L.a != null && xa >= LABELW - 7 && xa <= w + 7) grip(xa, 'A');
-    if (L.b != null && xb >= LABELW - 7 && xb <= w + 7) grip(xb, 'B');
+    if (L.a != null && xa >= lane.label - 7 && xa <= w + 7) grip(xa, 'A');
+    if (L.b != null && xb >= lane.label - 7 && xb <= w + 7) grip(xb, 'B');
   }
 }
 // the editor's selection, with handles to stretch it
@@ -200,7 +211,7 @@ function drawOnsets(v) {
         x = xOf(o.t),
         y = yOf(o.m),
         r = S.tim.res.get(k);
-      if (x < LABELW) continue;
+      if (x < lane.label) continue;
       if (r && !trailShown()) {
         if (S.timMarks !== 'off') {
           g.fillStyle = colOf('--lane-c');
@@ -238,7 +249,11 @@ function drawOnsets(v) {
       g.fillRect(Math.round(x) - 1, y - rh * 1.3, 3, rh * 2.6);
       if (r.g !== 'good') {
         const lab = r.off === null ? '×' : (r.off > 0 ? '+' : '−') + Math.round(Math.abs(r.off) * 1000);
-        g.fillText(lab, x, y - rh * 1.4);
+        if (lane.falls) {
+          g.textAlign = 'left';
+          g.textBaseline = 'middle';
+        }
+        words(g, lab, x, y - rh * 1.4);
       }
     }
   }
@@ -347,17 +362,20 @@ function drawLyrics(v) {
 }
 export function draw() {
   const dpr = laneDpr(),
-    w = canvas.width / dpr,
-    h = canvas.height / dpr;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = canvas.width / dpr,
+    H = canvas.height / dpr,
+    // w: along the time, h: along the notes, whichever way the graph lies
+    w = lane.falls ? H : W,
+    h = lane.falls ? W : H;
+  turn(g, dpr, W, H);
   const { lo, hi } = S.view,
     rh = (h - 8) / (hi - lo + 1),
     yOf = (m) => 4 + (hi + 0.5 - m) * rh;
   const now = visTime(),
-    pps = (w - LABELW) / S.win,
-    headX = LABELW + (w - LABELW) * 0.3,
+    pps = (w - lane.label) / S.win,
+    headX = headAt(w),
     xOf = (t) => headX + (t - now) * pps;
-  const t0 = now - (headX - LABELW) / pps,
+  const t0 = now - (headX - lane.label) / pps,
     t1 = now + (w - headX) / pps;
   // what every part needs: size, rows (lo to hi, rh high), time shown (t0 to t1, pps pixels a second), and where a time or note is
   const v = { w, h, dpr, lo, hi, rh, yOf, now, pps, headX, xOf, t0, t1 };
@@ -366,7 +384,7 @@ export function draw() {
     g.fillStyle = colOf('--lane-bg');
     g.fillRect(0, 0, w, h);
     laneTiles(g, 'b', v);
-  } else laneBgDraw(g, xOf, t0, t1, LABELW, w, h, lo, hi, rh, yOf, now);
+  } else laneBgDraw(g, xOf, t0, t1, lane.label, w, h, lo, hi, rh, yOf, now);
   drawLoop(v);
   drawSelection(v);
   drawOriginal(v);
@@ -390,13 +408,15 @@ function drawVeil(v) {
   const k = S.study;
   if (!k) return;
   const { xOf, w, h } = v,
-    a = Math.max(LABELW, Math.min(w, xOf(Math.max(0, k.song0)))),
-    b = Math.max(LABELW, Math.min(w, xOf(k.song1)));
+    a = Math.max(lane.label, Math.min(w, xOf(Math.max(0, k.song0)))),
+    b = Math.max(lane.label, Math.min(w, xOf(k.song1)));
   g.fillStyle = colOf('--veil');
-  if (a > LABELW) g.fillRect(LABELW, 0, a - LABELW, h);
+  if (a > lane.label) g.fillRect(lane.label, 0, a - lane.label, h);
   if (b < w) g.fillRect(b, 0, w - b, h);
 }
 
+// sideways has its own zoom
+export const winKey = () => (lane.falls ? 'pc-win-fall' : 'pc-win');
 // zoom: how many seconds of the song are on screen
 export function setWin(w, save) {
   S.win = Math.max(0.5, Math.min(30, w));
@@ -406,7 +426,7 @@ export function setWin(w, save) {
   draw();
   if (save) {
     try {
-      localStorage.setItem('pc-win', String(S.win));
+      localStorage.setItem(winKey(), String(S.win));
     } catch (x) {}
   }
 }
@@ -419,6 +439,7 @@ export function initGraph() {
   }).observe(canvas);
   new ResizeObserver(refit).observe($('.wrap'));
   new ResizeObserver(refit).observe($('#dock'));
+  new ResizeObserver(refit).observe($('.lane-wrap')); // sideways: the lyrics bar comes and goes
   window.addEventListener('resize', refit);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     colReset();

@@ -1,0 +1,118 @@
+/* A phone held sideways in Listen and Practise (3.10.0, js/ui/fall-view.js): the notes fall onto a piano at the bottom.
+   Left: titles, messages and tabs. Middle: lyrics, song map and graph, as high as the screen. Right: sound and play.
+   Nothing scrolls here; what stands below the graph (recordings, a check-up's report) waits until the phone is upright. */
+body.fall {
+  --side: 148px;
+  --gap: 8px;
+  --l: calc(var(--gap) + env(safe-area-inset-left, 0px));
+  --r: calc(var(--gap) + env(safe-area-inset-right, 0px));
+  --t: calc(var(--gap) + env(safe-area-inset-top, 0px));
+  --b: calc(var(--gap) + env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ----- the middle ----- */
+body.fall .wrap {
+  position: fixed;
+  top: var(--t);
+  bottom: var(--b);
+  left: calc(var(--l) + var(--side) + var(--gap));
+  right: calc(var(--r) + var(--side) + var(--gap));
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+body.fall .wrap > :not(header, .lane) { display: none !important; }
+body.fall .lane { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / 34px minmax(0, 1fr); }
+body.fall .lane > * { grid-column: 1 / -1; min-width: 0; }
+body.fall .lane > .lyr { grid-row: 1; padding-block: 2px; }
+body.fall .lyr-text { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
+body.fall .lyr .lyr-now { flex: 0 1 auto; min-width: 0; font-size: 18px; height: 30px; line-height: 30px; }
+body.fall .lyr .lyr-next { flex: 1 1 0; min-width: 0; font-size: 13px; }
+body.fall .lyr-open { top: -3px; }
+body.fall #ovw { grid-area: 2 / 1; width: 34px; height: 100%; padding: 0; border: 0; border-right: 1px solid var(--line); box-sizing: border-box; touch-action: none; }
+body.fall .lane-wrap { grid-area: 2 / 2; min-height: 0; overflow: hidden; }
+body.fall #lane { position: absolute; left: 0; top: 0; }
+body.fall .lane-foot { display: none; }
+body.fall :is(.prac-bar, .study-bar) { flex-direction: row; align-items: center; padding: 4px 8px; }
+body.fall .prac-bar > .small { flex: 1; min-width: 0; max-height: 2.6em; overflow: hidden; line-height: 1.3; font-size: 12px; }
+body.fall .prac-bar .row { flex: none; flex-wrap: nowrap; }
+body.fall .prac-bar button { padding: 4px 8px; font-size: 13px; }
+/* lower notes are to the left now, higher ones to the right: just above the keys */
+body.fall :is(.kb-arrow, #kbAuto) { top: auto; bottom: calc(var(--keys-h, 70px) + 8px); }
+body.fall #kbUp { left: auto; right: 4px; }
+body.fall #kbDown { left: 4px; }
+body.fall .kb-arrow svg { transform: rotate(90deg); }
+body.fall #kbAuto { left: 50px; height: 26px; min-height: 0; min-width: 0; }
+
+/* ----- left ----- */
+body.fall header { position: fixed; top: var(--t); left: var(--l); width: var(--side); flex-direction: column; align-items: stretch; gap: 6px; }
+body.fall .song { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+body.fall .hd-btns > button { flex: 1; min-width: 0; }
+body.fall .st-row {
+  position: fixed;
+  left: var(--l);
+  width: var(--side);
+  bottom: calc(var(--b) + 112px);
+  max-height: calc(100dvh - 256px);
+  padding: 0;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 2px;
+  overflow: hidden;
+}
+body.fall .lane .st-row .status { flex: 0 1 auto; font-size: 12px; line-height: 1.35; min-height: 0; white-space: normal; overflow: hidden auto; }
+body.fall .dock { display: contents; }
+body.fall .tabbar { position: fixed; left: var(--l); bottom: var(--b); width: var(--side); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; border: 0; z-index: 20; }
+body.fall .tabbar button { min-width: 0; min-height: 50px; padding: 2px; }
+
+/* ----- right: what the graph usually carries on top, then the play buttons, Play lowest under the thumb ----- */
+body.fall .lane-top { position: fixed; top: var(--t); right: var(--r); left: auto; width: var(--side); }
+body.fall .lane-read { flex: 1; background: var(--soft); }
+body.fall .lane-read > div { flex: 1; justify-content: center; }
+body.fall .lane-snd { position: fixed; top: calc(var(--t) + 44px); bottom: auto; right: var(--r); width: var(--side); gap: 4px; }
+body.fall .lane-snd button { flex: 1; min-width: 0; }
+body.fall .lane-snd button:not([aria-pressed="true"], .guide-on) { background: var(--soft); }
+body.fall .lane-mic :is(.mic-btn:not(.guide-on), .sec-btn) { background: var(--soft); }
+body.fall .lane-mic { position: fixed; top: calc(var(--t) + 88px); bottom: auto; right: var(--r); width: var(--side); flex-direction: row; gap: 4px; align-items: stretch; }
+body.fall .lane-mic > * { flex: 1; min-width: 0; }
+body.fall .lane-mic-row > *, body.fall .lane-mic .spd-btn { flex: 1; width: 100%; justify-content: center; }
+body.fall .dock .tr-play {
+  position: fixed;
+  right: var(--r);
+  bottom: var(--b);
+  width: var(--side);
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  z-index: 20;
+}
+body.fall .dock .tr-play > button, body.fall .dock .prac-more > button, body.fall .dock .tr-play .lane-bm .sec-btn { width: 100%; height: 44px; }
+body.fall .dock .tr-play > #play { order: 1; grid-column: 1 / -1; width: 100%; height: 56px; }
+@media (max-height: 310px) {   /* a warning takes the room of the app's name and the time */
+  body.fall:has(#status.warn) :is(h1, .st-row .time) { display: none; }
+  body.fall:has(#status.warn) .st-row { max-height: calc(100dvh - 226px); }
+}
+@media (max-height: 310px) {   /* a browser with its address bar: Play takes the free place in the grid */
+  body.fall .dock .tr-play > #play { grid-column: auto; height: 44px; }
+}
+
+/* ----- pop-ups and menus open towards the middle ----- */
+body.fall .snd-pop, body.fall .lane-mic .spd-pop, body.fall .dock .pick-menu {
+  position: fixed;
+  left: auto;
+  right: calc(var(--r) + var(--side) + var(--gap));
+  top: auto;
+  bottom: var(--b);
+  width: min(300px, calc(100vw - 2 * var(--side) - 48px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+body.fall .dock .pick-menu { right: calc(var(--r) + var(--side) + var(--gap)) !important; }   /* js/ui/jump-menu.js sets it on the menu itself */
+body.fall .snd-pop, body.fall .lane-mic .spd-pop { top: var(--t); bottom: auto; }
+/* Songs covers the middle and the right; the tabs stay in sight on the left */
+body.fall #songsScreen { left: calc(var(--l) + var(--side) + var(--gap)); bottom: 0; }

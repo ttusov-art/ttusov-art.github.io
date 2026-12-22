@@ -1,0 +1,213 @@
+"""A phone held sideways (3.10.0): the notes fall onto a piano. Layout at three sizes, fingers, zoom, and turning the phone. Made-up songs only.
+
+Run from the repository folder:  python3 tests/test_fall.py   (needs: pip install playwright)
+"""
+import functools
+import threading
+from http.server import ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+
+from helpers import screen, tab
+from test_beat import SONG
+from test_offline import ROOT, Site, check, failed, ready
+from test_touch import Hand
+
+# every control you can see: is it whole inside the screen, and does a finger in its middle reach it?
+REACH = """() => [...document.querySelectorAll('button, label.mic-btn, #rTargetBox, #ovw')].filter((b) => {
+    const r = b.getBoundingClientRect();
+    if (!r.width || !r.height || getComputedStyle(b).visibility === 'hidden') return false;
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) return true;
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !(at && (b.contains(at) || at.contains(b)));
+  }).map((b) => b.id || b.textContent.trim())"""
+
+
+def main():
+    srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+        errors = []
+
+        def open_app(w, h, touch=True):
+            page = browser.new_context(viewport={"width": w, "height": h}, has_touch=touch, is_mobile=touch, permissions=["microphone"]).new_page()
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"http://localhost:{srv.server_port}/")
+            ready(page)
+            page.evaluate(SONG, ["Morning", 0])
+            page.evaluate("localStorage.setItem('pc-owner-parts', '[\"Tenor\"]'); libMeta().then(l => openLibSong(l[0].id))")
+            page.wait_for_function("S.beat && S.mkey", timeout=40000)
+            page.evaluate("S.beat = { bpm: 120, offset: 0, auto: false }; S.pdelay = 0; seek(10)")
+            page.wait_for_function("!document.querySelector('#bootView')")
+            return page
+
+        falls = lambda pg: pg.evaluate("document.body.classList.contains('fall')")
+
+        # ---------- everything is on the screen and can be tapped ----------
+        for w, h in ((640, 280), (725, 336), (915, 412)):
+            page = open_app(w, h)
+            for name in ("listen", "practise"):
+                tab(page, name)
+                page.wait_for_timeout(250)
+                lost = page.evaluate(REACH)
+                check(f"{w} × {h}, {name}: all buttons in reach", falls(page) and lost == [], str(lost))
+            size = page.evaluate("[document.documentElement.scrollWidth, $('#lane').clientHeight / innerHeight, $('#lane').clientWidth / innerWidth]")
+            check(f"{w} × {h}: no sideways scrolling, the graph has the height", size[0] <= w and size[1] > 0.8 and size[2] > 0.4, str(size))
+            for b, m in (("#secBtn", "#secMenu"), ("#pracMore", "#pracMenu"), ("#guideBtn", "#sndPop"), ("#spdBtn", "#spdPop")):
+                page.locator(b).tap()
+                r = page.locator(m).bounding_box()
+                right = page.locator("#play").bounding_box()["x"] if w > 640 else page.locator("#prevSong").bounding_box()["x"]
+                check(f"{w} × {h}: {m} opens beside the buttons", r and r["x"] >= 0 and r["y"] >= 0 and r["y"] + r["height"] <= h and r["x"] + r["width"] <= right, str(r))
+                page.locator(b).tap()
+            page.evaluate("import('./js/ui/messages.js').then((m) => m.setStatus('Couldn’t save the bookmark on this device. Free some storage, then try again.', true))")
+            st = page.locator("#status").bounding_box()
+            check(f"{w} × {h}: a warning can be read", st["height"] >= 45, str(st))
+            page.context.close()
+
+        # ---------- fingers ----------
+        page = open_app(725, 336)
+        js, hand = page.evaluate, Hand(page)
+        tab(page, "listen")
+        page.wait_for_timeout(300)
+        box = page.locator("#lane").bounding_box()
+        keys = js("parseFloat(getComputedStyle(document.body).getPropertyValue('--keys-h'))")
+        line = box["y"] + box["height"] - keys                       # the playhead: the top of the keys
+        pps = lambda: (box["height"] - keys) / js("S.win")
+        rh = (box["width"] - 8) / js("S.view.hi - S.view.lo + 1")
+        x = lambda m: box["x"] + 4 + (m - js("S.view.lo") + 0.5) * rh  # the middle of a note's row
+        y = lambda t: line - (t - js("S.pos")) * pps()
+        near = lambda a, b, tol=0.1: a is not None and abs(a - b) <= tol
+
+        def tap(px, py):
+            hand.down(px, py)
+            page.wait_for_timeout(40)
+            hand.up()
+
+        tap(x(52), box["y"] + 30)
+        page.wait_for_timeout(150)
+        on = js("S.playing")
+        tap(x(52), box["y"] + 30)
+        check("a tap plays and pauses", on and not js("S.playing"))
+        js("seek(10)")
+        far, near_line = y(12), y(10.5)
+        check("later notes are higher up", far < near_line < line)
+        hand.down(x(52), far)
+        hand.move(x(52), far + pps(), steps=10)
+        page.wait_for_timeout(150)
+        hand.up()
+        check("pulling the notes down moves on in the song", near(js("S.pos"), 11), str(js("S.pos")))
+        js("seek(10)")
+        hand.down(x(50), far)
+        hand.move(x(56), far, steps=8)
+        page.wait_for_timeout(120)
+        hand.up()
+        check("a sideways slip does nothing", js("[S.pos, S.playing]") == [10, False], str(js("[S.pos, S.playing]")))
+
+        for t in (11, 13):
+            hand.down(x(52), y(t) - 3)
+            page.wait_for_timeout(700)
+            hand.up()
+        check("hold twice: a loop", js("[S.loop.a, S.loop.b]") == [11, 13], str(js("[S.loop.a, S.loop.b]")))
+        mid = box["x"] + box["width"] / 2
+        hand.down(mid, y(13))
+        hand.move(mid, y(12) - 2)
+        hand.up()
+        check("its handle moves the end", js("[S.loop.a, S.loop.b]") == [11, 12], str(js("[S.loop.a, S.loop.b]")))
+        js("S.loop.a = S.loop.b = null; S.loop.on = false; draw()")
+
+        # ---------- the piano ----------
+        def press(px, py):
+            hand.down(px, py)
+            m = js("S.kbNote")
+            hand.up()
+            return m
+
+        high, low = line + 10, box["y"] + box["height"] - 8
+        lo, hi = js("[S.view.lo, S.view.hi]")
+        back = [press(x(m), high) for m in range(lo + 1, hi)]
+        check("at the back every note sounds under its own row", back == list(range(lo + 1, hi)), str(back))
+        front = [press(box["x"] + 4 + (48 + (i + 0.5) * 12 / 7 - lo) * rh, low) for i in range(7)]
+        check("at the front only white keys, equally wide", front == [48, 50, 52, 53, 55, 57, 59], str(front))
+        # a note falls onto its key: the target's colour stands right above the line, at the pressed key
+        js("seek(10.2)")
+        want = js("Math.round(S.tM[Math.round(10.2 / 0.01)])")
+        lit = js("""([px, py]) => { const c = $('#lane'), k = c.width / c.clientWidth, d = (a, b) => [...c.getContext('2d').getImageData(Math.round(a * k), Math.round(b * k), 1, 1).data];
+            return px.map((q) => d(q, py)); }""", [[x(want) - box["x"], x(want + 3) - box["x"]], line - 8 - box["y"]])
+        check("the line stands above the key that is lit", lit[0][1] > lit[0][0] + 20 and lit[1] != lit[0], str([want, lit]))
+        check("the finger lets go of the key", js("[S.kbNote, !!S.key]") == [None, False])
+
+        # ---------- the song map stands upright, its start at the bottom ----------
+        ov = page.locator("#ovw").bounding_box()
+        tap(ov["x"] + 15, ov["y"] + ov["height"] * 0.25)
+        check("a tap high on the song map jumps to a late place", near(js("S.pos"), 45, 1.5), str(js("S.pos")))
+        js("seek(10)")
+
+        # ---------- zoom, and turning the phone ----------
+        hand.down(x(50), line - 60)
+        hand.down(x(50), line - 100, 1)
+        hand.move(x(50), line - 140, 1)
+        hand.up(1)
+        hand.up()
+        win = js("S.win")
+        check("two fingers apart zoom in", near(win, 2.5, 0.2), str(win))
+        page.set_viewport_size({"width": 384, "height": 725})
+        page.wait_for_function("!document.body.classList.contains('fall')")
+        page.wait_for_timeout(300)
+        lane = page.locator("#lane").bounding_box()
+        check("upright: the usual page with its own zoom", js("S.win") == 8 and lane["width"] > 340 and js("getComputedStyle($('#dock')).display") != "contents", str([js("S.win"), lane]))
+        hand.down(lane["x"] + 20, lane["y"] + lane["height"] / 2)
+        check("and its keys on the left", js("S.kbNote") is not None)
+        hand.up()
+        js("play()")
+        page.set_viewport_size({"width": 725, "height": 336})
+        page.wait_for_function("document.body.classList.contains('fall')")
+        page.wait_for_timeout(300)
+        check("turned while playing: plays on, the zoom is back", js("S.playing") and near(js("S.win"), win, 0.01), str(js("[S.playing, S.win]")))
+        js("stop()")
+
+        # ---------- the other tabs and screens ----------
+        tab(page, "editor")
+        page.wait_for_timeout(200)
+        check("the Editor keeps the usual page", not falls(page))
+        tab(page, "listen")
+        check("back in Listen the notes fall again", falls(page))
+        screen(page, "songs")
+        s, t = page.locator("#songsScreen").bounding_box(), page.locator("#tabBar").bounding_box()
+        check("Songs opens beside the tabs", s["x"] >= t["x"] + t["width"] and s["height"] == 336, str([s, t]))
+        page.locator("#tabListen").tap()
+        page.wait_for_timeout(100)
+        check("and a tab closes it", page.locator("#songsScreen").is_hidden())
+        # a recording made and opened sideways
+        tab(page, "practise")
+        page.wait_for_function("!!S.mic")
+        look = js("[getComputedStyle($('#micLbl')).backgroundColor, getComputedStyle($('#spdBtn')).backgroundColor]")
+        check("a listening microphone looks on", look[0] != look[1], str(look))
+        js("seek(10); play()")
+        page.wait_for_timeout(3500)  # shorter ones are not kept
+        js("stop()")
+        page.wait_for_function("S.takes.length > 0")
+        page.locator("#takeList button").first.evaluate("(b) => b.click()")
+        page.wait_for_function("!!S.study")
+        page.wait_for_timeout(200)
+        lost = js(REACH)
+        check("an open take: its bar and buttons in reach", page.locator("#studyClose").is_visible() and lost == [], str(lost))
+        page.locator("#studyClose").tap()
+        check("closing it brings the zoom back", js("!S.study") and near(js("S.win"), win, 0.01), str(js("S.win")))
+        page.context.close()
+
+        # ---------- a laptop and a tablet keep the usual page ----------
+        for w, h, touch in ((900, 420, False), (1180, 820, True)):
+            page = open_app(w, h, touch)
+            check(f"{w} × {h}, {'touch' if touch else 'mouse'}: the usual page", not falls(page))
+            page.context.close()
+
+        check("no page errors", errors == [], "; ".join(errors[:3]))
+        browser.close()
+    srv.shutdown()
+    print("\nAll checks passed." if not failed else f"\n{len(failed)} failed: " + "; ".join(failed))
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

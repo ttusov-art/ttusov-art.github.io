@@ -6,9 +6,10 @@ import { S, $ } from '../state.js';
 import { stop, play, seek, updateTime } from './player.js';
 import { holdLoopPoint, updateLoopUI } from './loop.js';
 import { fmtT1 } from '../lib/format.js';
-import { LABELW, segAt, snapStep, snapT, visDiv } from '../beat.js';
+import { segAt, snapStep, snapT, visDiv } from '../beat.js';
 import { inTake, songTime, visTime } from '../time.js';
-import { canvas, draw, laneNoteAt, laneTimeAt, setWin } from './graph.js';
+import { canvas, draw, headAt, laneNoteAt, laneTimeAt, setWin, winKey } from './graph.js';
+import { boxOf, evOn, lane } from './lane-box.js';
 import { keysDown, keysHeld, keysMove, keysUp, keysWheel } from './key-column.js';
 import { pageDrag, startGlide, startPageFling, stopGlide, stopPageFling } from './flick.js';
 import { setStatus } from './messages.js';
@@ -37,7 +38,7 @@ const pinchMid = () => {
   const v = [...touchPts.values()];
   return (v[0].x + v[1].x) / 2;
 };
-const pxPerSec = () => (canvas.clientWidth - LABELW) / S.win;
+const pxPerSec = () => (boxOf(canvas).width - lane.label) / S.win;
 const buzz = (ms) => {
   try {
     navigator.vibrate && navigator.vibrate(ms);
@@ -98,7 +99,7 @@ function sweepSel(an, t) {
 // ===== lyric labels: drag to another time (while editing or timing) =====
 function lyricHitAt(e) {
   if (!(S.tap || S.editMode) || !S.lyrHits || !S.lyrHits.length) return null;
-  const r = canvas.getBoundingClientRect(),
+  const r = boxOf(canvas),
     x = e.clientX - r.left,
     y = e.clientY - r.top;
   if (S.lyrTop ? y > 30 : y < r.height - 30) return null;
@@ -163,13 +164,13 @@ function dropLyric() {
 function grabLoop(e) {
   if (S.study || (S.loop.a == null && S.loop.b == null)) return false;
   const mouse = e.pointerType === 'mouse',
-    r = canvas.getBoundingClientRect(),
+    r = boxOf(canvas),
     x = e.clientX - r.left,
     y = e.clientY - r.top,
     now = visTime(),
-    headX = LABELW + (canvas.clientWidth - LABELW) * 0.3,
+    headX = headAt(r.width),
     away = (t) => (t != null ? Math.abs(x - (headX + (t - now) * pxPerSec())) : 1e9);
-  if (Math.abs(y - canvas.clientHeight / 2) > (mouse ? 18 : 34)) return false;
+  if (Math.abs(y - r.height / 2) > (mouse ? 18 : 34)) return false;
   const da = away(S.loop.a),
     db = away(S.loop.b);
   if (Math.min(da, db) > (mouse ? 10 : 20)) return false;
@@ -193,11 +194,11 @@ function loopEdgeSet(d, clientX) {
 function loopEdgePan(ts) {
   const d = drag;
   if (!d || !d.loopEdge) return;
-  const r = canvas.getBoundingClientRect(),
+  const r = boxOf(canvas),
     x = d.lx - r.left,
     Z = 44;
   let v = 0;
-  if (x < LABELW + Z) v = -(LABELW + Z - x) / Z;
+  if (x < lane.label + Z) v = -(lane.label + Z - x) / Z;
   else if (x > r.width - Z) v = (x - (r.width - Z)) / Z;
   v = Math.max(-2.5, Math.min(2.5, v));
   const dt = d.panT ? Math.min(0.05, (ts - d.panT) / 1000) : 0;
@@ -464,7 +465,7 @@ function onUp(e) {
     if (touchPts.size < 2) {
       pinch = null;
       try {
-        localStorage.setItem('pc-win', String(S.win));
+        localStorage.setItem(winKey(), String(S.win));
       } catch (x) {}
     }
     if (touchPts.size === 0) endPinch();
@@ -513,11 +514,13 @@ export function initGraphTouch() {
     },
     true,
   );
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
+  // sideways, "x = time" is up and down on the screen: evOn() gives each event its place in the graph's own directions
+  const on = (type, run, options) => canvas.addEventListener(type, (e) => run(evOn(canvas, e)), options);
+  on('pointerdown', onDown);
+  on('pointermove', onMove);
+  on('pointerup', onUp);
+  on('pointercancel', onUp);
+  on('wheel', onWheel, { passive: false });
   window.addEventListener('touchstart', stopPageFling, { passive: true });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   for (const ev of ['mousedown', 'auxclick'])

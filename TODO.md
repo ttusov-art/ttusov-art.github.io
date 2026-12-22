@@ -26,6 +26,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, sideways: the notes fall onto the piano: nothing behind the camera hole or the phone's own buttons (turn it both ways), Play under the thumb, the speed of the falling notes, one finger on the keys, dark and light; turn the phone while a song plays (since 3.10.0).
+- Phone, sideways, singing in Practise: is your dot on the line above the keys easy to follow (since 3.10.0)?
 - Phone: the key window (Practise → ⋯ → Key) without Pedal, then Bigger keys; a few other windows (Check-up, New bookmark, Measure delay) in dark and light: easy to read and tap (since 3.9.0).
 - Laptop, moderator: a real new song through the whole wizard, with its lyrics PDF chosen on the first page: right part and column, does each step say enough, is the order right? Close in the middle and use Continue set-up (since 3.8.0).
 - Phone, moderator: open the wizard for one song (Editor → Set-up wizard): the graph on top, Back / Skip / Next easy to reach (since 3.8.0).
@@ -98,6 +100,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
+- Falling notes: also for the Editor, or as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
 - Wizard: several songs at once, separated one after the other (3.8.0, left out for now).
 - Warm-ups: if 5 minutes is too long with an example before every chord (3.7.1), take out a few repeats per exercise, or a switch: before every chord / once per exercise.
 - Time lyrics on a phone could float its buttons (Back, Skip, Undo, Place here) on the graph too, as Edit target line does since 3.6.0.
@@ -140,6 +144,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.10.0: a phone held sideways shows falling notes over a piano (your idea).
 - 3.9.0: all windows in the look of the main tabs; no Pedal in the key window (your wishes).
 - 3.8.0: a full-screen wizard for new songs, from choosing the file to sharing (your wish).
 - 3.6.0: Edit target line on a phone: the graph fills the screen, the note tools float on it (your wish).

@@ -14,6 +14,7 @@ import { spdOpen } from './speed.js';
 import { closeTake } from './takes.js';
 import { setPlayLbl } from './player.js';
 import { dlg } from './messages.js';
+import { paintFall } from './fall-view.js';
 import { markOpenSong } from './library.js';
 
 const MODES = ['listen', 'practise', 'editor'];
@@ -41,6 +42,7 @@ function paint(mode, remember = true) {
   setPlayLbl(); // Play records only in Practise
   spdOpen(false); // an open speed slider closes (the speed itself stays)
   app.setEdFold(mode === 'editor'); // shows or hides the editor's rows
+  paintFall(); // sideways: Listen and Practise have falling notes, the Editor has not
   if (remember) save(KEY, mode, 'the tab you were in');
 }
 

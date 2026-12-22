@@ -545,6 +545,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/editor.css">
 <link rel="stylesheet" href="css/wizard.css">
+<link rel="stylesheet" href="css/fall.css">
 </head>
 <body data-mode="listen">
 <div class="boot-view" id="bootView" role="status" aria-live="polite"><div class="boot-card"><img src="icon.svg" alt="" width="72" height="72"><b>Part Coach</b><div class="boot-keys" id="bootKeys" aria-hidden="true"></div><span id="bootText">Getting ready…</span></div></div>
@@ -1000,7 +1001,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <section class="panel" id="helpPanel">
       <div class="fold-body">
       <h3 class="set-h">Help</h3>
-      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs (you can choose which ones).</li><li><b>Tap a song</b> in the <b>Songs</b> tab, then press <b>Play</b> in <b>Listen</b>. You hear the voice of your part and the backing. Tap <b>Voice</b> or <b>Backing</b> on the graph to turn one off or change its volume.</li><li><b>Sing in Practise.</b> It uses the microphone and records every run of a song (warm-ups are not recorded). The box on the graph shows the target note and your note; when you stop, your whole line is there to compare. Tap your take under <b>Your recordings</b> to see how it went.</li></ol><b>Useful things to try</b><ul><li><b>Loop</b> a difficult passage: hold your finger on the graph where it should start, then where it should end. Slow it down with the <b>speed</b> button under the microphone.</li><li><b>Bookmarks</b> (the last button of the play row): save a passage, open one, or play several in a row.</li><li><b>Practise bookmarks</b> (in Practise, under Bookmarks): choose what to practise and how many times. You get one entry in Your recordings for the whole session, from the first to the last repeat.</li><li><b>Lyrics:</b> tap the line above the graph for the whole lyrics sheet. There, tap a line to go to it, or hold it to loop it.</li><li><b>Warm-up</b> (in Practise’s ⋯ menu): choose your voice type, then <b>Whole voice</b>, <b>Lower register</b>, <b>Passaggio</b> (through your break) or <b>Higher register</b>, about 5 minutes each. The app sings each line first (<b>Listen first</b>), then it is your turn. Turn Voice off to sing your line on your own.</li><li><b>Also in the ⋯ menu:</b> <b>Check-up</b> (sing a song or a part of it once and see what to work on) and <b>Key</b> (a piano to play on).</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. Fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If something sounds off but you don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous and very welcome: they make the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. The app also asks whether to remove songs that are no longer shared. When a new version of the app is out, a banner offers to reload.</p></div>
+      <div id="laneHint" class="lane-hint"><b>Getting started</b><ol><li><b>Open the link</b> for your part that the moderator shared. The app downloads that part’s songs (you can choose which ones).</li><li><b>Tap a song</b> in the <b>Songs</b> tab, then press <b>Play</b> in <b>Listen</b>. You hear the voice of your part and the backing. Tap <b>Voice</b> or <b>Backing</b> on the graph to turn one off or change its volume.</li><li><b>Sing in Practise.</b> It uses the microphone and records every run of a song (warm-ups are not recorded). The box on the graph shows the target note and your note; when you stop, your whole line is there to compare. Tap your take under <b>Your recordings</b> to see how it went.</li></ol><b>Useful things to try</b><ul><li><b>Turn your phone sideways</b> in Listen or Practise: the notes fall onto a piano, and you can play its keys.</li><li><b>Loop</b> a difficult passage: hold your finger on the graph where it should start, then where it should end. Slow it down with the <b>speed</b> button under the microphone.</li><li><b>Bookmarks</b> (the last button of the play row): save a passage, open one, or play several in a row.</li><li><b>Practise bookmarks</b> (in Practise, under Bookmarks): choose what to practise and how many times. You get one entry in Your recordings for the whole session, from the first to the last repeat.</li><li><b>Lyrics:</b> tap the line above the graph for the whole lyrics sheet. There, tap a line to go to it, or hold it to loop it.</li><li><b>Warm-up</b> (in Practise’s ⋯ menu): choose your voice type, then <b>Whole voice</b>, <b>Lower register</b>, <b>Passaggio</b> (through your break) or <b>Higher register</b>, about 5 minutes each. The app sings each line first (<b>Listen first</b>), then it is your turn. Turn Voice off to sing your line on your own.</li><li><b>Also in the ⋯ menu:</b> <b>Check-up</b> (sing a song or a part of it once and see what to work on) and <b>Key</b> (a piano to play on).</li></ul><p><b>Found a mistake?</b> Open the <b>Editor</b> tab. Fix a wrong note (<b>Edit target line</b>) or the timing of a lyric line (<b>Time lyrics</b>) and send it as a suggestion. If something sounds off but you don’t know what, tap <b>⚑ Sounds off</b> to mark the spot for someone else to check. Suggestions are anonymous and very welcome: they make the songs better for everyone.</p><p><b>Updates:</b> when the moderator publishes new or corrected songs, tap <b>Update</b>. The app also asks whether to remove songs that are no longer shared. When a new version of the app is out, a banner offers to reload.</p></div>
       <span class="hint-install" id="hintInstall" hidden><button id="installBtn" type="button">Add Part Coach to your home screen</button><span class="small">Opens like an app, full screen, with its own icon.</span></span>
       </div>
     </section>
@@ -1165,6 +1166,7 @@ import { startMic, listMics, stopMic, micPitch, initMic } from './js/mic.js';
 import { edRedo, targetEdited, edUndo, saveLyrics, lyrChanged, edSnapTake, closeEditor, dropLyricSteps, initEdits } from './js/ui/edits.js';
 import { updateSelInfo, edFill, edShift, edRemove, splitAtPlayhead, edReset, edLoop, setTarget } from './js/ui/note-editor.js';
 import { partRanges, defaultRange, rangeKey, curRange, pitchLineOf } from './js/ranges.js';
+import { initFallView } from './js/ui/fall-view.js';
 import { initModes, enterEditor, closeScreen, openScreen } from './js/ui/modes.js';
 import { initAdmin, paintAdmin, paintAdminTools, endTipMaybe, endTipHide } from './js/ui/admin.js';
 import { initUsage, usageHello, usageNote, usageFetch } from './js/ui/usage.js';
@@ -1224,7 +1226,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.9.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.10.0';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1687,7 +1689,7 @@ $('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try
 try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
 try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
-initGraphTouch();
+initGraphTouch(); initFallView();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden) return;
   updateTime(); draw();

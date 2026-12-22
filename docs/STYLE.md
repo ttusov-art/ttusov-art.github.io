@@ -66,6 +66,13 @@ The graph's buttons are the same in Listen, Practise and Editor (3.2.28): the re
 There is no pitch-line switch any more: your line shows when the song stops, only a dot while it plays. Listen keeps the graph clean.
 Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`), so the graph never looks busy.
 
+## A phone held sideways (3.10.0)
+
+Listen and Practise: notes fall onto a piano. Three columns (`css/fall.css`): titles, messages and tabs on the left (148 px); lyrics on one
+line, the song map upright and the graph in the middle; on the right what the upright graph carries on top, then the play buttons, Play
+lowest and widest. Nothing scrolls. The piano's keys are white and black in both modes, like the full-screen piano; the target's key is
+teal, your voice in its grade colour, a pressed key orange. The orange playhead is the line where the notes touch the keys.
+
 ## An open take (3.2.29 to 3.2.34)
 
 Only what looking at it needs: Play (it listens), Start over (to the take's start), Voice and Backing on the graph, and

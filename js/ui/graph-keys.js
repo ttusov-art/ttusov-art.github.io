@@ -5,6 +5,8 @@ import { LABELW } from '../beat.js';
 import { songTime } from '../time.js';
 import { targetAt, ANA_LAG, FB, grade, busyAt, tgNear, centsDiff } from '../target.js';
 import { colOf } from './colors.js';
+import { lane } from './lane-box.js';
+import { drawFallKeys } from './fall-keys.js';
 
 // v: what draw() in graph.js worked out (size, rows, times)
 function keyLabel(c, v, m, on) {
@@ -80,9 +82,9 @@ export function drawKeys(g, v) {
   const { lo, hi, h, rh, yOf, now, headX, xOf } = v;
   const tgNow = targetAt(now),
     hit = isNaN(tgNow) ? null : Math.round(tgNow);
-  drawKeyboard(g, v);
+  if (!lane.falls) drawKeyboard(g, v);
   const lit = []; // rows painted over below get their note name drawn again on top
-  if (S.kbNote != null && S.kbNote >= lo && S.kbNote <= hi) {
+  if (!lane.falls && S.kbNote != null && S.kbNote >= lo && S.kbNote <= hi) {
     const y = yOf(S.kbNote);
     g.fillStyle = colOf('--accent');
     g.globalAlpha = 0.55;
@@ -99,13 +101,15 @@ export function drawKeys(g, v) {
   // so it is drawn that much behind the playhead, on the target you were singing against, and coloured the way the score counts it
   const dotT = S.playing ? songTime() - (S.delay + ANA_LAG) * S.rate : now,
     dotX = S.playing ? Math.max(LABELW + 8, Math.min(headX, xOf(dotT))) : headX;
+  let voice = null;
   if (!isNaN(dotM)) {
     const lm = Math.round(dotM),
       tgL = S.playing ? tgNear(dotT, dotM) : targetAt(now),
       gc = isNaN(tgL)
         ? colOf('--you-idle')
         : colOf('--' + grade(centsDiff(dotM, tgL), S.playing && busyAt(dotT) ? FB().busy : 1));
-    if (lm >= lo && lm <= hi) {
+    if (lane.falls) voice = { m: dotM, color: gc };
+    else if (lm >= lo && lm <= hi) {
       const y = yOf(lm);
       g.fillStyle = gc;
       g.globalAlpha = 0.5;
@@ -114,7 +118,7 @@ export function drawKeys(g, v) {
       lit.push(lm);
     }
     const yy = yOf(dotM);
-    if (yy > 0 && yy < h) {
+    if (!lane.falls && yy > 0 && yy < h) {
       g.fillStyle = gc;
       g.beginPath();
       g.arc(dotX, yy, 7, 0, Math.PI * 2);
@@ -123,6 +127,14 @@ export function drawKeys(g, v) {
       g.lineWidth = 2;
       g.stroke();
     }
+  }
+  if (lane.falls) {
+    const on = new Map(); // the last one wins: the key you press, over your voice, over the target
+    if (hit != null) on.set(hit, colOf('--accent'));
+    if (voice) on.set(Math.round(voice.m), voice.color);
+    if (S.kbNote != null) on.set(S.kbNote, colOf('--warm'));
+    drawFallKeys(g, v, on, voice);
+    return;
   }
   if (hit != null && hit >= lo && hit <= hi) {
     const y = yOf(hit);
