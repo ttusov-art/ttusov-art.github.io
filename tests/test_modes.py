@@ -427,6 +427,31 @@ def main():
         phone.set_viewport_size({"width": 412, "height": 839})
         phone.tap("#tabListen")
         pwait(300)
+        # the Editor (3.2.55): every button on one line at 340 px, nothing past the edge, the folds remembered
+        phone.set_viewport_size({"width": 340, "height": 760})
+        phone.tap("#tabEditor")
+        phone.wait_for_function("document.body.dataset.mode === 'editor'")
+        pjs("$('#pitchTools').hidden = $('#lyrTools').hidden = false; document.querySelectorAll('.ed-sec').forEach(d => d.open = false)")
+        for sel in ("#lineTools", "#beatTools", "#lyrPanel"):
+            phone.tap(f"{sel} > summary")
+        pwait(100)
+        phone.tap("#editBtn")
+        pwait(400)
+        ragged = pjs("""(() => { const vis = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length);
+              return { tall: vis('#edFold > button, #editBar button:not(.link-btn), #pitchTools button, #lyrPanel button, #lyrPanel .btn').filter(b => b.getBoundingClientRect().height > 50).map(b => b.textContent),
+                out: vis('#edFold *, #editBar *, #pitchTools *, #lyrPanel *').filter(e => e.getBoundingClientRect().right > innerWidth - 8).map(e => e.id || e.className), wide: document.documentElement.scrollWidth > innerWidth }; })()""")
+        check("phone 340, Editor: buttons on one line, inside the screen", ragged == {"tall": [], "out": [], "wide": False}, str(ragged))
+        done = pjs("(() => { const r = $('#editBtn').getBoundingClientRect(); return [$('#editBtn').textContent, r.top > $('#ovw').getBoundingClientRect().top && r.bottom <= $('.dock').getBoundingClientRect().top]; })()")
+        check("Done editing stands right under the graph, in sight", done == ["Done editing", True], str(done))
+        phone.tap("#editBtn")
+        pjs("$('#pitchTools').hidden = false")  # no key here, so ending the edit hid them again
+        phone.tap("#beatTools > summary")
+        pwait(100)
+        check("the open parts of the Editor are remembered", pjs("JSON.parse(localStorage.getItem('pc-ed-open'))") == ["lineTools", "lyrPanel"], str(pjs("[localStorage.getItem('pc-ed-open'), [...document.querySelectorAll('.ed-sec')].map(d => d.id + d.open)]")))
+        pjs("localStorage.removeItem('pc-ed-open'); document.querySelectorAll('.ed-sec').forEach(d => d.open = false); $('#pitchTools').hidden = $('#lyrTools').hidden = true")
+        phone.set_viewport_size({"width": 412, "height": 839})
+        phone.tap("#tabListen")
+        pwait(300)
         # one size scale (3.2.8): 48 for the main rows, 40 for every other button
         sc = pjs("""(() => { const h = (s) => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().height));
           return { main: [...h('.dock .tr-play > button:not(#play)'), ...h('.dock .lane-bm .sec-btn'), ...h('#tabBar button')], play: h('#play')[0],

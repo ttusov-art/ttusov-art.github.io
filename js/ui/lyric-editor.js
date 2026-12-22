@@ -66,7 +66,7 @@ export function renderLyrics(fillText) {
   $('#edTimeBtn').disabled = !has;
   $('#edTimeBtn').title = has
     ? 'Tap the start of each lyric line while the song plays'
-    : 'Add lyrics first (Lyrics section)';
+    : 'Add lyrics first, in the Lyrics editor below';
   $('#lyrClear').disabled = !has;
   renderSheetBtns();
   S.lyrBarKey = null;
@@ -151,6 +151,7 @@ export function lyrPendingCheck(show) {
   u.title = d
     ? 'Put the text back to the lines in use'
     : 'Bring back the lines as they were before you last tapped Use these lines';
+  $('#lyrApply').classList.toggle('primary', d); // teal only when there is something to use (3.2.55)
   if (!d) {
     el.hidden = true;
     return;

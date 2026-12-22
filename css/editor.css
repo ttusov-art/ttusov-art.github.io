@@ -1,0 +1,65 @@
+/* The Editor tab in the calm look (3.2.55, docs/STYLE.md): no boxes in boxes; buttons of one group are equally wide, so
+   the rows line up; a setting has its name left and its control right; what is used now and then is folded. */
+
+/* the two tools, always in the same place right under the graph; Done editing / Stop timing stands where you tapped */
+#edFold { padding: 10px 12px; gap: 8px; }
+#edFold > button { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 14px; }
+#edFold > #playDone { flex: 1 1 100%; }
+#edFold .member-tip { order: 9; flex: 1 1 100%; }
+body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
+
+/* the note tools */
+.edit-bar { background: none; border-top: 0; padding: 4px 12px 10px; }
+.ed-grps { gap: 8px; }
+.ed-grp { flex: 1 1 auto; border-radius: var(--r-pic); }
+.ed-grp > button { flex: 1 1 auto; justify-content: center; min-width: 0; min-height: 44px; padding: 6px 8px; border-radius: var(--r-pic); }
+.ed-grp:has(> #edClearSel) { flex: none; }
+.ed-grp > #edClearSel { flex: none; width: 48px; }
+.edit-info { color: var(--muted); }
+.lyr-tapbtns .lyr-place { color: var(--accent-ink); }
+
+/* timing the lyrics: thin lines between the rows, no frame */
+.ed-lyr { margin-top: 0; }
+.ed-lyr .lyr-list { border: 0; border-radius: 0; }
+.ed-lyr .lyr-row { padding: 6px 0; }
+.ed-lyr .lyr-row.cur { border-radius: var(--r-pic); padding: 6px 0 6px 8px; }
+
+/* the folds: Pitch line, Beat grid (moderator) and Lyrics editor */
+#pitchTools { display: flex; flex-direction: column; font-size: 14px; }
+#pitchTools[hidden] { display: none; }
+.ed-sec.panel { border: 0; border-radius: 0; background: none; }
+#pitchTools > .ed-sec + .ed-sec, #pitchTools:not([hidden]) ~ #lyrPanel { border-top: 1px solid var(--line); }
+#pitchTools:not([hidden]) ~ #lyrPanel { margin-top: -12px; }   /* the page's gap: the three folds are one list */
+.ed-sec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  list-style: none;
+  cursor: pointer;
+  font: 700 18px var(--font-display);
+}
+.ed-sec > summary::-webkit-details-marker { display: none; }
+.ed-sec > summary::after { content: "▸"; color: var(--muted); font-size: 14px; }
+.ed-sec[open] > summary::after { content: "▾"; }
+.ed-sec > .ed-body { display: flex; flex-direction: column; gap: 12px; padding: 0 4px 20px; }
+.ed-sec .set-row > label, .ed-sec .set-row > span:first-child { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.ed-sec .val { min-width: 0; font: 14px var(--font-mono); color: var(--muted); }
+.ed-sec h3 { margin: 8px 0 0; font: 600 15px var(--font-body); }
+/* two equal columns; a single one takes the whole row */
+.ed-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ed-pair > .wide { grid-column: 1 / -1; }
+.ed-pair > :is(button, .btn) { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+.ed-step { flex: none; display: inline-flex; align-items: center; border-radius: var(--r-pic); background: var(--soft); }
+.ed-sec .ed-step > button { width: 48px; min-width: 0; min-height: 44px; padding: 0; background: none; }
+.ed-step input { width: 4.4em; border: 0; background: none; color: var(--fg); font: 16px var(--font-mono); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.ed-step input::-webkit-inner-spin-button { display: none; }
+.ed-sec select { border: 0; border-radius: var(--r-pic); background-color: var(--soft); color: var(--fg); font: inherit; min-height: 44px; min-width: 96px; padding: 0 10px 0 14px; }
+.ed-sec select option { background: var(--surface); color: var(--fg); }
+#beatInfo::first-letter { text-transform: uppercase; }
+#pitchTools #setupShow { align-self: flex-start; margin-left: 4px; min-height: 44px; }
+.lyr-body textarea { border: 0; border-radius: var(--r-pic); background: var(--soft); font-size: 16px; padding: 12px 14px; box-sizing: border-box; }
+.lyr-body .admin-tools { margin: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 12px; }
+.lyr-body .admin-tools[hidden] { display: none; }

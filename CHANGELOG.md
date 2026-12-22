@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.2.55 (22/12/2026)
+- **A calmer Editor (your wish),** in the look of the other tabs:
+  - **Edit target line** and **Time lyrics** stand right under the graph and stay there: Done editing and Stop timing are where you tapped (they slid out of sight below the note tools).
+  - The note tools fill the width in straight rows, without the green block behind them.
+  - The moderator's tools are two folds, **Pitch line** and **Beat grid**, above the Lyrics editor: no boxes in boxes, buttons of equal width, the name of a setting left and its control right. The phone remembers which ones you opened. The set-up guide opens the one it needs.
+  - Use these lines is teal only when you changed the text. Shorter texts; no CAPITAL label.
+- "Tap to time" in the Lyrics editor is now **Time lyrics**, the same name as the button under the graph (it does the same).
+
 ## 3.2.54 (22/12/2026)
 - **Fixed: the Bookmarks menu in the lyrics sheet was cut off at the left on a phone** (since 3.2.50). It now stays inside the screen.
 

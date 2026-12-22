@@ -77,7 +77,7 @@ export function setupSteps() {
       k: 'cleanup',
       title: 'Remove lines from other parts',
       done: !!st.cleanup,
-      help: 'Other parts singing in the background leave stray bits in the pitch line. Lower Pitch line sensitivity (under the editor buttons) until the stray bits disappear but your part stays. Anything left over: select it in the editor and tap Remove. Then tap Other parts removed ✓ under the slider.',
+      help: 'Other parts singing in the background leave stray bits in the pitch line. Lower Pitch line sensitivity (Pitch line, under the graph) until the stray bits disappear but your part stays. Anything left over: select it in the editor and tap Remove. Then tap Other parts removed ✓ under the slider.',
       btns: [
         [
           'Sensitivity',
@@ -120,7 +120,7 @@ export function setupSteps() {
       title: 'Confirm the tempo and beat 1',
       done: !!st.tempo && hasBars(),
       help:
-        'Turn on Click and play: the clicks should sit on the beat (adjust BPM, ◀ ▶ or Tap tempo under the editor buttons if not). Then put the playhead on the first beat of a bar and tap Beat 1 here; Tempo is right ✓ then appears next to it.' +
+        'Turn on Click and play: the clicks should sit on the beat (adjust BPM, ◀ ▶ or Tap tempo under Beat grid if not). Then put the playhead on the first beat of a bar and tap Beat 1 here; Tempo is right ✓ then appears next to it.' +
         (hasBars() ? ' Beat 1 is set' + (S.beat && S.beat.bar != null ? ' at ' + fmtT1(S.beat.bar) : '') + '.' : ''),
       btns: [
         ['Click on/off', () => toggleMet()],
@@ -225,7 +225,9 @@ export function setupGo() {
   const n = setupSteps().find((x) => !x.done);
   if (n && n.go) n.go();
   setupPulse();
-  const el = document.querySelector('.setup-pulse');
+  const el = document.querySelector('.setup-pulse'),
+    fold = el && el.closest('details');
+  if (fold) fold.open = true;
   if (el && el.offsetParent) scrollC(el);
   else if (!n) {
     openScreen('settings');

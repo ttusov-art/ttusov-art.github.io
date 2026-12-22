@@ -86,6 +86,12 @@ The window follows the main tabs: soft fills, no frames; a setting is one line (
 No boxes: headings in Bricolage Grotesque and space keep things apart, thin lines only between rows of one list. A song is one
 line; what is needed now and then sits behind ⋯. Nothing is teal but the open song and a switch that is on.
 
+## The Editor (3.2.55)
+
+The two tools (Edit target line, Time lyrics) sit right under the graph and never move; their own controls open below them.
+Everything else is a list of folds without boxes: Pitch line, Beat grid, Lyrics editor. In a fold, settings are one line (name
+left, control right) and actions stand in two equal columns; a long name takes the whole row, it never wraps.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

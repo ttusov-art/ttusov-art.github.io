@@ -141,7 +141,7 @@ export async function suggestCurrent(confirmed) {
   }
   if (S.needTiming) {
     setStatus(
-      'Lines were added or removed: check their timing first (Tap to time, or the editor buttons), then suggest your edits.',
+      'Lines were added or removed: check their timing first (Time lyrics, or the editor buttons), then suggest your edits.',
       true,
     );
     return;
@@ -406,7 +406,7 @@ export function paintSuggest() {
           ' no time yet: time ' +
           (untimed > 1 ? 'them' : 'it') +
           ' first'
-        : 'Lines were added or removed: time them first (Tap to time, or the editor buttons)';
+        : 'Lines were added or removed: time them first (Time lyrics, or the editor buttons)';
     both((bb, ss) => {
       bb.hidden = !unsent;
       bb.textContent = 'Suggest my edits (' + n + ')';

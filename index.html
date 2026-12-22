@@ -195,8 +195,6 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .ed-grp>button:not(:disabled):hover{background:var(--soft)}
 .ed-grp>button:disabled{opacity:.4} .ed-grp>button:not(:disabled):active{background:var(--accent-soft)}
 .ed-send{display:flex;flex-wrap:wrap;gap:8px;width:100%} .ed-send:not(:has(button:not([hidden]))){display:none}
-.beat-row{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
-.beat-row input[type=number]{font:inherit;width:5.2em;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .ed-info-row{flex:1 1 100%;display:flex;align-items:baseline;gap:10px}
 .ed-info-row .link-btn{margin-left:auto;flex:none;font-size:13px}
 .edit-info{flex:1 1 auto;min-width:0;font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
@@ -211,16 +209,8 @@ html:has(.screen:not([hidden])),body:has(.screen:not([hidden])),html:has(.key-vi
 .play-btn{padding:8px 20px}
 .tempo-grp{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .guide-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-#pitchTools .beat-row input[type=number]{flex:none;width:5.2em}
-#pitchTools .beat-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .lane-mic .sec-btn[aria-expanded="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
 .ed-row{gap:8px}
-.ed-fold{display:inline-flex}
-.ed-fold summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 2px;list-style:none;display:inline-flex;align-items:center;gap:4px}
-.ed-fold summary::-webkit-details-marker{display:none}
-.ed-fold summary::before{content:"▸";font-size:11px}
-.ed-fold[open] summary::before{content:"▾"}
-.ed-fold[open]{gap:8px;align-items:center;flex-wrap:wrap}
 #edTimeBtn[aria-pressed="true"],#editBtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lane-foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:6px 12px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -383,8 +373,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .lyr-tapbtns .lyr-place:hover{color:#fff;filter:brightness(1.08)}
 .lyr-tapbtns .lyr-place:disabled{opacity:.45}
 @media (max-width:480px){.lyr-tapbtns .lyr-sheet:not(.lyr-place) span{display:none}.lyr-tapbtns{gap:5px}.lyr-tapbtns .lyr-sheet{padding:7px 8px}}
-.lyr-edit{padding:0}
-.lyr-edit>summary{padding:14px 16px;cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:18px;list-style-position:inside}
 .lyr-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
 .warm-row{align-items:center;gap:8px;margin-bottom:6px} .warm-row .small{flex:1 1 160px}
 .ap-block{display:flex;flex-direction:column;gap:6px;padding:10px 12px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
@@ -428,9 +416,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 .rep-offer .row{gap:6px;flex-wrap:wrap;align-items:center} .rep-chip{padding:4px 10px;font-family:var(--font-mono);font-size:13px;opacity:.55} .rep-chip.on{opacity:1;border-color:#8b5cf6;color:#6d28d9}
 .end-tip{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;padding:8px 10px;margin-top:6px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .end-tip .row{gap:6px;align-items:center}
-.ed-row .member-tip{flex:1 1 100%;order:9}
-.ed-row{gap:6px}.ed-row>button{flex:1 1 auto;padding:8px 5px;font-size:13px;white-space:nowrap;min-width:0}
-.ed-row>#playDone{flex-basis:100%}
 .set-h{margin:0;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--fg)}
 .set-tips ul.tips{margin:6px 0 0}
 .set-group label.check{font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--fg)}
@@ -439,7 +424,6 @@ input[type=range]{flex:1;accent-color:var(--accent);min-width:0}
 display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px}
 .share-part-row{align-items:center} .share-part-row .sel{flex:1 1 160px;min-width:0}
 .gate-field{display:flex;flex-direction:column;gap:4px;margin-top:8px} .gate-field input{width:100%}
-.lane-foot .admin-tools{flex:1 1 100%;min-width:0;margin-top:8px;font-size:14px;color:var(--fg)}
 .ed-lyr{display:flex;flex-direction:column;gap:6px;margin-top:8px;flex:1 1 100%;min-width:0;max-width:100%}
 .ed-lyr .lyr-list{min-width:0;position:relative}
 .ed-lyr .lyr-x,.ed-lyr .lyr-t{cursor:pointer}
@@ -597,6 +581,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/practice.css">
 <link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/editor.css">
 </head>
 <body data-mode="listen">
 <div class="boot-view" id="bootView" role="status" aria-live="polite"><div class="boot-card"><img src="icon.svg" alt="" width="72" height="72"><b>Part Coach</b><div class="boot-keys" id="bootKeys" aria-hidden="true"></div><span id="bootText">Getting ready…</span></div></div>
@@ -699,6 +684,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
         <button id="sgStop" type="button">Cancel</button>
       </div>
     </div>
+    <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note or the timing of a line, then tap Suggest my edits. The moderator checks it, and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
     <div class="edit-bar lyr-tapbtns" id="lyrTapBtns" data-tab="editor" hidden><button id="lyrBack" class="lyr-sheet" type="button" aria-label="Back to the previous line and keep its time" title="Back to the previous line (keep its time)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5l-8 7 8 7z"/><path d="M7 5v14"/></svg><span>Back</span></button><button id="lyrSkip" class="lyr-sheet" type="button" aria-label="Skip this line and keep its time" title="Skip this line (keep its time)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l8 7-8 7z"/><path d="M17 5v14"/></svg><span>Skip</span></button><button id="lyrUndo" class="lyr-sheet" type="button" aria-label="Undo the last lyric timing change" title="Undo the last timing change (Back and Skip are not undone)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button><button id="lyrPlace" class="lyr-sheet lyr-place" type="button" aria-label="Place this line here" title="Place this line at the playhead (Space)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 19h16"/></svg><span>Place here</span></button></div>
     <div class="edit-bar" id="editBar" data-tab="editor" hidden>
       <div class="ed-grps">
@@ -716,43 +702,7 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
     <div class="study-bar" id="studyBar" data-tab="practise" hidden role="status"><span id="studyTxt"></span><button id="studyClose" type="button" title="Close the take and sing again (Esc)">Close take</button></div>
     <div class="st-row"><div class="status" id="status" role="button" tabindex="0" aria-expanded="false" title="Show the whole message">Use headphones, so the microphone hears only you. Press Play to start the warm-up.</div><span class="time" id="time">0:00 / 0:00</span></div>
     <div class="lane-foot">
-      <div class="row ed-row" id="edFold" data-tab="editor" hidden><span class="small member-tip">Fix a wrong note with Edit target line, or the lyric timing with Time lyrics, then tap Suggest my edits. The moderator checks it and the whole choir gets the better version.</span><button id="editBtn" type="button" aria-pressed="false">Edit target line</button><button id="edTimeBtn" type="button" disabled title="Tap the start of each lyric line while the song plays">Time lyrics</button><button id="reportBtn" type="button" hidden title="Mark this spot for an approver or the moderator to check">⚑ Sounds off</button><button id="playDone" type="button" class="primary" hidden title="Set-up guide: every line is timed and the notes are fixed">Play-through done ✓</button></div>
       <div class="ed-lyr" id="edLyrBox" data-tab="editor" hidden><div class="lyr-list" id="lyrList" hidden></div><span class="small" id="lyrHint"></span></div>
-    <div class="share-box admin-tools" id="pitchTools" data-tab="editor" hidden>
-        <b>Pitch line and beat grid (moderator)</b>
-        <span class="small">Reset brings back the pitch line as first found (or just the selection while editing). The beat grid sets the tempo used by the click, snapping and Align to grid.</span>
-        <div class="row">
-          <button id="edReset" type="button">Reset to original</button>
-          <button id="edRefind" type="button" title="Read the vocals again with this part's voice range">Find pitch line again</button>
-          <button id="setupShow" type="button" title="Show the step-by-step set-up guide for the open song">Set-up guide</button>
-            <button id="edSmooth" type="button" title="Turn the line into clean piano-style notes">Smooth</button>
-            <button id="edAlign" type="button" title="Move every note start and end to the nearest quarter of a beat (first moving the line if it is consistently early or late)">Align to grid</button>
-        </div>
-        <div class="field gate-field">
-          <label for="gateIn">Pitch line sensitivity <span class="small" id="gateV">100% (everything)</span></label>
-          <input id="gateIn" type="range" min="0" max="100" step="1" value="100" aria-label="Pitch line sensitivity">
-          <span class="small">Lower it to drop quiet bits of the line: background singers from other parts are usually quieter than the main voice. Changes can be undone with Undo; Reset to original brings everything back.</span>
-          <div class="row" id="gateDoneRow" hidden><button id="gateDone" type="button" class="primary">Other parts removed ✓</button><span class="small">Tap when only your part is left (remove any leftovers in the editor first).</span></div>
-        </div>
-          <div class="beat-row" id="beatRow">
-            <span class="small">Beats</span>
-            <input id="bpmIn" type="number" min="30" max="240" step="0.1" aria-label="Tempo in beats per minute"><span class="small">BPM</span>
-            <button id="bShiftL" type="button" title="Move the beat grid earlier" aria-label="Move the beat grid earlier">◀</button>
-            <button id="bShiftR" type="button" title="Move the beat grid later" aria-label="Move the beat grid later">▶</button>
-            <button id="bHalf" type="button" title="Half the tempo">÷2</button>
-            <button id="bDouble" type="button" title="Double the tempo">×2</button>
-            <button id="bDetect" type="button">Detect</button>
-            <button id="bTap" type="button" title="Tap along with the beat while the song plays (keyboard: T)">Tap tempo</button>
-            <button id="bOne" type="button" title="Make the beat at the playhead the first beat of a bar">Beat 1 here</button>
-            <button id="tempoOk" type="button" class="primary" hidden title="Set-up guide: the clicks sit on the beat and beat 1 is right">Tempo is right ✓</button>
-            <button id="bTempo" type="button" title="The song changes tempo at the playhead: start a new tempo section here">New tempo here</button>
-            <button id="bTempoMove" type="button" hidden title="Move the nearest tempo change to the playhead (on a beat of the new tempo)">Move tempo change here</button>
-            <button id="bTempoDel" type="button" hidden title="Remove the nearest tempo change">Remove tempo change</button>
-            <label class="small" for="bBpb">Beats per bar</label>
-            <select id="bBpb" class="sel" style="width:auto"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="6">6</option></select>
-            <span class="small" id="beatInfo"></span>
-          </div>
-      </div>
       <div class="end-tip" id="endTip" data-tab="listen practise" hidden role="status"><span class="small">Heard a wrong note or a lyric out of time? Fix it in the <b>Editor</b> tab (words: in the Lyrics editor), then tap Suggest my edits. Every fix helps the whole choir.</span><div class="row"><button id="endTipGo" type="button" class="primary">Show me</button><button id="endTipOff" type="button" class="link-btn">Don't show again</button><button id="endTipX" type="button" class="link-btn" aria-label="Close the tip">Close</button></div></div>
     </div>
   </section>
@@ -794,41 +744,83 @@ body:not([data-mode="editor"]) .lane-foot:not(:has(#endTip:not([hidden]))){displ
   </div>
   </div>
 
-  <details class="panel lyr-edit" id="lyrPanel" data-tab="editor">
+  <!-- the moderator's tools for the song (3.2.55: two folds; before, one long box under the graph) -->
+  <div id="pitchTools" data-tab="editor" hidden>
+    <button id="setupShow" type="button" class="link-btn" title="Show the step-by-step set-up guide for the open song">Set-up guide</button>
+    <details class="panel ed-sec" id="lineTools">
+      <summary>Pitch line</summary>
+      <div class="ed-body">
+        <div class="ed-pair">
+          <button id="edSmooth" type="button" title="Turn the line into clean piano-style notes">Smooth</button>
+          <button id="edAlign" type="button" title="Move every note start and end to the nearest quarter of a beat (first moving the line if it is consistently early or late)">Align to grid</button>
+          <button id="edRefind" type="button" title="Read the vocals again with this part's voice range">Find pitch line again</button>
+          <button id="edReset" type="button">Reset to original</button>
+        </div>
+        <span class="small">Reset brings back the line as it was first found; while you edit, only the selection.</span>
+        <div class="field gate-field">
+          <div class="set-row"><label for="gateIn">Pitch line sensitivity</label><span class="val" id="gateV">100% (everything)</span></div>
+          <input id="gateIn" type="range" min="0" max="100" step="1" value="100" aria-label="Pitch line sensitivity">
+          <span class="small">Lower it to drop quiet bits, such as singers of other parts in the background. Undo takes it back.</span>
+          <div class="row" id="gateDoneRow" hidden><button id="gateDone" type="button" class="primary">Other parts removed ✓</button><span class="small">Tap when only your part is left (remove any leftovers with Edit target line first).</span></div>
+        </div>
+      </div>
+    </details>
+    <details class="panel ed-sec" id="beatTools">
+      <summary>Beat grid</summary>
+      <div class="ed-body" id="beatRow">
+        <span class="small" id="beatInfo"></span>
+        <div class="set-row"><label for="bpmIn">Tempo (BPM)</label><span class="ed-step"><button id="bHalf" type="button" title="Half the tempo">÷2</button><input id="bpmIn" type="number" min="30" max="240" step="0.1" aria-label="Tempo in beats per minute"><button id="bDouble" type="button" title="Double the tempo">×2</button></span></div>
+        <div class="set-row"><span>Move the grid</span><span class="ed-step"><button id="bShiftL" type="button" title="Move the beat grid earlier" aria-label="Move the beat grid earlier">◀</button><button id="bShiftR" type="button" title="Move the beat grid later" aria-label="Move the beat grid later">▶</button></span></div>
+        <div class="set-row"><label for="bBpb">Beats per bar</label><select id="bBpb"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="6">6</option></select></div>
+        <div class="ed-pair">
+          <button id="bDetect" type="button" title="Find the tempo in the song">Detect</button>
+          <button id="bTap" type="button" title="Tap along with the beat while the song plays (keyboard: T)">Tap tempo</button>
+          <button id="bOne" type="button" title="Make the beat at the playhead the first beat of a bar">Beat 1 here</button>
+          <button id="bTempo" type="button" title="The song changes tempo at the playhead: start a new tempo section here">New tempo here</button>
+          <button id="tempoOk" type="button" class="primary wide" hidden title="Set-up guide: the clicks sit on the beat and beat 1 is right">Tempo is right ✓</button>
+          <button id="bTempoMove" type="button" class="wide" hidden title="Move the nearest tempo change to the playhead (on a beat of the new tempo)">Move tempo change here</button>
+          <button id="bTempoDel" type="button" class="wide" hidden title="Remove the nearest tempo change">Remove tempo change</button>
+        </div>
+        <span class="small">The click, the snapping and Align to grid follow this grid.</span>
+      </div>
+    </details>
+  </div>
+
+  <details class="panel ed-sec" id="lyrPanel" data-tab="editor">
     <summary>Lyrics editor</summary>
-    <div class="lyr-body">
-      <span class="small">Paste or type the lyrics with one line per sung phrase. Blank lines are ignored.</span>
+    <div class="lyr-body ed-body">
+      <span class="small">One line per sung phrase; blank lines are ignored.</span>
       <span class="small member-tip">Fixed a word or a line? Tap Suggest my edits so the whole choir gets it.</span>
-      <textarea id="lyrText" placeholder="First line of the song&#10;Second line&#10;…"></textarea>
+      <textarea id="lyrText" aria-label="Lyrics, one line per sung phrase" placeholder="First line of the song&#10;Second line&#10;…"></textarea>
       <span class="lyr-pending" id="lyrPending" role="status" hidden>Your text changes are not used yet. Tap <b>Use these lines</b> to apply them.</span>
-      <div class="row">
-        <button id="lyrApply" type="button" class="primary">Use these lines</button><button id="lyrTextUndo" type="button" hidden>↶ Undo</button>
-        <button id="lyrSuggest" type="button" class="primary" hidden title="Send your edits of this song to the moderator">Suggest my edits</button><button id="lyrDiscard" type="button" hidden title="Remove your lyric changes and go back to the lyrics as shared">Cancel my edits</button><span class="small" id="lyrSugState"></span>
-        <button id="lyrTap" type="button">Tap to time</button>
+      <div class="ed-pair">
+        <button id="lyrApply" type="button">Use these lines</button>
+        <button id="lyrTap" type="button">Time lyrics</button>
+        <button id="lyrTextUndo" type="button" class="wide" hidden>↶ Undo</button>
+        <button id="lyrSuggest" type="button" class="primary wide" hidden title="Send your edits of this song to the moderator">Suggest my edits</button>
+        <button id="lyrDiscard" type="button" class="wide" hidden title="Remove your lyric changes and go back to the lyrics as shared">Cancel my edits</button>
         <button id="sheetOpen" type="button" disabled>View lyrics sheet</button>
         <button id="sheetPrint" type="button" disabled title="Print the lyrics sheet on A4 paper (or save it as a PDF)">Print lyrics sheet</button>
       </div>
+      <span class="small" id="lyrSugState"></span>
       <span class="lyr-pending" id="lyrCheckNote" role="status" hidden></span>
-      <div class="row" id="lyrPdfRow" hidden>
-        <label class="small" for="lyrPdfCol">Column from the PDF</label>
-        <select id="lyrPdfCol" class="sel" style="flex:1 1 160px;min-width:0"></select>
-      </div>
-    <div class="share-box admin-tools" id="lyrTools" hidden>
-        <b>Lyrics tools (moderator)</b>
-        <span class="small">Lines always snap to the beat grid. A PDF's lines for this part are used straight away; if it picked the wrong part, choose another column in the Lyrics editor.</span>
-        <div class="row">
+      <div class="set-row" id="lyrPdfRow" hidden><label for="lyrPdfCol">Column from the PDF</label><select id="lyrPdfCol"></select></div>
+      <div class="admin-tools" id="lyrTools" hidden>
+        <h3>For the moderator</h3>
+        <div class="ed-pair">
           <span class="btn">Import from PDF<input id="lyrPdf" type="file" accept="application/pdf,.pdf" aria-label="Import lyrics from a PDF with one column per part"></span>
-          <button id="lyrAuto" type="button">Place lines automatically</button>
-          <button id="lyrSnapAll" type="button">Snap all lines now</button>
-          <button id="lyrClear" type="button">Remove lyrics</button>
+          <button id="lyrSnapAll" type="button" title="Move every line to the nearest beat line">Snap all lines now</button>
+          <button id="lyrAuto" type="button" class="wide" title="Place every line where its singing seems to start">Place lines automatically</button>
+          <button id="lyrClear" type="button" class="wide">Remove lyrics</button>
         </div>
+        <span class="small">The PDF’s column for this part is used straight away; if it is the wrong one, choose another column above.</span>
         <span class="small" id="sheetFitHint">If the lyrics sheet from the PDF is chopped into odd pieces, rebuild it so its rows follow the lines above.</span>
-        <div class="row">
-          <button id="sheetFit" type="button" title="Join the sheet's rows so they follow your lyric lines">Rebuild sheet from these lines</button>
-          <button id="sheetFitUndo" type="button" hidden>Restore the PDF's sheet</button>
+        <div class="ed-pair">
+          <button id="sheetFit" type="button" class="wide" title="Join the sheet's rows so they follow your lyric lines">Rebuild sheet from these lines</button>
+          <button id="sheetFitUndo" type="button" class="wide" hidden>Restore the PDF's sheet</button>
         </div>
-      <input id="lyrSnapOn" type="checkbox" checked hidden aria-hidden="true">
-    </div>
+        <input id="lyrSnapOn" type="checkbox" checked hidden aria-hidden="true">
+      </div>
     </div>
   </details>
 </div>
@@ -1214,6 +1206,7 @@ import { initWarmup, openWarmup } from './js/ui/warmup.js';
 import { copySongTo, deletePart, initParts, newPart, renamePart, renderLib, setPart, setPartRange } from './js/ui/library.js';
 import { initOpenSong, openLibSong } from './js/ui/open-song.js';
 import { initSetupGuide, paintSetup, setupPulse } from './js/ui/setup-guide.js';
+import { initEditorFolds } from './js/ui/editor-folds.js';
 import { initSeparate } from './js/ui/separate.js';
 import { initLoadFiles } from './js/ui/load-files.js';
 import { beatP, stepGrid } from './js/beat.js';
@@ -1246,7 +1239,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.2.54';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.2.55';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1372,6 +1365,7 @@ $('#wipeBtn').addEventListener('click',wipeAll);
 initWarmup();
 initOpenSong();
 initSetupGuide();
+initEditorFolds();
 initSeparate();
 initLoadFiles();
 $('#reportBtn').addEventListener('click',reportSpot);

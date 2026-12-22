@@ -348,11 +348,16 @@ def main():
         edit_mode(False)
 
         # the Listen look (3.2.27, docs/STYLE.md): no frames on the Editor's buttons, the main step stays teal
-        page.evaluate("['#pitchTools', '#lyrTools'].forEach(s => $(s).hidden = false); $('#lyrPanel').open = true")
+        page.evaluate("['#pitchTools', '#lyrTools'].forEach(s => $(s).hidden = false); document.querySelectorAll('.ed-sec').forEach(d => d.open = true)")
         framed = page.evaluate("""[...document.querySelectorAll('#editBar button, #edFold button, #pitchTools button, #lyrPanel button, #lyrPanel .btn, #editBar .ed-grp')]
           .filter(b => b.offsetParent && parseFloat(getComputedStyle(b).borderTopWidth) > 0).map(b => b.id || b.className)""")
         check("the Editor's buttons have no frames", not framed, str(framed))
-        check("Use these lines stays teal", page.evaluate("getComputedStyle($('#lyrApply')).backgroundColor !== getComputedStyle($('#lyrTap')).backgroundColor"))
+        teal = lambda: page.evaluate("getComputedStyle($('#lyrApply')).backgroundColor === getComputedStyle($('#play')).backgroundColor")
+        page.evaluate("$('#lyrText').value = S.lyrics.map(l => l.text).join('\\n'); $('#lyrText').dispatchEvent(new Event('input'))")
+        calm = teal()
+        page.fill("#lyrText", page.input_value("#lyrText") + "\none more")
+        check("Use these lines is teal only when the text has changed (3.2.55)", not calm and teal(), str([calm, teal(), page.evaluate("[$('#lyrApply').className, S.lyrics.length, $('#lyrText').value]")]))
+        press("#lyrTextUndo")
         check("no page errors", not errors, str(errors))
         browser.close()
     print("\nAll checks passed." if not failed else f"\n{len(failed)} failed: {failed}")
