@@ -84,14 +84,16 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   `S.cur.warmup` = the id of the open one. **Voice type** (Baritone …, `pc-warmtype`) is the singer; **Warm-up voice** (Bright …, `pc-warmvoice`) is the app's sound.
 - Edit target line on a phone (3.6.0): `js/ui/edit-view.js` moves the note tools and `#editBtn` onto the graph (`#edOver`, `body.note-view`) and back;
   a new note tool goes into a group in `.ed-grps` and needs a place in the note-view part of `css/editor.css`.
-- Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`.
+- Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`. Finding the note (`js/lib/live-pitch.js`) and choosing the microphone
+  (`js/mic-choice.js`) are shared with Keys, which opens its own (`keys/js/mic.js`).
 - Voice ranges and finding the pitch line: `js/ranges.js` (`rangeKey`, `curRange`, `pitchLineOf`); a new target line is set
   only with `setTarget()` (`js/ui/note-editor.js`).
 - Offline (`sw.js`, since 3.1.13): one set of code files per version (`pc-app-set-3.1.13`). The page is fetched past
   GitHub's copies and its `APP_VERSION` decides the set; every code file is fetched as `file?v=<version>`. Fonts and pictures
   are kept once (`pc-app-extra`), as are Keys, the PDF reader and `links.json`. `tests/test_file_sets.py` plays uploads,
   GitHub's old copies and a weak signal; it shortens the wait before a set is filled by finding `fill(v, 20000)`.
-- `js/lib/music.js` is shared with Keys (`keys/`); `tests/all.py` runs the Keys tests too.
+- `js/lib/music.js`, `js/lib/pitch.js`, `js/lib/live-pitch.js` and `js/mic-choice.js` are shared with Keys (`keys/`). Keys needs something new from there? Put it in a new
+  file: with an old saved copy of a known file, Keys would not start (22/12/2026); `tests/all.py` runs the Keys tests too.
 - Anything that replaces the open song first asks `reviewBlocks()` (`js/ui/review.js`), then `await leaveEditor(…)`
   (`js/ui/edits.js`); both can say no.
 

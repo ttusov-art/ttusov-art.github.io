@@ -2,11 +2,13 @@
 import { settings, live, WHITES, NW } from '../state.js';
 import { scaleSpelling, isBlack, octaveOf, pc } from '../../../js/lib/music.js';
 import { NOTE_CODES, baseC } from '../lib/laptop.js';
+import { pitchPos } from '../lib/sung.js';
 import * as play from '../play.js';
 import { paintStart, paint, paintEnd } from '../marks.js';
 
 let box = null;
 let labels = {};   // laptop key code → the letter printed on it
+let voice = null;  // the note you sing: { m: pitch, note: key }, or null
 
 export function setLaptopLabels(map) { labels = map; }
 
@@ -42,12 +44,13 @@ export function render() {
     svg.push('<rect data-m="' + m + '" x="' + x + '" y="0" width="' + bw + '" height="' + bh + '" rx="' + Math.min(6, bw * 0.12) + '" class="b' + (home ? ' home' : inKey ? ' in' : '') + '"/>');
     if (k && ww > 34) svg.push(label(p, x + bw / 2, bh - fb * 0.8, 'tb' + (home ? ' home' : '')));
   }
-  svg.push('<g id="kbLetters"></g></svg>');
+  svg.push('<g id="kbLetters"></g><circle id="kbVoice" r="' + Math.max(6, Math.min(16, ww * 0.17)) + '" cy="' + (bh / 2) + '"/></svg>');
   box.querySelectorAll('svg').forEach(s => s.remove());
   box.insertAdjacentHTML('beforeend', svg.join(''));
   place();
   marks();
   paintMarks();
+  paintVoice(voice);
 }
 
 // shift the keys to the current position
@@ -55,6 +58,13 @@ export function place() {
   const sv = box.querySelector('#kbSvg');
   if (sv) sv.style.transform = 'translateX(' + (-settings.w0 * live.ww) + 'px)';
   letters();
+}
+
+// the next move of the keys is a short slide instead of a jump
+export function glide() {
+  const sv = box.querySelector('#kbSvg');
+  sv.classList.add('glide');
+  setTimeout(() => sv.classList.remove('glide'), 300);
 }
 
 // laptop letters on the keys, once a laptop key has been used
@@ -86,6 +96,19 @@ export function marks() {
   if (!box) return;
   const on = play.soundingNotes();
   box.querySelectorAll('rect[data-m]').forEach(r => r.classList.toggle('on', on.has(+r.dataset.m)));
+}
+
+// your voice: the nearest key lights up, the dot stands at the exact pitch, half way down the black keys (as in Part Coach)
+export function paintVoice(v) {
+  voice = v;
+  const dot = box.querySelector('#kbVoice');
+  if (!dot) return;
+  box.querySelectorAll('rect.sung').forEach(r => { if (!v || +r.dataset.m !== v.note) r.classList.remove('sung'); });
+  dot.classList.toggle('show', !!v);
+  if (!v) return;
+  const key = box.querySelector('rect[data-m="' + v.note + '"]');
+  if (key) key.classList.add('sung');
+  dot.setAttribute('cx', pitchPos(WHITES, v.m) * live.ww);
 }
 
 // fingers and the mouse: each pointer plays its own key; sliding over the keys plays each key you pass

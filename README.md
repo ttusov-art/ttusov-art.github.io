@@ -128,7 +128,8 @@ The moderator prepares the songs and shares them. The admin tools are unlocked w
 | `js/time.js` | Where the song is now |
 | `js/sound.js` | Volumes, decoding, and single notes: tone, simple piano, grand piano |
 | `js/encode.js` | Sound to keep: vocals as 16-bit numbers for the library, a backing as MP3, loading `lib/` scripts when first needed |
-| `js/mic.js` | Choosing, starting and stopping the microphone, and the pitch it hears |
+| `js/mic.js` | Starting and stopping the microphone, and the pitch it hears |
+| `js/mic-choice.js`, `js/lib/live-pitch.js` | Choosing the microphone, finding the sung note: shared with Keys |
 | `js/beat.js` | The beat grid: where beats and bars are, and what snaps to them |
 | `js/bookmarks.js` | Bookmarks and practice lists as this device remembers them |
 | `js/theme.js`, `js/ui/appearance.js` | Dark or light: puts it on the page before anything shows; its setting |

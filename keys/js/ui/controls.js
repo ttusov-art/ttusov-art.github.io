@@ -167,7 +167,6 @@ export function paintAll() {
   $('#chordBtn').classList.toggle('on', settings.chord);
   $('#chordBtn').setAttribute('aria-pressed', String(settings.chord));
   document.body.classList.toggle('bare', settings.bare);
-  $('#showBars').hidden = !settings.bare;
   $('#bareBtn').setAttribute('aria-pressed', String(settings.bare));
   $('#octDn').disabled = settings.w0 <= 0.01;
   $('#octUp').disabled = settings.w0 >= NW - settings.view - 0.01;

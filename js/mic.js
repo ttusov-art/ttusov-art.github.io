@@ -1,7 +1,8 @@
 // The microphone: choosing a good one (not a Bluetooth headset's), starting, stopping, recording, and the pitch it hears.
 import { onRecChunk } from './ui/takes.js';
 import { S, $, app } from './state.js';
-import { f2m } from './lib/pitch.js';
+import { livePitch } from './lib/live-pitch.js';
+import { phoneMicFor, isBtMic } from './mic-choice.js';
 import { setStatus } from './ui/messages.js';
 import { ensureCtx } from './sound.js';
 import { curRange } from './ranges.js';
@@ -131,34 +132,6 @@ async function openMic() {
     return false;
   }
 }
-async function phoneMicFor(stream) {
-  try {
-    const tr = stream.getAudioTracks()[0],
-      st = tr.getSettings(),
-      devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId);
-    const cur = devs.find((d) => d.deviceId === st.deviceId),
-      curLabel = (cur && cur.label) || tr.label || '';
-    const generic =
-      !cur || st.deviceId === 'default' || st.deviceId === 'communications' || /^default$/i.test(curLabel);
-    if (!(isBtMic(curLabel) || (generic && devs.some((d) => isBtMic(d.label))))) return null;
-    const cand = devs.filter(
-      (d) => d.label && !isBtMic(d.label) && d.deviceId !== 'default' && d.deviceId !== 'communications',
-    );
-    return (
-      cand.find((d) => /speakerphone|built-?in|internal|iphone|ipad|phone|mikrofon|microphone array/i.test(d.label)) ||
-      cand[0] ||
-      null
-    );
-  } catch (e) {
-    return null;
-  }
-}
-function isBtMic(label) {
-  if (/earpiece|speakerphone|built-?in/i.test(label || '')) return false;
-  return /bluetooth|headset|hands-?free|airpods|buds|\bbt\b|jabra|bose|sony wh|sony wf|soundcore|beats/i.test(
-    label || '',
-  );
-}
 export async function listMics(stream) {
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId);
@@ -230,87 +203,12 @@ export function stopMic() {
   app.paintMic();
 }
 
-// real-time YIN on the analyser window, decimated to ~16 kHz
-export const RT = { dec: 3, x: null, cm: null };
+// the note you sing right now (how it is found: js/lib/live-pitch.js); RT keeps its working memory
+export const RT = { x: null, cm: null };
 export function micPitch(ref) {
-  const an = S.mic.an,
-    sr = S.ctx.sampleRate;
-  an.getFloatTimeDomainData(S.micBuf);
-  const dec = Math.max(1, Math.round(sr / 16000)),
-    fs = sr / dec,
-    n = Math.floor(S.micBuf.length / dec);
-  if (!RT.x || RT.x.length !== n) {
-    RT.x = new Float32Array(n);
-  }
-  let e = 0;
-  for (let i = 0; i < n; i++) {
-    let s = 0;
-    for (let k = 0; k < dec; k++) s += S.micBuf[i * dec + k];
-    const v = s / dec;
-    RT.x[i] = v;
-    e += v * v;
-  }
-  const rms = Math.sqrt(e / n);
-  if (rms < 0.004) return NaN;
-  const mr = curRange().mic,
-    tauMin = Math.floor(fs / mr[1]),
-    tauMax = Math.ceil(fs / mr[0]),
-    W = n - tauMax - 2;
-  if (W < 64) return NaN;
-  if (!RT.cm || RT.cm.length < tauMax + 2) RT.cm = new Float32Array(tauMax + 2);
-  const x = RT.x,
-    cm = RT.cm;
-  let run = 0;
-  cm[0] = 1;
-  for (let tau = 1; tau <= tauMax + 1; tau++) {
-    let sum = 0;
-    for (let j = 0; j < W; j++) {
-      const d = x[j] - x[j + tau];
-      sum += d * d;
-    }
-    run += sum;
-    cm[tau] = run > 0 ? (sum * tau) / run : 1;
-  }
-  let best = -1;
-  for (let tau = tauMin; tau <= tauMax; tau++) {
-    if (cm[tau] < 0.15) {
-      while (tau + 1 <= tauMax && cm[tau + 1] < cm[tau]) tau++;
-      best = tau;
-      break;
-    }
-  }
-  if (best < 0) return NaN;
-  // octave check: a low voice on a phone microphone often has a weak fundamental, so the detector can latch onto an overtone
-  // (one or two octaves too high). The voice is just as periodic at 2, 3 or 4 times that period, so among those
-  // the one nearest the expected note (the target, or the note just sung) is taken, only when it is a clear octave-sized move.
-  if (ref != null && !isNaN(ref)) {
-    let pick = best,
-      pd = Math.abs(f2m(fs / best) - ref);
-    for (let k = 2; k <= 4; k++) {
-      const c0 = Math.round(best * k);
-      if (c0 + 3 > tauMax) break;
-      let m = c0;
-      for (let d = -3; d <= 3; d++) {
-        const q = c0 + d;
-        if (cm[q] < cm[m]) m = q;
-      }
-      if (cm[m] < 0.3) {
-        const dd = Math.abs(f2m(fs / m) - ref);
-        if (dd < pd - 6) {
-          pick = m;
-          pd = dd;
-        }
-      }
-    }
-    best = pick;
-  }
-  let t = best;
-  const a = cm[best - 1],
-    b = cm[best],
-    c = cm[best + 1],
-    den = a - 2 * b + c;
-  if (den > 0) t = best + (0.5 * (a - c)) / den;
-  return f2m(fs / t);
+  S.mic.an.getFloatTimeDomainData(S.micBuf);
+  const mr = curRange().mic;
+  return livePitch(S.micBuf, S.ctx.sampleRate, mr[0], mr[1], ref, RT);
 }
 // called once at the start: fills the list in Settings and keeps it up to date
 export function initMic() {

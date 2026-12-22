@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.12.8 (22/12/2026)
+- Inside: finding the sung note (`js/lib/live-pitch.js`) and choosing the microphone (`js/mic-choice.js`) are files of their own, so Keys uses the same ones. Nothing changes when singing.
+
 ## 3.12.7 (22/12/2026)
 - **Practise → ⋯ → Intervals (your wish):** interval practice opens at once: *Guess* the interval you hear, or *Sing* it. Before, it was only inside Key → Bigger keys. A playing song pauses; Back or ✕ goes straight back to Practise.
 - Fixed: the hint to turn the phone no longer lies over the interval exercise.

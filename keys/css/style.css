@@ -5,6 +5,7 @@
   --key-w: #ffffff; --key-w-edge: #b8c0c6; --key-w-in: #f1f8f6; --key-b: #2a3239; --key-b-in: #364a4a;
   --ink-w: #4a5257; --ink-b: #e9eef1; --ink-home: #0c7165; --ink-oct: #8a949a;
   --mk0: #2e9b5f; --mk1: #3b7dd8; --mk2: #8b5cf6; --mk3: #d6457a;
+  --voice: #3cc3ea; --voice-dot: #ffffff; --voice-ring: #13212b;
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -74,6 +75,12 @@ button.on, button[aria-pressed="true"] { background: var(--accent); border-color
 .keys rect.b.mk1 { fill: color-mix(in srgb, var(--mk1) 75%, var(--key-b)); }
 .keys rect.b.mk2 { fill: color-mix(in srgb, var(--mk2) 75%, var(--key-b)); }
 .keys rect.b.mk3 { fill: color-mix(in srgb, var(--mk3) 75%, var(--key-b)); }
+/* your voice (Sing): light blue, so it differs from a key you play (orange) and from the marks */
+.keys rect.sung { fill: var(--voice) !important; }
+#kbVoice { display: none; fill: var(--voice-dot); stroke: var(--voice-ring); stroke-width: 2.5; pointer-events: none; }
+#kbVoice.show { display: block; }
+#kbSvg.glide { transition: transform .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { #kbSvg.glide { transition: none; } }
 .keys rect.on { fill: var(--warm) !important; }
 .keys text { pointer-events: none; text-anchor: middle; font-family: var(--font-body); font-weight: 600; }
 .keys .tw { fill: var(--ink-w); font-size: var(--fw); }
@@ -126,7 +133,8 @@ body.marking .legend { display: none; }
   .top h1, .vol, .info { display: none; }
   .top select { flex: 1 1 0; min-width: 0; padding: 4px 6px; }
   .top button { padding: 4px 8px; }
-  .strip { gap: 6px; padding: 6px 8px 8px; }
+  .strip { gap: 6px; padding: 6px 8px 8px; flex-wrap: wrap; }   /* two rows: every button is visible */
+  .strip > button { flex: 1 1 auto; }
   .strip button { padding: 4px 10px; min-height: 48px; }
   #pedalBtn { min-width: 72px; }
   .legend { display: none; }
@@ -140,17 +148,24 @@ body.marking .legend { display: none; }
   .top button, .top select { min-height: 30px; padding: 2px 8px; }
   .map { padding-bottom: 3px; }
   .strip { padding: 4px 8px 6px; }
-  .strip button { min-height: 42px; }
+  .strip button { min-height: 42px; padding: 4px 10px; }
+  .lpx button { min-width: 40px; padding: 4px 8px; }
 }
 
 /* keys only: just the keyboard, and a small button to get the bars back */
 body.bare .top, body.bare .map, body.bare .strip { display: none; }
 body.bare .keys { margin: 0; }
-.show-bars {
-  position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); z-index: 5;
-  min-height: 34px; padding: 2px 10px; opacity: .55; background: var(--surface);
+.corner {
+  display: none; gap: 12px; position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px); z-index: 5;
 }
-.show-bars:hover, .show-bars:focus-visible { opacity: 1; }
+body.bare .corner { display: flex; }
+.corner button { min-width: 44px; min-height: 44px; padding: 2px 10px; opacity: .65; background: var(--surface); }
+.corner button:hover, .corner button:focus-visible { opacity: 1; }
+
+/* the way out: only while Keys fills the whole screen (js/ui/exit.js) */
+.exit { display: none; position: relative; min-width: 44px; }
+.exit::after { content: ""; position: absolute; inset: -5px 0; }   /* 44 px to tap, also in the thin bar */
+body.can-exit .exit { display: inline-block; }
 
 .status, .new-ver {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 6;

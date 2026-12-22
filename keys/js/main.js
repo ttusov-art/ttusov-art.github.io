@@ -8,9 +8,11 @@ import { initOverview, renderOverview } from './ui/overview.js';
 import { initControls, paintAll, paintPedal } from './ui/controls.js';
 import { initShortcuts, SHORTCUTS } from './ui/shortcuts.js';
 import { initHelp, setHelpRows } from './ui/help.js';
+import { initSing } from './ui/sing.js';
+import { initExit } from './ui/exit.js';
 import { checkUpdate } from './ui/update.js';
 
-export const APP_VERSION = '1.1.1';
+export const APP_VERSION = '1.2.0';
 
 const $ = s => document.querySelector(s);
 
@@ -67,6 +69,8 @@ function start() {
   initHelp();
   setHelpRows(SHORTCUTS);
   initShortcuts();
+  initSing(status);
+  initExit(status);
   layout();
 
   addEventListener('resize', () => layout());
