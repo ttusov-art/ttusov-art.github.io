@@ -130,6 +130,7 @@ const APP_FILES = [
   'js/ui/warmup.js',
   'css/piano.css',
   'css/sheet.css',
+  'css/practice.css',
   'manifest.webmanifest',
   'icon.svg',
   'icon-192.png',

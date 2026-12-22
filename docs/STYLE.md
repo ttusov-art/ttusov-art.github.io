@@ -76,6 +76,11 @@ only when there is more than one.
 A practice session (3.2.47) is one entry: the same two lines for all repeats together, then a line per bookmark with its first → last
 repeat in mono, the word and grade colour of the last one, and Listen (its last repeat, on the graph).
 
+## Practise bookmarks (3.2.48)
+
+The window follows the main tabs: soft fills, no frames; a setting is one line (name left, control right); a song is one line
+(tick box, name, how many, ▸). One ✕ on top, one big Start below with the total above it. A model for the other windows.
+
 ## The lyrics sheet (3.2.20, a calm view)
 
 Only what reading and listening need: Show all shapes, A− A+ and Close on top; Voice, a big Play and Bookmark at the

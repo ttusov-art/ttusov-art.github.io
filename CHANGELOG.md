@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.2.48 (22/12/2026)
+- **A calmer Practise bookmarks window (your wish),** in the look of the main tabs: no frames, every setting and every song on one line.
+  - One ✕ to close (Back and Esc work too); at the bottom only a big **▶ Start** with how much is chosen above it, always in sight.
+  - The list, its pencil and **+** (new list) share one row.
+  - A tick box per song chooses all its bookmarks (a dash = some of them); a tap on the name opens them. Before, each song had a Select all or Clear button.
+  - Song names have more room: the part ("- Tenor") is named once, above the list.
+  - "loops" is now "repeats" everywhere in this window.
+
 ## 3.2.47 (22/12/2026)
 - **One entry for a whole practice session (your wish).** In Practise, a bookmark playthrough, several bookmarks in a row, or a loop that goes round no longer fills Your recordings with a take per repeat. There is one entry, such as *Practice 3 · 3 bookmarks · 9 repeats · 62% on pitch*. A tap shows:
   - Pitch and Timing for all repeats together;

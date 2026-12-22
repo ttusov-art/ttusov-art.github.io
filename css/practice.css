@@ -1,0 +1,62 @@
+/* The window "Practise bookmarks" (js/ui/practice-lists.js), in the look of the main tabs (3.2.48, docs/STYLE.md):
+   soft fills instead of frames, one line per setting, one line per song. The window itself is the shared dialog. */
+.kv-card:has(.pr-dlg) { padding: 14px 16px; }
+.kv-card:has(.pr-dlg) #dlgTitle { margin: 0; font-size: 20px; line-height: 1.2; }
+.kv-card:has(.pr-dlg) #dlgClose { border: 0; border-radius: var(--r-pic); background: var(--soft); }
+.kv-card:has(.pr-dlg) .kv-head { margin-bottom: 12px; }
+
+.pr-dlg button, .pr-dlg select {
+  border: 0;
+  border-radius: var(--r-pic);
+  background-color: var(--soft);
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.pr-dlg select { font: inherit; color: var(--fg); padding: 0 10px 0 14px; }
+.pr-dlg select option { background: var(--surface); color: var(--fg); }
+.pr-dlg .pr-pic { flex: none; width: 44px; min-width: 0; padding: 0; justify-content: center; }
+
+/* the chosen list, and the two settings: name left, control right, never wrapping */
+.pr-top { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pr-top > select, .pr-top > input { flex: 1; min-width: 0; }
+.pr-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px; }
+.pr-set select { flex: none; width: auto; min-width: 132px; }
+.pr-rep { flex: none; display: inline-flex; align-items: center; border-radius: var(--r-pic); background: var(--soft); }
+.pr-dlg .pr-rep button { width: 44px; min-width: 0; padding: 0; justify-content: center; background: none; }
+.pr-rep b { min-width: 44px; text-align: center; font: 600 14px var(--font-mono); }
+.pr-rep b.def { color: var(--muted); font-weight: 400; }
+.pr-resume { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; margin-bottom: 8px; border-radius: var(--r-pic); background: var(--accent-soft); font-size: 14px; }
+.pr-resume[hidden], .pr-top[hidden] { display: none; }
+.pr-resume span { flex: 1; min-width: 0; }
+.pr-dlg .pr-resume button { background: var(--accent); color: var(--accent-ink); }
+
+/* the songs: a tick box for all of its bookmarks, the name opens them */
+.pr-all { display: flex; align-items: center; gap: 4px; margin-top: 8px; border-bottom: 1px solid var(--line); }
+.pr-all span { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-dlg .pr-all button { background: none; color: var(--accent); padding: 0 8px; font-size: 14px; }
+.pr-all button:disabled { opacity: .4; }
+.pr-song, .pr-item { display: flex; align-items: center; min-height: 48px; }
+.pr-tick { flex: none; display: grid; place-items: center; width: 44px; height: 48px; margin-left: -10px; cursor: pointer; }
+.pr-dlg input[type=checkbox] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.pr-dlg .pr-fold { flex: 1; min-width: 0; display: flex; justify-content: flex-start; align-items: center; gap: 8px; min-height: 48px; padding: 0; background: none; font: inherit; text-align: left; color: var(--fg); }
+.pr-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-cnt { flex: none; font: 400 12px var(--font-mono); color: var(--muted); }
+.pr-song.some .pr-nm { font-weight: 600; }
+.pr-song.some .pr-cnt { color: var(--accent); }
+.pr-arrow { flex: none; width: 20px; text-align: center; color: var(--muted); }
+/* its bookmarks: a step in, the length under the name, so the name keeps its room */
+.pr-item { gap: 8px; padding-left: 22px; }
+.pr-item label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.pr-txt { min-width: 0; display: flex; flex-direction: column; }
+.pr-bm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-dlg .pr-item .pr-rep button { position: relative; width: 36px; }   /* narrower, so the name keeps its room; tapped on 44 */
+.pr-item .pr-rep button::after { content: ""; position: absolute; inset: 0 -8px 0 0; }
+.pr-item .pr-rep button:last-child::after { inset: 0 0 0 -8px; }
+.pr-item .pr-rep b { min-width: 30px; }
+.pr-len { white-space: nowrap; font: 400 12px var(--font-mono); color: var(--muted); }
+
+/* below, always in sight: how much is chosen, and one big Start */
+#dlgBtns:has(.pr-total) { bottom: -14px; padding: 10px 0 14px; margin: 0 0 -14px !important; border-top: 1px solid var(--line); flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+#dlgBtns:has(.pr-total) .primary { justify-content: center; min-height: 48px; border-radius: var(--r-big); font-weight: 600; }
+#dlgBtns:has(.pr-total) .primary:disabled { opacity: .45; }
+.pr-total { font-size: 13px; color: var(--muted); text-align: center; }

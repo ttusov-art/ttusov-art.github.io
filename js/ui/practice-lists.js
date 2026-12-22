@@ -12,13 +12,23 @@ import { startPractice, stopPractice } from './practice.js';
 const many = (n) => (n > 1 ? 's' : '');
 const minus = '<button type="button" aria-label="Fewer repeats">−</button>',
   plus = '<button type="button" aria-label="More repeats">+</button>';
-const HTML =
-  '<div class="pr-dlg"><div class="pr-top"><select id="prSel" class="sel" aria-label="Practice list"></select><button type="button" id="prRen" aria-label="Rename or delete this list" title="Rename or delete this list">✎</button><button type="button" id="prNew">+ New list</button></div>' +
-  '<div class="pr-top" id="prRenRow" hidden><input id="prName" type="text" maxlength="40" class="bm-in" aria-label="Name of this list"><button type="button" id="prRenOk">Done</button><button type="button" id="prDel" class="link-btn">Delete list</button></div>' +
-  '<div class="pr-resume" id="prResume" hidden><span></span><button type="button" class="primary" id="prResumeGo">Continue</button></div>' +
-  '<div class="pr-top"><span>Repeat each</span><span class="pr-rep"><button type="button" id="prDefDn" aria-label="Fewer repeats">−</button><b id="prDef"></b><button type="button" id="prDefUp" aria-label="More repeats">+</button></span><span class="small">(− / + on a bookmark for more or fewer)</span></div>' +
-  '<div class="pr-top"><span>Pause between</span><select id="prGap" class="sel" style="width:auto" aria-label="Pause between bookmarks"><option value="0">none</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></div>' +
-  '<div class="pr-all"><span class="small">All songs:</span><button type="button" id="prAllOn">Select all</button><button type="button" id="prAllOff">Clear</button></div><div class="pr-list" id="prList"></div><div class="small"><span class="pr-total" id="prTotal"></span></div></div>';
+const icon = (d) =>
+  `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const HTML = `<div class="pr-dlg">
+  <div class="pr-top"><select id="prSel" aria-label="Practice list"></select>
+    <button type="button" class="pr-pic" id="prRen" aria-label="Rename or delete this list" title="Rename or delete this list">${icon('<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>')}</button>
+    <button type="button" class="pr-pic" id="prNew" aria-label="New list" title="New list">${icon('<path d="M12 5v14M5 12h14"/>')}</button></div>
+  <div class="pr-top" id="prRenRow" hidden><input id="prName" type="text" maxlength="40" class="bm-in" aria-label="Name of this list"><button type="button" id="prRenOk">Done</button><button type="button" id="prDel">Delete list</button></div>
+  <div class="pr-resume" id="prResume" hidden><span></span><button type="button" id="prResumeGo">Continue</button></div>
+  <div class="pr-set"><span>Repeat each</span><span class="pr-rep"><button type="button" id="prDefDn" aria-label="Fewer repeats">−</button><b id="prDef"></b><button type="button" id="prDefUp" aria-label="More repeats">+</button></span></div>
+  <div class="pr-set"><label for="prGap">Pause between</label><select id="prGap"><option value="0">none</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select></div>
+  <div class="pr-all"><span id="prPart"></span><button type="button" id="prAllOn">Select all</button><button type="button" id="prAllOff">Clear</button></div>
+  <div id="prList"></div></div>`;
+// "Angels - Tenor" is just "Angels" here: every song in this window is of the part named above the list
+function shortName(name) {
+  const end = ' - ' + S.part;
+  return name.length > end.length && name.toLowerCase().endsWith(end.toLowerCase()) ? name.slice(0, -end.length) : name;
+}
 
 let all = [], // the bookmarks of this part: [{ bm, s: song }]
   lists = [],
@@ -42,12 +52,9 @@ export async function choosePractice() {
   save();
   open = new Set(all.filter((x) => store.isHere(x.bm)).map((x) => x.s.name));
   const r = await dlg({
-    title: 'Practise bookmarks' + (S.parts.length > 1 ? ' · ' + S.part : ''),
+    title: 'Practise bookmarks',
     html: HTML,
-    buttons: [
-      { label: '▶ Start', value: 'go', primary: true },
-      { label: 'Close', value: null },
-    ],
+    buttons: [{ label: '▶ Start', value: 'go', primary: true }], // ✕, Back or Esc closes it
     onOpen: wire,
   });
   const o = { gap: gapOf(L), listId: L.id };
@@ -90,6 +97,11 @@ const entryOf = (x) => L.items.find((it) => it.id === x.bm.id);
 
 // ----- the dialog -----
 function wire(body, done) {
+  const total = document.createElement('span'); // next to Start, so it is always in sight
+  total.className = 'pr-total';
+  total.id = 'prTotal';
+  $('#dlgBtns').prepend(total);
+  $('#prPart').textContent = S.part || 'Songs';
   const on = (sel, type, run) => $(sel).addEventListener(type, run);
   const click = (sel, run) => on(sel, 'click', run);
   const changed = () => {
@@ -183,10 +195,12 @@ function paintList() {
     n = items.length,
     loops = items.reduce((a, x) => a + x.rep, 0);
   $('#prTotal').textContent = n
-    ? `${n} bookmark${many(n)}, ${loops} loops · about ${fmtDur(practiceTime(items, gapOf(L)))}` +
+    ? `${n} bookmark${many(n)} · ${loops} repeat${many(loops)} · about ${fmtDur(practiceTime(items, gapOf(L)))}` +
       (S.loop.lead ? ` (with ${S.loop.lead} s lead-in)` : '')
     : 'Tick the bookmarks you want to practise.';
   $('#dlgBtns button.primary').disabled = !n;
+  $('#prAllOff').disabled = !n;
+  $('#prAllOn').disabled = n === all.length;
   if (focused >= 0) buttons()[focused]?.focus({ preventScroll: true });
   card.scrollTop = place;
 }
@@ -195,16 +209,19 @@ function songRow(name, own) {
     n = own.filter(entryOf).length,
     unfolded = open.has(name),
     full = n === own.length;
-  row.className = 'pr-song' + (unfolded ? ' open' : '');
+  row.className = 'pr-song' + (n ? ' some' : '');
   row.innerHTML =
-    `<button type="button" class="pr-fold" aria-expanded="${unfolded}"><span class="pr-arrow">${unfolded ? '▾' : '▸'}</span><span class="pr-nm">${esc(name)}</span><span class="pr-cnt">${n ? n + ' of ' + own.length : own.length + ' bookmark' + many(own.length)}</span></button>` +
-    `<button type="button" class="pr-selall" aria-label="${full ? 'Clear ' : 'Select all of '}${esc(name)}">${full ? 'Clear' : 'Select all'}</button>`;
-  row.firstChild.addEventListener('click', () => {
+    `<label class="pr-tick"><input type="checkbox" class="pr-selall" aria-label="All bookmarks of ${esc(name)}"></label>` +
+    `<button type="button" class="pr-fold" aria-expanded="${unfolded}" title="${esc(name)}"><span class="pr-nm">${esc(shortName(name))}</span><span class="pr-cnt">${n ? n + ' of ' + own.length : own.length}</span><span class="pr-arrow" aria-hidden="true">${unfolded ? '▾' : '▸'}</span></button>`;
+  const tick = row.querySelector('input');
+  tick.checked = full;
+  tick.indeterminate = n > 0 && !full;
+  row.lastChild.addEventListener('click', () => {
     if (unfolded) open.delete(name);
     else open.add(name);
     paintList();
   });
-  row.lastChild.addEventListener('click', () => select(own, !full));
+  tick.addEventListener('change', () => select(own, !full));
   return row;
 }
 function bookmarkRow(x) {
@@ -213,7 +230,7 @@ function bookmarkRow(x) {
     long = fmtDur((endOf(x.bm) - x.bm.a) / (S.rate || 1)) + (x.bm.b == null ? ' phrase' : '');
   row.className = 'pr-item';
   row.innerHTML =
-    `<label><input type="checkbox"${it ? ' checked' : ''}><span>★ ${esc(x.bm.name)}</span><span class="pr-len">${long}</span></label>` +
+    `<label><input type="checkbox"${it ? ' checked' : ''}><span class="pr-txt"><span class="pr-bm">${esc(x.bm.name)}</span><span class="pr-len">${long}</span></span></label>` +
     (it ? `<span class="pr-rep">${minus}<b class="${it.rep ? '' : 'def'}">${it.rep || L.def}×</b>${plus}</span>` : '');
   row.querySelector('input').addEventListener('change', (e) => select([x], e.target.checked));
   if (!it) return row;
