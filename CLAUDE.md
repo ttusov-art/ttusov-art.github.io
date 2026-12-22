@@ -68,6 +68,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   which goes on to the next step by itself.
 - Separating (`js/ui/separate.js`): `S.sep.token` counts up with every new separation or Cancel; an older answer is dropped.
   Its test swaps the engine (`#sepWorkerSrc`) for a stand-in and answers the model addresses with 404: never download the real model in a test.
+- Choosing songs from a list (new, restored, old ones): `pickList()` in `js/ui/pick-songs.js` (3.3.0). An **old song** has a `base` (it came
+  from the link) and is not in the share file any more (`oldSongs()` in `js/choices.js`). It is removed with `libDel()` only, never
+  `forgetSong()`: that would keep it away when the moderator shares it again.
 - Admin and member tips: `js/ui/admin.js` (`paintAdmin()` after any key or part change; it also shows or hides the shield `#adminBtn`). The moderator's tools are in `#adminScreen`; unlocking and the approver's box are in Settings (`#leadPanel`) (3.4.0); the usage count:
   `js/ui/usage.js` (members only, after a yes). `tests/test_admin.py` has a pretend inbox with the keys MODKEY and APPKEY.
 - The volumes (`#volGuide`, `#volBack`, `#volTone`, `#volMet`, and `#volTake` for your voice in an open take, 3.2.42) sit in the sound pop-up on the graph (`js/ui/sound-pop.js`, 3.2.37), not in

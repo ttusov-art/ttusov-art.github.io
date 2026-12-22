@@ -34,7 +34,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Moderator, laptop: Restore from a file with a real season zip: Select none, tick one song, Restore 1 song (since 3.3.0).
 - Phone: lyrics sheet: tap lines while the song plays and while paused, scroll without jumping by accident, hold still loops (since 3.2.56).
 - Phone, moderator: Editor on a real song: open Pitch line and Beat grid, change the tempo and the sensitivity, time a few lyric lines; go through one step of the set-up guide (since 3.2.55).
-- Phone, moderator: Settings → Admin unlocked: every tool easy to read and tap in dark and light (since 3.2.52).
+- Phone, moderator: Admin (the shield): every tool easy to read and tap in dark and light (since 3.2.52).
 - Phone, moderator: Songs: change the part, ⋯ on a song with a suggestion, switch a kept backing (since 3.2.51).
 - Phone: Bookmarks in the lyrics sheet: the menu fits, opening a bookmark keeps the sheet open at the right line (since 3.2.50).
 - Phone: the Songs tab: in reach, the number readable, the last song in a long list not hidden behind the tabs; scrolling the list does not scroll the page behind; searching or typing a link there with the keyboard open (since 3.2.49).
@@ -67,7 +67,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Songs → Add songs → From a shared link… and From this device…; after adding by link the first song pulses (since 3.2.16, changed in 3.2.51).
 - Phone: the tabs at the bottom (nothing hidden under the bar, the lock-screen gesture line clear of it, the mic stays as it was when you switch), switching between Listen, Practise and Editor with the microphone on, and the tab is remembered after closing the app (since 3.2.0).
 - Phone: Back closes Songs and Settings (first press), only then asks about leaving; opening a song from Songs shows the song (since 3.2.0).
-- Phone, moderator: Settings → Admin at the bottom works as before (unlock, separate one song, the set-up guide in the Editor tab) (since 3.2.0).
+- Phone, moderator: Admin works as before in its own screen (separate one song, the set-up guide in the Editor tab) (since 3.2.0).
 - Phone: the new look from 3.2.4 to 3.2.14 in light mode too (soft fills, round play row, picture switches on the graph, the readout's four cells); TalkBack names the picture buttons Voice, Backing, Tone, Click.
 - Phone: a song with long lyric lines: each part on one line, and the next part comes in time with its notes; the header in one row (since 3.2.3).
 - Phone: Listen and Practise fit the screen with Play in sight, also with the lyrics bar showing and after turning the phone; tap the status line (since 3.2.2).
@@ -111,7 +111,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Bookmarks of other songs left the Songs menu in 3.2.16: if they are missed, show a song's bookmarks under its row in the song list.
 - The calm look for the rest: the check-up's section choice, the warm-up window, the review bar for suggestions, the key window. Done: Practise (3.2.24), Practise bookmarks (3.2.48), Songs (3.2.51), Settings (3.2.52), Editor (3.2.55).
 - The ▲ ▼ arrows on the keyboard column (38 × 26) are outside the size scale of 3.2.8; they sit on the keys on purpose. Check whether they should follow it.
-- Moderator: the "changes to share" dot now sits in Settings → Admin only; show a small dot on the Settings button too (3.2.0).
 - The `pc-open-lib`, `pc-open-song`, `pc-open-set`, `pc-open-lead` keys are no longer used since 3.2.0, `pc-sheetcompact` and the `font` inside `pc-sheettype` since 3.2.20/3.2.21, `pc-rec-on` since 3.2.33 (REC went); remove them from phones once, later. Also `pc-trail` since 3.2.26.
 - Click: the 2·4 and beat-1-only choices were taken out in 3.1.16 ("simple toggle for now"). If they come back, the code is in `js/ui/metronome.js` before 3.1.16; maybe as a setting rather than more taps on the button.
 - Scrolling the page by dragging the graph (`startPageFling` in `js/ui/flick.js`) still measures with `performance.now()`; give it the events' own times too, like the flick on the graph (3.1.14).

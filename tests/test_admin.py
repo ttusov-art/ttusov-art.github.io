@@ -65,7 +65,7 @@ def main():
         ready(page)
         js = page.evaluate
         state = lambda: js(STATE)
-        # the admin panel is in the closed settings: set and press its controls through the page
+        # unlocking sits in the closed settings, the tools in the closed Admin screen: set and press its controls through the page
         fill = lambda sel, v: js("([s, v]) => { $(s).value = v; }", [sel, v])
         press = lambda sel: js("s => void $(s).click()", sel)
 
