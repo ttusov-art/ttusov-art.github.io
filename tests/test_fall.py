@@ -55,14 +55,20 @@ def main():
             size = page.evaluate("[document.documentElement.scrollWidth, $('#lane').clientHeight / innerHeight, $('#lane').clientWidth / innerWidth]")
             at = page.evaluate("Object.fromEntries(['prevSong', 'nextSong', 'restart', 'secBtn', 'play', 'lane', 'ovw'].map((id) => [id, document.getElementById(id).getBoundingClientRect().toJSON()]))")
             check(f"{w} × {h}: the song map is right of the graph", at["ovw"]["left"] >= at["lane"]["right"] - 1, str(at))
+            check(f"{w} × {h}: the play buttons are calm: none above 48 px", all(at[k]["width"] <= 48 and at[k]["height"] <= 48 for k in ("prevSong", "nextSong", "restart", "secBtn", "play")), str(at))
             if h > 310:
-                row = [at[b] for b in ("prevSong", "nextSong", "restart")]
-                check(f"{w} × {h}: Previous, Next and Start over right above Play", all(0 < at["play"]["top"] - r["bottom"] < 10 for r in row) and at["secBtn"]["bottom"] < row[0]["top"], str(at))
+                tops = [at[k]["top"] for k in ("secBtn", "restart", "prevSong", "nextSong", "play")]
+                check(f"{w} × {h}: one column, Start over, Previous and Next right above Play", tops == sorted(tops) and at["lane"]["width"] > w * 0.55, str(at))
+            # the graph's own buttons are on it, at the top, apart from each other and clear of the keys (3.11.1)
+            on = page.evaluate("""() => { const g = $('#lane').getBoundingClientRect(), r = ['guideBtn', 'backBtn', 'toneBtn', 'metBtn', 'micLbl', 'spdBtn'].map((id) => document.getElementById(id)).concat($('.lane-read')).map((b) => b.getBoundingClientRect());
+                return [r.every((a) => a.left >= g.left && a.right <= g.right && a.top >= g.top && a.bottom < g.top + 90),
+                  r.every((a, i) => r.every((b, k) => i === k || a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top))]; }""")
+            check(f"{w} × {h}: the sound buttons and the readout are on the graph, apart", on == [True, True], str(on))
             check(f"{w} × {h}: no sideways scrolling, the graph has the height", size[0] <= w and size[1] > 0.8 and size[2] > 0.4, str(size))
             for b, m in (("#secBtn", "#secMenu"), ("#pracMore", "#pracMenu"), ("#guideBtn", "#sndPop"), ("#spdBtn", "#spdPop")):
                 page.locator(b).tap()
                 r = page.locator(m).bounding_box()
-                right = page.locator("#play").bounding_box()["x"] if w > 640 else page.locator("#prevSong").bounding_box()["x"]
+                right = min(page.locator(k).bounding_box()["x"] for k in ("#play", "#prevSong", "#restart"))
                 check(f"{w} × {h}: {m} opens beside the buttons", r and r["x"] >= 0 and r["y"] >= 0 and r["y"] + r["height"] <= h and r["x"] + r["width"] <= right, str(r))
                 page.locator(b).tap()
             # the lyrics sheet: its buttons left and right, the lyrics as high as the screen (3.11.0)
@@ -107,10 +113,10 @@ def main():
             page.wait_for_timeout(40)
             hand.up()
 
-        tap(x(52), box["y"] + 30)
+        tap(x(56), line - 60)  # clear of the buttons on the graph
         page.wait_for_timeout(150)
         on = js("S.playing")
-        tap(x(52), box["y"] + 30)
+        tap(x(56), line - 60)  # clear of the buttons on the graph
         check("a tap plays and pauses", on and not js("S.playing"))
         js("seek(10)")
         far, near_line = y(12), y(10.5)

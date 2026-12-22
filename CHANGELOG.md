@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.11.1 (22/12/2026)
+- **Phone held sideways (your wishes):** the note readout, the sound switches, the microphone and the speed are on the graph again, see-through as in the upright view. They stand at the top, where the notes are still far away. The play buttons are smaller and in one slim column, so the graph is about 100 px wider.
+
 ## 3.11.0 (22/12/2026)
 - **Lyrics sheet on a phone held sideways: the buttons stand in two narrow columns (your wish),** so the lyrics get the whole height. Left: melody shapes, A− and A+. Right: Close on top, then Bookmarks, Voice and Play. Upright and on a laptop the buttons stay where they were.
 - Fixed: with the melody shapes on, their button was teal on teal and hard to read.
