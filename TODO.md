@@ -152,6 +152,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.13.1: Editor sideways: the Line buttons in Cut's column (your wish).
 - 3.13.0: the Editor sideways, with falling notes (your wish).
 - 3.12.7: Practise → ⋯ → Intervals (your wish).
 - 3.12.6: sideways: your voice's dot is on the keys (your wish).

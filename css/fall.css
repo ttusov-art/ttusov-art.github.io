@@ -152,11 +152,16 @@ body.fall.note-view .lane .status { grid-row: 5; }
 body.fall .ed-over { bottom: var(--keys-h, 50px); --top: 6px; --row: calc(var(--h-ov) + 10px); }   /* --row: the row of ‹ › below the tools */
 body.fall .ed-over .ed-grp:has(> #edUndo) { left: 6px; top: var(--top); }
 body.fall .ed-over > #editBtn { right: 6px; top: var(--top); }
-body.fall .ed-over .ed-grp:has(> #edFill) { left: 6px; bottom: calc(8px + var(--row)); flex-direction: column-reverse; gap: 10px; width: 78px; }
-body.fall .ed-over .ed-grp > #edSplit { order: -1; }   /* always there, so it stays in its place when the others come */
-body.fall .ed-over .ed-grp:has(> #edShL) { left: 92px; bottom: calc(8px + var(--row)); flex-direction: column-reverse; gap: 10px; width: 70px; }
-body.fall .ed-over .ed-grp:has(> #edClearSel) { left: 92px; right: auto; bottom: calc(8px + var(--row) + 2 * (var(--h-ov) + 10px)); width: 70px; }
-body.fall .ed-over #edClearSel { width: 100%; }
+/* two columns at the left edge: what always works, and beside it what needs a selection, so nothing moves when that comes (3.13.1, Tõnis's wish) */
+body.fall .ed-over:not([hidden]) { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 calc(8px + var(--row)) 6px; box-sizing: border-box; }
+body.fall .ed-over .ed-grps { display: grid; grid-template-columns: 72px 78px; gap: 10px 8px; }
+body.fall .ed-over .ed-grp:is(:has(> #edFill), :has(> #edClearSel), :has(> #edShL)) { display: contents; }
+body.fall .ed-over #edShR { grid-area: 1 / 1; }
+body.fall .ed-over #edShL { grid-area: 2 / 1; }
+body.fall .ed-over #edSplit { grid-area: 3 / 1; }
+body.fall .ed-over #edClearSel { grid-area: 1 / 2; width: auto; }
+body.fall .ed-over #edDel { grid-area: 2 / 2; }
+body.fall .ed-over #edFill { grid-area: 3 / 2; }
 body.fall .ed-over .ed-grp:has(> #edUp) { right: 6px; bottom: 8px; flex-direction: row-reverse; gap: 8px; }
 body.fall .ed-over .ed-lbl { display: inline-flex; align-items: center; gap: 5px; }
 body.fall .ed-over .ed-ar { display: inline-block; transform: rotate(90deg); }   /* up is right now, down is left */
@@ -188,8 +193,7 @@ body.fall:has(#sugBar:not([hidden])) .ed-over { --row: 0px; }
   body.fall .rep-offer > span { display: none; }
   body.fall[data-mode="editor"] .lyr:not(.tap), body.fall .lyr.tap ~ #edFold > #editBtn { display: none; }
   body.fall .ed-over button { padding: 0 6px; }
-  body.fall .ed-over .ed-grp:has(> #edFill) { width: 68px; }
-  body.fall .ed-over .ed-grp:is(:has(> #edShL), :has(> #edClearSel)) { left: 80px; width: 64px; }
+  body.fall .ed-over .ed-grps { grid-template-columns: 64px 68px; column-gap: 6px; }
   body.fall .ed-over .ed-grp:has(> #edUp) { gap: 6px; }
 }
 @media (max-height: 310px) {

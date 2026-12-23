@@ -81,13 +81,17 @@ def main():
             edit(page)
             fits("editing: only the tools that work without a selection, and what to do", js(SHOWN) == ALWAYS and page.locator(".ed-hint").is_visible() and js("$('#lane').clientHeight") > before, str(js(SHOWN)))
             page.screenshot(path=f"/tmp/pc-fall-edit-{w}.png")
+            COL = "['edShR', 'edShL', 'edSplit'].map((id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.right, r.top]; })"
+            col = js(COL)
+            check(f"{w} × {h}, editing: ▲ Line, ▼ Line and Cut in one column", len({(a, b) for a, b, _ in col}) == 1 and [c[2] for c in col] == sorted(c[2] for c in col), str(col))
             js("S.sel = { a: 11, b: 12.5, m: 53 }; updateSelInfo(); draw()")
             at = js("Object.fromEntries([...document.querySelectorAll('#edOver button')].map((b) => { const r = b.getBoundingClientRect(); return [b.id, [(r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width]]; }))")
             low_high = [at[k][0] for k in ("edOctDown", "edDown", "edUp", "edOctUp")]
             fits("a selection: all tools, lower notes left, later above earlier", js(SHOWN) == sorted(ALWAYS + WITH) and low_high == sorted(low_high) and at["edShR"][1] < at["edShL"][1] and page.locator(".ed-hint").is_hidden()
                  and all(v[2] >= 44 for v in at.values()) and "–" in js("$('#edChip').textContent"), str(at))
+            check(f"{w} × {h}, a selection: they stay where they were, Fill, Remove and ✕ beside them", js(COL) == col and all(at[k][0] > at["edSplit"][0] + 50 for k in ("edFill", "edDel", "edClearSel")), str([col, js(COL)]))
             if h > 310:
-                col = sorted(at[k][1] for k in ("edUndo", "edDel", "edFill", "edSplit"))
+                col = sorted(at[k][1] for k in ("edUndo", "edShR", "edShL", "edSplit"))
                 check(f"{w} × {h}, a selection: the tools are 44 px apart for a finger", all(b - a >= 43.5 for a, b in zip(col, col[1:])), str(col))
             view, still = js("[S.view.lo, S.view.hi]"), js("$('#edUp').getBoundingClientRect().top")
             page.locator("#edUp").tap()

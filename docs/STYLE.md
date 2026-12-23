@@ -83,8 +83,9 @@ The dot of your voice is on the keys, half way down the black ones (3.12.6), so 
 
 **The Editor sideways (3.13.0):** the same stage. Its two tools stand in the lyrics line, before the time. The playhead is 47 px above the keys, so
 the last moment stays in sight; it runs between two rows of buttons, never through one. The note tools are turned with the notes, arrows too:
-pitch in a row above the keys (low left, high right), the rest in two columns at the left edge (later above earlier), the lyric labels at the
-right edge. The middle, where most notes are, stays free. The question about repeats lies over the piano; the bar of a review stands under it.
+pitch in a row above the keys (low left, high right), the rest at the left edge, the lyric labels at the right edge. At the left, ▲ Line, ▼ Line
+and Cut stand in one column, as they always work; Fill, Remove and ✕ come beside them with a selection (3.13.1, Tõnis's wish), so no button moves.
+The middle, where most notes are, stays free. The question about repeats lies over the piano; the bar of a review stands under it.
 
 ## An open take (3.2.29 to 3.2.34)
 

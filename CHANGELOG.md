@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.13.1 (23/12/2026)
+- **Editor sideways: ▲ Line, ▼ Line and Cut stand in one column (your wish).** Fill, Remove and ✕ come beside them when something is selected, so no button moves.
+
 ## 3.13.0 (23/12/2026)
 - **Phone held sideways: the Editor has falling notes too (your wish),** in the same layout as Listen and Practise. Before, the bars covered most of the graph there.
   - **Edit target line** and **Time lyrics** stand in the line above the graph, next to the time.
