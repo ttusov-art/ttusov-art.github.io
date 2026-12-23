@@ -3,7 +3,7 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- **Tabs (Songs is the first one since 3.2.49):** plan for the other three in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in: the Editor's tool choice, Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
+- **Tabs (Songs is the first one since 3.2.49):** plan for the other three in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in; the Editor's tool choice is done, in the play row since 3.14.0: Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
 - Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
   `grep -rln localStorage js`), so every failed save is said.
 - Split `index.html` further, with tests first. Out so far: `js/lib/`, `js/storage.js`, `js/inbox.js`, `js/share.js`,
@@ -22,7 +22,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   opening a song and its backings (`js/ui/open-song.js`), the set-up steps and the new-song wizard (`js/ui/setup-guide.js`, `wizard.js`),
   separating a song (`js/ui/separate.js`, `js/encode.js`), loading a song from files (`js/ui/load-files.js`).
   The planned steps are done (3.1.10); the pitch line and voice ranges (3.1.13) and the admin panel and usage count (3.1.15)
-  followed. Left in the page's script (about 615 lines): `songReady` and the view, backup and restore, install notes, the boot
+  followed. Left in the page's script (about 630 lines): `songReady` and the view, backup and restore, install notes, the boot
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
@@ -57,7 +57,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: open a take, Play: Voice, Backing and You each open their pop-up; turning off and the sliders change the sound at once (since 3.2.42).
 - Phone: mic off, tap Practise: the question; Stay in Listen; again, Turn on microphone: the phone's permission (first time), then Practise listening; close and reopen the app with the mic off while in Practise: it opens in Listen (since 3.2.41).
 - Phone: open a volume pop-up, the speed slider or Bookmarks, tap the empty graph: it closes, the song does not start or stop (also while it plays); the next tap plays or pauses (since 3.2.40).
-- Phone: the mic and the speed at the lower right above the sound switches, Bookmarks last in the play row (its count as a badge, the menu opens upwards, a tap on the graph closes it), in Listen, Practise and Editor, dark and light; reachable with one thumb? (since 3.2.39).
+- Phone: the mic and the speed at the lower right above the sound switches, Bookmarks last in the play row (its count as a badge, the menu opens upwards, a tap on the graph closes it), in Listen and Practise (the Editor has Notes and Lyrics there since 3.14.0), dark and light; reachable with one thumb? (since 3.2.39).
 - Phone: Settings → Feedback shows Gentle on a phone that never chose a level (a private window, or after Remove all Part Coach data); a phone that chose Normal keeps it (since 3.2.38).
 - Phone: tap Voice, Backing, Tone and Click on the graph: the pop-up opens above them, the slider changes the volume while the song plays, Turn off / Turn on works, a tap on the graph or Back closes it; Settings has no Volume section; your old volumes are kept (since 3.2.37).
 - Phone: open a take: only Play, Start over, You, Voice, Backing and Close take; holding the graph sets no loop; Start over goes to the take's start; after Close everything is back (since 3.2.34).
@@ -104,6 +104,8 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Wizard on a phone: the help says *Tap Time lyrics* and *Edit target line*, the buttons say Lyrics and Notes there (3.14.0). Name the button as it looks on that screen?
+- Cleanup (suggested 23/12/2026): `#edPlay`, `#edKey` and `#edLoop` in `index.html` are never shown (a hidden span); with their listeners, `edLoop()` in `js/ui/note-editor.js` and the lines for them in `player.js` and `key-view.js` about 35 lines could go.
 - Laptop with a very sharp screen (2×) and a large window: a frame of the graph takes about 4 ms instead of under 1 ms, in Listen since long and in the Editor since 3.14.0, because Chrome keeps only about 32 MB of saved pieces waiting. Pieces of half a screen in `js/ui/graph-tiles.js` would stay below that. Phones are far below it (measured 23/12/2026).
 - A key changes the note on the orange line only sideways (3.14.0); upright and on a laptop too? There a key without a selection only sounds.
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).

@@ -1,6 +1,7 @@
 # Plan: three tabs (Listen · Practise · Editor)
 
 > Since 3.2.49 there are four tabs: **Songs** is the first one (a screen above the tabs, not a mode; `js/ui/modes.js`).
+> Since 3.14.0 the Editor's two tools are in the play row, in the place of Repeat song and Bookmarks (`docs/STYLE.md`).
 > The plan below is from before that.
 
 Agreed with Tõnis on 20/12/2026 (changed the same day: mic, lyrics sheet and bookmarks also in Practise). It replaces today's one long page; there is **no setting to keep the

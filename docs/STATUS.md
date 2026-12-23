@@ -8,7 +8,7 @@ This was not a check of every single rule.
 
 | § | Rule | Status |
 |---|---|---|
-| 0 | Modules, small files | Partly: storage, inbox, calculations, the full-screen piano, reviewing, suggesting, sharing, sound, microphone, the editors, the beat grid, the key, the drawing, touching the graph, playing, the lyrics sheet, recording, the delays, the check-up, bookmarks and practice lists, the warm-up, the song library and parts, opening a song, the set-up steps and the new-song wizard, separating, loading from files are out; the planned split is done (3.1.10), the voice ranges (3.1.13) and the admin panel (3.1.15) followed, and the page's script has about 615 lines |
+| 0 | Modules, small files | Partly: storage, inbox, calculations, the full-screen piano, reviewing, suggesting, sharing, sound, microphone, the editors, the beat grid, the key, the drawing, touching the graph, playing, the lyrics sheet, recording, the delays, the check-up, bookmarks and practice lists, the warm-up, the song library and parts, opening a song, the set-up steps and the new-song wizard, separating, loading from files are out; the planned split is done (3.1.10), the voice ranges (3.1.13) and the admin panel (3.1.15) followed, and the page's script has about 630 lines |
 | 1 | No sideways scrolling, safe areas | Yes, except `interactive-widget=resizes-content` in the viewport tag |
 | 2 | Tap areas of at least 44 px | Yes, except the lines of the lyrics sheet and the message line under the graph |
 | 4 | No `confirm()`, error banner | Yes; two `prompt()` boxes are left (new part, rename part) |
