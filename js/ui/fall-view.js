@@ -1,5 +1,5 @@
-// A phone held sideways, in Listen and Practise (3.10.0, Tõnis's idea): the notes fall onto a piano at the bottom, the titles
-// and tabs stand on the left, the play buttons on the right (css/fall.css, body.fall). The Editor keeps the usual page.
+// A phone held sideways (3.10.0, Tõnis's idea; the Editor since 3.13.0): the notes fall onto a piano at the bottom, the header
+// stands on the left, the play buttons and the tabs on the right (css/fall.css, body.fall). The new-song wizard keeps the usual page.
 // This file only decides when, and tells the graph which way it lies (lane-box.js).
 import { S } from '../state.js';
 import { readText } from '../prefs.js';
@@ -14,19 +14,25 @@ import { spdOpen } from './speed.js';
 const sideways = matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:500px)');
 const FALL_WIN = 5; // seconds on screen at first; pinch to change it, remembered apart from the upright zoom
 
-const wanted = () => sideways.matches && S.mode !== 'editor' && !document.body.classList.contains('wizard');
+const wanted = () => sideways.matches && !document.body.classList.contains('wizard');
 
 // called when the phone is turned, and when the tab or the wizard changes
 let ready = false; // the graph is set up after the tabs
 export function paintFall() {
   const on = wanted();
-  if (!ready || on === lane.falls) return;
+  if (!ready) return;
+  if (on === lane.falls) {
+    if (!on) return;
+    size(); // between the Editor and the other tabs only the playhead moves
+    draw();
+    return;
+  }
   closeJumpMenu();
   closePracMenu();
   closeSoundPop();
   spdOpen(false);
   document.body.classList.toggle('fall', on);
-  Object.assign(lane, on ? { falls: true, head: 0 } : UPRIGHT); // the room for the keys follows the height: size() sets it
+  Object.assign(lane, on ? { falls: true } : UPRIGHT); // the room for the keys and the playhead's place follow the height: size() sets them
   const saved = +readText(winKey()),
     win = saved >= 0.5 && saved <= 30 ? saved : on ? FALL_WIN : 8;
   window.scrollTo(0, 0);

@@ -102,12 +102,11 @@ function lyricHitAt(e) {
   const r = boxOf(canvas),
     x = e.clientX - r.left,
     y = e.clientY - r.top;
-  if (S.lyrTop ? y > 30 : y < r.height - 30) return null;
   let best = null,
     bd = 1e9;
   for (const hb of S.lyrHits) {
     const d = Math.abs(x - hb.x);
-    if (x >= hb.x - 12 && x <= hb.x1 && d < bd) {
+    if (y <= hb.y1 && x >= hb.x - 12 && x <= hb.x1 && d < bd) {
       bd = d;
       best = hb;
     }

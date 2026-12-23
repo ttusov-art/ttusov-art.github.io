@@ -69,10 +69,7 @@ export function updateSelInfo() {
 }
 export function computeViewKeep() {
   if (S.viewManual) return;
-  const { lo, hi } = S.view;
-  app.computeView();
-  S.view.lo = Math.min(S.view.lo, lo);
-  S.view.hi = Math.max(S.view.hi, hi);
+  app.computeView(true);
 }
 // note used by Fill: the selection's own note if it has one, otherwise the row where the drag started
 function fillNote(r, v) {

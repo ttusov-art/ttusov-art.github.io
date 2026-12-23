@@ -26,6 +26,9 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone, sideways, Editor on a real song: hear a wrong note, pause, hold it, fix it with ◀ ½ ½ ▶ or a key: does the direction feel natural, are all buttons in reach of your thumbs (since 3.13.0)?
+- Phone, sideways: Time lyrics on a few lines: Place here in reach, dragging a label up and down (since 3.13.0).
+- Phone, moderator, sideways: review one suggestion: Accept and Decline easy to hit, the violet notes clear (since 3.13.0).
 - Phone: Practise → ⋯ → Intervals, upright and sideways: Guess and Sing a few; the microphone hears you in Sing; Back returns to Practise (since 3.12.7).
 - Phone, sideways: a song with a small range (tap Auto if it shows): the keys look right and the notes are still easy to follow (since 3.12.5).
 - Phone, sideways, singing in Practise: is your dot on the keys easy to follow (since 3.12.6)?
@@ -103,7 +106,10 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).
 - Keys (`/keys/`) still follows the device; it could read the same setting (`pc-theme`, same address) (3.12.0).
 - Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
-- Falling notes: also for the Editor, or as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
+- Falling notes: as a choice on the laptop and tablet (left out for now). Your recordings sideways, without turning the phone.
+- Editor sideways (3.13.0): Pitch line, Beat grid and Lyrics editor in a panel beside the graph, if turning the phone for them is a nuisance (left out, your choice 23/12/2026).
+- Sideways, everyday messages do not show in any tab (3.11.2), so a member who sends *Sounds off* there does not see the thank-you. A short note over the piano?
+- Sideways in a review on a phone lower than 350 px, ↶ and ↷ for notes changed by hand are missing (3.13.0; the review's own Undo is there).
 - Wizard: several songs at once, separated one after the other (3.8.0, left out for now).
 - Warm-ups: if 5 minutes is too long with an example before every chord (3.7.1), take out a few repeats per exercise, or a switch: before every chord / once per exercise.
 - Time lyrics on a phone could float its buttons (Back, Skip, Undo, Place here) on the graph too, as Edit target line does since 3.6.0.
@@ -146,6 +152,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.13.0: the Editor sideways, with falling notes (your wish).
 - 3.12.7: Practise → ⋯ → Intervals (your wish).
 - 3.12.6: sideways: your voice's dot is on the keys (your wish).
 - 3.12.5: sideways: keys of a normal width, also in songs with a small range (your wish).

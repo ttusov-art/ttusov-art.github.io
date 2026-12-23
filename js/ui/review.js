@@ -7,6 +7,7 @@ import { curSongName, openLibSong } from './open-song.js';
 import { stop, play, seek, updateTime } from './player.js';
 import { idxAt } from '../target.js';
 import { draw } from './graph.js';
+import { lane, words } from './lane-box.js';
 import { esc } from '../lib/format.js';
 import { sugChanges, sugT, sugWhat, ownWhat } from '../lib/changes.js';
 import { libUpdate } from '../storage.js';
@@ -384,7 +385,7 @@ export function sugRestore(s) {
   draw();
 }
 // lane overlay: the suggested notes in violet, lyric times as violet marks
-export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
+export function drawSug(g, xOf, yOf, w, h, col) {
   const s = S.sug;
   if (!s) return;
   const SC = '#8b5cf6';
@@ -392,9 +393,9 @@ export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
     if (c.state) return;
     const cur = k === s.k;
     if (c.type === 'notes') {
-      const xa = Math.max(LABELW, xOf(c.t0)),
+      const xa = Math.max(lane.label, xOf(c.t0)),
         xb = Math.min(w, xOf(c.t1));
-      if (xb < LABELW || xa > w) return;
+      if (xb < lane.label || xa > w) return;
       g.fillStyle = SC;
       g.globalAlpha = cur ? 0.15 : 0.06;
       g.fillRect(xa, 0, Math.max(2, xb - xa), h);
@@ -414,7 +415,7 @@ export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
         }
         const x = xOf(t),
           y = yOf(v);
-        if (x < LABELW) {
+        if (x < lane.label) {
           pen = false;
           continue;
         }
@@ -429,7 +430,7 @@ export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
       const t = c.k === 'del' ? c.old : c.t != null ? c.t : c.old;
       if (t == null) return;
       const x = xOf(t);
-      if (x < LABELW || x > w) return;
+      if (x < lane.label || x > w) return;
       g.globalAlpha = cur ? 1 : 0.55;
       g.fillStyle = SC;
       g.fillRect(Math.round(x) - 1, h - 46, 3, 46);
@@ -444,7 +445,7 @@ export function drawSug(g, xOf, yOf, w, h, col, LABELW) {
       g.font = '600 12px ' + col('--font-body');
       g.textAlign = 'left';
       g.textBaseline = 'bottom';
-      g.fillText(lab, x + 5, h - 30);
+      words(g, lab, x + 5, h - (lane.falls ? 6 : 30)); // when the notes fall: at the left edge, just above its line
       g.globalAlpha = 1;
     }
   });

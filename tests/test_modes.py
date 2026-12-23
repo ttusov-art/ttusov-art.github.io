@@ -448,7 +448,7 @@ def main():
                 hit: bs.filter(b => { const r = R(b); return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('button') !== b; }).map(b => b.id),
                 play: R($('#ovw')).bottom <= R($('.dock')).top, chip: $('#edChip').textContent }; })()"""
         ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo", "editBtn"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
-        for w, h in ((340, 640), (360, 740), (412, 839), (915, 412)):
+        for w, h in ((340, 640), (360, 740), (412, 839)):  # sideways: test_fall_editor.py
             if pjs("S.editMode"):
                 phone.tap("#editBtn")
             phone.wait_for_function("!S.editMode")
@@ -459,7 +459,7 @@ def main():
             pwait(400)
             o = pjs(OVER)
             check(f"phone {w}, editing: a much higher graph, nothing above it, only the tools that work without a selection",
-                  o["ids"] == ALWAYS and o["h"] >= before + (130 if h > 500 else 0) and not o["top"] and o["play"], f"{before} {o}")
+                  o["ids"] == ALWAYS and o["h"] >= before + 130 and not o["top"] and o["play"], f"{before} {o}")
             pjs("S.sel = { a: S.pos + 0.5, b: S.pos + 1.5, m: 60 }; updateSelInfo(); draw()")
             o = pjs(OVER)
             check(f"phone {w}, a selection: all tools on the graph, clear of the lyric labels, the keys and each other, 44 to the finger",

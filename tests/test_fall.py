@@ -251,9 +251,9 @@ def main():
         # ---------- the other tabs and screens ----------
         tab(page, "editor")
         page.wait_for_timeout(200)
-        check("the Editor keeps the usual page", not falls(page))
+        check("the Editor has falling notes too (test_fall_editor.py)", falls(page))
         tab(page, "listen")
-        check("back in Listen the notes fall again", falls(page))
+        check("back in Listen the notes end at the keys again", falls(page) and js("(async () => (await import('./js/ui/lane-box.js')).lane.head)()") == 0)
         screen(page, "songs")
         s, t = page.locator("#songsScreen").bounding_box(), page.locator("#tabBar").bounding_box()
         check("Songs opens beside the tabs", s["x"] == 0 and s["x"] + s["width"] <= t["x"] and s["height"] == 336, str([s, t]))

@@ -16,7 +16,7 @@ The screen has four tabs at the bottom: **Songs** (your library: tap a song to o
 
 Useful things to try:
 
-- **Turn the phone sideways** (Listen and Practise): the notes fall onto a piano at the bottom; the title, mute and Settings stand on the left, the play buttons and the tabs on the right. The lyrics sheet has its buttons left and right too.
+- **Turn the phone sideways:** the notes fall onto a piano at the bottom; the title, mute and Settings stand on the left, the play buttons and the tabs on the right. In the Editor the note buttons turn too: higher is to the right, later is up (its lists, such as Beat grid, are there upright). The lyrics sheet has its buttons left and right too.
 - **Dark or light**: the same as your phone, or choose it in Settings → Appearance.
 - **Loop** a difficult passage, slow it down with the **speed** button under the microphone, and **bookmark** it (the last button of the play row) to come back later. **Play several in a row…** in the Bookmarks menu plays the ones you tap, in that order, round and round.
 - **Key** (in Practise: the ⋯ menu) opens a playable piano keyboard (several fingers at once; the full-screen one, Bigger keys, has a sustain pedal).

@@ -5,7 +5,8 @@
 import { LABELW } from '../beat.js';
 
 export const UPRIGHT = { falls: false, label: LABELW, head: 0.3 };
-// falls: the notes fall · label: how much room the keys take · head: how far the playhead is into the rest (0 = at the keys)
+// falls: the notes fall · label: how much room the keys take · head: how far the playhead is into the rest (0 = at the keys, as in
+// Listen and Practise; the Editor shows a little of the past below it)
 export const lane = { ...UPRIGHT };
 
 // drawing: x = 0 becomes the bottom edge, y = 0 the right edge (high notes on the right, as on a piano). W, H: the size on screen

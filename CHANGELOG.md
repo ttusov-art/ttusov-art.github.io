@@ -2,6 +2,17 @@
 
 Earlier changes are in the git history.
 
+## 3.13.0 (23/12/2026)
+- **Phone held sideways: the Editor has falling notes too (your wish),** in the same layout as Listen and Practise. Before, the bars covered most of the graph there.
+  - **Edit target line** and **Time lyrics** stand in the line above the graph, next to the time.
+  - **The note buttons turn with the notes:** higher is to the right (◀ ½ and ½ ▶, Oct), later is up (▲ Line, ▼ Line). The pitch buttons are in a row above the keys, the others at the left edge, and the lyric labels at the right edge.
+  - **The playhead is a little above the keys** in the Editor, so what you just heard stays in sight: pause, select it, fix it.
+  - The question about repeats lies over the piano, so no button moves while you tap.
+  - Time lyrics has Back, Skip, Undo and Place here in one row under the keys. If you edit notes in between, the timing waits until Done editing.
+  - Pitch line, Beat grid, Lyrics editor and the list of timed lines are there when you hold the phone upright.
+- Sideways, an edit no longer shifts the piano keys as long as the song still fits on them.
+- The times in the question about repeats are easier to read in dark mode.
+
 ## 3.12.8 (22/12/2026)
 - Inside: finding the sung note (`js/lib/live-pitch.js`) and choosing the microphone (`js/mic-choice.js`) are files of their own, so Keys uses the same ones. Nothing changes when singing.
 

@@ -37,6 +37,10 @@ function laneH() {
   const rest = document.body.offsetHeight - now - extras;
   return Math.round(Math.max(LANE_MIN, Math.min(window.innerHeight - rest, LANE_MAX)));
 }
+// In Listen and Practise the notes end at the keys. The Editor keeps the last moment in sight between the playhead and the keys:
+// you hear a wrong note, pause, and it is still there to select, or to cut at the playhead. As high as the row of buttons
+// above the keys (css/fall.css), so the playhead runs between two rows and never through a button.
+const PAST = 47;
 let rangeFor = 0; // the width the automatic note range was made for; 0 = upright, where it does not depend on it
 export function size() {
   const dpr = laneDpr(),
@@ -44,6 +48,7 @@ export function size() {
     h = laneH();
   if (lane.falls) {
     lane.label = Math.round(Math.max(44, Math.min(60, h * 0.19))); // the piano's height
+    lane.head = S.mode === 'editor' ? Math.min(0.3, PAST / (h - lane.label)) : 0;
     document.body.style.setProperty('--keys-h', lane.label + 'px');
   }
   S.laneCW = lane.falls ? h - lane.label + LABELW : canvas.clientWidth || 0; // how long time runs on screen, for beat.js
@@ -143,7 +148,7 @@ function drawSelection(v) {
   if (S.editMode && S.sel) {
     const a = Math.min(S.sel.a, S.sel.b),
       b = Math.max(S.sel.a, S.sel.b),
-      xa = Math.max(LABELW, xOf(a)),
+      xa = Math.max(lane.label, xOf(a)),
       xb = Math.min(w, xOf(b));
     if (xb > xa) {
       g.fillStyle = colOf('--sel');
@@ -157,7 +162,7 @@ function drawSelection(v) {
         [xOf(a), xa],
         [xOf(b), xb],
       ].forEach(([xr, xc]) => {
-        if (xr < LABELW || xr > w) return;
+        if (xr < lane.label || xr > w) return;
         g.fillStyle = colOf('--accent');
         g.beginPath();
         g.roundRect ? g.roundRect(Math.round(xr) - 4, hy, 9, 36, 4) : g.rect(Math.round(xr) - 4, hy, 9, 36);
@@ -315,54 +320,54 @@ function drawVoice(v) {
     prev = p;
   }
 }
-// where each lyric line starts: shown at the top while editing or timing the lyrics
+// where each lyric line starts, with its words: only while editing or timing, to drag them (otherwise the lyrics bar shows them, 3.2.14).
+// Upright the labels stand in a row at the top edge. When the notes fall they stand at the right edge, each just above its
+// line, and the words are read as usual. S.lyrHits: where a finger finds each one (x to x1 along the time, down to y1)
+const TICK = 22;
+const OVER_KEYS = 46; // the row of pitch buttons, and Done editing: their height and place in css/fall.css
+const UNDER_DONE = 44;
 function drawLyrics(v) {
   const { w, h, xOf } = v;
-  const LY =
-    S.editMode || S.tap
-      ? { tick: 0, box: 3, txt: 17, top: true }
-      : { tick: h - 22, box: h - 20, txt: h - 6, top: false };
-  S.lyrTop = LY.top;
-  S.lyrHits = []; // where a label can be grabbed; also emptied when none are shown
-  // only while editing or timing (at the top, to drag): otherwise the lyrics bar above the graph shows them (3.2.14)
-  if (S.lyrShow && S.lyrics.length && (S.editMode || S.tap)) {
-    g.font = '500 12px ' + colOf('--font-body');
-    g.textAlign = 'left';
-    g.textBaseline = 'bottom';
-    const timed = S.lyrics.filter((l) => l.t != null);
-    // while editing or timing the labels sit at the top (away from the overview strip below the graph)
-    for (let k = 0; k < timed.length; k++) {
-      const L = timed[k],
-        x = xOf(L.t);
-      if (x > w || x < LABELW - 400) continue;
-      const drag = S.lyrDrag && S.lyrics[S.lyrDrag.i] === L,
-        movable = S.tap || S.editMode,
-        tickCol = drag ? colOf('--accent') : movable ? colOf('--loop-edge') : colOf('--lane-c');
-      if (x >= LABELW) {
-        g.fillStyle = tickCol;
-        g.fillRect(Math.round(x) - (movable ? 1 : 0), LY.tick, movable ? 2 : 1, 22);
-      }
-      const xn = k + 1 < timed.length ? xOf(timed[k + 1].t) : w,
-        room = Math.max(0, Math.min(w, xn) - x - 10);
-      if (room < 24) {
-        S.lyrHits.push({ i: S.lyrics.indexOf(L), x, x1: x + 10 });
-        continue;
-      }
-      const fit = lyrFit(g, L.text, room - 8),
-        txt = fit.t,
-        tw = fit.w,
-        x0 = Math.max(LABELW + 2, x);
-      g.fillStyle = colOf('--lyr-bg');
-      g.fillRect(x0 + 3, LY.box, tw + 8, 17);
-      if (drag) {
-        g.strokeStyle = colOf('--accent');
-        g.lineWidth = 1.5;
-        g.strokeRect(x0 + 3.5, LY.box + 0.5, tw + 7, 16);
-      }
-      g.fillStyle = colOf('--fg');
-      g.fillText(txt, x0 + 7, LY.txt);
-      S.lyrHits.push({ i: S.lyrics.indexOf(L), x, x1: x0 + tw + 11 });
+  S.lyrHits = []; // also emptied when none are shown
+  if (!S.lyrShow || !S.lyrics.length || !(S.editMode || S.tap)) return;
+  g.font = '500 12px ' + colOf('--font-body');
+  g.textBaseline = 'bottom';
+  const timed = S.lyrics.filter((l) => l.t != null),
+    // when the notes fall, Done editing and the pitch buttons stand at the right edge too: no words under them
+    low = lane.falls && S.editMode && S.sel ? lane.label + OVER_KEYS : 0,
+    high = lane.falls && S.editMode ? w - UNDER_DONE : Infinity;
+  for (let k = 0; k < timed.length; k++) {
+    const L = timed[k],
+      i = S.lyrics.indexOf(L),
+      x = xOf(L.t);
+    if (x > w || x < lane.label - (lane.falls ? w : 400)) continue;
+    const drag = S.lyrDrag && S.lyrics[S.lyrDrag.i] === L;
+    if (x >= lane.label) {
+      g.fillStyle = colOf(drag ? '--accent' : '--loop-edge');
+      g.fillRect(Math.round(x) - 1, 0, 2, TICK);
     }
+    const xn = k + 1 < timed.length ? xOf(timed[k + 1].t) : w,
+      x0 = Math.max(lane.label + 2, x), // the line you are in keeps its words at the edge
+      room = lane.falls ? xn - x0 : Math.min(w, xn) - x - 10;
+    if (room < 24) {
+      if (x >= lane.label || !lane.falls) S.lyrHits.push({ i, x, x1: x + 10, y1: 30 });
+      continue;
+    }
+    if (x0 < low || x0 + 20 > high) continue;
+    // the box of the words: 17 high and as wide as they are, or the other way round when the notes fall
+    const { t: text, w: tw } = lyrFit(g, L.text, lane.falls ? h * 0.4 : room - 8),
+      box = lane.falls ? [x0 + 3, 3, 17, tw + 8] : [x0 + 3, 3, tw + 8, 17];
+    g.fillStyle = colOf('--lyr-bg');
+    g.fillRect(...box);
+    if (drag) {
+      g.strokeStyle = colOf('--accent');
+      g.lineWidth = 1.5;
+      g.strokeRect(box[0] + 0.5, box[1] + 0.5, box[2] - 1, box[3] - 1);
+    }
+    g.fillStyle = colOf('--fg');
+    g.textAlign = lane.falls ? 'right' : 'left';
+    words(g, text, x0 + (lane.falls ? 5 : 7), lane.falls ? 7 : 17);
+    S.lyrHits.push(lane.falls ? { i, x, x1: x0 + 32, y1: tw + 20 } : { i, x, x1: x0 + tw + 11, y1: 30 });
   }
 }
 export function draw() {
@@ -397,7 +402,7 @@ export function draw() {
   else laneTargetDraw(g, xOf, t0, t1, rh, yOf);
   drawOnsets(v);
   drawVoice(v);
-  drawSug(g, xOf, yOf, w, h, colOf, LABELW);
+  drawSug(g, xOf, yOf, w, h, colOf);
   drawLyrics(v);
   drawVeil(v);
   updateLyricBar(now);

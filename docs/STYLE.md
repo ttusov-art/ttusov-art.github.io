@@ -71,7 +71,7 @@ Zoomed out, the beat lines thin out to bar lines (`lineEvery()` in `js/beat.js`)
 
 ## A phone held sideways (3.10.0)
 
-Listen and Practise: notes fall onto a piano. The graph is the stage (`css/fall.css`); the bars of the upright page are turned: at the
+Notes fall onto a piano. The graph is the stage (`css/fall.css`); the bars of the upright page are turned: at the
 right edge the tabs over the whole height (56 px, Songs lowest), beside them the play buttons (44, Play 48 and teal) in the
 upright order from the bottom up: Previous, Play, Next, Start over, Repeat song or ⋯, Bookmarks. The header is turned too, at the left edge
 (40 px): Settings and mute on top, the title below them reading upwards. The line above the graph is for the lyrics, with the time at its end. The song map stands upright right of the graph.
@@ -80,6 +80,11 @@ below the keys; everyday messages and Admin wait until the phone is upright (3.1
 keys are never so wide that they look like blocks: about 22 px for a white one, and a song with few notes gets more keys around them (3.12.5). The
 target's key is teal with a teal edge, your voice in its grade colour, a pressed key a stronger teal. The orange playhead is the line where the notes touch the keys.
 The dot of your voice is on the keys, half way down the black ones (3.12.6), so the line stays clear for the notes.
+
+**The Editor sideways (3.13.0):** the same stage. Its two tools stand in the lyrics line, before the time. The playhead is 47 px above the keys, so
+the last moment stays in sight; it runs between two rows of buttons, never through one. The note tools are turned with the notes, arrows too:
+pitch in a row above the keys (low left, high right), the rest in two columns at the left edge (later above earlier), the lyric labels at the
+right edge. The middle, where most notes are, stays free. The question about repeats lies over the piano; the bar of a review stands under it.
 
 ## An open take (3.2.29 to 3.2.34)
 
