@@ -19,11 +19,11 @@ PREPARE = """async (id) => { const s = await libGet(id); s.setup = {}; s.beat = 
   s.musicKey = { tonic: 0, mode: 'major', auto: false }; await libPutRaw(s); }"""
 
 SHOWN = """() => { const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible', R = (e) => e.getBoundingClientRect();
-  const on = [...document.querySelectorAll('#wizBody button, #wizBody .btn, #edFold button, #wizNav button')].filter(seen);
+  const on = [...document.querySelectorAll('#wizBody button, #wizBody .btn, .dock .ed-tool, #wizNav button')].filter(seen);
   return { page: document.body.dataset.wiz || null, title: $('#wizTitle').textContent, count: $('#wizCount').textContent,
     strip: [...document.querySelectorAll('#wizSteps .wiz-n')].map(e => e.textContent).join(' '),
     nav: [...document.querySelectorAll('#wizNav button')].filter(seen).map(b => b.textContent + (b.classList.contains('primary') ? '*' : '')),
-    teal: on.filter(b => !b.disabled && getComputedStyle(b).backgroundColor === getComputedStyle($('#play')).backgroundColor).map(b => b.textContent.trim()),
+    teal: on.filter(b => !b.disabled && getComputedStyle(b).backgroundColor === getComputedStyle($('#play')).backgroundColor).map(b => (b.querySelector('.ed-name') || b).textContent.trim()),
     graph: seen($('#lane')) ? Math.round(R($('#lane')).height) : 0, play: seen($('#play')),
     tabs: seen($('#tabBar')), header: seen($('header')), wide: document.documentElement.scrollWidth > innerWidth,
     scroll: document.documentElement.scrollHeight - innerHeight,

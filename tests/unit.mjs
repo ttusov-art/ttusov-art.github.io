@@ -613,4 +613,22 @@ await test('old songs: from this link, no longer in its share file (3.3.0)', () 
   assert.deepEqual(old({ part: null, songs: [{ uid: 'z' }] }), []); // a whole-library backup
 });
 
+await test('the whole note at one place of the line (3.14.0)', async () => {
+  const { noteAround } = await import('../js/lib/onsets.js');
+  const N = NaN,
+    line = (...runs) => runs.flatMap(([m, n]) => Array(n).fill(m)),
+    at = (M, i) => noteAround(M.map((_, k) => k * 0.01), Float32Array.from(M), i);
+  const M = line([60, 20], [62, 30], [62, 0], [N, 5], [62, 10], [59, 3], [64, 20]);
+  assert.deepEqual(at(M, 25), { i0: 20, i1: 49 }); // from its neighbour to the cut
+  assert.deepEqual(at(M, 20), { i0: 20, i1: 49 }); // on its first point
+  assert.deepEqual(at(M, 58), { i0: 55, i1: 64 }); // the same note struck again is a note of its own
+  assert.deepEqual(at(M, 66), { i0: 65, i1: 67 }); // a very short one too: an edited line is exact
+  assert.equal(at(M, 52), null); // a rest
+  assert.equal(at(M, -1), null);
+  // as it was sung: it wavers, and slips an octave for 40 ms
+  const sung = [...line([57.2, 30]), ...Array.from({ length: 40 }, (_, i) => 60.1 + 0.4 * Math.sin(i)), ...line([72.3, 4]), ...Array.from({ length: 30 }, (_, i) => 59.9 + 0.3 * Math.sin(i)), ...line([64.8, 30])];
+  assert.deepEqual(at(sung, 50), { i0: 30, i1: 103 });
+  assert.deepEqual(at(sung, 71), { i0: 30, i1: 103 }); // also from inside the slip
+});
+
 console.log(`\nAll ${count} unit tests passed.`);

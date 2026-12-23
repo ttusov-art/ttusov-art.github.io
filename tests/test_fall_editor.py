@@ -16,17 +16,17 @@ from test_offline import ROOT, Site, check, failed, ready
 from test_touch import Hand
 
 LINES = "libMeta().then((l) => libUpdate(l[0].id, { lyrics: Array.from({ length: 9 }, (_, i) => ({ t: 1 + 6 * i, text: i % 2 ? 'and let it go over the hills' : 'hold the line' })) }))"
-# buttons on the screen that lie on each other, and note tools the playhead runs through
+# buttons on the screen that lie on each other, and note tools the orange line runs through
 CLASH = """() => { const vis = [...document.querySelectorAll('button, label.mic-btn, .ed-chip, .ed-hint, .rep-offer > span')].filter((b) => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     const R = vis.map((b) => b.getBoundingClientRect()), name = (i) => vis[i].id || vis[i].className || vis[i].textContent, out = [];
     R.forEach((a, i) => R.forEach((b, k) => { if (i < k && !vis[i].contains(vis[k]) && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push(name(i) + ' / ' + name(k)); }));
-    const g = $('#lane').getBoundingClientRect(), keys = parseFloat(document.body.style.getPropertyValue('--keys-h')), y = g.bottom - keys - 47;
-    R.forEach((a, i) => { if (vis[i].closest('#edOver') && a.top < y && a.bottom > y) out.push(name(i) + ' / playhead'); });
+    const g = $('#lane').getBoundingClientRect(), keys = parseFloat(document.body.style.getPropertyValue('--keys-h')), y = g.bottom - keys - 2;
+    R.forEach((a, i) => { if (vis[i].closest('#edOver') && a.top < y && a.bottom > y) out.push(name(i) + ' / orange line'); });
     return out; }"""
 # the graph has taken the room it now has (it follows one frame later)
 FITTED = "Math.abs($('#lane').getBoundingClientRect().bottom - $('.lane-wrap').getBoundingClientRect().bottom) < 2"
 SHOWN = "() => [...document.querySelectorAll('#edOver button')].filter((b) => b.getClientRects().length).map((b) => b.id).sort()"
-ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo", "editBtn"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
+ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
 REVIEW = """async () => { const [{ lineDiff, lyricDiff }, { startReview }] = await Promise.all([import('./js/lib/diff.js'), import('./js/ui/review.js')]);
     const s = await libGet((await libMeta())[0].id), a = new Float32Array(s.contour), b = Float32Array.from(a), l = s.lyrics.map((x) => ({ ...x }));
     for (let i = 1100; i < 1200; i++) b[i] += 2;
@@ -73,11 +73,16 @@ def main():
                 wide = js("document.documentElement.scrollWidth")
                 check(f"{w} × {h}, {what}", lost == [] and clash == [] and wide <= w and bool(more), f"lost {lost} clash {clash} {extra}")
 
-            js("$('#reportBtn').hidden = false")  # a member also has this one
-            r = js("['#editBtn', '#edTimeBtn', '#reportBtn', '.st-row .time', '#lane'].map((q) => $(q).getBoundingClientRect().toJSON())")
-            fits("Editor: falling notes, the tools in the line above the graph, left of the time",
-                 js("document.body.classList.contains('fall')") and all(a["right"] <= b["left"] for a, b in zip(r[:3], r[1:4])) and all(a["bottom"] <= r[4]["top"] for a in r[:3]), str(r))
-            before = r[4]["height"]
+            js("$('#reportBtn').hidden = false; document.querySelectorAll('.member-tip').forEach((t) => (t.hidden = false))")  # a member has these too, upright
+            place = lambda *ids: js("(ids) => ids.map((q) => { const r = $(q).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })", list(ids))
+            tab(page, "listen")
+            page.wait_for_timeout(250)
+            six, high = place("#prevSong", "#play", "#nextSong", "#restart", "#songLoop", "#secBtn"), js("$('#lane').clientHeight")
+            tab(page, "editor")
+            page.wait_for_timeout(250)
+            mine, before = place("#prevSong", "#play", "#nextSong", "#restart", "#editBtn", "#edTimeBtn"), js("$('#lane').clientHeight")
+            fits("Editor: falling notes, its two tools where Listen has Repeat song and Bookmarks, the graph as high as there (3.14.0)",
+                 js("document.body.classList.contains('fall')") and mine == six and before == high, str([mine, six, before, high]))
             edit(page)
             fits("editing: only the tools that work without a selection, and what to do", js(SHOWN) == ALWAYS and page.locator(".ed-hint").is_visible() and js("$('#lane').clientHeight") > before, str(js(SHOWN)))
             page.screenshot(path=f"/tmp/pc-fall-edit-{w}.png")
@@ -97,7 +102,7 @@ def main():
             page.locator("#edUp").tap()
             page.wait_for_selector("#repOffer:not([hidden])")
             page.wait_for_function(FITTED)
-            fits("the question about repeats lies over the piano, no button moves", js("$('#edUp').getBoundingClientRect().top") == still and page.evaluate("$('#repOffer').scrollWidth <= $('#repOffer').clientWidth"))
+            fits("the question about repeats stands above the tools, no button moves, the keys stay free", js("$('#edUp').getBoundingClientRect().top") == still and js("$('#repOffer').getBoundingClientRect().bottom < $('#lane').getBoundingClientRect().bottom - 60") and page.evaluate("$('#repOffer').scrollWidth <= $('#repOffer').clientWidth"))
             check(f"{w} × {h}: an edit does not move the rows", js("[S.view.lo, S.view.hi]") == view, str([view, js("[S.view.lo, S.view.hi]")]))
             page.screenshot(path=f"/tmp/pc-fall-repeats-{w}.png")
             page.locator("#repOffer [data-no]").tap()
@@ -141,7 +146,7 @@ def main():
         keys = lambda: js("parseFloat(document.body.style.getPropertyValue('--keys-h'))")
         room = lambda: lane()["height"] - keys()
         pps = lambda: room() / js("S.win")
-        line = lambda: lane()["y"] + room() - 47                     # the playhead: a row of buttons above the keys
+        line = lambda: lane()["y"] + room()                          # the playhead: the top of the keys
         y = lambda t: line() - (t - js("S.pos")) * pps()
         rh = lambda: (lane()["width"] - 8) / js("S.view.hi - S.view.lo + 1")
         x = lambda m: lane()["x"] + 4 + (m - js("S.view.lo") + 0.5) * rh()
@@ -160,14 +165,60 @@ def main():
         teal = """([px, py]) => { const c = $('#lane'), r = c.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData(Math.round((px - r.left) * k), Math.round((py - r.top) * k), 1, 1).data; return d[1] > d[0] + 25; }"""
         orange = """([px, py]) => { const c = $('#lane'), r = c.getBoundingClientRect(), k = c.width / r.width; for (let dy = -2; dy <= 2; dy++) { const d = c.getContext('2d').getImageData(Math.round((px - r.left) * k), Math.round((py + dy - r.top) * k), 1, 1).data; if (d[0] > d[2] + 60) return true; } return false; }"""
         free = x(js("S.view.hi") - 2)
-        edge = lane()["y"] + room() - 1
-        check("the Editor: the playhead stands above the keys, not on them", js(orange, [free, line()]) and not js(orange, [free, edge]))
-        check("what you just heard is still in sight below it", js(teal, [x(js("S.tM[970]")), y(9.7)]), str([js("S.tM[970]"), y(9.7), line()]))
-        tab(page, "listen")
-        page.wait_for_timeout(200)
-        check("Listen: the notes end at the keys, as before", js("$('#lane').getBoundingClientRect().bottom") > 0 and js(orange, [free, lane()["y"] + room() - 1]))
-        tab(page, "editor")
-        page.wait_for_timeout(200)
+        check("the orange line stands on the keys, as in Listen (3.14.0)", js(orange, [free, line() - 1]) and not js(orange, [free, line() - 47]))
+
+        # ---------- a key changes the whole note on the orange line (3.14.0) ----------
+        run = lambda a, b: js("([a, b]) => [...new Set([...S.tM.slice(a * 100, b * 100)].map((m) => Math.round(m * 100) / 100))]", [a, b])
+        steps = lambda: js("S.undo.length")
+
+        def play_key(m):
+            b = lane()
+            hand.down(x(m), b["y"] + room() + 8)  # at the back, where every key is as wide as its row
+            page.wait_for_timeout(60)
+            hand.up()
+            page.wait_for_timeout(60)
+
+        js("S.lyrShow = true; seek(10.2)")
+        here, before, after = run(10, 10.5), run(9.5, 10), run(10.5, 11)
+        check("the song: three notes in a row", [len(q) for q in (here, before, after)] == [1, 1, 1] and here not in (before, after), str([before, here, after]))
+        play_key(here[0] + 3)
+        check("without editing a key only sounds", run(10, 10.5) == here and steps() == 0)
+        edit(page)
+        play_key(here[0] + 3)
+        check("the whole note is the key's now, also what has gone behind the keys", run(10, 10.5) == [here[0] + 3] and run(9.5, 10) == before and run(10.5, 11) == after and steps() == 1, str([run(9.5, 10), run(10, 10.5), run(10.5, 11)]))
+        check("it stands above that key", js(teal, [x(here[0] + 3), y(10.35)]))
+        play_key(after[0])
+        play_key(here[0] + 1)
+        check("another key right after changes the same note, also when it was as high as its neighbour", run(10, 10.5) == [here[0] + 1] and run(10.5, 11) == after, str([run(10, 10.5), run(10.5, 11)]))
+        page.locator("#edUndo").tap()
+        check("one Undo brings the old note back", run(10, 10.5) == here and steps() == 0, str([run(10, 10.5), steps()]))
+        js("seek(10.2)")
+        words = js("Math.max(...S.lyrHits.filter((h) => h.x1 < parseFloat(document.body.style.getPropertyValue('--keys-h')) + 40).map((h) => h.y1))")
+        under = js("S.view.hi") - 3
+        check("the words of the line you are in stand above the highest keys", lane()["x"] + lane()["width"] - x(under) < words, str(words))
+        play_key(under)
+        check("a key under those words works too", run(10, 10.5) == [under] and not js("S.lyrDrag"), str([under, run(10, 10.5)]))
+        page.locator("#edUndo").tap()
+        play_key(here[0])
+        check("its own key changes nothing", run(10, 10.5) == here and steps() == 0)
+        b = lane()
+        hand.down(x(here[0]), b["y"] + room() + 8)
+        hand.move(x(here[0] + 4), b["y"] + room() + 8, steps=8)
+        hand.up()
+        check("sliding over the keys: the one you let go of counts", run(10, 10.5) == [here[0] + 4] and steps() == 1, str(run(10, 10.5)))
+        page.locator("#edUndo").tap()
+        js("(() => { for (let i = 1000; i < 1050; i++) S.tM[i] = NaN; draw(); })()")
+        play_key(here[0] + 3)
+        check("in a rest a key only sounds", js("isNaN(S.tM[1020])") and steps() == 0)
+        js("(m) => { for (let i = 1000; i < 1050; i++) S.tM[i] = m; draw(); }", here[0])
+        js("play()")
+        page.wait_for_function("S.playing")
+        was_line = js("S.tM.slice(900, 1400).join()")
+        play_key(here[0] + 3)
+        js("stop()")
+        check("while the song plays a key only sounds", js("S.tM.slice(900, 1400).join()") == was_line and steps() == 0)
+        js("$('#repOffer').hidden = true; seek(10); S.edSnap = null")
+        edit(page, False)
 
         edit(page)
         hold(x(57), y(11.2))
@@ -195,8 +246,6 @@ def main():
         page.locator("#edUndo").tap()
         page.locator("#edUndo").tap()
         check("Undo twice brings the note back", note(11.2) == was, str(note(11.2)))
-        js("$('#repOffer').hidden = true; S.repSeen = null")
-        page.wait_for_timeout(200)
         b = lane()
         hand.down(x(52), b["y"] + b["height"] - 8)
         hand.up()
@@ -248,7 +297,7 @@ def main():
         check("sideways again: still there", js("[S.editMode, S.sel.a]") == [True, 10.5] and js(REACH) == [], str(js(REACH)))
         js("$('#edClearSel').click()")
         edit(page, False)
-        check("Done editing: the two tools are back in the line", js("[$('#editBtn').parentElement.id, $('.ed-grps').parentElement.id, $('#edOver').hidden]") == ["edFold", "editBar", True])
+        check("Done editing: the note tools are put away", js("[$('#editBtn .ed-name').textContent, $('.ed-grps').parentElement.id, $('#edOver').hidden]") == ["Edit target line", "editBar", True])
 
         # ---------- timing ----------
         js("seek(10)")

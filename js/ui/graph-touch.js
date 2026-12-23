@@ -102,6 +102,7 @@ function lyricHitAt(e) {
   const r = boxOf(canvas),
     x = e.clientX - r.left,
     y = e.clientY - r.top;
+  if (x < lane.label) return null; // on the keys: the words beside them (or above, sideways) must not catch it (3.14.0)
   let best = null,
     bd = 1e9;
   for (const hb of S.lyrHits) {

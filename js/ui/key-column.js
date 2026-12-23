@@ -7,7 +7,7 @@ import { boxOf, lane } from './lane-box.js';
 import { fallKeyAt } from './fall-keys.js';
 import { setStatus } from './messages.js';
 import { saveSoon } from './edits.js';
-import { fillSelWith } from './note-editor.js';
+import { fillSelWith, noteOnLineTo } from './note-editor.js';
 
 // ===== notes: one at a time, sounding while held =====
 export function keyNoteOn(m) {
@@ -129,7 +129,10 @@ export function keysUp(e) {
   keyNoteOff();
   kb = null;
   if (moved) saveView();
-  else if (S.editMode && S.sel && lastNote != null) fillSelWith(lastNote);
+  else if (S.editMode && lastNote != null) {
+    if (S.sel) fillSelWith(lastNote);
+    else if (lane.falls) noteOnLineTo(lastNote);
+  }
   return true;
 }
 // the mouse wheel over the keys moves the range; with Ctrl it shows more or fewer notes

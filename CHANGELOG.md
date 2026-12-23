@@ -2,6 +2,17 @@
 
 Earlier changes are in the git history.
 
+## 3.14.0 (23/12/2026)
+- **The Editor's two tools are in the play row (your wish),** in the place of Repeat song and Bookmarks: **Notes** (Edit target line) and **Lyrics** (Time lyrics), on a laptop with their full names. So the graph is as high as in Listen and Practise.
+  - They stay where they are and turn into **Done** and **Stop**. Bookmarks is in Listen and Practise only.
+  - Members find the tip and Sounds off below the status line; they no longer take room from the graph.
+- **Editor sideways: a key changes the whole note on the orange line (your idea),** also the part that has gone behind the keys. Open Notes, pause on the note, tap its right key.
+  - Tap another key and the same note changes again; one Undo brings the old note back. With a selection, a key fills the selection, as before. While the song plays, a key only sounds.
+- **Editor sideways: the orange line is on the keys again (your wish),** as in Listen and Practise, and the lyrics have the whole top line.
+- The question about repeats stands under Undo, so the keys stay free to try another note.
+- Fixed: sideways in the Editor, the keys under the words of the current lyric line did not react.
+- The graph no longer gets a few pixels lower when something stands below it (recordings, the Editor's lists). The Bookmarks button on a laptop is as big as its neighbours.
+
 ## 3.13.1 (23/12/2026)
 - **Editor sideways: ▲ Line, ▼ Line and Cut stand in one column (your wish).** Fill, Remove and ✕ come beside them when something is selected, so no button moves.
 

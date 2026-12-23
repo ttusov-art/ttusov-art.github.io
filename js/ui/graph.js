@@ -20,27 +20,28 @@ export const canvas = $('#lane'),
 // Never smaller than LANE_MIN (the notes stay readable), never above LANE_MAX.
 const LANE_MIN = 220;
 const LANE_MAX = 1000; // 3.2.26: grows on tall phones (it stopped at 460 and left an empty strip); this only keeps a big monitor sane
-const EXTRAS = '#result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox';
+const EXTRAS = '#result, #takesPanel, #lyrPanel, #pitchTools, #endTip, #edLyrBox, #edFold';
 const EXTRAS_LISTEN = EXTRAS + ', .lane-foot';
 
 function laneH() {
   if (lane.falls) return canvas.parentElement.clientHeight; // the page is as high as the screen, the graph takes its place (css/fall.css)
   const now = canvas.getBoundingClientRect().height;
   const sel = S.mode === 'listen' ? EXTRAS_LISTEN : EXTRAS;
+  const page = $('.wrap'),
+    gap = parseFloat(getComputedStyle(page).rowGap) || 0;
   let extras = 0;
   for (const el of document.querySelectorAll(sel)) {
     if (el.parentElement.closest(sel)) continue; // inside another extra: already counted
-    extras += el.getBoundingClientRect().height;
+    const { height } = el.getBoundingClientRect();
+    if (!height) continue;
+    extras += height;
+    if (el.parentElement === page) extras += gap + parseFloat(getComputedStyle(el).marginTop); // the space above it belongs to it (3.14.0)
   }
   // the whole page without the graph and the extras; the body's bottom padding already makes room for the dock.
   // The body's own height, not the page's scrollHeight: that is never less than the screen, so the graph could not grow back
   const rest = document.body.offsetHeight - now - extras;
   return Math.round(Math.max(LANE_MIN, Math.min(window.innerHeight - rest, LANE_MAX)));
 }
-// In Listen and Practise the notes end at the keys. The Editor keeps the last moment in sight between the playhead and the keys:
-// you hear a wrong note, pause, and it is still there to select, or to cut at the playhead. As high as the row of buttons
-// above the keys (css/fall.css), so the playhead runs between two rows and never through a button.
-const PAST = 47;
 let rangeFor = 0; // the width the automatic note range was made for; 0 = upright, where it does not depend on it
 export function size() {
   const dpr = laneDpr(),
@@ -48,7 +49,6 @@ export function size() {
     h = laneH();
   if (lane.falls) {
     lane.label = Math.round(Math.max(44, Math.min(60, h * 0.19))); // the piano's height
-    lane.head = S.mode === 'editor' ? Math.min(0.3, PAST / (h - lane.label)) : 0;
     document.body.style.setProperty('--keys-h', lane.label + 'px');
   }
   S.laneCW = lane.falls ? h - lane.label + LABELW : canvas.clientWidth || 0; // how long time runs on screen, for beat.js
@@ -324,8 +324,7 @@ function drawVoice(v) {
 // Upright the labels stand in a row at the top edge. When the notes fall they stand at the right edge, each just above its
 // line, and the words are read as usual. S.lyrHits: where a finger finds each one (x to x1 along the time, down to y1)
 const TICK = 22;
-const OVER_KEYS = 46; // the row of pitch buttons, and Done editing: their height and place in css/fall.css
-const UNDER_DONE = 44;
+const OVER_KEYS = 46; // the row of pitch buttons: its height and place in css/fall.css
 function drawLyrics(v) {
   const { w, h, xOf } = v;
   S.lyrHits = []; // also emptied when none are shown
@@ -333,9 +332,8 @@ function drawLyrics(v) {
   g.font = '500 12px ' + colOf('--font-body');
   g.textBaseline = 'bottom';
   const timed = S.lyrics.filter((l) => l.t != null),
-    // when the notes fall, Done editing and the pitch buttons stand at the right edge too: no words under them
-    low = lane.falls && S.editMode && S.sel ? lane.label + OVER_KEYS : 0,
-    high = lane.falls && S.editMode ? w - UNDER_DONE : Infinity;
+    // when the notes fall, the pitch buttons stand at the right edge too: no words under them
+    low = lane.falls && S.editMode && S.sel ? lane.label + OVER_KEYS : 0;
   for (let k = 0; k < timed.length; k++) {
     const L = timed[k],
       i = S.lyrics.indexOf(L),
@@ -353,7 +351,7 @@ function drawLyrics(v) {
       if (x >= lane.label || !lane.falls) S.lyrHits.push({ i, x, x1: x + 10, y1: 30 });
       continue;
     }
-    if (x0 < low || x0 + 20 > high) continue;
+    if (x0 < low) continue;
     // the box of the words: 17 high and as wide as they are, or the other way round when the notes fall
     const { t: text, w: tw } = lyrFit(g, L.text, lane.falls ? h * 0.4 : room - 8),
       box = lane.falls ? [x0 + 3, 3, 17, tw + 8] : [x0 + 3, 3, tw + 8, 17];

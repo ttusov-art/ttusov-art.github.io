@@ -1,10 +1,20 @@
 /* The Editor tab in the calm look (3.2.55, docs/STYLE.md): no boxes in boxes; buttons of one group are equally wide, so
    the rows line up; a setting has its name left and its control right; what is used now and then is folded. */
 
-/* the two tools, always in the same place right under the graph; Done editing / Stop timing stands where you tapped */
-#edFold { padding: 6px 12px; gap: 8px; }   /* what stands here is taken from the graph's height */
+/* the two tools are the last two buttons of the play row (3.14.0, Tõnis's wish), where Listen has Repeat song and Bookmarks, so the
+   graph is as high as there. Done editing / Stop timing stands where you tapped. A phone: a picture with a short word; a laptop: the name */
+.dock .tr-play > .ed-tool { flex-direction: column; gap: 1px; font-size: 12px; line-height: 14px; }
+.ed-tool .ed-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: fine) {
+  .dock .tr-play > .ed-tool { flex-direction: row; gap: 8px; width: auto; padding: 0 14px; font-size: 14px; }
+  .ed-tool .ed-name { position: static; width: auto; height: auto; clip-path: none; }
+  .ed-tool .ed-short { display: none; }
+}
+/* below the status line, for members only: the tip and Sounds off */
+#edFold { padding: 8px 12px 12px; gap: 8px; border-top: 1px solid var(--line); }
+#edFold:not(:has(> :not([hidden]))) { display: none; }
 #edFold > button { flex: 1 1 0; min-height: 44px; padding: 6px 8px; font-size: 14px; }
-#edFold .member-tip { order: 9; flex: 1 1 100%; }
+#edFold .member-tip { flex: 1 1 100%; }
 body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
 
 /* the note tools */
@@ -64,13 +74,13 @@ body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
 .lyr-body .admin-tools[hidden] { display: none; }
 
 /* Edit target line on a phone (3.6.0, js/ui/edit-view.js): the graph gets the screen, the note tools float on it, see-through.
-   Undo, Redo and Done on top (under the lyric labels, which can be dragged), pitch at the right edge, the rest at the bottom.
+   Undo and Redo on top (under the lyric labels, which can be dragged), pitch at the right edge, the rest at the bottom.
    A tool that needs a selection shows only when there is one, so without it nearly the whole graph is free. */
 @media (pointer: coarse) {
   body.lane-editing .wrap > header { display: none; }   /* also while timing the lyrics */
 }
-body.note-view :is(#editBar, .tr-notice, #reportBtn, #edFold .member-tip, #edTimeBtn[aria-pressed="false"]) { display: none; }
-body.note-view #edFold:not(:has(> #edTimeBtn[aria-pressed="true"])) { display: none; }
+body.note-view :is(#editBar, .tr-notice, #edFold) { display: none; }
+body.note-view #edTimeBtn[aria-pressed="false"] { visibility: hidden; }   /* its place stays, so the row does not move */
 body.note-view .lyr:not(.tap) { display: none; }   /* the words stand on the graph while editing */
 .ed-over { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .ed-over[hidden] { display: none; }
@@ -97,7 +107,6 @@ body.note-view .lyr:not(.tap) { display: none; }   /* the words stand on the gra
 .ed-over .ed-grp > button { flex: none; }
 .ed-over #edClearSel { width: 44px; }
 .ed-over .ed-grp:has(> #edUndo) { left: 52px; top: 30px; }
-.ed-over > #editBtn { position: absolute; right: 6px; top: 30px; background: color-mix(in srgb, var(--accent) 80%, transparent); }
 .ed-over .ed-grp:has(> #edShL) { left: 52px; bottom: 6px; }
 .ed-over .ed-grp:has(> #edFill) { left: 52px; bottom: 50px; }
 .ed-over .ed-grp:has(> #edClearSel) { right: 6px; bottom: 6px; }

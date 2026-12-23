@@ -15,15 +15,16 @@ from test_sharing import SONG
 from test_takes import FAKE
 
 # which tab shows which control (the rest of the page is in every tab)
-# 3.2.28: the graph looks the same in every tab: Bookmarks, the mic, the speed and the sound switches; no Key button on it
+# 3.2.28: the graph looks the same in every tab: the mic, the speed and the sound switches; no Key button on it
 EVERY = ["#play", "#prevSong", "#nextSong", "#restart", "#time", "#status", "#lane", "#ovw", "#rTargetBox", "#rYou", "#micLbl", "#songName", "#songsBtn", "#settingsBtn", "#tabBar",
-         "#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#secBtn", "#spdBtn"]
-LISTEN = ["#songLoop"]
+         "#guideBtn", "#backBtn", "#toneBtn", "#metBtn", "#spdBtn"]
+LISTEN = ["#songLoop", "#secBtn"]
 # 3.2.25: the sound switches are in Practise too; REC and the menu with Warm-up and Check-up sit in the play row; no live scores
 # 3.2.26: no pitch-line button; the key is in the ⋯ menu in Practise, on the graph only in Editor
 # 3.2.33: REC is gone, Play records in Practise
-PRACTISE = ["#pracMore"]
-EDITOR = ["#edFold", "#editBtn", "#edTimeBtn", "#lyrPanel"]
+PRACTISE = ["#pracMore", "#secBtn"]
+# 3.14.0: the Editor has its two tools in the play row instead of Bookmarks
+EDITOR = ["#editBtn", "#edTimeBtn", "#lyrPanel"]
 ONLY = {"listen": LISTEN, "practise": PRACTISE, "editor": EDITOR}
 
 SHOWN = "(s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }"
@@ -170,7 +171,7 @@ def main():
         tab(page, "listen")
         check("leaving Editor closes it", mode() == "listen" and not js("S.editMode || !!S.tap") and not seen("#editBar"), mode())
         tab(page, "editor")
-        check("coming back: the editor's buttons are there, nothing is open", seen("#edFold") and not js("S.editMode") and not seen("#editBar"))
+        check("coming back: the editor's buttons are there, nothing is open", seen("#editBtn") and not js("S.editMode") and not seen("#editBar"))
         # an edit that is not sent yet: the question comes, and Keep working keeps you in Editor
         js("S.edSnap = null")
         press("#editBtn")
@@ -212,7 +213,7 @@ def main():
         tab(page, "editor")
         page.reload()
         ready(page)
-        check("Editor is remembered too, with its buttons", mode() == "editor" and seen("#edFold") and seen("#editBtn"))
+        check("Editor is remembered too, with its buttons", mode() == "editor" and seen("#editBtn") and seen("#edTimeBtn"))
         fresh = browser.new_context(viewport={"width": 1000, "height": 900}).new_page()
         fresh.goto(base)
         ready(fresh)
@@ -384,7 +385,7 @@ def main():
         g = pjs("(() => { const h = (s) => Math.round(document.querySelector(s).getBoundingClientRect().height); return [h('.lane-read'), h('#micLbl'), getComputedStyle($('#micLbl')).borderRadius, getComputedStyle($('#micLbl')).borderTopWidth, getComputedStyle($('.hd-btns')).borderTopWidth, getComputedStyle($('#muteAll')).borderTopWidth]; })()")
         check("phone: the readout box and the mic are 34 high (3.2.25: smaller on the graph), the mic a rounded rectangle, no frames; the header buttons are one group without frames", g[0] == g[1] == 34 and g[2] == "14px" and g[3] == g[4] == g[5] == "0px", str(g))
         # 3.2.39: the mic and the speed under it sit at the lower right, above the sound switches; Bookmarks is the last button of the play row
-        PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), mic = R('#micLbl'), snd = R('.lane-snd'), bm = R('#secBtn');
+        PLACE = """(() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), lw = R('.lane-wrap'), rd = R('.lane-read'), mic = R('#micLbl'), snd = R('.lane-snd'), last = $(S.mode === 'editor' ? '#edTimeBtn' : '.dock .lane-bm');
           $('#rTarget').textContent = $('#rYou').textContent = 'C♯4';
           const cut = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
           const row = [...document.querySelectorAll('.dock .tr-play > *')].filter(e => e.getClientRects().length), rr = row.map(e => e.getBoundingClientRect());
@@ -393,7 +394,7 @@ def main():
             micLow: mic.top > lw.top + lw.height / 2 && Math.abs(mic.right - snd.right) <= 1, key: !!$('#rKeyBox'),
             full: $('.lane-read').scrollWidth <= $('.lane-read').clientWidth + 1,
             spdUnder: R('#spdBtn').top >= mic.bottom && R('#spdBtn').bottom <= snd.top && Math.abs(R('#spdBtn').right - mic.right) <= 1,
-            bmLast: row[row.length - 1].classList.contains('lane-bm') && bm.width > 0, gaps: Math.min(...gaps),
+            bmLast: row[row.length - 1] === last, gaps: Math.min(...gaps),
             fits: rr[rr.length - 1].right <= innerWidth && rr[0].left >= 0 }; })()"""
         for w, h in ((412, 839), (360, 740)):
             phone.set_viewport_size({"width": w, "height": h})
@@ -401,7 +402,7 @@ def main():
                 phone.tap("#tab" + t)
                 pwait(300)
                 pl = pjs(PLACE)
-                check(f"phone {w} wide, {t}: the readout in the graph's top row, the mic and the speed under it at the lower right above the sound switches, Bookmarks last in the play row, 8 px apart (3.2.39)",
+                check(f"phone {w} wide, {t}: the readout in the graph's top row, the mic and the speed under it at the lower right above the sound switches, Bookmarks (in the Editor Time lyrics) last in the play row, 8 px apart (3.2.39)",
                       pl["inGraph"] and pl["clear"] and pl["micLow"] and not pl["key"] and pl["full"] and pl["spdUnder"] and pl["bmLast"] and pl["gaps"] >= 8 and pl["fits"], str(pl))
             phone.screenshot(path=f"/tmp/pc-layout-{w}.png")
             phone.tap("#tabListen")
@@ -447,7 +448,7 @@ def main():
                 narrow: bs.filter(b => R(b).width < 44).map(b => b.id), top: vis('header, .lyr, #editBar, #edFold').map(e => e.id || e.tagName),
                 hit: bs.filter(b => { const r = R(b); return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('button') !== b; }).map(b => b.id),
                 play: R($('#ovw')).bottom <= R($('.dock')).top, chip: $('#edChip').textContent }; })()"""
-        ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo", "editBtn"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
+        ALWAYS, WITH = ["edRedo", "edShL", "edShR", "edSplit", "edUndo"], ["edClearSel", "edDel", "edDown", "edFill", "edOctDown", "edOctUp", "edUp"]
         for w, h in ((340, 640), (360, 740), (412, 839)):  # sideways: test_fall_editor.py
             if pjs("S.editMode"):
                 phone.tap("#editBtn")
@@ -459,7 +460,7 @@ def main():
             pwait(400)
             o = pjs(OVER)
             check(f"phone {w}, editing: a much higher graph, nothing above it, only the tools that work without a selection",
-                  o["ids"] == ALWAYS and o["h"] >= before + 130 and not o["top"] and o["play"], f"{before} {o}")
+                  o["ids"] == ALWAYS and o["h"] >= before + 90 and not o["top"] and o["play"], f"{before} {o}")
             pjs("S.sel = { a: S.pos + 0.5, b: S.pos + 1.5, m: 60 }; updateSelInfo(); draw()")
             o = pjs(OVER)
             check(f"phone {w}, a selection: all tools on the graph, clear of the lyric labels, the keys and each other, 44 to the finger",
@@ -483,8 +484,8 @@ def main():
         phone.tap("#editBtn")
         phone.wait_for_function("!S.editMode")
         pwait(300)
-        back = pjs("[$('#editBtn').textContent, $('#editBtn').parentElement.id, $('#editBtn').nextElementSibling.id, $('.ed-grps').parentElement.id, $('#edOver').hidden, !!$('header').getClientRects().length]")
-        check("phone: Done editing brings the header and the two buttons back", back == ["Edit target line", "edFold", "edTimeBtn", "editBar", True, True], str(back))
+        back = pjs("[$('#editBtn .ed-name').textContent, $('.ed-grps').parentElement.id, $('#edOver').hidden, !!$('header').getClientRects().length]")
+        check("phone: Done editing brings the header back and puts the note tools away", back == ["Edit target line", "editBar", True, True], str(back))
         lap = page.evaluate("matchMedia('(pointer:coarse)').matches || document.body.classList.contains('note-view')")
         check("laptop: no phone view", not lap)
         pjs("$('#pitchTools').hidden = false")
@@ -532,6 +533,34 @@ def main():
                 .map(e => e.getBoundingClientRect()); return { fits: hs.every(b => b.left >= r.left && b.right <= r.right), n: hs.length,
                 h: [$('#pracMore')].map(e => Math.round(e.getBoundingClientRect().height)), wide: document.documentElement.scrollWidth <= innerWidth }; })()""")
             check(f"phone {w} wide, Practise: the graph is as high as in Listen", lane_h() == listen_h, f"{lane_h()} {listen_h}")
+            # 3.14.0: the Editor's tools are in the play row, where Listen has Repeat song and Bookmarks, so its graph is as high too, also for a member
+            slots = lambda *ids: pjs("(ids) => ids.map(s => { const r = $(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })", list(ids))
+            phone.tap("#tabListen")
+            pwait(300)
+            six = slots("#prevSong", "#play", "#nextSong", "#restart", "#songLoop", "#secBtn")
+            phone.tap("#tabEditor")
+            heights = []
+            for member in (True, False):
+                pjs("(m) => { $('#pitchTools').hidden = m; $('#reportBtn').hidden = !m; document.querySelectorAll('.member-tip').forEach(t => t.hidden = !m); }", member)
+                pwait(300)
+                heights.append(lane_h())
+            check(f"phone {w} wide, Editor: the graph is as high as in Listen, for a member and for the moderator", heights == [listen_h] * 2, f"{heights} {listen_h}")
+            mine = slots("#prevSong", "#play", "#nextSong", "#restart", "#editBtn", "#edTimeBtn")
+            check(f"phone {w} wide, Editor: its two tools stand where Repeat song and Bookmarks are in Listen", mine == six, f"{mine} {six}")
+            words = pjs("['#editBtn', '#edTimeBtn'].map(s => { const b = $(s), r = b.getBoundingClientRect(), t = b.querySelector('.ed-short').getBoundingClientRect(); return [b.querySelector('.ed-short').textContent, t.left >= r.left + 1 && t.right <= r.right - 1 && t.bottom <= r.bottom, b.textContent]; })")
+            check(f"phone {w} wide, Editor: a short word under each picture, whole; the full name for a screen reader", words == [["Notes", True, "Edit target lineNotes"], ["Lyrics", True, "Time lyricsLyrics"]], str(words))
+            row_at = lambda: slots("#prevSong", "#play", "#nextSong", "#restart", "#editBtn")
+            still = row_at()
+            phone.tap("#editBtn")
+            phone.wait_for_function("S.editMode")
+            pwait(300)
+            check(f"phone {w} wide, editing: Done stands where Notes was, nothing in the row moves", row_at() == still and pjs("$('#editBtn .ed-short').textContent") == "Done", f"{row_at()} {still}")
+            pjs("S.edSnap = null")
+            phone.tap("#editBtn")
+            phone.wait_for_function("!S.editMode")
+            pjs("$('#pitchTools').hidden = true; $('#reportBtn').hidden = true")
+            phone.tap("#tabPractise")
+            pwait(400)
             check(f"phone {w} wide, Practise: six buttons in the play row (3.2.39: Bookmarks joined), ⋯ 48 high (44 on a narrow phone), nothing off the screen", row["fits"] and row["n"] == 6 and row["h"] == [48 if w > 370 else 44] and row["wide"], str(row))
         phone.set_viewport_size({"width": 412, "height": 839})
         pwait(300)

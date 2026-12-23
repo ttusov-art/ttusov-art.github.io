@@ -3,7 +3,7 @@
    Phone: the graph comes first, the step under it. body.wiz-plain = a page without the graph. */
 :is(.wiz-top, .wiz-body, .wiz-nav, .wiz-page)[hidden] { display: none; }
 body.wizard .wrap > :not(.lane, .wiz-top, .wiz-body) { display: none !important; }
-body.wizard .dock :is(.tabbar, #prevSong, #nextSong, .lane-bm) { display: none; }
+body.wizard .dock :is(.tabbar, #prevSong, #nextSong) { display: none; }
 body.wizard .lane-mic-row { display: none; }   /* nobody sings here; the speed stays */
 /* the graph's card steps aside but keeps its size, so it is ready for the next page */
 body.wiz-plain .panel.lane { position: fixed; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
@@ -11,10 +11,8 @@ body.wiz-plain .dock .tr-play { display: none; }
 body.wiz-plain .wrap { max-width: 720px; }
 /* under the graph only what the step needs */
 body.wizard:not([data-wiz="timed"]) .lyr { display: none; }
-body.wizard:not([data-wiz="cleanup"], [data-wiz="timed"]) #edFold { display: none; }
-body.wizard:not([data-wiz="timed"]) #edTimeBtn { display: none; }
-body.wizard #edFold :is(#reportBtn, .member-tip) { display: none; }
-body[data-wiz="timed"]:not(.wiz-ready) #edTimeBtn:not(:disabled),
+body.wizard:not([data-wiz="cleanup"], [data-wiz="timed"]) #editBtn, body.wizard:not([data-wiz="timed"]) #edTimeBtn, body.wizard #edFold { display: none; }
+body[data-wiz="timed"]:not(.wiz-ready) .dock #edTimeBtn:not(:disabled),
 body[data-wiz="tempo"]:not(.wiz-ready) #bOne:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
 body.note-view :is(.wiz-top, .wiz-body, .wiz-nav) { display: none; }   /* editing notes on a phone: the graph has the screen */
 
@@ -67,7 +65,7 @@ body.wiz-plain .wiz-nav { max-width: 720px; }
   body.wizard:not(.wiz-plain) .wiz-title { margin-top: 0; font-size: 20px; }
   body.wizard:not(.wiz-plain) .dock { display: grid; align-items: center; }
   body.wizard:not(.wiz-plain) .dock > * { grid-area: 1 / 1; }
-  body.wizard:not(.wiz-plain) .dock > .tr-play { width: 200px; z-index: 1; box-sizing: border-box; }
+  body.wizard:not(.wiz-plain) .dock > .tr-play { width: max-content; gap: 12px; z-index: 1; box-sizing: border-box; }
   body.wizard:not(.wiz-plain) .wiz-nav { width: 100%; }
   .wiz-page:is([data-page="cleanup"], [data-page="tempo"]) { flex-direction: row; align-items: center; gap: 20px; }
   .wiz-page:is([data-page="cleanup"], [data-page="tempo"]) > .wiz-slot { flex: 1 1 auto; min-width: 0; }

@@ -14,6 +14,7 @@ import { isOwnerPart } from '../choices.js';
 import { ensureCtx } from '../sound.js';
 import { paintSuggest } from './suggest.js';
 import { setStatus } from './messages.js';
+import { paintTool } from './edit-view.js';
 import { undoPush, lyrChanged, edSnapTake, dropLyricSteps } from './edits.js';
 import { updateSelInfo } from './note-editor.js';
 
@@ -309,7 +310,7 @@ export function startTap() {
   S.loop.on = false;
   $('#loopOn').checked = false;
   updateLoopUI();
-  app.setEdFold(true); // show the editor row, so Stop timing is in view
+  app.setEdFold(true); // the Editor tab, with Stop timing in the play row
   S.tap = { i, hist: [] };
   S.lyrListI = null;
   $('#edLyrBox').hidden = false;
@@ -323,8 +324,7 @@ export function startTap() {
   tapBtns();
   $('#lyrBar').hidden = false;
   $('#lyrTap').textContent = 'Stop timing';
-  $('#edTimeBtn').textContent = 'Stop timing';
-  $('#edTimeBtn').setAttribute('aria-pressed', 'true');
+  paintTool('edTimeBtn', true);
   S.lyrBarKey = null;
   updateLyricBar(from);
   app.edLaneClass();
@@ -354,8 +354,7 @@ export function stopTap() {
   $('#lyrTapBtns').hidden = true;
   $('#lyrBar').classList.remove('tap');
   $('#lyrTap').textContent = 'Tap to time';
-  $('#edTimeBtn').textContent = 'Time lyrics';
-  $('#edTimeBtn').setAttribute('aria-pressed', 'false');
+  paintTool('edTimeBtn', false);
   S.lyrBarKey = null;
   updateLyricBar(songTime());
 }

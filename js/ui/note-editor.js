@@ -2,13 +2,16 @@
 import { S, $, app } from '../state.js';
 import { stop } from './player.js';
 import { updateLoopUI } from './loop.js';
-import { idxAt } from '../target.js';
+import { idxAt, targetAt } from '../target.js';
+import { visTime } from '../time.js';
 import { draw } from './graph.js';
 import { segAt, snapStep, snapT } from '../beat.js';
 import { noteName, median } from '../lib/pitch.js';
 import { fmtT1 } from '../lib/format.js';
 import { setStatus } from './messages.js';
 import { pushUndo, targetEdited, paintRedo } from './edits.js';
+import { repHide } from './repeats.js';
+import { noteAround } from '../lib/onsets.js';
 import { newOnsets } from '../timing.js';
 
 export function selRange() {
@@ -93,6 +96,26 @@ export function fillSelWith(m) {
       noteName(m) +
       '. Tap another key to change it, or Undo.',
   );
+}
+// A key without a selection, on a phone held sideways (3.14.0, Tõnis's idea): the whole note on the orange line (its key is lit) becomes
+// that key's note, also the part that has gone behind the keys. Only while the song stands still: a finger is always a little late.
+// Trying another key right after changes the same note again and stays one step for Undo, even when it had become as high as its neighbour.
+let tried = null; // { i0, i1, before }: the note changed last, and the line before it (on top of the undo list)
+export function noteOnLineTo(m) {
+  if (S.playing || S.review || !S.tT || !S.tT.length || isNaN(targetAt(visTime()))) return;
+  const i = idxAt(visTime()),
+    again = tried && S.undo[S.undo.length - 1] === tried.before && i >= tried.i0 && i <= tried.i1,
+    r = again ? tried : noteAround(S.tT, S.tM, i);
+  if (!r || S.tM.subarray(r.i0, r.i1 + 1).every((v) => v === m)) return;
+  if (again) {
+    repHide(); // it asked about the note before this one
+    S.repSeen = null;
+  } else {
+    pushUndo();
+    tried = { i0: r.i0, i1: r.i1, before: S.undo[S.undo.length - 1] };
+  }
+  S.tM.fill(m, r.i0, r.i1 + 1);
+  targetEdited('Note ' + fmtT1(S.tT[r.i0]) + '–' + fmtT1(S.tT[r.i1]) + ' set to ' + noteName(m) + '. Tap another key to change it, or Undo.');
 }
 export function edFill() {
   const r = selRange();

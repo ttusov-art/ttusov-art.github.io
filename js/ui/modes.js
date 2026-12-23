@@ -42,7 +42,7 @@ function paint(mode, remember = true) {
   setPlayLbl(); // Play records only in Practise
   spdOpen(false); // an open speed slider closes (the speed itself stays)
   app.setEdFold(mode === 'editor'); // shows or hides the editor's rows
-  paintFall(); // sideways: in the Editor the playhead stands a little above the keys
+  paintFall(); // the wizard keeps the usual page, also sideways
   if (remember) save(KEY, mode, 'the tab you were in');
 }
 

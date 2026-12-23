@@ -51,8 +51,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   layout. The graph is drawn and touched as ever, x = time, y = pitch; `js/ui/lane-box.js` turns the drawing (`turn()`, `words()` for text) and the fingers
   (`boxOf()`, `evOn()`). So in graph code: never `canvas.clientWidth`, `getBoundingClientRect()`, a fixed 0.3 or `LABELW` for the keys' room, but `boxOf(canvas)`,
   `headAt(w)`, `lane.label`; text on the graph through `words()`. The piano is `js/ui/fall-keys.js`.
-  In the Editor the playhead stands `PAST` px above the keys (`js/ui/graph.js`), between two rows of buttons; `size()` sets `lane.head`. Arrows on the note tools turn
-  in CSS (`.ed-ar`), so a new one needs that span. Something that opens by itself while editing lies over the piano, it never moves the buttons.
+  Arrows on the note tools turn in CSS (`.ed-ar`), so a new one needs that span. While editing, a key without a selection changes the note on the orange line
+  (`noteOnLineTo()` in `js/ui/note-editor.js`, `noteAround()` in `js/lib/onsets.js`): nothing may cover the keys, and what opens by itself never moves the buttons.
   Tests: `tests/test_fall.py`, `tests/test_fall_editor.py` (every state at three sizes: whole, in reach, nothing on top of each other).
 - Playing: `js/ui/player.js` has one frame loop, started only through `startTicking()`. Never call `requestAnimationFrame(tick)`
   yourself: two loops do everything twice (3.0.16). The screen lock is only in `media.js` (`screenOn()`, `screenOff()`).
@@ -85,7 +85,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   Settings. A switch there only opens the pop-up; on/off goes through `toggleGuide`, `toggleBack`, `toggleTone`, `toggleTake` (index.html) and `toggleMet` (`metronome.js`).
 - Warm-ups (3.5.0): the four fixed ones and `VOICE_TYPES` (low, passaggio, high) are tables in `js/lib/warmup.js`; a new one is one more entry in `WARMUPS`.
   `S.cur.warmup` = the id of the open one. **Voice type** (Baritone …, `pc-warmtype`) is the singer; **Warm-up voice** (Bright …, `pc-warmvoice`) is the app's sound.
-- Edit target line on a phone (3.6.0): `js/ui/edit-view.js` moves the note tools and `#editBtn` onto the graph (`#edOver`, `body.note-view`) and back;
+- The Editor's two tools (`#editBtn`, `#edTimeBtn`, class `ed-tool`) are in the play row (3.14.0); their words and on/off only through `paintTool()` (`js/ui/edit-view.js`).
+  `#edFold` holds the member's tip and Sounds off. What stands below the graph and may scroll goes into `EXTRAS` in `js/ui/graph.js`, or the graph gets lower than in Listen.
+- Edit target line on a phone (3.6.0): `js/ui/edit-view.js` moves the note tools onto the graph (`#edOver`, `body.note-view`) and back;
   a new note tool goes into a group in `.ed-grps` and needs a place in the note-view part of `css/editor.css`.
 - Only `js/mic.js` opens the microphone, through `startMic()` and `stopMic()`. Finding the note (`js/lib/live-pitch.js`) and choosing the microphone
   (`js/mic-choice.js`) are shared with Keys, which opens its own (`keys/js/mic.js`).

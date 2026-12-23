@@ -1,4 +1,4 @@
-// Finds where notes start in a pitch line. No page access.
+// Finds where notes start in a pitch line, and the whole note at one place. No page access.
 import { median } from './pitch.js';
 
 // T: times in s, M: pitch (NaN = rest). Gives [{ t, m: rounded note, kind: 'entry' (after a rest) or 'change' }]
@@ -65,4 +65,31 @@ function realNotes(T, sm, found) {
     out.push({ t: o.t, m, kind: o.kind });
   });
   return out;
+}
+
+// The whole note at place i of the line: { i0, i1 }, or null in a rest. A rest, a cut or another note ends it. A line edited or
+// smoothed is exact, so there any other note ends it; one that is still as it was sung may wobble away for up to 70 ms.
+export function noteAround(T, M, i) {
+  if (!(i >= 0 && i < M.length) || isNaN(M[i])) return null;
+  const exact = M[i] === Math.round(M[i]),
+    walk = (dir, goOn) => {
+      for (let j = i + dir; j >= 0 && j < M.length; j += dir)
+        if (isNaN(M[j]) || Math.abs(T[j] - T[j - dir]) > 0.1 || !goOn(j)) return;
+    };
+  let note = M[i];
+  if (!exact) {
+    const near = [note]; // which note it is: the middle of what is sung 0.1 s around
+    for (const dir of [-1, 1]) walk(dir, (j) => Math.abs(T[j] - T[i]) <= 0.1 && near.push(M[j]));
+    note = median(near);
+  }
+  const end = (dir) => {
+    let last = i;
+    walk(dir, (j) => {
+      if (Math.abs(M[j] - note) <= (exact ? 0.001 : 0.6)) last = j;
+      else if (exact || Math.abs(T[j] - T[last]) > 0.07) return false;
+      return true;
+    });
+    return last;
+  };
+  return { i0: end(-1), i1: end(1) };
 }

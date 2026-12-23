@@ -93,10 +93,8 @@ export function drawFallKeys(g, v, lit, dot) {
     paint(m, x, rh - 1, h);
     name(m, x + rh / 2 - 0.5, top + h - 7, rh - 6);
   }
-  if (lane.head === 0) {
-    g.fillStyle = colOf('--warm'); // the playhead: here a note is sung (in the Editor it stands higher, draw() paints it)
-    g.fillRect(0, top - 2, W, 2);
-  }
+  g.fillStyle = colOf('--warm'); // the playhead: here a note is sung
+  g.fillRect(0, top - 2, W, 2);
   if (dot && dot.m > lo - 0.5 && dot.m < hi + 0.5) {
     g.fillStyle = dot.color;
     g.strokeStyle = colOf('--lane-bg');

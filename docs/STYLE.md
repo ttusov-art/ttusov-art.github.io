@@ -58,7 +58,7 @@ Dark and light: `js/theme.js` writes `data-theme` on `<html>` (Settings → Appe
    play row's last button (3.2.39). In Practise
    Play records (a red dot on it while the microphone is on; a square while it records, 3.2.33), and the play row has ⋯,
    a small menu with Warm-up, Check-up, Intervals (3.12.7) and Key (3.2.25, 3.2.26). The row's order: Previous, Play, Next, Start over, then the tab's own
-   button (Repeat song in Listen, ⋯ in Practise), Bookmarks; so the shared ones never move between tabs (3.5.2).
+   button (Repeat song in Listen, ⋯ in Practise), Bookmarks; in the Editor its two tools take those last two places (3.14.0). So the shared ones never move between tabs (3.5.2).
 
 The sound switches (Voice, Backing, Tone, Click) sit at the graph's bottom right in every tab. Practise has
 no panel under the graph, so its graph is as high as Listen's; there are no live scores (an open take shows them under it, 3.2.31).
@@ -81,11 +81,11 @@ keys are never so wide that they look like blocks: about 22 px for a white one, 
 target's key is teal with a teal edge, your voice in its grade colour, a pressed key a stronger teal. The orange playhead is the line where the notes touch the keys.
 The dot of your voice is on the keys, half way down the black ones (3.12.6), so the line stays clear for the notes.
 
-**The Editor sideways (3.13.0):** the same stage. Its two tools stand in the lyrics line, before the time. The playhead is 47 px above the keys, so
-the last moment stays in sight; it runs between two rows of buttons, never through one. The note tools are turned with the notes, arrows too:
-pitch in a row above the keys (low left, high right), the rest at the left edge, the lyric labels at the right edge. At the left, ▲ Line, ▼ Line
-and Cut stand in one column, as they always work; Fill, Remove and ✕ come beside them with a selection (3.13.1, Tõnis's wish), so no button moves.
-The middle, where most notes are, stays free. The question about repeats lies over the piano; the bar of a review stands under it.
+**The Editor sideways (3.13.0):** the same stage, the orange line on the keys as everywhere (3.14.0, Tõnis's wish). The note tools are turned with the
+notes, arrows too: pitch in a row above the keys (low left, high right), the rest at the left edge, the lyric labels at the right edge. At the
+left, ▲ Line, ▼ Line and Cut stand in one column, as they always work; Fill, Remove and ✕ come beside them with a selection (3.13.1), so no button
+moves. The middle, where most notes are, stays free. Without a selection the piano is the tool: a key changes the whole note on the orange line.
+So nothing may cover the keys while editing: the question about repeats stands under Undo, the bar of a review below the keys.
 
 ## An open take (3.2.29 to 3.2.34)
 
@@ -122,12 +122,14 @@ line; what is needed now and then sits behind ⋯. Nothing is teal but the open 
 
 ## The Editor (3.2.55)
 
-The two tools (Edit target line, Time lyrics) sit right under the graph and never move; their own controls open below them.
+The two tools are the last two buttons of the play row (3.14.0, Tõnis's wish), where Listen has Repeat song and Bookmarks, so the graph is as
+high as in Listen. A picture with a short word on a phone (Notes, Lyrics), the full name on a laptop (Edit target line, Time lyrics); they never move, and
+each turns into its own way out (Done, Stop), solid teal. Below the status line: the tip and Sounds off for members.
 Everything else is a list of folds without boxes: Pitch line, Beat grid, Lyrics editor. In a fold, settings are one line (name
 left, control right) and actions stand in two equal columns; a long name takes the whole row, it never wraps.
 
 **Edit target line on a phone (3.6.0):** the graph is the screen. The header and the lyrics bar step aside; the note tools float on the
-graph in the see-through look (`--h-ov`, a little lighter than the graph so the edge shows in dark mode): Undo, Redo and Done editing
+graph in the see-through look (`--h-ov`, a little lighter than the graph so the edge shows in dark mode): Undo and Redo
 under the lyric labels, pitch at the right edge, the rest at the bottom. A tool that needs a selection shows only with one. On a laptop
 the tools stay in rows under the graph.
 

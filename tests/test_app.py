@@ -78,7 +78,7 @@ def main():
         page.locator("#tabEditor").tap()
         page.locator("#editBtn").tap()
         back()
-        check("Back: ends editing, stays in the Editor tab", hidden("#editBar") and not hidden("#edFold") and hidden("#backToast"))
+        check("Back: ends editing, stays in the Editor tab", hidden("#editBar") and not hidden("#editBtn") and hidden("#backToast"))
         for name in ("songs", "settings"):
             page.locator(f"#{name}Btn").tap()
             check(f"{name} screen opens", not hidden(f"#{name}Screen"))

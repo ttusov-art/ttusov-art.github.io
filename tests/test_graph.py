@@ -149,7 +149,10 @@ def main():
         page.set_viewport_size({"width": 1000, "height": 900})
         page.wait_for_timeout(300)
 
-        # ---------- speed ----------
+        # ---------- speed: at a phone's size, twice as sharp ----------
+        # (a big window this sharp is slower: above about 32 MB of saved pieces Chrome draws them at once, see TODO, Ideas; 3.14.0)
+        page.set_viewport_size({"width": 412, "height": 839})
+        page.wait_for_timeout(500)
         slow = ctx.new_cdp_session(page)
         slow.send("Emulation.setCPUThrottlingRate", {"rate": 4})
         ms = js("""async () => { const ts = []; S.pts = Array.from({ length: 3600 }, (_, i) => ({ t: i / 60, m: 50, c: 'good' }));

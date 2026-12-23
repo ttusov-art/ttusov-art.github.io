@@ -20,19 +20,13 @@ const wanted = () => sideways.matches && !document.body.classList.contains('wiza
 let ready = false; // the graph is set up after the tabs
 export function paintFall() {
   const on = wanted();
-  if (!ready) return;
-  if (on === lane.falls) {
-    if (!on) return;
-    size(); // between the Editor and the other tabs only the playhead moves
-    draw();
-    return;
-  }
+  if (!ready || on === lane.falls) return;
   closeJumpMenu();
   closePracMenu();
   closeSoundPop();
   spdOpen(false);
   document.body.classList.toggle('fall', on);
-  Object.assign(lane, on ? { falls: true } : UPRIGHT); // the room for the keys and the playhead's place follow the height: size() sets them
+  Object.assign(lane, on ? { falls: true, head: 0 } : UPRIGHT); // the room for the keys follows the height: size() sets it
   const saved = +readText(winKey()),
     win = saved >= 0.5 && saved <= 30 ? saved : on ? FALL_WIN : 8;
   window.scrollTo(0, 0);
