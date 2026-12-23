@@ -57,8 +57,10 @@ export function repHide() {
   }
   S.repOffer = null;
 }
-function repShow(html, onApply) {
+// high: what was changed stands in the upper half of the graph, so the question goes to the lower one (css/editor.css; sideways it is always at the top)
+function repShow(html, onApply, high) {
   const b = $('#repOffer');
+  b.classList.toggle('low', !!high);
   b.innerHTML = html;
   b.hidden = false;
   try {
@@ -181,6 +183,7 @@ export function repCheckNotes() {
         S.repApplying = false;
       }
     },
+    (isNaN(M[i0]) ? base[i0] : M[i0]) > (S.view.lo + S.view.hi) / 2,
   );
 }
 // timing: a lyric line moved by hand → offer to move its repeats by the same amount

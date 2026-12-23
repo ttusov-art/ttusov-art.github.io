@@ -131,7 +131,7 @@ export function keysUp(e) {
   if (moved) saveView();
   else if (S.editMode && lastNote != null) {
     if (S.sel) fillSelWith(lastNote);
-    else if (lane.falls) noteOnLineTo(lastNote);
+    else noteOnLineTo(lastNote);
   }
   return true;
 }

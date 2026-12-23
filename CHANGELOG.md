@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.15.0 (23/12/2026)
+- **A key changes the whole note on the orange line everywhere (your wish):** also with the phone upright, and with a click on a laptop. While you edit and the song is paused; with a selection a key fills the selection, as before.
+- **The question about repeats stands on the graph, no longer under it,** where the note you changed is not. Before, the graph got lower half a second after an edit, and the next key you tried was the wrong one.
+- Cleanup: three buttons that were never shown (Play, Key and Loop this in the note tools) are out of the code.
+
 ## 3.14.0 (23/12/2026)
 - **The Editor's two tools are in the play row (your wish),** in the place of Repeat song and Bookmarks: **Notes** (Edit target line) and **Lyrics** (Time lyrics), on a laptop with their full names. So the graph is as high as in Listen and Practise.
   - They stay where they are and turn into **Done** and **Stop**. Bookmarks is in Listen and Practise only.

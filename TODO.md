@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone upright, and laptop with the mouse: Notes, pause on a wrong note, tap or click the right key; try two or three keys. In a song with repeats: the question lies on the graph, away from the note, and the keys stay where they are (since 3.15.0).
 - Phone, sideways, Editor on a real song: Notes, pause on a wrong note, tap the right key: does the whole note change, also in a line that was never smoothed? Try two or three keys, then Undo once (since 3.14.0).
 - Phone, upright and sideways: Notes and Lyrics in the play row: the pictures clear, Done and Stop easy to find (since 3.14.0).
 - Phone, sideways: Time lyrics on a few lines: Place here in reach, dragging a label up and down (since 3.13.0).
@@ -105,9 +106,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Ideas
 - Wizard on a phone: the help says *Tap Time lyrics* and *Edit target line*, the buttons say Lyrics and Notes there (3.14.0). Name the button as it looks on that screen?
-- Cleanup (suggested 23/12/2026): `#edPlay`, `#edKey` and `#edLoop` in `index.html` are never shown (a hidden span); with their listeners, `edLoop()` in `js/ui/note-editor.js` and the lines for them in `player.js` and `key-view.js` about 35 lines could go.
 - Laptop with a very sharp screen (2×) and a large window: a frame of the graph takes about 4 ms instead of under 1 ms, in Listen since long and in the Editor since 3.14.0, because Chrome keeps only about 32 MB of saved pieces waiting. Pieces of half a screen in `js/ui/graph-tiles.js` would stay below that. Phones are far below it (measured 23/12/2026).
-- A key changes the note on the orange line only sideways (3.14.0); upright and on a laptop too? There a key without a selection only sounds.
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).
 - Keys (`/keys/`) still follows the device; it could read the same setting (`pc-theme`, same address) (3.12.0).
 - Falling notes (3.10.0): your sung line is under the keys after you stop (pull the notes up to see it); a small strip of the past could show between the notes and the keys, if it is missed.
@@ -157,6 +156,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.15.0: a key changes the note on the orange line upright and on the laptop too; cleanup of three hidden buttons (your OK).
 - 3.14.0: the Editor's tools in the play row, the graph as high as in Listen; sideways a key changes the note on the orange line, which is on the keys again (your wishes).
 - 3.13.1: Editor sideways: the Line buttons in Cut's column (your wish).
 - 3.13.0: the Editor sideways, with falling notes (your wish).

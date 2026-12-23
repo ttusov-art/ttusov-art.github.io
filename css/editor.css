@@ -73,6 +73,18 @@ body[data-mode="editor"] .lane-foot:has(> #edLyrBox[hidden]) { display: none; }
 .lyr-body .admin-tools { margin: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 12px; }
 .lyr-body .admin-tools[hidden] { display: none; }
 
+/* The question about repeats: at the top of the graph, or lower down when the changed note is up there (.low, js/ui/repeats.js), clear of the keys. It opens by itself half a second after an edit, so it takes no
+   room: with the graph lower, the keys would move under a finger that tries the next note (3.15.0) */
+.rep-offer { position: absolute; z-index: 6; top: 28px; left: 50px; right: 6px; max-width: 640px; box-sizing: border-box; display: flex; flex-flow: row wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border: 1px solid color-mix(in srgb, #8b5cf6 50%, var(--line)); border-radius: 12px; background: color-mix(in srgb, #8b5cf6 7%, var(--surface)); font-size: 14px; }
+.rep-offer[hidden] { display: none; }
+.rep-offer > span { flex: 1 1 200px; min-width: 0; }
+.rep-offer .row { gap: 6px; flex-wrap: wrap; align-items: center; }
+.rep-chip { padding: 4px 7px; font-family: var(--font-mono); font-size: 13px; opacity: .55; }
+.rep-chip.on { opacity: 1; border-color: #8b5cf6; color: color-mix(in srgb, #8b5cf6 60%, var(--fg)); }
+body.note-view .rep-offer { top: 72px; }   /* under Undo and Redo */
+.rep-offer.low { top: auto; bottom: 8px; }
+body.note-view .rep-offer.low { top: auto; bottom: 94px; right: 72px; }   /* above Cut and Line, left of the pitch buttons */
+
 /* Edit target line on a phone (3.6.0, js/ui/edit-view.js): the graph gets the screen, the note tools float on it, see-through.
    Undo and Redo on top (under the lyric labels, which can be dragged), pitch at the right edge, the rest at the bottom.
    A tool that needs a selection shows only when there is one, so without it nearly the whole graph is free. */

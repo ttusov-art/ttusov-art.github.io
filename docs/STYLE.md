@@ -84,8 +84,11 @@ The dot of your voice is on the keys, half way down the black ones (3.12.6), so 
 **The Editor sideways (3.13.0):** the same stage, the orange line on the keys as everywhere (3.14.0, Tõnis's wish). The note tools are turned with the
 notes, arrows too: pitch in a row above the keys (low left, high right), the rest at the left edge, the lyric labels at the right edge. At the
 left, ▲ Line, ▼ Line and Cut stand in one column, as they always work; Fill, Remove and ✕ come beside them with a selection (3.13.1), so no button
-moves. The middle, where most notes are, stays free. Without a selection the piano is the tool: a key changes the whole note on the orange line.
-So nothing may cover the keys while editing: the question about repeats stands under Undo, the bar of a review below the keys.
+moves. The middle, where most notes are, stays free.
+
+**The keys are a tool (3.14.0, everywhere since 3.15.0):** without a selection a key changes the whole note on the orange line. So while editing nothing may
+cover the keys or move them: the question about repeats lies on the graph (sideways under Undo, else in the half where the changed note is not), the
+bar of a review below the keys.
 
 ## An open take (3.2.29 to 3.2.34)
 

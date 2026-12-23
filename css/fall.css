@@ -171,8 +171,8 @@ body.fall #lyrTapBtns > button { min-height: 40px; padding: 4px 12px; }
 body.fall .lyr.tap .lyr-prev { display: none; }
 body.fall .lane > .lyr.tap { margin-right: calc(var(--time) + 10px); }   /* its colour ends before the time */
 
-/* The question about repeats lies under Undo, far from the fingers: no button moves, and the keys stay free to try another note */
-body.fall .lane > .rep-offer:not([hidden]) { grid-area: 2 / 1 / 3 / 3; align-self: start; z-index: 6; flex-flow: row; align-items: center; gap: 10px; box-sizing: border-box; min-height: 38px; margin: 44px 4px 0; padding: 1px 8px; border-radius: 12px; font-size: 13px; }
+/* The question about repeats lies under Undo, in one row */
+body.fall .lane-wrap > .rep-offer.rep-offer { top: 44px; bottom: auto; left: 4px; right: 4px; max-width: none; flex-flow: row; min-height: 38px; padding: 1px 8px; font-size: 13px; }
 body.fall .rep-offer > span { flex: 1 1 0; min-width: 0; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 body.fall .rep-offer .row { flex: 0 1 auto; min-width: 0; }   /* many repeats: a second row */
 body.fall .rep-offer button:not(.link-btn), body.fall .sug-bar button { min-height: 34px; padding: 3px 10px; font-size: 13px; }
@@ -182,13 +182,15 @@ body.fall:has(#sugBar:not([hidden])) :is(.kb-arrow, #kbAuto) { display: none; }
 body.fall:has(#sugBar:not([hidden])) .ed-over { --row: 0px; }
 @media (max-width: 700px) {   /* a small phone */
   body.fall .rep-offer > span { display: none; }
+  body.fall .lane-wrap > .rep-offer.rep-offer { padding-inline: 4px; gap: 4px; }
+  body.fall .rep-offer .row { gap: 4px; }
   body.fall .ed-over button { padding: 0 6px; }
   body.fall .ed-over .ed-grps { grid-template-columns: 64px 68px; column-gap: 6px; }
   body.fall .ed-over .ed-grp:has(> #edUp) { gap: 6px; }
 }
 @media (max-height: 310px) {
   body.fall .ed-over { --top: 2px; }
-  body.fall .lane > .rep-offer:not([hidden]) { margin: 0 2px 0 54px; }   /* no room under Undo: beside it, in the place of Redo and the times */
+  body.fall .lane-wrap > .rep-offer.rep-offer { top: 0; left: 54px; right: 2px; }   /* no room under Undo: beside it, in the place of Redo and the times */
   body.fall:has(#repOffer:not([hidden])) .ed-over :is(#edRedo, .ed-chip, .ed-hint) { visibility: hidden; }
   body.fall .lane > .sug-bar:not([hidden]) { max-height: 84px; box-sizing: border-box; padding-block: 3px; gap: 3px; overflow-y: auto; }
   body.fall .sug-bar > .small { font-size: 12px; line-height: 1.25; }

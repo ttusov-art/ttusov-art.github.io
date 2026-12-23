@@ -263,8 +263,6 @@ export function setPlayLbl(t = lastLbl) {
     S.lyrBarKey = null;
     setTimeout(() => updateLyricBar(songTime()), 0);
   }
-  const b = document.getElementById('edPlay');
-  if (b) b.textContent = (t === 'Play' ? '▶ ' : '⏸ ') + t;
 }
 // ===== main loop =====
 let frame = 0; // the next frame that is asked for; only ever one, however often Play and Pause follow each other

@@ -1,7 +1,6 @@
 // Editing the pitch line by hand: the selection, changing notes, Cut, Reset and the loop on a selection.
 import { S, $, app } from '../state.js';
 import { stop } from './player.js';
-import { updateLoopUI } from './loop.js';
 import { idxAt, targetAt } from '../target.js';
 import { visTime } from '../time.js';
 import { draw } from './graph.js';
@@ -42,7 +41,7 @@ export function updateSelInfo() {
   const el = $('#selInfo');
   if (!el) return;
   const r = selRange();
-  ['edFill', 'edUp', 'edDown', 'edOctUp', 'edOctDown', 'edDel', 'edLoop'].forEach((id) => ($('#' + id).disabled = !r));
+  ['edFill', 'edUp', 'edDown', 'edOctUp', 'edOctDown', 'edDel'].forEach((id) => ($('#' + id).disabled = !r));
   $('#edUndo').disabled = !S.undo || !S.undo.length;
   {
     const b = $('#edReset');
@@ -56,8 +55,8 @@ export function updateSelInfo() {
   if (!r) {
     $('#edChip').textContent = '';
     el.textContent = matchMedia('(pointer:fine)').matches
-      ? 'Right-drag (or middle-drag) across the graph to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.'
-      : 'Long-press the graph to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.';
+      ? 'Click a key on the left to change the note on the orange line. Right-drag (or middle-drag) across the graph to select a section, or right-click to select one beat. Click plays and pauses; drag to move along the song.'
+      : 'Tap a key to change the note on the orange line. Long-press the graph to select a beat; keep holding and drag to select more; hold inside a selection to clear it. Tap plays and pauses, drag moves along the song.';
     return;
   }
   const v = voicedIn(r),
@@ -97,8 +96,8 @@ export function fillSelWith(m) {
       '. Tap another key to change it, or Undo.',
   );
 }
-// A key without a selection, on a phone held sideways (3.14.0, Tõnis's idea): the whole note on the orange line (its key is lit) becomes
-// that key's note, also the part that has gone behind the keys. Only while the song stands still: a finger is always a little late.
+// A key without a selection (3.14.0 sideways, 3.15.0 everywhere, Tõnis's idea): the whole note on the orange line (its key is lit) becomes
+// that key's note, also the part that is no longer in sight. Only while the song stands still: a finger is always a little late.
 // Trying another key right after changes the same note again and stays one step for Undo, even when it had become as high as its neighbour.
 let tried = null; // { i0, i1, before }: the note changed last, and the line before it (on top of the undo list)
 export function noteOnLineTo(m) {
@@ -219,20 +218,6 @@ export function edReset(btn) {
   pushUndo();
   S.tM = Float32Array.from(S.tMorig);
   targetEdited('The whole target line is back to the original.');
-}
-export function edLoop() {
-  const r = selRange();
-  if (!r) return;
-  S.loop.a = Math.round(r.a * 10) / 10;
-  S.loop.b = Math.round(Math.max(r.b, r.a + 0.5) * 10) / 10;
-  S.loop.on = true;
-  $('#loopOn').checked = true;
-  S.passes = [];
-  S.tPasses = [];
-  S.ghost = [];
-  updateLoopUI();
-  draw();
-  setStatus('Loop set to the selection. Press Play.');
 }
 // with Snap on, a tap selects the one beat under the finger (beat line to the next beat line)
 export function selectBeatAt(t, m, half) {

@@ -15,10 +15,6 @@ S.mkeyTok = 0;
 export function renderKeyBtn(msg) {
   const v = $('#pracKeyV');
   if (v) v.textContent = S.mkey ? keyName(S.mkey) : msg === 'finding…' ? '…' : '–';
-  const b = $('#edKey');
-  if (!b) return;
-  b.textContent = 'Key: ' + (msg || (S.mkey ? keyName(S.mkey) : '–'));
-  b.disabled = !S.mkey && !msg;
 }
 export async function scheduleKeyDetect(force) {
   if (S.mkey && !force) {
