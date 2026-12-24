@@ -322,7 +322,7 @@ function reviewTick() {
   if (!r) return;
   if (!document.hidden) {
     if (S.ctx.currentTime >= r.end || (r.until != null && songTime() >= r.until)) {
-      stopReview();
+      stopReview(true);
       return;
     }
     updateTime();
@@ -330,12 +330,15 @@ function reviewTick() {
   }
   requestAnimationFrame(reviewTick);
 }
-export function stopReview() {
+// ended: it played to its end by itself. An open take then goes back to its start, ready to listen again (3.15.1);
+// after Stop, or after one section (until), the playhead stays where it is.
+export function stopReview(ended = false) {
   if (!S.review) return;
+  const toStart = ended && S.study && S.review.until == null;
   app.bgIdleSoon();
   stopBg();
   mediaOff();
-  S.pos = inTake(Math.min(S.dur, visTime()));
+  S.pos = inTake(toStart ? 0 : Math.min(S.dur, visTime()));
   S.review.nodes.forEach((n) => {
     try {
       n.stop && n.stop();

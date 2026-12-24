@@ -26,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Phone: open a take and let it play to its end, also with the screen locked: the graph is back at the take's start (since 3.15.1).
 - Phone upright, and laptop with the mouse: Notes, pause on a wrong note, tap or click the right key; try two or three keys. In a song with repeats: the question lies on the graph, away from the note, and the keys stay where they are (since 3.15.0).
 - Phone, sideways, Editor on a real song: Notes, pause on a wrong note, tap the right key: does the whole note change, also in a line that was never smoothed? Try two or three keys, then Undo once (since 3.14.0).
 - Phone, upright and sideways: Notes and Lyrics in the play row: the pictures clear, Done and Stop easy to find (since 3.14.0).
@@ -156,6 +157,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.15.1: a recording that played to its end goes back to its start (your wish).
 - 3.15.0: a key changes the note on the orange line upright and on the laptop too; cleanup of three hidden buttons (your OK).
 - 3.14.0: the Editor's tools in the play row, the graph as high as in Listen; sideways a key changes the note on the orange line, which is on the keys again (your wishes).
 - 3.13.1: Editor sideways: the Line buttons in Cut's column (your wish).

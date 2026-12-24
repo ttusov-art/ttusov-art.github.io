@@ -374,7 +374,7 @@ export function startBg() {
   S.bg = setInterval(() => {
     if (!document.hidden) return;
     if (S.playing) step();
-    else if (S.review && S.ctx.currentTime >= S.review.end) stopReview();
+    else if (S.review && S.ctx.currentTime >= S.review.end) stopReview(true);
   }, 40);
 }
 export function stopBg() {

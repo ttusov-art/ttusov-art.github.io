@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.15.1 (24/12/2026)
+- **When a recording has played to its end, the playhead goes back to its start (your wish),** so you see the beginning again and can press Play or look at it. Stop in the middle, or Listen on one section, leaves the playhead where it is.
+
 ## 3.15.0 (23/12/2026)
 - **A key changes the whole note on the orange line everywhere (your wish):** also with the phone upright, and with a click on a laptop. While you edit and the song is paused; with a selection a key fills the selection, as before.
 - **The question about repeats stands on the graph, no longer under it,** where the note you changed is not. Before, the graph got lower half a second after an edit, and the next key you tried was the wrong one.
