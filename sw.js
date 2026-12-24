@@ -81,6 +81,7 @@ const APP_FILES = [
   'js/ui/fall-keys.js',
   'js/ui/fall-view.js',
   'js/ui/flick.js',
+  'js/ui/full-screen.js',
   'js/ui/lane-box.js',
   'js/ui/graph-keys.js',
   'js/ui/graph-tiles.js',

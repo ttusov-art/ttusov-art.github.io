@@ -59,11 +59,12 @@ body.fall .lane-top { left: auto; }
 body.fall .lane-snd { bottom: calc(var(--keys-h, 50px) + 8px); }
 body.fall .lane-mic { bottom: calc(var(--keys-h, 50px) + 8px + var(--h-ov) + 8px); }
 
-/* ----- left: the header turned like the phone: the title reads upwards, mute and Settings end up on top ----- */
+/* ----- left: the header turned like the phone: the title reads upwards, Settings, mute and full screen end up on top ----- */
 body.fall header, body.fall .st-row { display: contents; }
 body.fall .hd-btns { position: fixed; top: var(--t); left: var(--l); width: var(--head); flex-direction: column-reverse; overflow: hidden; }
 body.fall .hd-btns > button { width: 100%; min-width: 0; height: 44px; padding: 0; border-radius: 0; }
 body.fall .hd-btns > #adminBtn, body.fall .mute-btn .mute-lbl { display: none; }   /* Admin needs the usual page */
+body.fall #fullBtn:not(.is-full) .ic-out, body.fall #fullBtn.is-full .ic-in { display: none; }
 body.fall .hd-title {
   position: fixed;
   left: var(--l);
@@ -74,6 +75,7 @@ body.fall .hd-title {
   transform: rotate(180deg);
   justify-content: center;
 }
+body.fall:has(#fullBtn:not([hidden])) .hd-title { top: calc(var(--t) + 140px); }
 body.fall h1 { font-size: 12px; line-height: 16px; color: var(--muted); }
 body.fall #verMark { margin: 0; margin-inline-start: 5px; }   /* the gap turns with the text */
 body.fall .song { font-size: 15px; line-height: 20px; min-width: 0; max-height: 100%; }

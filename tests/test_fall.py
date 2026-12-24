@@ -72,10 +72,12 @@ def main():
             tabs = page.evaluate("[...document.querySelectorAll('#tabBar button')].map((b) => b.getBoundingClientRect().toJSON())")
             check(f"{w} × {h}: the tabs stand right of the play buttons, Songs lowest, all the same height", all(q["left"] >= at["play"]["right"] for q in tabs) and all(b["bottom"] <= a["top"] + 1 and abs(a["height"] - b["height"]) < 1 for a, b in zip(tabs, tabs[1:])), str(tabs))
             # the graph's own buttons are on it as upright, apart from each other and clear of the keys (3.11.2)
-            line = page.evaluate("['#lyrNow', '#songName', '.st-row .time', '#muteAll'].map((q) => $(q).getBoundingClientRect().toJSON())")
-            lyr, name, time, mute = line
+            line = page.evaluate("['#lyrNow', '#songName', '.st-row .time', '#fullBtn'].map((q) => $(q).getBoundingClientRect().toJSON())")
+            lyr, name, time, full = line
             check(f"{w} × {h}: the lyrics have the top line, the time at its end", lyr["right"] <= time["left"] and time["bottom"] <= at["lane"]["top"] + 1 and time["left"] > at["lane"]["right"] - 130, str(line))
-            check(f"{w} × {h}: the title reads upwards at the left edge, under mute and Settings", name["height"] > name["width"] * 3 and name["right"] <= at["lane"]["left"] and name["top"] >= mute["bottom"] and name["bottom"] <= h, str(line))
+            check(f"{w} × {h}: the title reads upwards at the left edge, under the buttons", name["height"] > name["width"] * 3 and name["right"] <= at["lane"]["left"] and name["top"] >= full["bottom"] and name["bottom"] <= h, str(line))
+            hd = page.evaluate("['settingsBtn', 'muteAll', 'fullBtn'].map((id) => document.getElementById(id).getBoundingClientRect().toJSON())")
+            check(f"{w} × {h}: Settings, mute and full screen under each other, 44 px high", all(r["height"] == 44 for r in hd) and all(abs(a["bottom"] - b["top"]) < 1 for a, b in zip(hd, hd[1:])), str(hd))
             on = page.evaluate("""() => { const g = $('#lane').getBoundingClientRect(), r = ['guideBtn', 'backBtn', 'toneBtn', 'metBtn', 'micLbl', 'spdBtn'].map((id) => document.getElementById(id)).concat($('.lane-read')).map((b) => b.getBoundingClientRect());
                 const keys = g.bottom - parseFloat(getComputedStyle(document.body).getPropertyValue('--keys-h')), read = r[6];
                 return [r.slice(0, 6).every((a) => a.left > g.left + g.width / 3 && a.right <= g.right && a.top >= read.bottom && a.bottom <= keys) && read.top < g.top + 10,
@@ -247,6 +249,36 @@ def main():
         check("a range you set yourself stays, whichever way you hold the phone", own[1] - own[0] < wide[1] - wide[0] and upright == own == view(), str([wide, own, upright, view()]))
         page.locator("#kbAuto").tap()
         check("Auto brings the wide range back", view() == wide, str([wide, view()]))
+
+        # ---------- full screen (3.16.0) ----------
+        full = lambda: js("[!!document.fullscreenElement, $('#fullBtn').getAttribute('aria-label')]")
+        shown = lambda: js("['.ic-in', '.ic-out'].map((q) => getComputedStyle($('#fullBtn ' + q)).display !== 'none')")
+        check("full screen is off at first", full() == [False, "Full screen"] and shown() == [True, False], str([full(), shown()]))
+        for name in ("listen", "practise", "editor"):
+            tab(page, name)
+            page.locator("#fullBtn").tap()
+            page.wait_for_function("$('#fullBtn').classList.contains('is-full')")
+            check(f"{name}: the button under mute turns full screen on", full() == [True, "Leave full screen"] and shown() == [False, True] and falls(page), str([full(), shown()]))
+            page.locator("#fullBtn").tap()
+            page.wait_for_function("!$('#fullBtn').classList.contains('is-full')")
+            check(f"{name}: and off again", full() == [False, "Full screen"] and falls(page), str(full()))
+        tab(page, "listen")
+        page.locator("#fullBtn").tap()
+        page.wait_for_function("!!document.fullscreenElement")
+        # Playwright cannot resize a full screen window itself, so the phone is turned through Chrome's own tools
+        page.context.new_cdp_session(page).send("Emulation.setDeviceMetricsOverride", {"width": 384, "height": 725, "deviceScaleFactor": 1, "mobile": True})
+        page.wait_for_function("!document.body.classList.contains('fall') && !document.fullscreenElement")
+        check("turned upright: full screen ends, the button is gone", page.locator("#fullBtn").is_hidden())
+        page.set_viewport_size({"width": 384, "height": 725})
+        page.set_viewport_size({"width": 725, "height": 336})
+        page.wait_for_function("document.body.classList.contains('fall')")
+        check("sideways again: the button is back, full screen waits for a tap", page.locator("#fullBtn").is_visible() and full() == [False, "Full screen"], str(full()))
+        js("document.documentElement.requestFullscreen = () => Promise.reject(new Error('no')); null")
+        page.locator("#fullBtn").tap()
+        page.wait_for_selector("#status.warn", state="visible")
+        check("when the phone refuses, the app says so", "Full screen did not start" in page.locator("#status").inner_text())
+        js("import('./js/ui/messages.js').then((m) => m.setStatus('Fine.'))")
+        page.wait_for_selector("#status", state="hidden")
 
         # ---------- the other tabs and screens ----------
         tab(page, "editor")

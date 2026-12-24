@@ -5,6 +5,7 @@ import { S } from '../state.js';
 import { readText } from '../prefs.js';
 import { UPRIGHT, lane } from './lane-box.js';
 import { draw, setWin, size, winKey } from './graph.js';
+import { paintFull } from './full-screen.js';
 import { closeJumpMenu } from './jump-menu.js';
 import { closePracMenu } from './practise-menu.js';
 import { closeSoundPop } from './sound-pop.js';
@@ -26,6 +27,7 @@ export function paintFall() {
   closeSoundPop();
   spdOpen(false);
   document.body.classList.toggle('fall', on);
+  paintFull(on);
   Object.assign(lane, on ? { falls: true, head: 0 } : UPRIGHT); // the room for the keys follows the height: size() sets it
   const saved = +readText(winKey()),
     win = saved >= 0.5 && saved <= 30 ? saved : on ? FALL_WIN : 8;

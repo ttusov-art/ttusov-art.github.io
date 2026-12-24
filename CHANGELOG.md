@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.16.0 (24/12/2026)
+- **Phone held sideways: a full screen button under mute (your wish).** One tap hides the browser's address bar and the phone's own bars; the same button, or the phone's Back, brings them back. Turning the phone upright ends full screen too. An iPhone cannot do this, so the button is not shown there.
+
 ## 3.15.1 (24/12/2026)
 - **When a recording has played to its end, the playhead goes back to its start (your wish),** so you see the beginning again and can press Play or look at it. Stop in the middle, or Listen on one section, leaves the playhead where it is.
 
