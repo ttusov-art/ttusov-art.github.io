@@ -135,9 +135,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   needs every field the drawing reads (`changes`). Both cost a failed run on 20/12/2026.
 - After editing the page's script, run `tests/check_code.py` before single tests: a missing bracket stops the whole app,
   and the single tests then fail with confusing errors (3.2.5).
-- Just after an upload GitHub still hands out old copies of some files for a few minutes (3.1.11: "does not provide an
-  export named 'partOf'"). Since 3.1.13 `sw.js` asks for every file with the version in its address, so a start no longer
-  mixes them; `js/errors.js` still loads once more by itself if it happens anyway (an old service worker, a first visit).
+- GitHub hands out old copies for a few minutes after an upload: solved by `sw.js` (`file?v=<version>`, 3.1.13); `js/errors.js` loads once more if needed.
 - Chrome's own memory copy on reload and which file a page really ran: `mobile.md` §7 and §14. Here `askAgain` in `sw.js`
   does the first; `tests/test_file_sets.py` shows the second.
 - A module the unit tests load (`js/lib/`, `js/state.js`, `js/choices.js`, `js/bookmarks.js` …) never imports from `js/ui/`:
@@ -151,8 +149,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   keeps its touches to itself, so no `click` ever comes from there and the menu stayed open (3.2.25).
 - **Style a bar's own buttons with `>`** (`.sheet-nav > button`, not `.sheet-nav button`): menus open inside these bars, and a
   broad rule also squeezes the menu's rows (22/12/2026, the Bookmarks menu in the lyrics sheet, three places).
-- A `//` comment swallows everything after it on the line. Two checks were dead for weeks that way;
-  `tests/check_code.py` looks for it.
+- A `//` comment swallows the rest of its line: `tests/check_code.py` finds it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script
   (only active on `localhost`).
 - In Playwright, `full_page=True` screenshots switch off touch mode, so button sizes measured after one are wrong.
