@@ -64,6 +64,7 @@ async function fetchWithProgress(url, my, total) {
 }
 
 // the kept model, else downloaded (two addresses, then the parts next to the page); null when cancelled meanwhile
+let modelLost = false; // the model could not be kept on this device; said at the end, when nothing else writes in the box
 async function getModel(my) {
   const cached = await fileGet(MODEL_KEY);
   if (cached && cached.size === MODEL_BYTES) return cached;
@@ -100,7 +101,10 @@ async function getModel(my) {
         '). Check the internet connection and try again',
     );
   }
-  filePut(MODEL_KEY, m);
+  modelLost = false;
+  filePut(MODEL_KEY, m).catch(() => {
+    modelLost = true;
+  });
   return m;
 }
 
@@ -257,6 +261,7 @@ export async function separateSong(file, name) {
         note = ' It could not be saved in the library (the browser storage may be full).';
       }
     }
+    if (modelLost) note += ' The separation model could not be kept (the storage may be full), so it is downloaded again next time.';
     S.sep.last = { voc, name };
     sepUI('Done in ' + fmtLeft((performance.now() - t0) / 1000) + '.' + note, 1);
     $('#sepCancel').hidden = true;

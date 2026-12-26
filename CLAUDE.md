@@ -36,6 +36,9 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   from the database after an edit? `await flushEdits()` first.
 - A saved song is changed only with `libUpdate(id, patch)` or `libChange(id, (song) => …)` (`js/storage.js`): they wait for each
   other and read a fresh copy. Never `libGet`, change, `libPutRaw`: that undoes what was saved in between (3.0.15).
+  And never save an entry of `libMeta()` or `libListLight()`: it has no audio, so the song would lose it (3.16.1).
+- `libListLight()` fails when the library cannot be read: use it for anything that decides, saves or shares. `libMeta()` is for showing: it
+  gives an empty list then, and `libUnreadable()` is true.
 - The beat grid is read through `js/beat.js` and changed only in `js/ui/beat-editor.js` (`beatEdited()` saves and repaints).
   Something the app found by itself (a key) is saved with `libUpdate(id, patch, { quiet: true })`: no edit, no update for members.
 - Drawing: `draw()` in `js/ui/graph.js` paints the graph and the song map. The still parts are kept as saved pieces

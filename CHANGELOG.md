@@ -2,6 +2,11 @@
 
 Earlier changes are in the git history.
 
+## 3.16.1 (26/12/2026)
+- **Fixed: very old songs could lose their audio, lyrics and target line.** On a device without a saved list of parts, songs from before there were parts got the part Tenor, and the short list entry was saved over the whole song. Now only the part is changed.
+- **Fixed: songs that cannot be read no longer look as if they were gone.** After a read error the share file or backup was made with the songs read so far, or the app said the library was empty. Now sharing, backup, updates and restoring stop and say why, nothing is saved, and Songs says that the songs could not be read.
+- When the storage is full, the app says that the separation model could not be kept, and an old list of song names is not used at the next start.
+
 ## 3.16.0 (24/12/2026)
 - **Phone held sideways: a full screen button under mute (your wish).** One tap hides the browser's address bar and the phone's own bars; the same button, or the phone's Back, brings them back. Turning the phone upright ends full screen too. An iPhone cannot do this, so the button is not shown there.
 

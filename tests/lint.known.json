@@ -30,9 +30,6 @@
  "js/sound.js": {
   "how/no-hidden-error": 3
  },
- "js/storage.js": {
-  "how/no-hidden-error": 7
- },
  "js/target.js": {
   "no-restricted-globals": 1
  },

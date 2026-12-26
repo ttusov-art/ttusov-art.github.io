@@ -16,6 +16,39 @@ ADD = """async (names) => { const ids = []; for (const [k, name] of names.entrie
     pcm: new Int16Array([1, 2, 3, k]).buffer, contour: new Float32Array([60, 61, k]).buffer, lyrics: [], backs: [] })); return ids; }"""
 NAMES = "libMeta().then(l => sortSongs(l.slice()).map(x => x.name))"
 
+# reading the songs stops with an error after the first one, as with one damaged song
+HALF = """const next = IDBCursor.prototype.continue; IDBCursor.prototype.continue = function () { const tx = this.source.transaction; next.call(this); tx.abort(); };"""
+CLOSED = "IDBFactory.prototype.open = () => { throw new Error('broken'); };"
+
+
+def unreadable(context, base):
+    """The app starts, but its library cannot be read: that never looks like an empty or a shorter one (3.16.1)."""
+    for name, fault in (("breaks off halfway", HALF), ("cannot be opened", CLOSED)):
+        page = context.new_page()
+        errors, downloads = [], []
+        page.on("pageerror", lambda e, to=errors: to.append(str(e)))
+        page.on("download", lambda d, to=downloads: to.append(d.suggested_filename))
+        page.goto(base + "README.md")  # a page of the same address without the app: take away the saved list of names
+        page.evaluate("localStorage.removeItem('pc-libmeta2')")
+        parts = page.evaluate("localStorage.getItem('pc-parts')")
+        page.add_init_script(fault)
+        page.goto(base)
+        ready(page)
+        page.evaluate("document.querySelector('#songsBtn').click()")
+        page.wait_for_timeout(600)
+        shown = page.inner_text("#libEmpty")
+        check(f"{name}: Songs says that the songs could not be read", "could not be read" in shown, shown)
+        kept = page.evaluate("[localStorage.getItem('pc-libmeta2'), localStorage.getItem('pc-parts')]")
+        check(f"{name}: no empty list is saved, the parts stay", kept == [None, parts], str(kept))
+        got = page.evaluate("libListLight().then(l => 'a list of ' + l.length, () => 'error')")
+        check(f"{name}: whoever asks for the songs gets an error", got == "error", got)
+        page.evaluate("backupLibrary('Tenor.zip')")
+        page.wait_for_timeout(500)
+        said = page.evaluate("document.querySelector('#shareText').textContent")
+        check(f"{name}: no share file, and the reason is shown", not downloads and said.startswith("Backup failed: "), f"{downloads} {said}")
+        check(f"{name}: no page errors", not errors, str(errors))
+        page.close()
+
 
 def main():
     srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
@@ -23,7 +56,7 @@ def main():
     base = f"http://localhost:{srv.server_port}/"
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page()
+        page = browser.new_context().new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(base)
@@ -83,6 +116,21 @@ def main():
         page.wait_for_timeout(1200)
         check("a wrong quick list repairs itself", page.evaluate(NAMES) == ["Two", "Three", "One!"], str(page.evaluate(NAMES)))
         check("and the song menu shows the right songs", "Ghost" not in page.evaluate("document.body.textContent"))
+
+        # songs from before there were parts, on a device without a list of parts (3.16.1: they lost audio, lyrics and target line)
+        old = page.evaluate("""async () => { const id = await libPut({ name: 'Old', created: 1, dur: 3, sr: 24000, pcm: new Int16Array(50).buffer,
+            contour: new Float32Array(9).buffer, lyrics: [{ t: 0, text: 'la' }], backs: [] }); localStorage.removeItem('pc-parts'); return id; }""")
+        page.reload()
+        ready(page)
+        page.wait_for_function("(id) => libGet(id).then(s => s.part === 'Tenor')", arg=old, timeout=10000)
+        got = page.evaluate("async (id) => { const s = await libGet(id); return [s.pcm?.byteLength, s.contour?.byteLength, s.lyrics?.length]; }", old)
+        check("an old song that gets a part keeps audio, target line and lyrics", got == [100, 36, 1], str(got))
+        page.evaluate("(id) => libDel(id)", old)
+
+        unreadable(page.context, base)
+        page.reload()
+        ready(page)
+        check("readable again: all songs are back", page.evaluate(NAMES) == ["Two", "Three", "One!"], str(page.evaluate(NAMES)))
 
         page.evaluate("(id) => libDel(id)", ids[1])
         check("a deleted song is gone from library and list", page.evaluate(NAMES) == ["Three", "One!"] and page.evaluate("(id) => libGet(id).then(s => s === undefined)", ids[1]))

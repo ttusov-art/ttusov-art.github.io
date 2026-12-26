@@ -44,33 +44,30 @@ async function idbDo(store, mode, fn) {
     tx.onabort = () => rej(tx.error || new Error('storage full'));
   });
 }
-export const libList = () => idbDo('songs', 'readonly', (st) => st.getAll()).catch(() => []);
+export const libList = () => idbDo('songs', 'readonly', (st) => st.getAll()).catch(() => []); // only the tests use it
 export const libGet = (id) => idbDo('songs', 'readonly', (st) => st.get(id));
 // a light list of the songs: reads one song at a time and keeps only what checks need (no audio, no pitch lines), so phones with big libraries don't run out of memory
 let lightP = null,
   lightAt = 0,
   lightGen = -1;
-// several checks at once share one read
+// several checks at once share one read. Fails when the library cannot be read, also halfway: a short or empty list
+// would look as if songs were gone, and end up in a share file or a backup (3.16.1). Only for showing songs: libMeta()
 export function libListLight() {
   if (!lightP || lightGen !== libWriteGen || Date.now() - lightAt > 3000) {
     lightGen = libWriteGen;
     lightAt = Date.now();
-    lightP = libListLightRead();
+    const p = (lightP = libListLightRead());
+    p.catch(() => {
+      if (lightP === p) lightP = null; // the next one tries again; whoever asked for the list gets the error
+    });
   }
   return lightP.then((l) => l.map((x) => ({ ...x })));
 }
 async function libListLightRead() {
-  const db = await libDb().catch(() => null);
-  if (!db) return [];
-  return await new Promise((res) => {
-    const out = [];
-    let tx;
-    try {
+  const db = await libDb();
+  return await new Promise((res, rej) => {
+    const out = [],
       tx = db.transaction('songs', 'readonly');
-    } catch (e) {
-      res(out);
-      return;
-    }
     const rq = tx.objectStore('songs').openCursor();
     rq.onsuccess = () => {
       const c = rq.result;
@@ -97,7 +94,9 @@ async function libListLightRead() {
       c.continue();
     };
     tx.oncomplete = () => res(out);
-    tx.onerror = () => res(out);
+    const failed = () => rej(new Error('the songs on this device could not be read'));
+    tx.onerror = failed;
+    tx.onabort = failed;
   });
 }
 export const newUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -121,7 +120,12 @@ const metaOf = (x) => ({
 function metaKeep() {
   try {
     if (libMetaCache) localStorage.setItem('pc-libmeta2', JSON.stringify(libMetaCache));
-  } catch (e) {}
+  } catch (e) {
+    // storage full: better no list than an old one, then the next start reads the library itself
+    try {
+      localStorage.removeItem('pc-libmeta2');
+    } catch (x) {} // no storage at all, so no old list either
+  }
 }
 function metaFromStore() {
   try {
@@ -131,6 +135,9 @@ function metaFromStore() {
     return null;
   }
 }
+// for showing songs: an empty list when the library cannot be read, never kept; libUnreadable() tells the difference
+let unreadable = false;
+export const libUnreadable = () => unreadable;
 export function libMeta() {
   if (libMetaCache) return Promise.resolve(libMetaCache);
   if (!libMetaP && libMeta.first !== false) {
@@ -152,21 +159,29 @@ export function libMeta() {
             libMeta().then(() => onRefreshed());
           }
         })
-        .catch(() => {});
+        .catch(() => {}); // only an extra check: the saved list stays, and opening a song says what is wrong
       return Promise.resolve(libMetaCache);
     }
   }
   if (!libMetaP) {
     const gen = libMetaGen;
-    libMetaP = libListLight().then((l) => {
-      const m = l.map(metaOf);
-      if (gen === libMetaGen) {
-        libMetaCache = m;
-        metaKeep();
-      }
-      libMetaP = null;
-      return m;
-    });
+    libMetaP = libListLight().then(
+      (l) => {
+        const m = l.map(metaOf);
+        unreadable = false;
+        if (gen === libMetaGen) {
+          libMetaCache = m;
+          metaKeep();
+        }
+        libMetaP = null;
+        return m;
+      },
+      () => {
+        unreadable = true;
+        libMetaP = null;
+        return [];
+      },
+    );
   }
   return libMetaP;
 }
@@ -266,14 +281,14 @@ export function libChange(id, change, { edit = false } = {}) {
     change(s);
     await (edit ? libPut(s) : libPutRaw(s));
   });
-  changes = run.catch(() => {});
+  changes = run.catch(() => {}); // only so the next change still runs; the caller gets the error from run
   return run;
 }
 // quiet: true = something the app found by itself, not an edit: the song keeps its "updated" date
 export const libUpdate = (id, patch, { quiet = false } = {}) =>
   libChange(id, (s) => Object.assign(s, patch), { edit: !quiet });
-export const fileGet = (k) => idbDo('files', 'readonly', (st) => st.get(k)).catch(() => null);
-export const filePut = (k, v) => idbDo('files', 'readwrite', (st) => st.put(v, k)).catch(() => {});
+export const fileGet = (k) => idbDo('files', 'readonly', (st) => st.get(k)).catch(() => null); // like a file that is not there: it is downloaded again
+export const filePut = (k, v) => idbDo('files', 'readwrite', (st) => st.put(v, k)); // fails when the storage is full
 
 // the light list if it is in memory already, else null (does not wait)
 export function metaNow() {

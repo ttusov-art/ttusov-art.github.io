@@ -12,7 +12,7 @@ import {
   libListLight,
   libMeta,
   libPut,
-  libPutRaw,
+  libUnreadable,
   libUpdate,
   saveSongOrder,
   sortSongs,
@@ -60,8 +60,10 @@ export async function initParts() {
     const untagged = songs.filter((x) => !x.part);
     if (untagged.length) {
       for (const x of untagged) {
-        x.part = 'Tenor';
-        await libPutRaw(x);
+        x.part = 'Tenor'; // in the list; in the song only this one field: x has no audio, saving x itself would erase it (3.16.1)
+        await libChange(x.id, (s) => {
+          s.part = 'Tenor';
+        });
       }
       parts.push('Tenor');
     }
@@ -73,7 +75,7 @@ export async function initParts() {
   S.parts = parts;
   const cur = readText('pc-part');
   S.part = parts.includes(cur) ? cur : parts[0];
-  partsSave();
+  if (!libUnreadable()) partsSave(); // the songs could not be read: these parts may not be all
 }
 export function ensurePart(name) {
   if (name && !S.parts.includes(name)) {
@@ -94,7 +96,8 @@ function cleanPartName(v) {
     .slice(0, 40);
 }
 function renderParts(songs) {
-  if (S.parts.length > 1 && S.parts.includes('My songs') && !songs.some((x) => x.part === 'My songs')) {
+  // (not when the songs could not be read: the part only looks empty then)
+  if (!libUnreadable() && S.parts.length > 1 && S.parts.includes('My songs') && !songs.some((x) => x.part === 'My songs')) {
     S.parts = S.parts.filter((n) => n !== 'My songs');
     if (S.part === 'My songs') S.part = S.parts[0];
     partsSave();
@@ -197,6 +200,9 @@ export async function renderLib() {
   const list = $('#songList');
   list.innerHTML = '';
   $('#libEmpty').hidden = songs.length > 0;
+  $('#libEmpty').textContent = libUnreadable()
+    ? 'Your songs could not be read. Part Coach has not deleted anything: close it and open it again.'
+    : 'No songs in this part yet. Add them from the link your moderator shared.';
   $('#libN').hidden = !songs.length; // the number on the Songs tab
   $('#libN').textContent = songs.length;
   renderAdmSongs(songs);

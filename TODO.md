@@ -96,7 +96,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
-- Lint: old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): 182 hidden errors, 129 places that use `localStorage` themselves, 3 `prompt()` boxes. First: the hidden errors near saving (7 in `js/storage.js`).
+- Lint: old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): about 175 hidden errors, 129 places that use `localStorage` themselves, 3 `prompt()` boxes. `js/storage.js` is done (3.16.1).
 - `tests/check_code.py` can go once the shared linter has run on GitHub for a while: it finds the same (also in `tests/all.py` and CLAUDE.md).
 - Wizard on a phone: the help says *Tap Time lyrics* and *Edit target line*, the buttons say Lyrics and Notes there (3.14.0). Name the button as it looks on that screen?
 - Laptop with a very sharp screen (2×) and a large window: a frame of the graph takes about 4 ms instead of under 1 ms, in Listen since long and in the Editor since 3.14.0, because Chrome keeps only about 32 MB of saved pieces waiting. Pieces of half a screen in `js/ui/graph-tiles.js` would stay below that. Phones are far below it (measured 23/12/2026).
@@ -149,6 +149,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.16.1: old songs keep their audio when they get a part; a library that cannot be read stops sharing and backup instead of looking empty; the hidden errors in `js/storage.js` are handled or explained (your OK).
 - 3.16.0: a full screen button under mute on a phone held sideways (your wish); checked on the phone 24/12/2026. The short hint when it starts is Chrome's own, a page cannot turn it off; always opening in full screen (manifest) was considered and not chosen.
 - 3.15.1: a recording that played to its end goes back to its start (your wish); checked on the phone 24/12/2026.
 - 3.15.0: a key changes the note on the orange line upright and on the laptop too; cleanup of three hidden buttons (your OK).
