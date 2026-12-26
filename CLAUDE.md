@@ -26,7 +26,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   changing anything, then compare. Bugs found on the way get their own line in the CHANGELOG.
   How (since 3.1.5): `git worktree add /tmp/pc-old HEAD`, copy the new test there and run it with `PRINT=1` twice (tests
   serve their own folder, so the old copy runs while you edit); the printouts must be equal, then equal to the new code's.
-  Examples: `tests/test_warmup.py`, `tests/test_library.py`. Afterwards `check_code.py` warns about imports `index.html` no longer needs.
+  Examples: `tests/test_warmup.py`, `tests/test_library.py`. Afterwards the linter names the imports `index.html` no longer needs.
 - `S` is the shared state object, `$` is `document.querySelector`; both come from `js/state.js`.
 - `js/ui/` has one file per screen. A module cannot import from `index.html`; what it still needs from there it
   calls through `app` (`app.setTarget()`), filled once at the top of the page's script. Only list real `function`s there:
@@ -109,7 +109,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 ## Before every push
 1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app; on GitHub since 22/12/2026, `mobile.md` §15):**
    - **Each request, here:** `python3 ../app-standards/tests/check_public.py`, `python3 ../app-standards/tests/lint.py` (the shared linter: its
-     files are in `tests/lint.json`, old findings in `tests/lint.known.json`), `python3 tests/check_code.py`,
+     files are in `tests/lint.json`, old findings in `tests/lint.known.json`),
      `node tests/unit.mjs` and the Playwright tests of the screens the change touches (2–5 minutes), then push, so Tõnis
      can try it on his phone.
    - **After each push, on GitHub** ("Test and publish"): the quick tests, then it goes live, then all of `tests/all.py`
@@ -137,7 +137,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   below it), and it redraws whenever the page changes height. So anything new under the graph changes its size; a test
   that makes the page longer puts its spacer inside an extra (`tests/test_touch.py`), and a stand-in object (`S.sug`)
   needs every field the drawing reads (`changes`). Both cost a failed run on 20/12/2026.
-- After editing the page's script, run `tests/check_code.py` before single tests: a missing bracket stops the whole app,
+- After editing the page's script, run the linter before single tests: a missing bracket stops the whole app,
   and the single tests then fail with confusing errors (3.2.5).
 - GitHub hands out old copies for a few minutes after an upload: solved by `sw.js` (`file?v=<version>`, 3.1.13); `js/errors.js` loads once more if needed.
 - Chrome's own memory copy on reload and which file a page really ran: `mobile.md` §7 and §14. Here `askAgain` in `sw.js`
@@ -153,7 +153,7 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
   keeps its touches to itself, so no `click` ever comes from there and the menu stayed open (3.2.25).
 - **Style a bar's own buttons with `>`** (`.sheet-nav > button`, not `.sheet-nav button`): menus open inside these bars, and a
   broad rule also squeezes the menu's rows (22/12/2026, the Bookmarks menu in the lyrics sheet, three places).
-- A `//` comment swallows the rest of its line: `tests/check_code.py` finds it.
+- A `//` comment swallows the rest of its line: the linter finds it.
 - Names inside the module are invisible to tests. Those that tests need are listed at the very end of the script
   (only active on `localhost`).
 - In Playwright, `full_page=True` screenshots switch off touch mode, so button sizes measured after one are wrong.

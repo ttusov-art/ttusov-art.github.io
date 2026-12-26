@@ -19,7 +19,6 @@ jobs:
     with:
       quick: |
         python3 ../app-standards/tests/lint.py
-        python3 tests/check_code.py
         node tests/unit.mjs
         node keys/tests/unit.mjs
         python3 tests/test_app.py

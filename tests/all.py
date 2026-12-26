@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNS = [["node", "unit.mjs"]] + [[sys.executable, f] for f in
-        ("check_code.py", "test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_my_things.py", "test_updates.py", "test_sound.py", "test_piano.py", "test_editor.py", "test_beat.py", "test_graph.py", "test_touch.py", "test_fall.py", "test_fall_editor.py", "test_theme.py", "test_play.py", "test_sheet.py", "test_takes.py", "test_sessions.py", "test_checkup.py", "test_practice.py", "test_warmup.py", "test_library.py", "test_modes.py", "test_open_song.py", "test_wizard.py", "test_separate.py", "test_load_files.py", "test_pitch_line.py", "test_admin.py", "test_mixed_update.py", "test_file_sets.py",
+        ("test_core.py", "test_storage.py", "test_sharing.py", "test_review.py", "test_suggest.py", "test_my_things.py", "test_updates.py", "test_sound.py", "test_piano.py", "test_editor.py", "test_beat.py", "test_graph.py", "test_touch.py", "test_fall.py", "test_fall_editor.py", "test_theme.py", "test_play.py", "test_sheet.py", "test_takes.py", "test_sessions.py", "test_checkup.py", "test_practice.py", "test_warmup.py", "test_library.py", "test_modes.py", "test_open_song.py", "test_wizard.py", "test_separate.py", "test_load_files.py", "test_pitch_line.py", "test_admin.py", "test_mixed_update.py", "test_file_sets.py",
          "test_app.py", "test_offline.py")]
 # Keys shares a few files in js/; its tests expect the repository on port 8765
 RUNS += [["node", "../keys/tests/unit.mjs"], [sys.executable, "../keys/tests/ui_test.py"], [sys.executable, "../keys/tests/marks_test.py"], [sys.executable, "../keys/tests/sing_test.py"]]

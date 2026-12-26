@@ -98,7 +98,6 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Ideas
 - Lint: old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): about 40 places that use `localStorage` themselves, 3 `prompt()` boxes, 2 hidden errors in Keys. The hidden errors in Part Coach are all handled or explained (3.16.4).
-- `tests/check_code.py` can go once the shared linter has run on GitHub for a while: it finds the same (also in `tests/all.py` and CLAUDE.md).
 - Wizard on a phone: the help says *Tap Time lyrics* and *Edit target line*, the buttons say Lyrics and Notes there (3.14.0). Name the button as it looks on that screen?
 - Laptop with a very sharp screen (2×) and a large window: a frame of the graph takes about 4 ms instead of under 1 ms, in Listen since long and in the Editor since 3.14.0, because Chrome keeps only about 32 MB of saved pieces waiting. Pieces of half a screen in `js/ui/graph-tiles.js` would stay below that. Phones are far below it (measured 23/12/2026).
 - Falling notes: the sound switches could fade while the song plays, if they cover the high notes (3.11.2).
