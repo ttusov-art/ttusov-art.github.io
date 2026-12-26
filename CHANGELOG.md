@@ -2,6 +2,13 @@
 
 Earlier changes are in the git history.
 
+## 3.16.2 (26/12/2026)
+- **Moving to another phone no longer leaves edits behind without saying so.** Save my things: when an edit cannot be sent, the app names the song and the reason and asks before it saves the file (Try again, Save without them, Cancel). Without internet it says that the suggestion waits, not that it was sent.
+- **Load my things no longer says "Loaded" when there was no room.** It says what is missing and to keep the old phone.
+- **Fixed: a suggestion could get lost** without internet and with full storage: it counted as sent, but was not kept.
+- A setting that could not be saved (a volume, a switch, the microphone …) says so.
+- When the last song cannot be opened at the start, the app says why the warm-up is there instead.
+
 ## 3.16.1 (26/12/2026)
 - **Fixed: very old songs could lose their audio, lyrics and target line.** On a device without a saved list of parts, songs from before there were parts got the part Tenor, and the short list entry was saved over the whole song. Now only the part is changed.
 - **Fixed: songs that cannot be read no longer look as if they were gone.** After a read error the share file or backup was made with the songs read so far, or the app said the library was empty. Now sharing, backup, updates and restoring stop and say why, nothing is saved, and Songs says that the songs could not be read.

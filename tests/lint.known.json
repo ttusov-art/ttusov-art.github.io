@@ -1,17 +1,15 @@
 {
  "index.html": {
-  "how/no-hidden-error": 69,
   "max-lines": 1,
   "no-dupe-keys": 1,
-  "no-restricted-globals": 60
+  "no-restricted-globals": 11
  },
  "js/choices.js": {
   "how/no-hidden-error": 3,
   "no-restricted-globals": 9
  },
  "js/inbox.js": {
-  "how/no-hidden-error": 2,
-  "no-restricted-globals": 9
+  "no-restricted-globals": 7
  },
  "js/mic.js": {
   "how/no-hidden-error": 7,
@@ -83,6 +81,9 @@
  "js/ui/moderator-inbox.js": {
   "how/no-hidden-error": 2,
   "no-restricted-globals": 1
+ },
+ "js/ui/my-things.js": {
+  "no-restricted-globals": 3
  },
  "js/ui/open-song.js": {
   "how/no-hidden-error": 1

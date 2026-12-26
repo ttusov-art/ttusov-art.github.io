@@ -1148,7 +1148,7 @@ import { setStatus, dlg, busyShow, busyHide, initMessages } from './js/ui/messag
 import { initReview, reviewBlocks } from './js/ui/review.js';
 import { sugFetchInbox, openInbox, sugSetStatus, applyApproved } from './js/ui/moderator-inbox.js';
 import { apFetch, openApInbox, apSend, apFinish } from './js/ui/approver.js';
-import { liveOf, postSuggestion, suggestCurrent, pollSugStatus, refreshCurBase, initSuggest } from './js/ui/suggest.js';
+import { suggestCurrent, pollSugStatus, refreshCurBase, initSuggest } from './js/ui/suggest.js';
 import { reqSend, reqPoll, reqFetch } from './js/ui/approver-request.js';
 import { isOwnerPart, restoreBacks, shareFileName, saveShareName, shareLinks } from './js/choices.js';
 import { f32buf, backupLibrary, restoreLibrary } from './js/ui/share-file.js';
@@ -1179,7 +1179,8 @@ import { initCalibration, closeCalibration } from './js/ui/calibration.js';
 import { startLiveVoice } from './js/ui/live-voice.js';
 import { initCheckup, checkupStart, checkupEnd } from './js/ui/checkup.js';
 import { checkReport } from './js/ui/checkup-report.js';
-import { bookmarks } from './js/bookmarks.js';
+import { readText, save } from './js/prefs.js';
+import { initMyThings } from './js/ui/my-things.js';
 import { initBookmarks, paintRibbon } from './js/ui/bookmarks.js';
 import { initJumpMenu, closeJumpMenu } from './js/ui/jump-menu.js';
 import { initPracMenu, closePracMenu } from './js/ui/practise-menu.js';
@@ -1214,7 +1215,6 @@ import { paintTempo, renderBeatInfo, scheduleBeatDetect, tapTempo, initBeatEdito
 import { renderKeyBtn, scheduleKeyDetect, openKeyView, closeKeyView, initKeyView } from './js/ui/key-view.js';
 import { pct, fmtT, esc } from './js/lib/format.js';
 import { newerVersion } from './js/lib/version.js';
-import { hasUnsent } from './js/lib/diff.js';
 import { sugUrl, sugKey, appKey, sugList, sugListSave, sugQueue, sugQueueSave, flushSugQueue } from './js/inbox.js';
 import { directUrl, fetchBlob, remoteFile, getShared, setShared } from './js/share.js';
 import { libList, libGet, libListLight, libMeta, libPutRaw, libPut, libDel, sortSongs, saveSongOrder, backsOf, libAddBacking, libUpdate, libChange, metaNow, onListRefreshed, closeLibrary, deleteLibrary } from './js/storage.js';
@@ -1225,7 +1225,7 @@ onListRefreshed(()=>renderLib());
 initModes();
 
 // ===== helpers =====
-const APP_VERSION='3.16.1';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
+const APP_VERSION='3.16.2';   // MAJOR.MINOR.PATCH; written exactly like this: installed apps look for this text to find updates
 window.pcVersion=APP_VERSION;   // for js/errors.js: names inside a module are not visible outside it
 
 // ===== guide loading =====
@@ -1271,7 +1271,7 @@ function computeView(keep){
 setTimeout(async()=>{ try{ if(localStorage.getItem('pc-choir-cleaned')) return;
   ['pc-choir-dl','pc-choir-vol','pc-choir-master','pc-choir-master2','pc-choir-muted'].forEach(k=>localStorage.removeItem(k));
   for(const x of await libListLight()){ const r=await libGet(x.id); if(r&&r.choir) await libChange(x.id,s=>{ delete s.choir; }); }
-  localStorage.setItem('pc-choir-cleaned','1'); }catch(e){} },20000);
+  localStorage.setItem('pc-choir-cleaned','1'); }catch(e){ /* tried again at the next start */ } },20000);
 // ===== target line editor: the selection and edits are in js/ui/note-editor.js =====
 function setEditMode(on){
   S.stripTok=(S.stripTok||0)+1;   // leaving the editor: redraw the cached graph tiles from the edited line
@@ -1286,21 +1286,21 @@ function edLaneClass(){ const on=!!(S.editMode||S.tap); $('.lane-wrap').classLis
 startLiveVoice(); initCheckup();
 // ===== controls =====
 initSpeed();
-function setGuideMuted(m){ S.guideMuted=m; { const v=$('#sheetVoice'); if(v){ v.setAttribute('aria-pressed',String(!m)); v.setAttribute('aria-label','Guide voice '+(m?'off':'on')); } } const b=$('#guideBtn'); b.setAttribute('aria-pressed',String(!m)); b.classList.toggle('guide-on',!m); b.setAttribute('aria-label','Voice'); b.title='Voice: '+(m?'off':'on')+' (tap for on/off and volume)'; paintSoundPop(); applyGains(); try{localStorage.setItem('pc-guide-muted',m?'1':'0')}catch(x){} }
+function setGuideMuted(m){ S.guideMuted=m; { const v=$('#sheetVoice'); if(v){ v.setAttribute('aria-pressed',String(!m)); v.setAttribute('aria-label','Guide voice '+(m?'off':'on')); } } const b=$('#guideBtn'); b.setAttribute('aria-pressed',String(!m)); b.classList.toggle('guide-on',!m); b.setAttribute('aria-label','Voice'); b.title='Voice: '+(m?'off':'on')+' (tap for on/off and volume)'; paintSoundPop(); applyGains(); save('pc-guide-muted',m?'1':'0','the voice switch'); }
 function toggleGuide(){ setGuideMuted(!S.guideMuted); setStatus(S.guideMuted?'Guide voice off. Sing the part on your own.':'Guide voice on.'); }
 $('#sheetVoice').addEventListener('click',toggleGuide);   // the same switch in the lyrics sheet's bottom bar (a tap here still turns it on or off at once)
 function paintToggle(id,label,on){ const b=$('#'+id); b.setAttribute('aria-pressed',String(on)); b.classList.toggle('guide-on',on); b.setAttribute('aria-label',label); b.title=label+': '+(on?'on':'off')+' (tap for on/off and volume)'; paintSoundPop(); }
-function setBackMuted(m){ S.backMuted=m; paintToggle('backBtn','Backing',!m); applyGains(); try{localStorage.setItem('pc-back-muted',m?'1':'0')}catch(x){} }
+function setBackMuted(m){ S.backMuted=m; paintToggle('backBtn','Backing',!m); applyGains(); save('pc-back-muted',m?'1':'0','the backing switch'); }
 function toneIsOn(){ return !S.toneMuted&&+$('#volTone').value>0; }
 function setToneOn(on){
-  if(on){ S.toneMuted=false; if(+$('#volTone').value<=0){ const r=$('#volTone'); r.value='0.4'; $('#volToneV').textContent='40%'; try{localStorage.setItem('pc-voltone','0.4')}catch(x){} } }
+  if(on){ S.toneMuted=false; if(+$('#volTone').value<=0){ const r=$('#volTone'); r.value='0.4'; $('#volToneV').textContent='40%'; save('pc-voltone','0.4','the volume of the tone'); } }
   else S.toneMuted=true;
-  paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){}
+  paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); save('pc-tone-muted',S.toneMuted?'1':'0','the tone switch');
 }
 function toggleBack(){ setBackMuted(!S.backMuted); setStatus(S.backMuted?'Backing off.':'Backing on.'+(S.backBuf?'':' (No backing track is loaded for this song.)')); }
 
 initMetronome();
-function setTakeMuted(m){ S.takeMuted=m; paintToggle('takeBtn','You',!m); applyGains(); try{localStorage.setItem('pc-take-muted',m?'1':'0')}catch(x){} }
+function setTakeMuted(m){ S.takeMuted=m; paintToggle('takeBtn','You',!m); applyGains(); save('pc-take-muted',m?'1':'0','the switch for your recording'); }
 function toggleTake(){ setTakeMuted(!S.takeMuted); setStatus(S.takeMuted?'Your recorded voice off.':'Your recorded voice on.'); }   // You: your voice in an open take (3.2.42)
 function toggleTone(){ setToneOn(!toneIsOn()); setStatus(toneIsOn()?'Guide tone on.':'Guide tone off.'); }
 // a tap on Voice, Backing, Tone or Click opens its pop-up: on/off and the volume (3.2.37; the sliders were in Settings before)
@@ -1311,20 +1311,20 @@ initSoundPop({
   met:{ on:()=>S.met.on, toggle:toggleMet },
   take:{ on:()=>!S.takeMuted, toggle:toggleTake },
 });
-try{ if(localStorage.getItem('pc-back-muted')==='1') setBackMuted(true); }catch(x){}
-try{ if(localStorage.getItem('pc-take-muted')==='1') setTakeMuted(true); }catch(x){}
+if(readText('pc-back-muted')==='1') setBackMuted(true);
+if(readText('pc-take-muted')==='1') setTakeMuted(true);
 // volume sliders keep their last position on this device (the Tone toggle no longer moves its slider)
-try{ [['volGuide','volGuideV','pc-volguide'],['volBack','volBackV','pc-volback'],['volTone','volToneV','pc-voltone'],['volTake','volTakeV','pc-voltake']].forEach(([id,lab,key])=>{ const v=localStorage.getItem(key); if(v!=null&&v!==''&&isFinite(+v)){ $('#'+id).value=v; $('#'+lab).textContent=+v>0?Math.round(+v*100)+'%':'off'; } }); }catch(x){}
-S.toneMuted=true; try{ if(localStorage.getItem('pc-tone-muted')==='0') setToneOn(true); }catch(x){}
+{ [['volGuide','volGuideV','pc-volguide'],['volBack','volBackV','pc-volback'],['volTone','volToneV','pc-voltone'],['volTake','volTakeV','pc-voltake']].forEach(([id,lab,key])=>{ const v=readText(key); if(v!=null&&v!==''&&isFinite(+v)){ $('#'+id).value=v; $('#'+lab).textContent=+v>0?Math.round(+v*100)+'%':'off'; } }); }
+S.toneMuted=true; if(readText('pc-tone-muted')==='0') setToneOn(true);
 paintToggle('toneBtn','Tone',toneIsOn());
-try{ if(localStorage.getItem('pc-guide-muted')==='1') setGuideMuted(true); }catch(x){}
+if(readText('pc-guide-muted')==='1') setGuideMuted(true);
 $('#editBtn').addEventListener('click',()=>{ if(S.editMode){ if(S.tap) setEditMode(false); else closeEditor(false); } else { setEditMode(true); if(document.body.classList.contains('note-view')) setStatus('Tap a key to change the note on the orange line. Or hold the graph to select a beat; keep holding and drag for more, and the other note buttons appear. Hold inside the selection to clear it.'); } });   // the two editors can be open together; closing one keeps the other
 // the editor's buttons are shown while the Editor tab is open (js/ui/modes.js): setEdFold(true) brings that tab forward, from anywhere
 function setEdFold(on){ if(on){ closeScreen(); if(S.mode!=='editor'){ enterEditor(); return; } } { const rb=$('#reportBtn'); if(rb) rb.hidden=!canReport(); } const ed=S.mode==='editor'; $('#edFold').hidden=!ed; $('#edLyrBox').hidden=!ed||!S.tap; if(document.getElementById('pitchTools')) paintAdminTools(); }
 $('#edClearSel').addEventListener('click',()=>{ S.sel=null; updateSelInfo(); draw(); });
 $('#edTimeBtn').addEventListener('click',()=>{ if(S.tap){ if(S.editMode) stopTap(); else closeEditor(false); return; } startTap(); });
 initBeatEditor();
-function setSnap(on){ S.snap=on; $('#snapOn').checked=on; try{localStorage.setItem('pc-snap',on?'1':'0')}catch(x){} renderLyrics(false); }
+function setSnap(on){ S.snap=on; $('#snapOn').checked=on; save('pc-snap',on?'1':'0','the setting for snapping'); renderLyrics(false); }
 $('#snapOn').addEventListener('change',e=>setSnap(e.target.checked));
 $('#lyrSnapOn').addEventListener('change',e=>setSnap(e.target.checked));
 $('#lyrSnapAll').addEventListener('click',snapAllLines);
@@ -1380,12 +1380,12 @@ initMedia();
     if(wizardBack()) return true;
     return false; };
   window.addEventListener('popstate',()=>{ if(!armed) return;
-    if(closeTop()){ try{ history.pushState({pcGuard:1},''); }catch(e){} return; }
+    if(closeTop()){ try{ history.pushState({pcGuard:1},''); }catch(e){ /* some browsers limit this: Back then leaves the app */ } return; }
     const now=Date.now();
     if(now-lastBack<2000){ armed=false; $('#backToast').hidden=true; try{ if(S.playing) stop(); savePos(); }catch(e){} history.back(); return; }   // second press: really leave
-    lastBack=now; try{ history.pushState({pcGuard:1},''); }catch(e){}
+    lastBack=now; try{ history.pushState({pcGuard:1},''); }catch(e){ /* as above */ }
     $('#backToast').hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ $('#backToast').hidden=true; },2000); }); }
-$('#newVerGo').addEventListener('click',()=>{ try{ if(S.playing) stop(); savePos(); }catch(e){} location.reload(); });
+$('#newVerGo').addEventListener('click',()=>{ try{ if(S.playing) stop(); savePos(); }catch(e){ /* the new version may be the cure: always reload */ } location.reload(); });
 $('#newVerX').addEventListener('click',()=>{ S.verDismissed=S.verRemote; $('#newVer').hidden=true; });
 // ----- background checks (app version, inbox, shared updates, usage) wait while you practise: nothing new matters mid-session, and the phone stays smooth -----
 const bgBusy=()=>S.playing||!!S.review||!!S.prac;
@@ -1397,10 +1397,10 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('v
 setInterval(()=>{ if(!document.hidden) bgRun('ver',checkAppVersion); },30*60e3);
 $('#reqName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); reqSend(); } });
 paintAdmin();
-$('#sugUrlIn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-sugurl',e.target.value.trim()); }catch(x){} });
-$('#sugCheck').addEventListener('click',()=>{ try{ localStorage.setItem('pc-sugurl',$('#sugUrlIn').value.trim()); }catch(x){} sugFetchInbox(true); });
+$('#sugUrlIn').addEventListener('change',e=>{ save('pc-sugurl',e.target.value.trim(),'the address of the inbox'); });
+$('#sugCheck').addEventListener('click',()=>{ save('pc-sugurl',$('#sugUrlIn').value.trim(),'the address of the inbox'); sugFetchInbox(true); });
 window.addEventListener('online',()=>pollSugStatus());
-BOOT.push((getShared().length&&!sugKey()?fetchLinks():Promise.resolve()).then(()=>{ usageHello(); usageNote(); return Promise.allSettled([pollSugStatus(),sugFetchInbox(false),apFetch(false),reqPoll(),reqFetch(),usageFetch()]); }).catch(()=>{}));
+BOOT.push((getShared().length&&!sugKey()?fetchLinks():Promise.resolve()).then(()=>{ usageHello(); usageNote(); return Promise.allSettled([pollSugStatus(),sugFetchInbox(false),apFetch(false),reqPoll(),reqFetch(),usageFetch()]); }).catch(()=>{ /* background checks: they run again later, the app must start */ }));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bgRun('hello',usageHello); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-(S.sugCheckAt||0)>5*60e3) bgRun('inbox',()=>{ S.sugCheckAt=Date.now(); pollSugStatus(); sugFetchInbox(false); apFetch(false); reqPoll(); reqFetch(); }); });
 initKeyView(); initMic(); initPiano(); initEdits();
@@ -1506,16 +1506,16 @@ $('#lyrText').addEventListener('input',()=>{ lyrPendingCheck(false); });
 $('#lyrAuto').addEventListener('click',()=>autoPlace(false));
 $('#lyrTap').addEventListener('click',()=>S.tap?closeEditor(false):startTap());   // stopping the timing asks about edits not sent yet
 $('#lyrClear').addEventListener('click',e=>{ const b=e.currentTarget; if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Tap again to remove'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Remove lyrics'; },4000); return; } delete b.dataset.armed; b.textContent='Remove lyrics'; stopTap(); S.lyrics=[]; renderLyrics(true); saveLyrics(); draw(); setStatus('Lyrics removed.'); });
-$('#lyrShow').addEventListener('change',e=>{ S.lyrShow=e.target.checked; try{localStorage.setItem('pc-lyr',S.lyrShow?'1':'0')}catch(x){} S.lyrBarKey=null; draw(); });
+$('#lyrShow').addEventListener('change',e=>{ S.lyrShow=e.target.checked; save('pc-lyr',S.lyrShow?'1':'0','the setting for lyrics'); S.lyrBarKey=null; draw(); });
 $('#lyrPlace').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); tapNow(); });
 document.addEventListener('keydown',e=>{ if(S.tap&&e.key==='ArrowRight'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); tapSkip(); return; } if(S.tap&&e.key==='ArrowLeft'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); tapBack(); return; } if(S.tap&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); tapUndo(); return; } if(S.tap&&e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); tapNow(); } });
-try{ if(localStorage.getItem('pc-lyr')==='0'){ S.lyrShow=false; $('#lyrShow').checked=false; } }catch(x){}
-try{ const o=localStorage.getItem('pc-lyr-open'); if(o==='1') $('#lyrPanel').open=true; }catch(x){}
-$('#lyrPanel').addEventListener('toggle',e=>{ try{localStorage.setItem('pc-lyr-open',e.target.open?'1':'0')}catch(x){} });
+if(readText('pc-lyr')==='0'){ S.lyrShow=false; $('#lyrShow').checked=false; }
+{ const o=readText('pc-lyr-open'); if(o==='1') $('#lyrPanel').open=true; }
+$('#lyrPanel').addEventListener('toggle',e=>{ save('pc-lyr-open',e.target.open?'1':'0','which box is open'); });
 renderLyrics(true);
 { const ib=$('#edInfoBtn'), set=on=>{ $('#selInfo').hidden=!on; ib.textContent=on?'Hide info':'Show info'; ib.setAttribute('aria-expanded',String(on)); };
-  let on=true; try{ on=localStorage.getItem('pc-edinfo')!=='0'; }catch(e){} set(on);
-  ib.addEventListener('click',()=>{ const v=$('#selInfo').hidden; set(v); try{ localStorage.setItem('pc-edinfo',v?'1':'0'); }catch(e){} }); }
+  set(readText('pc-edinfo')!=='0');
+  ib.addEventListener('click',()=>{ const v=$('#selInfo').hidden; set(v); save('pc-edinfo',v?'1':'0','which box is open'); }); }
 // Settings → Help: the install offer only while the app is not on the home screen yet (3.2.5)
 $('#hintInstall').hidden=isStandalone();
 // the fold-out panels that are left (Lyrics editor, Your recordings) start folded; when the app points at something inside one (a pulsing next step), it opens
@@ -1528,8 +1528,8 @@ $('#hintInstall').hidden=isStandalone();
       if(hint&&el.closest('#songsScreen')) openScreen('songs'); } })
     .observe($('#songsScreen'),{subtree:true,attributes:true,attributeFilter:['class','hidden']}); }
 { const el=$('#takesPanel'), key='pc-open-takes';
-  try{ const v=localStorage.getItem(key); if(v==='0') el.open=false; if(v==='1') el.open=true; }catch(x){}
-  el.addEventListener('toggle',()=>{ try{localStorage.setItem(key,el.open?'1':'0')}catch(x){} }); }
+  { const v=readText(key); if(v==='0') el.open=false; if(v==='1') el.open=true; }
+  el.addEventListener('toggle',()=>{ save(key,el.open?'1':'0','which box is open'); }); }
 $('#shareMake').addEventListener('click',()=>{ saveShareName(); backupLibrary(shareFileName(),$('#shareMake'),$('#shareText')); });
 $('#shareName').addEventListener('change',saveShareName);
 $('#partSel').addEventListener('change',e=>setPart(e.target.value));
@@ -1539,34 +1539,11 @@ $('#partDel').addEventListener('click',deletePart);
 $('#partRange').addEventListener('change',e=>setPartRange(e.target.value));
 initUsage();
 $('#restoreBacksOn').checked=restoreBacks();
-$('#restoreBacksOn').addEventListener('change',e=>{ try{ localStorage.setItem('pc-restore-backs',e.target.checked?'1':'0'); }catch(x){} setStatus(e.target.checked?'Deleted songs and backings come back with the next update (tap Update when it appears).':'Songs and backings you delete now stay deleted after updates.'); if(e.target.checked&&getShared().length) setTimeout(()=>checkShared(false),300); });
+$('#restoreBacksOn').addEventListener('change',e=>{ if(!save('pc-restore-backs',e.target.checked?'1':'0','this setting')){ e.target.checked=!e.target.checked; return; } setStatus(e.target.checked?'Deleted songs and backings come back with the next update (tap Update when it appears).':'Songs and backings you delete now stay deleted after updates.'); if(e.target.checked&&getShared().length) setTimeout(()=>checkShared(false),300); });
 $('#admAddVocals').addEventListener('click',()=>$('#guideFile').click());
 $('#edSplit').addEventListener('click',splitAtPlayhead);
 function restoreDone(part){ if(part&&typeof part==='string') unpubClear(part); }
-// ----- members: move bookmarks, settings and links to another phone or browser (a small file; the songs come from the part link) -----
-const ME_SKIP=/^pc-(libmeta2|lastpos|last|hello|mic|delay|pdelay|iosnote|installtip|errlog)$/;   // device-specific, or pointing at this phone's song numbers
-async function meSave(){ const t=$('#meText');
-  if(sugUrl()){ const l=[]; for(const x of (await libListLight()).filter(c=>c.base)){ const c=await libGet(x.id); if(c&&hasUnsent(c,S.cur&&S.cur.libId===c.id?liveOf():null)) l.push(c); }
-    if(l.length){ const r=await dlg({title:'Edits not sent yet',html:'<p class="kv-sub">You edited '+esc(l.map(x=>x.name).join(', '))+' but have not sent it as a suggestion. Edits are not in the file and the songs download fresh in the new place, so send them first.</p>',
-        buttons:[{label:'Send them, then save',value:'send',primary:true},{label:'Save without them',value:'skip'},{label:'Cancel',value:null}]});
-      if(!r.value) return;
-      if(r.value==='send'){ let ok=0; for(const c of l){ try{ await postSuggestion(c,S.cur&&S.cur.libId===c.id?liveOf():null); ok++; }catch(e){} } setStatus(ok+' of '+l.length+' sent as suggestions.'); } } }
-  const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('pc-')&&!ME_SKIP.test(k)) ls[k]=localStorage.getItem(k); }
-  const blob=new Blob([JSON.stringify({app:'part-coach-personal',version:1,created:Date.now(),ls},null,1)],{type:'application/json'}), a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='Part Coach - my things.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000);
-  t.textContent='Saved “Part Coach - my things.json” to your downloads.'+(ls['pc-sugkey']||ls['pc-appkey']?' It contains your '+(ls['pc-sugkey']?'review':'approver')+' key, so keep it private.':'')+' In the new place: open your part link first, then Load my things.'; }
-async function meLoad(f){ const t=$('#meText'); let j;
-  try{ j=JSON.parse(await f.text()); }catch(e){ t.textContent='That is not a Part Coach file.'; return; }
-  if(!j||j.app!=='part-coach-personal'||!j.ls){ t.textContent='That is not a “my things” file from Part Coach.'; return; }
-  const n=Array.isArray(JSON.parse(j.ls['pc-bookmarks']||'[]'))?JSON.parse(j.ls['pc-bookmarks']||'[]').length:0;
-  const r=await dlg({title:'Load your things?',html:'<p class="kv-sub">From '+new Date(j.created).toLocaleDateString()+': '+n+' bookmark'+(n===1?'':'s')+', your settings, analysis history and song links. Settings on this phone are replaced; bookmarks are added. The app reloads afterwards.</p>',
-    buttons:[{label:'Load',value:'go',primary:true},{label:'Cancel',value:null}]}); if(r.value!=='go') return;
-  for(const k in j.ls){ if(!k.startsWith('pc-')||ME_SKIP.test(k)) continue;
-    if(k==='pc-bookmarks'){ const have=bookmarks(), ids=new Set(have.map(b=>b.id)); let add=[]; try{ add=JSON.parse(j.ls[k])||[]; }catch(e){} add.forEach(b=>{ if(b&&b.id&&!ids.has(b.id)) have.push(b); }); try{ localStorage.setItem(k,JSON.stringify(have)); }catch(e){} continue; }
-    try{ localStorage.setItem(k,j.ls[k]); }catch(e){} }
-  t.textContent='Loaded. Reloading…'; setTimeout(()=>location.reload(),700); }
-$('#meSave').addEventListener('click',meSave);
-$('#meLoad').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; if(f) await meLoad(f); e.target.value=''; });
+initMyThings();
 $('#fullBackup').addEventListener('click',()=>backupLibrary(null,$('#fullBackup'),$('#restText')));
 // restoreLibrary() asks which songs (js/ui/pick-songs.js) and shows the waiting circle after that
 async function restoreFrom(file){ try{ restoreDone(await restoreLibrary(file,$('#restText'),false,true)); } finally{ await busyHide(null); } }
@@ -1589,15 +1566,15 @@ initLoop();
 initPlaylist();
 initPlayer();
 // remembered on this device: microphone on/off and Record my voice (the mic itself starts when you press Play, as before)
-try{ const m=localStorage.getItem('pc-mic-on'); if(m!=null) $('#micOn').checked=m==='1'; }catch(x){}
+{ const m=readText('pc-mic-on'); if(m!=null) $('#micOn').checked=m==='1'; }
 // on but not listening yet (it starts with Play): dashed outline, and one tap starts it right away
 function paintMic(){ const on=$('#micOn').checked, wait=on&&!S.mic, l=$('#micLbl'); l.classList.toggle('guide-on',on); l.classList.toggle('mic-wait',wait); setPlayLbl();   /* in Practise, Play records only with the microphone on (3.2.33) */
   l.title=wait?'Microphone on: it starts listening when you press Play. Tap to start listening now.':'Sing with microphone: '+(on?'on, listening':'off'); }
 $('#micLbl').addEventListener('click',async e=>{ if(e.target===$('#micOn')||!$('#micOn').checked||S.mic) return; e.preventDefault();
   const ok=await startMic(); paintMic(); if(ok) setStatus('Listening. Sing to see your pitch, also while paused.'); });
-$('#micOn').addEventListener('change',async e=>{ try{ localStorage.setItem('pc-mic-on',e.target.checked?'1':'0'); }catch(x){} paintMic(); if(e.target.checked){ const ok=await startMic(); if(!ok){ e.target.checked=false; paintMic(); } } else stopMic(); });
+$('#micOn').addEventListener('change',async e=>{ save('pc-mic-on',e.target.checked?'1':'0','the microphone switch'); paintMic(); if(e.target.checked){ const ok=await startMic(); if(!ok){ e.target.checked=false; paintMic(); } } else stopMic(); });
 paintMic();
-try{ if($('#micOn').checked) setStatus('Microphone is on: it starts listening when you press Play. To check your pitch while paused, tap the microphone button.'); }catch(e){}
+if($('#micOn').checked) setStatus('Microphone is on: it starts listening when you press Play. To check your pitch while paused, tap the microphone button.');
 // Add songs (Songs screen, second card): ways to add songs to the library. Opening a song is the song list's job (first card).
 function openGuideMenu(){
   const m=$('#guideMenu'); m.innerHTML='';
@@ -1633,11 +1610,11 @@ async function installHelp(fromTip){
   else html='<p class="kv-sub">Open the browser menu <b>⋮</b> and tap <b>Add to Home screen</b> or <b>Install app</b>. Part Coach then opens like an app, with its own icon.</p>';
   btns.push({label:fromTip?'Not now':'Close',value:null}); if(fromTip) btns.push({label:"Don't show again",value:'never'});
   const r=await dlg({title:'Part Coach on your home screen',html,buttons:btns});
-  if(r.value==='go'&&S.installEvt){ S.installEvt.prompt(); try{ await S.installEvt.userChoice; }catch(e){} S.installEvt=null; }
-  if(r.value==='never') try{ localStorage.setItem('pc-installtip','0'); }catch(e){} }
-function installTip(){ keepStorage(); if(isStandalone()) return; try{ if(localStorage.getItem('pc-installtip')==='0') return; }catch(e){} setTimeout(()=>installHelp(true),1500); }
+  if(r.value==='go'&&S.installEvt){ S.installEvt.prompt(); try{ await S.installEvt.userChoice; }catch(e){ /* the browser shows the result itself */ } S.installEvt=null; }
+  if(r.value==='never') save('pc-installtip','0','that you do not want this tip'); }
+function installTip(){ keepStorage(); if(isStandalone()) return; if(readText('pc-installtip')==='0') return; setTimeout(()=>installHelp(true),1500); }
 // ----- keep the songs: ask the browser not to clear the storage, and remind iPhone users (Safari clears sites unused for ~7 days) to use the home screen -----
-async function keepStorage(){ try{ if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted())) await navigator.storage.persist(); }catch(e){} }
+async function keepStorage(){ try{ if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted())) await navigator.storage.persist(); }catch(e){ /* only a wish to the browser: the songs are stored either way */ } }
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function iosNoteMaybe(){ if(!isIOS()||isStandalone()) return; try{ if(localStorage.getItem('pc-installtip')==='0') return; if(Date.now()-(+localStorage.getItem('pc-iosnote')||0)<7*864e5) return; }catch(e){ return; }
   if(!(metaNow()||[]).length) return;   // only once there are songs to lose
@@ -1651,24 +1628,24 @@ function closeGuideMenu(){ $('#guideMenu').hidden=true; $('#guidePick').setAttri
 $('#guidePick').addEventListener('click',e=>{ e.stopPropagation(); chooseSongHintOff(); if($('#guideMenu').hidden) openGuideMenu(); else closeGuideMenu(); });
 document.addEventListener('click',e=>{ if(!$('#guideMenu').hidden&&!e.target.closest('.pick-wrap')) closeGuideMenu(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#guideMenu').hidden){ closeGuideMenu(); $('#guidePick').focus(); } });
-$('#volGuide').addEventListener('input',e=>{ $('#volGuideV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volguide',e.target.value)}catch(x){} });
-$('#volBack').addEventListener('input',e=>{ $('#volBackV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-volback',e.target.value)}catch(x){} });
-$('#volTake').addEventListener('input',e=>{ $('#volTakeV').textContent=pct(+e.target.value); applyGains(); try{localStorage.setItem('pc-voltake',e.target.value)}catch(x){} });
-$('#volTone').addEventListener('input',e=>{ if(S.key) S.key.out.gain.setTargetAtTime(keyVol()*(S.key.mul||1),S.ctx.currentTime,0.02); const v=+e.target.value; $('#volToneV').textContent=v?pct(v):'off'; S.toneMuted=v<=0; try{localStorage.setItem('pc-voltone',String(v))}catch(x){} try{localStorage.setItem('pc-tone-muted',S.toneMuted?'1':'0')}catch(x){} paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); });
-$('#micSel').addEventListener('change',async e=>{ S.micId=e.target.value; try{localStorage.setItem('pc-mic',S.micId)}catch(x){} if(!S.mic){ setStatus('Microphone chosen. It is used when you turn the microphone on.'); return; } const was=S.playing; if(was) stop(); stopMic(); const ok=await startMic(); if(!ok) $('#micOn').checked=false; paintMic(); if(was) play(); });
+$('#volGuide').addEventListener('input',e=>{ $('#volGuideV').textContent=pct(+e.target.value); applyGains(); save('pc-volguide',e.target.value,'the volume of the voice'); });
+$('#volBack').addEventListener('input',e=>{ $('#volBackV').textContent=pct(+e.target.value); applyGains(); save('pc-volback',e.target.value,'the volume of the backing'); });
+$('#volTake').addEventListener('input',e=>{ $('#volTakeV').textContent=pct(+e.target.value); applyGains(); save('pc-voltake',e.target.value,'the volume of your recording'); });
+$('#volTone').addEventListener('input',e=>{ if(S.key) S.key.out.gain.setTargetAtTime(keyVol()*(S.key.mul||1),S.ctx.currentTime,0.02); const v=+e.target.value; $('#volToneV').textContent=v?pct(v):'off'; S.toneMuted=v<=0; save('pc-voltone',String(v),'the volume of the tone'); save('pc-tone-muted',S.toneMuted?'1':'0','the tone switch'); paintToggle('toneBtn','Tone',toneIsOn()); applyGains(); });
+$('#micSel').addEventListener('change',async e=>{ S.micId=e.target.value; const ok0=save('pc-mic',S.micId,'which microphone you chose'); if(!S.mic){ if(ok0) setStatus('Microphone chosen. It is used when you turn the microphone on.'); return; } const was=S.playing; if(was) stop(); stopMic(); const ok=await startMic(); if(!ok) $('#micOn').checked=false; paintMic(); if(was) play(); });
 initDelays(); initCalibration(); initTakes();
 $('#zoom').addEventListener('input',e=>setWin(+e.target.value,true));
-try{ const w=+localStorage.getItem('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }catch(x){}
+{ const w=+readText('pc-win'); if(w>=0.5&&w<=30) setWin(w,false); }
 initBookmarks(); initJumpMenu(); initPracMenu(); initPractice();
 // your pitch line: only the dot while the song plays, the whole line when it stops (3.2.26; the old switch and the L key are gone; js/ui/graph.js trailShown())
-S.timMarks='gentle'; try{ const v=localStorage.getItem('pc-timmarks'); if(['gentle','detailed','off'].includes(v)) S.timMarks=v; }catch(x){} $('#timMarks').value=S.timMarks;
-$('#timMarks').addEventListener('change',e=>{ S.timMarks=e.target.value; try{localStorage.setItem('pc-timmarks',S.timMarks)}catch(x){} draw(); });
+S.timMarks='gentle'; { const v=readText('pc-timmarks'); if(['gentle','detailed','off'].includes(v)) S.timMarks=v; } $('#timMarks').value=S.timMarks;
+$('#timMarks').addEventListener('change',e=>{ S.timMarks=e.target.value; save('pc-timmarks',S.timMarks,'the setting for timing marks'); draw(); });
 // default: the recorded grand piano, until someone picks another sound on this device
-S.keySound='grand'; try{ const v=localStorage.getItem('pc-keysound'); if(v==='tone'||v==='piano'||v==='grand') S.keySound=v; }catch(e){} $('#keySound').value=S.keySound;
-S.toneSound='grand'; try{ const v=localStorage.getItem('pc-tonesound'); if(v==='tone'||v==='piano'||v==='grand') S.toneSound=v; }catch(e){} $('#toneSound').value=S.toneSound;
-if(S.toneSound==='grand'||S.keySound==='grand') BOOT.push(new Promise(r=>setTimeout(()=>{ try{ r(grandPrefetch(true)); }catch(e){ r(); } },600)).catch(()=>{}));
-$('#toneSound').addEventListener('change',e=>{ S.toneSound=e.target.value; try{ localStorage.setItem('pc-tonesound',S.toneSound); }catch(x){} if(S.toneSound==='grand'){ setStatus('Downloading the grand piano…'); grandPrefetch(); } if(S.tone){ stopTone(); startTone(); } });
-$('#keySound').addEventListener('change',e=>{ S.keySound=e.target.value; try{ localStorage.setItem('pc-keysound',S.keySound); }catch(x){} if(S.keySound==='grand'){ setStatus('Downloading the grand piano…'); grandPrefetch(); } });
+S.keySound='grand'; { const v=readText('pc-keysound'); if(v==='tone'||v==='piano'||v==='grand') S.keySound=v; } $('#keySound').value=S.keySound;
+S.toneSound='grand'; { const v=readText('pc-tonesound'); if(v==='tone'||v==='piano'||v==='grand') S.toneSound=v; } $('#toneSound').value=S.toneSound;
+if(S.toneSound==='grand'||S.keySound==='grand') BOOT.push(new Promise(r=>setTimeout(()=>{ try{ r(grandPrefetch(true)); }catch(e){ r(); } },600)).catch(()=>{ /* the piano loads again when it is played */ }));
+$('#toneSound').addEventListener('change',e=>{ S.toneSound=e.target.value; const ok=save('pc-tonesound',S.toneSound,'the sound of the tone'); if(S.toneSound==='grand'){ if(ok) setStatus('Downloading the grand piano…'); grandPrefetch(); } if(S.tone){ stopTone(); startTone(); } });
+$('#keySound').addEventListener('change',e=>{ S.keySound=e.target.value; const ok=save('pc-keysound',S.keySound,'the sound of the keys'); if(S.keySound==='grand'){ if(ok) setStatus('Downloading the grand piano…'); grandPrefetch(); } });
 // Target box: press to hear the note you should sing now (like a piano key)
 { const tb=$('#rTargetBox'); let held=false;
   const on=e=>{ if(e) e.preventDefault(); held=true; S.targetHold=true; tb.classList.add('on');
@@ -1683,10 +1660,10 @@ $('#keySound').addEventListener('change',e=>{ S.keySound=e.target.value; try{ lo
   tb.addEventListener('keyup',e=>{ if(e.key==='Enter'){ e.stopPropagation(); off(); } }); }
 initKeyColumn();
 $('#fbLevel').value=S.fbLevel;
-$('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.target.value:'gentle'; try{ localStorage.setItem('pc-feedback',S.fbLevel); }catch(x){} setStatus('Feedback: '+e.target.selectedOptions[0].textContent+'. It applies from your next run.'); });
-$('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; try{ localStorage.setItem('pc-ignoreoct',e.target.checked?'1':'0'); }catch(x){} });
-try{ if(localStorage.getItem('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; } }catch(x){}
-try{ const mid=localStorage.getItem('pc-mic'); if(mid) S.micId=mid; }catch(x){}
+$('#fbLevel').addEventListener('change',e=>{ S.fbLevel=FBL[e.target.value]?e.target.value:'gentle'; if(save('pc-feedback',S.fbLevel,'the feedback setting')) setStatus('Feedback: '+e.target.selectedOptions[0].textContent+'. It applies from your next run.'); });
+$('#ignoreOct').addEventListener('change',e=>{ S.ignoreOct=e.target.checked; save('pc-ignoreoct',e.target.checked?'1':'0','the octave setting'); });
+if(readText('pc-ignoreoct')==='1'){ $('#ignoreOct').checked=true; S.ignoreOct=true; }
+{ const mid=readText('pc-mic'); if(mid) S.micId=mid; }
 initOverview(); initGraph();   // in this order: on a new screen size the overview must know its width before the graph draws both
 initGraphTouch(); initFullScreen(); initFallView(); initAppearance();
 document.addEventListener('visibilitychange',()=>{
@@ -1705,10 +1682,10 @@ async function wipeAll(){
   const r2=await dlg({title:'Are you sure?',html:'<p class="kv-sub">Last chance: all Part Coach data on this device will be deleted now.</p>',buttons:[{label:'Yes, delete it all',value:'go'},{label:'Cancel',value:null,primary:true}]});
   if(r2.value!=='go') return;
   S.wiping=true; closeLibrary(); busyShow('Removing Part Coach data…');
-  try{ if(S.playing) stop(); if(S.mic) stopMic(); }catch(e){}
-  try{ localStorage.clear(); }catch(e){} try{ sessionStorage.clear(); }catch(e){}
-  try{ if(window.caches) for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
-  try{ if(navigator.serviceWorker) for(const g of await navigator.serviceWorker.getRegistrations()) await g.unregister(); }catch(e){}
+  try{ if(S.playing) stop(); if(S.mic) stopMic(); }catch(e){ /* deleting goes on: the page reloads at the end */ }
+  try{ localStorage.clear(); sessionStorage.clear(); }catch(e){ /* only fails when the browser allows no storage: nothing is in it then */ }
+  try{ if(window.caches) for(const k of await caches.keys()) await caches.delete(k); }catch(e){ /* app files, no personal data */ }
+  try{ if(navigator.serviceWorker) for(const g of await navigator.serviceWorker.getRegistrations()) await g.unregister(); }catch(e){ /* app files, no personal data */ }
   const gone=await deleteLibrary();
   try{ localStorage.clear(); }catch(e){}   // anything written while deleting
   await busyHide(gone===true?'Removed':null);
@@ -1726,8 +1703,8 @@ $('#settingsBtn').addEventListener('click',paintErrors);   // up to date when Se
 paintErrors();
 // works without internet: sw.js keeps one set of the app's files per version (songs are in the library already).
 // It is told which version this page runs, so files the page asks for later belong to the same version.
-function startOffline(){ const sw=navigator.serviceWorker; if(!sw||S.wiping) return; sw.register('sw.js').catch(()=>{});
-  const tell=()=>{ try{ if(sw.controller) sw.controller.postMessage({pcVersion:APP_VERSION}); }catch(e){} };
+function startOffline(){ const sw=navigator.serviceWorker; if(!sw||S.wiping) return; sw.register('sw.js').catch(()=>{ /* works online without it; tried again at the next start */ });
+  const tell=()=>{ try{ if(sw.controller) sw.controller.postMessage({pcVersion:APP_VERSION}); }catch(e){ /* told again when the worker changes */ } };
   tell(); sw.addEventListener('controllerchange',tell); }
 // a newer index.html on the server? Checked when the app opens, when it comes back to the front, and every 30 minutes.
 // "reload" also refreshes the browser's stored copy, so Reload really opens the new version.
@@ -1735,7 +1712,7 @@ async function checkAppVersion(){ if(!/^https?:/.test(location.protocol)) return
   try{ const urls=[...new Set([location.pathname,location.pathname+location.search])]; let txt=null;
     for(const u of urls){ const r=await fetch(u,{cache:'reload'}); if(r.ok&&txt==null) txt=await r.text(); }
     const m=txt&&txt.match(/const APP_VERSION='([^']+)'/); if(!m) return; const remote=m[1].trim();
-    if(newerVersion(remote,APP_VERSION)&&remote!==S.verDismissed){ S.verRemote=remote; $('#newVerText').textContent='A new version of Part Coach is ready ('+remote+'; you have '+APP_VERSION+').'; $('#newVer').hidden=false; } }catch(e){} }
+    if(newerVersion(remote,APP_VERSION)&&remote!==S.verDismissed){ S.verRemote=remote; $('#newVerText').textContent='A new version of Part Coach is ready ('+remote+'; you have '+APP_VERSION+').'; $('#newVer').hidden=false; } }catch(e){ /* no internet: checked again later */ } }
 // loading screen: stays until the song is open, the piano and the update check are done and the page runs smoothly
 async function bootFinish(bt){ const v=$('#bootView'); if(!v) return; const sleep=ms=>new Promise(r=>setTimeout(r,ms)), t0=performance.now();
   try{ if(BOOT.length){ bt(S.toneSound==='grand'||S.keySound==='grand'?'Tuning the piano and checking for updates…':'Checking for updates…');
@@ -1745,11 +1722,11 @@ async function bootFinish(bt){ const v=$('#bootView'); if(!v) return; const slee
     // wait until frames come smoothly: about half a second without a slow frame (at most 4 s)
     await new Promise(res=>{ let last=performance.now(), calm=0; const lim=performance.now()+4000;
       const f=now=>{ calm=now-last<60?calm+(now-last):0; last=now; if(calm>=500||now>lim) res(); else requestAnimationFrame(f); }; requestAnimationFrame(f); });
-  }catch(e){}
+  }catch(e){ /* only waiting: the app opens now */ }
   v.classList.add('out'); setTimeout(()=>v.remove(),350); S.bootMs=Math.round(performance.now()-t0); setTimeout(checkAppVersion,1500); startOffline();
-  libMeta().then(m=>{ if(m&&m.length){ keepStorage(); setTimeout(iosNoteMaybe,5000); } }).catch(()=>{}); }
+  libMeta().then(m=>{ if(m&&m.length){ keepStorage(); setTimeout(iosNoteMaybe,5000); } }).catch(()=>{ /* only a tip */ }); }
 // where you were in the song: saved when you pause, leave the app or every few seconds while playing; the last song reopens there
-function savePos(){ try{ if(S.wiping) return; if(S.cur&&S.cur.libId!=null&&S.dur) localStorage.setItem('pc-lastpos',JSON.stringify({id:S.cur.libId,pos:+(S.playing?visTime():S.pos).toFixed(2)})); }catch(e){} }
+function savePos(){ try{ if(S.wiping) return; if(S.cur&&S.cur.libId!=null&&S.dur) localStorage.setItem('pc-lastpos',JSON.stringify({id:S.cur.libId,pos:+(S.playing?visTime():S.pos).toFixed(2)})); }catch(e){ /* every 5 s while playing: a message each time would only disturb */ } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) savePos(); });
 window.addEventListener('pagehide',savePos);
 setInterval(()=>{ if(S.playing) savePos(); },5000);
@@ -1758,11 +1735,12 @@ function restorePos(){ try{ const r=JSON.parse(localStorage.getItem('pc-lastpos'
 (async()=>{
   size(); draw();
   // reopen the song used last on this device; the warm-up when there is none
-  let last=null; try{ last=localStorage.getItem('pc-last'); }catch(e){}
+  const last=readText('pc-last');
   const bt=t=>{ const e=$('#bootText'); if(e) e.textContent=t; };
   let opened=false; bt('Opening your song…');
-  if(last!=null){ try{ ensureCtx(); const id=isNaN(+last)?last:+last; if(await openLibSong(id,true)){ opened=true; const t=restorePos(); if(t!=null) setStatus($('#status').textContent+' Continuing where you stopped, at '+fmtT(t)+'.'); } }catch(e){} }
-  if(!opened){ bt('Preparing the warm-up…'); await openWarmup(true); }
+  if(last!=null){ try{ ensureCtx(); const id=isNaN(+last)?last:+last; if(await openLibSong(id,true)){ opened=true; const t=restorePos(); if(t!=null) setStatus($('#status').textContent+' Continuing where you stopped, at '+fmtT(t)+'.'); } }catch(e){ S.openErr=(e&&e.message)||'unknown error'; } }
+  if(!opened){ bt('Preparing the warm-up…'); await openWarmup(true);
+    if(S.openErr) setStatus('Your last song could not be opened: '+S.openErr+'. The warm-up is open instead.',true); }
   await bootFinish(bt);
 })();
 // only on a local test server: what the automatic tests in tests/ use (names inside a module are hidden from the page)

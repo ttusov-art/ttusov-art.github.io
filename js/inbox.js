@@ -1,6 +1,8 @@
 // The suggestions inbox (a Google Apps Script, see suggestions-inbox.gs): the only file that talks to it.
 // Also keeps, on this device: its address and keys, the list of suggestions sent, and those waiting for a connection.
 
+import { saveJSON } from './prefs.js';
+
 export const newSugId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 // where the inbox is: links.json "_suggest" (remembered), or typed in Settings by the moderator
@@ -47,11 +49,7 @@ export function sugList() {
     return [];
   }
 }
-export function sugListSave(l) {
-  try {
-    localStorage.setItem('pc-sugs', JSON.stringify(l.slice(0, 200)));
-  } catch (e) {}
-}
+export const sugListSave = (l) => saveJSON('pc-sugs', l.slice(0, 200), 'the list of your suggestions');
 export function sugQueue() {
   try {
     return JSON.parse(localStorage.getItem('pc-sugq') || '[]');
@@ -59,11 +57,8 @@ export function sugQueue() {
     return [];
   }
 }
-export function sugQueueSave(q) {
-  try {
-    localStorage.setItem('pc-sugq', JSON.stringify(q));
-  } catch (e) {}
-}
+// false = not kept (storage full)
+export const sugQueueSave = (q) => saveJSON('pc-sugq', q, 'the suggestion that waits for a connection');
 export async function sugPost(url, body) {
   const r = await fetch(url, {
     method: 'POST',

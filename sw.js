@@ -125,6 +125,7 @@ const APP_FILES = [
   'js/ui/reports.js',
   'js/ui/review.js',
   'js/ui/share-file.js',
+  'js/ui/my-things.js',
   'js/ui/share-links.js',
   'js/ui/sheet-loop.js',
   'js/ui/sheet-pdf.js',

@@ -92,7 +92,8 @@ export async function postSuggestion(rec, live) {
     if (/too big|bad|empty|unknown/.test(e.message || '')) throw e;
     const q = sugQueue();
     q.push({ url, body });
-    sugQueueSave(q);
+    // not kept: then it must not count as sent, or the edit would be lost (3.16.2)
+    if (!sugQueueSave(q)) throw new Error('no connection, and no room on this device to keep it until there is one');
     status = 'queued';
   }
   const snap = {

@@ -160,13 +160,15 @@ export async function openLibSong(id, auto) {
   }
 }
 
+const GONE = 'song not found';
 async function openLibSongInner(id, auto) {
+  S.openErr = null;
   stop();
   setStatus(auto ? 'Opening your last song…' : 'Opening from the library…');
   try {
     await flushEdits(); // an edit made just now is stored first, also when the same song is opened again
     const s = await libGet(id);
-    if (!s) throw new Error('song not found');
+    if (!s) throw new Error(GONE);
     // the vocals are stored as 16-bit numbers
     const pcm = new Int16Array(s.pcm);
     const f = new Float32Array(pcm.length);
@@ -228,6 +230,7 @@ async function openLibSongInner(id, auto) {
     if (!auto) window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;
   } catch (err) {
+    S.openErr = err && err.message === GONE ? null : (err && err.message) || 'unknown error'; // a deleted song needs no message at the start
     if (!auto) setStatus('Could not open this song: ' + ((err && err.message) || 'unknown error') + '.', true);
     return false;
   }
