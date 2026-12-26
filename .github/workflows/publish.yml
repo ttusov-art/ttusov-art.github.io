@@ -18,6 +18,7 @@ jobs:
     uses: tusov-home/app-standards/.github/workflows/publish-app.yml@main
     with:
       quick: |
+        python3 ../app-standards/tests/lint.py
         python3 tests/check_code.py
         node tests/unit.mjs
         node keys/tests/unit.mjs

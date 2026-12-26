@@ -1,0 +1,9 @@
+{
+ "js": ["js/**/*.js", "keys/js/**/*.js"],
+ "pages": ["index.html"],
+ "scripts": ["js/errors.js", "js/theme.js"],
+ "workers": ["sw.js"],
+ "storage": ["js/storage.js", "js/prefs.js", "js/errors.js", "js/theme.js", "keys/js/storage.js"],
+ "globals": ["BOOT", "pcErrors", "lamejs", "pdfjsLib"],
+ "python": ["tests", "keys/tests"]
+}

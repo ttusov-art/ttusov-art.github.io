@@ -105,7 +105,8 @@ each file is for: `README.md`. Open work: `TODO.md`. Looks: `docs/STYLE.md`.
 
 ## Before every push
 1. **Tests, in two speeds (chosen 21/12/2026, while nobody uses the app; on GitHub since 22/12/2026, `mobile.md` §15):**
-   - **Each request, here:** `python3 ../app-standards/tests/check_public.py`, `python3 tests/check_code.py`,
+   - **Each request, here:** `python3 ../app-standards/tests/check_public.py`, `python3 ../app-standards/tests/lint.py` (the shared linter: its
+     files are in `tests/lint.json`, old findings in `tests/lint.known.json`), `python3 tests/check_code.py`,
      `node tests/unit.mjs` and the Playwright tests of the screens the change touches (2–5 minutes), then push, so Tõnis
      can try it on his phone.
    - **After each push, on GitHub** ("Test and publish"): the quick tests, then it goes live, then all of `tests/all.py`
