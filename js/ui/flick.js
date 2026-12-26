@@ -12,6 +12,13 @@ export function stopGlide() {
   S.glide = null;
   if (g.resume) play();
 }
+// a finger catches the gliding song: it stands still under the finger. Returns null when nothing was gliding, else whether
+// the song was playing before the flick and must play on when the finger is gone (3.16.3)
+export function catchGlide() {
+  const g = S.glide;
+  S.glide = null;
+  return g ? { resume: g.resume } : null;
+}
 // vel in song seconds per second; resume: play again when it has come to rest
 export function startGlide(vel, resume) {
   const g = { vel: Math.max(-80, Math.min(80, vel)), resume, last: performance.now() };
@@ -47,10 +54,12 @@ export function pageDrag(d, y) {
   if (d.ys.length > 8) d.ys.shift();
 }
 let pageFling = null;
+// true: the page was still moving
 export function stopPageFling() {
-  if (!pageFling) return;
+  if (!pageFling) return false;
   cancelAnimationFrame(pageFling.raf);
   pageFling = null;
+  return true;
 }
 export function startPageFling(d) {
   stopPageFling();

@@ -125,6 +125,48 @@ def main():
         page.wait_for_timeout(2200)
         check("a flick glides on and comes to rest", gliding and p2 > p1 + 0.3 and not js("!!S.glide"), str([gliding, p1, p2]))
 
+        # a tap that catches the flick only stops the movement (3.16.3)
+        def flick():
+            hand.down(box["x"] + 370, y(0.3))
+            hand.move(box["x"] + 90, y(0.3), steps=4, wait=16)
+            hand.up(quick=True)
+            page.wait_for_timeout(60)
+            return js("!!S.glide")
+
+        reset()
+        moving = flick()
+        tap(box["x"] + 250, y(0.3))
+        at = js("S.pos")
+        page.wait_for_timeout(300)
+        check("a tap catches a flick: it stops there and stays paused", moving and not js("S.playing || !!S.glide") and js("S.pos") == at, str([moving, at, js("S.pos")]))
+        tap(box["x"] + 250, y(0.3))
+        page.wait_for_timeout(100)
+        check("the next tap plays as usual", js("S.playing"))
+        moving = flick()
+        hand.down(box["x"] + 250, y(0.3))
+        page.wait_for_timeout(700)   # longer than the hold that sets a loop
+        held = js("[S.playing, !!S.glide, S.loop.a]")
+        at = js("S.pos")
+        hand.up()
+        page.wait_for_timeout(200)
+        check("caught while the song was playing: still under the finger, no loop, then it plays on from there",
+              moving and held == [False, False, None] and js("S.playing") and at - 0.3 < js("songTime()") < at + 1, str([moving, held, at, js("songTime()")]))
+        reset()   # from the start again: two flicks must not reach the end of the song
+        js("seek(1); play()")
+        page.wait_for_timeout(200)
+        moving = flick()
+        moving2 = flick()
+        page.wait_for_timeout(2600)
+        check("a second flick on top of the first still plays on afterwards", moving and moving2 and js("S.playing"), str([moving, moving2, js("[S.pos, S.dur]")]))
+        reset()
+        flick()
+        hand.down(box["x"] + 100, y(0.3))
+        a = js("S.pos")
+        hand.move(box["x"] + 100 + pps, y(0.3), steps=10)
+        page.wait_for_timeout(150)
+        hand.up()
+        check("a caught flick can be dragged on", near(js("S.pos"), a - 1, 0.15) and not js("S.playing"), str([a, js("S.pos")]))
+
         # the same flick while the page is busy for 300 ms (a phone drawing or decoding): the touches wait in a queue
         reset()
         js("setTimeout(() => { const t = performance.now(); while (performance.now() - t < 300) {} }, 0)")
@@ -149,6 +191,23 @@ def main():
         page.wait_for_timeout(150)
         hand.up()
         check("dragging up scrolls the page, not the song", js("scrollY") > 80 and js("S.pos") == 10, str(js("[scrollY, S.pos]")))
+        js("scrollTo(0, 0)")
+        # the finger's steps all at once in the page, so a slow test machine cannot make the flick look slow
+        js("""([x, y]) => { const c = document.querySelector('#lane'), ev = (type, dy) => c.dispatchEvent(new PointerEvent(type,
+            { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y - dy, screenX: x, screenY: y - dy, bubbles: true, cancelable: true, isPrimary: true }));
+            c.setPointerCapture = () => {}; ev('pointerdown', 0); const t = performance.now();
+            for (const k of [1, 2, 3, 4]) { while (performance.now() - t < k * 12) {} ev('pointermove', k * 30); } ev('pointerup', 120); delete c.setPointerCapture; }""",
+           [box["x"] + 250, y(0.8)])
+        y1 = js("scrollY")
+        page.wait_for_timeout(60)
+        y2 = js("scrollY")
+        hit = js("([x, y]) => { window.hits = []; window.addEventListener('pointerdown', (e) => hits.push(e.target.id), { capture: true, once: true }); return document.elementFromPoint(x, y)?.id; }",
+                 [box["x"] + 250, box["y"] + 40])
+        tap(box["x"] + 250, box["y"] + 40)   # high up on the graph's old place: the graph moves up under the finger
+        y3 = js("scrollY")
+        page.wait_for_timeout(200)
+        got = [y1, y2, y3, js("scrollY"), hit, js("hits[0]"), js("S.playing")]
+        check("a tap that catches the scrolling page does not start the song", y2 > y1 and got[3] == y3 and got[5] == "lane" and not got[6], str(got))
         js("document.getElementById('testSpacer').remove(); $('#endTip').hidden = true; scrollTo(0, 0)")
         page.wait_for_timeout(300)
 

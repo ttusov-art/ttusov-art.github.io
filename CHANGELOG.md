@@ -2,6 +2,9 @@
 
 Earlier changes are in the git history.
 
+## 3.16.3 (26/12/2026)
+- **A tap that catches a flick only stops it (your wish).** The song stays paused, or plays on from there if it was playing before the flick. Holding the finger still keeps the graph still and sets no loop. The same when the page is still scrolling after an up or down flick on the graph.
+
 ## 3.16.2 (26/12/2026)
 - **Moving to another phone no longer leaves edits behind without saying so.** Save my things: when an edit cannot be sent, the app names the song and the reason and asks before it saves the file (Try again, Save without them, Cancel). Without internet it says that the suggestion waits, not that it was sent.
 - **Load my things no longer says "Loaded" when there was no room.** It says what is missing and to keep the old phone.

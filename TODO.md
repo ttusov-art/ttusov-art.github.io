@@ -3,7 +3,6 @@
 What does not fit the phone standard yet is in `docs/STATUS.md`.
 
 ## Next
-- A tap that catches a flick of the graph only stops it, it does not start or stop the song (your wish, 26/12/2026).
 - **Tabs (Songs is the first one since 3.2.49):** plan for the other three in `docs/PLAN-tabs.md` (20/12/2026). Step 1 (groundwork) is done and live as 3.2.0. Next: step 2 (moving things in; the Editor's tool choice is done, in the play row since 3.14.0: Jump to by the time, the tidied bookmark menu, graph layers per tab, empty-state lines), then step 3 (README screenshots, a one-time note, first-visit check) as a 3.2.x release. Do it before more splitting of `index.html`.
 - Move the other modules that still use `localStorage` themselves onto `js/prefs.js` when touching them (about 20 files;
   `grep -rln localStorage js`), so every failed save is said.
@@ -27,6 +26,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
   screen and the buttons' wiring. Next candidate for one session: install, storage and updates (`js/ui/app-life.js`).
 
 ## To check by hand
+- Flick the graph and catch it with a tap, once paused and once while the song plays: it stops there, and stays paused or plays on (since 3.16.3).
 - Settings, Save my things on your phone: the file is in the downloads and the text under the button says so (since 3.16.2).
 - Phone upright, and laptop with the mouse: Notes, pause on a wrong note, tap or click the right key; try two or three keys. In a song with repeats: the question lies on the graph, away from the note, and the keys stay where they are (since 3.15.0).
 - Phone, sideways, Editor on a real song: Notes, pause on a wrong note, tap the right key: does the whole note change, also in a line that was never smoothed? Try two or three keys, then Undo once (since 3.14.0).
@@ -98,6 +98,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Phone: Practise bookmarks over two songs, once slower, with a few quick taps on Next (since 3.1.3).
 
 ## Ideas
+- Page scrolling after an up or down flick on the graph measures the finger with `performance.now()` (`pageDrag()` in `js/ui/flick.js`), so on a busy phone the page may stop at once instead of scrolling on. The song's flick uses the events' own times since 3.1.14 (`mobile.md` §2); do the same here.
 - Lint: old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): about 104 hidden errors, 81 places that use `localStorage` themselves, 3 `prompt()` boxes. `js/storage.js` (3.16.1) and `index.html` (3.16.2) are done.
 - `tests/check_code.py` can go once the shared linter has run on GitHub for a while: it finds the same (also in `tests/all.py` and CLAUDE.md).
 - Wizard on a phone: the help says *Tap Time lyrics* and *Edit target line*, the buttons say Lyrics and Notes there (3.14.0). Name the button as it looks on that screen?
@@ -151,6 +152,7 @@ What does not fit the phone standard yet is in `docs/STATUS.md`.
 - Gaps from `docs/STATUS.md`: faster start, text sizes in rem, the app's own dialog instead of `prompt()`, content security policy, "What's new" line.
 
 ## Done
+- 3.16.3: a tap that catches a flick only stops it (your wish).
 - 3.16.2: moving to another phone and full storage say what was not sent, saved or loaded; the 69 hidden errors in `index.html` are handled or explained (your OK).
 - 3.16.1: old songs keep their audio when they get a part; a library that cannot be read stops sharing and backup instead of looking empty; the hidden errors in `js/storage.js` are handled or explained (your OK).
 - 3.16.0: a full screen button under mute on a phone held sideways (your wish); checked on the phone 24/12/2026. The short hint when it starts is Chrome's own, a page cannot turn it off; always opening in full screen (manifest) was considered and not chosen.

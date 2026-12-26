@@ -1,5 +1,5 @@
 // Fingers, mouse and wheel on the pitch graph. What a press turns into is decided in onDown(); onMove() and onUp() carry on.
-//   tap: play or pause (not when it closes a pop-up or menu over the graph) · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
+//   tap: play or pause (not when it closes a pop-up or menu over the graph, or catches a flick: then it only stops the movement) · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
 //   two fingers: zoom · hold: set the loop, or select in the editor · handles: loop ends, edges of the selection, lyric labels
 //   right or middle mouse button in the editor: select
 import { S, $ } from '../state.js';
@@ -11,7 +11,7 @@ import { inTake, songTime, visTime } from '../time.js';
 import { canvas, draw, headAt, laneNoteAt, laneTimeAt, setWin, winKey } from './graph.js';
 import { boxOf, evOn, lane } from './lane-box.js';
 import { keysDown, keysHeld, keysMove, keysUp, keysWheel } from './key-column.js';
-import { pageDrag, startGlide, startPageFling, stopGlide, stopPageFling } from './flick.js';
+import { catchGlide, pageDrag, startGlide, startPageFling, stopPageFling } from './flick.js';
 import { setStatus } from './messages.js';
 import { updateSelInfo, selectBeatAt, selectFragmentAt } from './note-editor.js';
 import { undoPush, lyrChanged } from './edits.js';
@@ -299,9 +299,11 @@ function endPinch() {
 
 // ===== one finger or the left mouse button: tap, drag, flick, hold =====
 function startDrag(e) {
-  stopGlide();
-  stopPageFling();
+  const glide = catchGlide(),
+    fling = stopPageFling();
   const d = {
+    caught: !!glide || fling, // this press stopped a flick: letting go changes nothing else, a drag goes on as usual (3.16.3)
+    resume: !!glide && glide.resume,
     x: e.clientX,
     y0: e.clientY,
     sy0: e.screenY,
@@ -314,6 +316,7 @@ function startDrag(e) {
   };
   drag = d;
   canvas.setPointerCapture(e.pointerId);
+  if (d.caught) return; // and holding it still sets no loop and selects nothing
   d.timer = setTimeout(() => {
     if (drag !== d || d.moved) return;
     d.long = true;
@@ -382,7 +385,7 @@ function dropDrag(tapped, end) {
   if (d.resume) play();
   else if (d.long) {
     if (d.sweep) updateSelInfo();
-  } else if (tapped && !d.moved) {
+  } else if (tapped && !d.moved && !d.caught) {
     if (S.playing || S.review) stop();
     else play();
   }
@@ -459,6 +462,7 @@ function onUp(e) {
     const d = drag;
     drag = null;
     startPageFling(d);
+    if (d.resume) play();
     return;
   }
   if (pinch) {
