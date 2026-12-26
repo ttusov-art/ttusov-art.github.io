@@ -97,13 +97,13 @@ export function grandLoad(m) {
       cache = await caches.open('pc-grand-v1');
       const hit = await cache.match(url);
       if (hit) return hit.arrayBuffer();
-    } catch (e) {}
+    } catch (e) {} // no saved sounds here: downloaded instead
     const r = await fetch(url);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     if (cache) {
       try {
         await cache.put(url, r.clone());
-      } catch (e) {}
+      } catch (e) {} // not kept: downloaded again next time
     }
     return r.arrayBuffer();
   };
@@ -239,7 +239,7 @@ export function voiceOff(v, quick, when) {
       v.oscs.forEach((o) => {
         try {
           o.stop();
-        } catch (e) {}
+        } catch (e) {} // was stopped already
         o.disconnect();
       });
       v.env.disconnect();

@@ -1,4 +1,5 @@
 // Phrases in the lyrics sheet: holding a line to loop it and the frame around the loop.
+import { buzz } from './haptics.js';
 import { S, $ } from '../state.js';
 import { seek } from './player.js';
 import { loopStart, updateLoopUI } from './loop.js';
@@ -9,11 +10,6 @@ import { fmtT } from '../lib/format.js';
 const lines = () => [...document.querySelectorAll('#sheetTable td.tap')];
 const hasLoop = () => S.loop.a != null && S.loop.b != null && S.loop.b - S.loop.a >= 0.5;
 const round = (t) => Math.round(t * 100) / 100;
-const buzz = (ms) => {
-  try {
-    navigator.vibrate && navigator.vibrate(ms);
-  } catch (e) {}
-};
 // the loop changed: the passes sung so far belong to the old one
 function forgetPasses() {
   S.passes = [];

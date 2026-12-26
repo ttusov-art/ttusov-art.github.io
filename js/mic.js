@@ -1,4 +1,5 @@
 // The microphone: choosing a good one (not a Bluetooth headset's), starting, stopping, recording, and the pitch it hears.
+import { forget } from './prefs.js';
 import { onRecChunk } from './ui/takes.js';
 import { S, $, app } from './state.js';
 import { livePitch } from './lib/live-pitch.js';
@@ -67,9 +68,7 @@ async function openMic() {
       } catch (e) {
         if (e && e.name === 'NotAllowedError') throw e;
         S.micId = null;
-        try {
-          localStorage.removeItem('pc-mic');
-        } catch (x) {}
+        forget('pc-mic');
       }
     }
     if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: ac });
@@ -85,11 +84,9 @@ async function openMic() {
           (S.micId === 'default' || S.micId === 'communications' || (d && isBtMic(d.label)))
         ) {
           S.micId = null;
-          try {
-            localStorage.removeItem('pc-mic');
-          } catch (x) {}
+          forget('pc-mic');
         }
-      } catch (e) {}
+      } catch (e) {} // no list of microphones: the one that opened stays
     }
     // first use / no choice made: avoid the Bluetooth headset's microphone (it forces call mode), use the phone's own
     let switched = null;
@@ -101,7 +98,7 @@ async function openMic() {
           stream.getTracks().forEach((t) => t.stop());
           stream = s2;
           switched = alt.label;
-        } catch (e) {}
+        } catch (e) {} // the first microphone stays in use
       }
     }
     const ctx = ensureCtx();
@@ -185,7 +182,7 @@ export async function listMics(stream) {
         true,
       );
     }
-  } catch (e) {}
+  } catch (e) {} // only advice about the headset
 }
 export function stopMic() {
   cancelled = true;
@@ -193,7 +190,7 @@ export function stopMic() {
   if (S.recNode) {
     try {
       S.recNode.disconnect();
-    } catch (e) {}
+    } catch (e) {} // was not connected any more
     S.recNode = null;
   }
   S.mic.stream.getTracks().forEach((t) => t.stop());
@@ -216,5 +213,5 @@ export function initMic() {
   try {
     navigator.mediaDevices &&
       navigator.mediaDevices.addEventListener('devicechange', () => listMics(S.mic ? S.mic.stream : null));
-  } catch (e) {}
+  } catch (e) {} // an old browser: the list is made when the microphone starts
 }

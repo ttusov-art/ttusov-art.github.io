@@ -11,7 +11,7 @@ import { libUpdate } from '../storage.js';
 import { liveOf, suggestCurrent, paintSuggest } from './suggest.js';
 import { unpubMark } from './unpublished.js';
 import { reviewBlocks } from './review.js';
-import { setStatus, dlg } from './messages.js';
+import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { updateSelInfo, computeViewKeep } from './note-editor.js';
 import { gateLabel } from './line-tools.js';
 import { renderLyrics, lyrPendingCheck, stopTap } from './lyric-editor.js';
@@ -90,6 +90,34 @@ export function flushEdits() {
     });
   }
   return writing;
+}
+// the open song as it stands after a review. When there is no room it asks, so nobody leaves with "Saved" in mind while the
+// inbox already counts the suggestion as accepted (3.16.4). busyText: the waiting circle that is showing, if any
+export const NOT_KEPT =
+  'Not saved: the changes are only on the screen until you close this song or the app.';
+export async function saveReviewed(busyText) {
+  for (;;) {
+    try {
+      await libUpdate(S.cur.libId, {
+        contour: Float32Array.from(S.tM),
+        contourOrig: Float32Array.from(S.tMorig),
+        lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })),
+      });
+      return true;
+    } catch (e) {
+      if (busyText) await busyHide(null);
+      const r = await dlg({
+        title: 'The changes could not be saved',
+        html: '<p class="kv-sub">This device may have no room left. The changes are only on the screen now. Keep the app open, free some storage on the phone, then try again.</p>',
+        buttons: [
+          { label: 'Try again', value: 'again', primary: true },
+          { label: 'Go on without saving', value: null },
+        ],
+      });
+      if (!r.value) return false;
+      if (busyText) busyShow(busyText);
+    }
+  }
 }
 // the undo steps of lyric lines go by line number: they end when lines are added or taken away (the text has its own Undo)
 export function dropLyricSteps() {

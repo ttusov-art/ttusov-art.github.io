@@ -24,9 +24,7 @@ export function delSongs() {
   }
 }
 export function setDelSongs(l) {
-  try {
-    localStorage.setItem('pc-del-songs', JSON.stringify(l));
-  } catch (e) {}
+  saveJSON('pc-del-songs', l, 'which songs you deleted');
 }
 export function forgetSong(s) {
   if (s && s.uid && !isOwnerPart(S.part)) {
@@ -46,9 +44,7 @@ export function skipGet() {
   }
 }
 export function skipSave(o) {
-  try {
-    localStorage.setItem('pc-skip-songs', JSON.stringify(o));
-  } catch (e) {}
+  saveJSON('pc-skip-songs', o, 'which songs you left out');
 }
 export const isSkipped = (uid) => !!skipGet()[uid];
 export function songBytes(z, m, cur) {
@@ -116,9 +112,7 @@ export function saveShareName() {
       .replace(/\.zip$/i, '');
   if (v && v !== 'Part Coach - ' + S.part) L[S.part] = v;
   else delete L[S.part];
-  try {
-    localStorage.setItem('pc-sharenames', JSON.stringify(L));
-  } catch (e) {}
+  saveJSON('pc-sharenames', L, 'the name of the share file');
   $('#shareFile').textContent = shareFileName();
 }
 export function shareLinks() {

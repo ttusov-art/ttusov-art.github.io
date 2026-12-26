@@ -1,5 +1,6 @@
 // Songs through a link: the link box, what is new in a shared file, adding its songs, left-out songs, and the links the
 // moderator sends to the choir.
+import { save, saveJSON } from '../prefs.js';
 import { S, $, app, partOf } from '../state.js';
 import { fmtT, fmtMB } from '../lib/format.js';
 import { toF32 } from '../lib/diff.js';
@@ -283,9 +284,7 @@ export async function fetchLinks() {
     if (!r.ok) return null;
     const j = await r.json();
     if (j && typeof j._suggest === 'string' && /^https:\/\//.test(j._suggest) && !sugKey()) {
-      try {
-        localStorage.setItem('pc-sugurl', j._suggest.trim());
-      } catch (e) {}
+      save('pc-sugurl', j._suggest.trim(), 'the address of the inbox');
       paintMemberTips();
       paintReq();
     }
@@ -335,9 +334,7 @@ async function shareLibrary() {
   {
     const L = shareLinks();
     L[S.part] = raw;
-    try {
-      localStorage.setItem('pc-sharelinks', JSON.stringify(L));
-    } catch (e) {}
+    saveJSON('pc-sharelinks', L, 'the share link');
   }
   const lj = await fetchLinks(),
     ent = lj && lj[slugOf(S.part)],
@@ -365,7 +362,7 @@ async function shareLibrary() {
   try {
     await navigator.clipboard.writeText(text + ' ' + url);
     copied = true;
-  } catch (e) {}
+  } catch (e) {} // the link is shown to copy by hand
   out.textContent =
     (copied ? 'Copied, ready to paste in your choir chat: ' : 'Copy this and send it to your choir: ') + text + ' ';
   const sp = document.createElement('span');
@@ -539,6 +536,6 @@ export function initLinks() {
       setTimeout(() => openSharedLink(sharedLib, null, null), 100);
     }
     // other remembered links are checked too (the opened one is handled by openSharedLink)
-    if (getShared().length) BOOT.push(checkShared(false).catch(() => {}));
-  } catch (e) {}
+    if (getShared().length) BOOT.push(checkShared(false).catch(() => {})); // checked again later by itself
+  } catch (e) {} // a page address that cannot be read is no share link
 }

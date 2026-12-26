@@ -25,6 +25,11 @@ VIOLET = """() => { const c = [...document.querySelectorAll('.lane-wrap canvas')
   let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 139 && d[i + 1] === 92 && d[i + 2] === 246) n++; return n; }"""
 
 
+# the device has no room for songs any more, and has room again
+NO_ROOM = "() => { window.realPut = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; }"
+ROOM = "() => { IDBObjectStore.prototype.put = window.realPut; }"
+
+
 def main():
     world = World()
     srv = ThreadingHTTPServer(("localhost", 0), functools.partial(Site, directory=str(ROOT)))
@@ -133,7 +138,12 @@ def main():
         mod.wait_for_timeout(300)
         click(mod, "#sgRej", "#sgRej", "#sgAcc", "#sgDone")
         check("the summary lists every decision", "1 accepted, 2 declined, 1 not decided" in dialog(mod) and dialog(mod).count("Declined") == 2, dialog(mod))
+        mod.evaluate(NO_ROOM)
         tap(mod, "Confirm and save")
+        mod.wait_for_function("$('#dlgTitle').textContent === 'The changes could not be saved' && !$('#dlgView').hidden", timeout=8000)
+        check("no room for the accepted change: asks, and says nothing about saved", "Saved" not in status(mod) and mod.evaluate(STATE, "Morning") == start, status(mod))
+        mod.evaluate(ROOM)
+        tap(mod, "Try again")
         settle(mod)
         check("saved: only the accepted change", mod.evaluate(STATE, "Morning") == [[56, 59, 58, 59], start[1]], str(mod.evaluate(STATE, "Morning")))
         check("the member's status is partly", world.get(action="status", ids="first0000001")["status"]["first0000001"] == "partly")
@@ -235,6 +245,24 @@ def main():
         settle(mod)
         check("Apply all approved: only the approved change goes in", mod.evaluate(STATE, "Evening")[0] == [57, 60, 59, 60], str(mod.evaluate(STATE, "Evening")))
         check("and the inbox is told", world.get(action="status", ids="third0000001")["status"]["third0000001"] == "partly")
+
+        # ---------- accepted, but not kept ----------
+        send(mod, "Evening", "full00000001", notes=[[450, 550, 1]])
+        mod.evaluate("sugFetchInbox(true)")
+        before = mod.evaluate(STATE, "Evening")
+        click(mod, "#sugBtn")
+        revs.nth(0).click()
+        mod.wait_for_selector("#sugBar:not([hidden])")
+        mod.wait_for_timeout(300)
+        click(mod, "#sgAcc", "#sgDone")
+        mod.evaluate(NO_ROOM)
+        tap(mod, "Confirm and save")
+        mod.wait_for_function("$('#dlgTitle').textContent === 'The changes could not be saved' && !$('#dlgView').hidden", timeout=8000)
+        tap(mod, "Go on without saving")
+        settle(mod)
+        check("Go on without saving: says that it is not saved", status(mod).startswith("Not saved") and mod.evaluate(STATE, "Evening") == before, status(mod))
+        mod.evaluate(ROOM)
+        open_song(mod, "Evening")
 
         # ---------- another song during a review ----------
         send(mod, "Morning", "fourth000001", notes=[[250, 350, 2]])

@@ -1,4 +1,5 @@
 // The moderator's inbox: suggestions and reports from the choir, and "Apply all approved".
+import { forget } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { renderLib } from './library.js';
 
@@ -7,14 +8,14 @@ import { stop } from './player.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { diffText } from '../lib/diff.js';
 import { sugChanges, decOf, decCount } from '../lib/changes.js';
-import { libMeta, libUpdate } from '../storage.js';
+import { libMeta } from '../storage.js';
 import { sugUrl, sugKey, sugPost, sugGet } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { startReview, sugConflict, sugAccept, sugRestore, reviewDone, paintSugBtn, reviewBlocks } from './review.js';
 import { unpubMark } from './unpublished.js';
 import { REP_KIND, openReport, repHandle, repLine } from './reports.js';
 import { stopTap } from './lyric-editor.js';
-import { leaveEditor } from './edits.js';
+import { leaveEditor, saveReviewed } from './edits.js';
 import { paintAdmin } from './admin.js';
 
 S.inbox = [];
@@ -63,9 +64,7 @@ export async function sugFetchInbox(manual) {
     }
   } catch (e) {
     if (/wrong review key/.test(e.message || '')) {
-      try {
-        localStorage.removeItem('pc-sugkey');
-      } catch (x) {}
+      forget('pc-sugkey');
       S.inbox = [];
       paintSugBtn();
       paintAdmin();
@@ -357,11 +356,11 @@ export async function applyApproved() {
             ch.length +
             ' changes)',
         );
-        await libUpdate(S.cur.libId, {
-          contour: Float32Array.from(S.tM),
-          contourOrig: Float32Array.from(S.tMorig),
-          lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })),
-        }).catch(() => {});
+        if (!(await saveReviewed('Putting in the approved suggestions…'))) {
+          left.push([it, 'it counts as accepted, but the changes could not be saved on this device']);
+          stuck.add(it.songUid);
+          continue;
+        }
       }
       done.push([it, acc.length]);
     }

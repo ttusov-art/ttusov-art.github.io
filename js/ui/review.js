@@ -10,12 +10,11 @@ import { draw } from './graph.js';
 import { lane, words } from './lane-box.js';
 import { esc } from '../lib/format.js';
 import { sugChanges, sugT, sugWhat, ownWhat } from '../lib/changes.js';
-import { libUpdate } from '../storage.js';
 import { sugKey, appKey } from '../inbox.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
 import { paintSuggest } from './suggest.js';
 import { unpubMark } from './unpublished.js';
-import { undoPush, pushUndo, targetEdited, lyrChanged } from './edits.js';
+import { NOT_KEPT, undoPush, pushUndo, saveReviewed, targetEdited, lyrChanged } from './edits.js';
 import { updateSelInfo } from './note-editor.js';
 import { renderLyrics, stopTap } from './lyric-editor.js';
 
@@ -276,6 +275,7 @@ async function sugFinish() {
     S.sug = null;
     $('#sugBar').hidden = true;
     reviewDone();
+    let kept = true;
     if (acc && S.cur.libId != null) {
       unpubMark(
         S.curPart,
@@ -295,13 +295,14 @@ async function sugFinish() {
           (acc > 3 ? ', …' : '') +
           ')',
       );
-      await libUpdate(S.cur.libId, {
-        contour: Float32Array.from(S.tM),
-        contourOrig: Float32Array.from(S.tMorig),
-        lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })),
-      }).catch(() => {});
+      kept = await saveReviewed('Saving the accepted changes…');
     }
     draw();
+    if (!kept) {
+      await busyHide(null);
+      setStatus(NOT_KEPT, true);
+      return;
+    }
     setStatus(
       acc
         ? 'Saved: ' +
@@ -491,9 +492,7 @@ export function reviewDone() {
   S.edSnap = null;
   if (Array.isArray(S.undo)) S.undo.length = 0;
   if (Array.isArray(S.redo)) S.redo.length = 0;
-  try {
-    $('#edRedo').disabled = true;
-  } catch (e) {}
+  $('#edRedo').disabled = true;
   if (S.tap) stopTap();
   if (S.editMode) app.setEditMode(false);
   app.setEdFold(false);

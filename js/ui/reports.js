@@ -1,5 +1,6 @@
 // "Something sounds off here": a member marks a spot without knowing what is wrong; an approver or the moderator
 // listens and fixes it.
+import { saveJSON } from '../prefs.js';
 import { S, $, app, partOf } from '../state.js';
 import { curSongName, openLibSong } from './open-song.js';
 import { stop, updateTime } from './player.js';
@@ -100,9 +101,7 @@ export async function reportSpot() {
     });
     const l = repSent();
     l.unshift({ id, uid: rec.uid, at: Date.now() });
-    try {
-      localStorage.setItem('pc-reports', JSON.stringify(l.slice(0, 100)));
-    } catch (e) {}
+    saveJSON('pc-reports', l.slice(0, 100), 'the list of your reports');
     await busyHide('Sent. Thank you!');
     setStatus('Thank you! Someone will listen to ' + fmtT1(sp.a) + '–' + fmtT1(sp.b) + ' in ' + rec.name + '.');
   } catch (e) {

@@ -44,5 +44,5 @@ export const saveJSON = (key, value, what) => save(key, JSON.stringify(value), w
 export function forget(key) {
   try {
     localStorage.removeItem(key);
-  } catch (e) {}
+  } catch (e) {} // only fails without any storage: then nothing is kept anyway
 }

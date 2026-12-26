@@ -1,4 +1,5 @@
 // The lyric lines: the list, using typed text, placing lines by themselves, Tap to time, and the lyric bar.
+import { forget } from '../prefs.js';
 import { renderSheetBtns } from './sheet.js';
 import { S, $, app } from '../state.js';
 import { paintSetup, setupActive, setupSave } from './setup-guide.js';
@@ -104,9 +105,7 @@ export function snapAllLines() {
 }
 // editor: the first timed lyric after the playhead moves to the playhead (handy when it sits far off screen)
 const LYR_LAG = 0.25; // fixed allowance for hearing the line and clicking (plus the audio delay from Settings): always the same, so it is predictable
-try {
-  localStorage.removeItem('pc-lyrlag');
-} catch (e) {}
+forget('pc-lyrlag');
 export function lyricToPlayhead() {
   if (!S.lyrics || !S.lyrics.length) {
     setStatus('This song has no lyrics yet.', true);

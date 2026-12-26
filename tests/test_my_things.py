@@ -136,6 +136,11 @@ def main():
         check("no room: says what is missing and to keep the old phone", "30 bookmarks" in said and "Keep your old phone" in said and "Loaded." not in said, said)
 
         # ---------- settings ----------
+        new.evaluate("() => { $('#lockUrl').value = '%s'; localStorage.removeItem('full0'); localStorage.setItem('pc-sugurl', $('#lockUrl').value); }" % INBOX_URL)
+        new.evaluate(FULL.replace("'full'", "'more'"))
+        new.evaluate("() => { $('#sugKeyIn').value = 'review-test'; $('#adminUnlock').click(); }")
+        new.wait_for_function("/no room|not right|Could not/.test($('#lockText').textContent)", timeout=8000)
+        check("a review key that could not be kept does not unlock", "no room to keep it" in text(new, "#lockText") and new.evaluate("localStorage.getItem('pc-sugkey')") is None, text(new, "#lockText"))
         was = new.evaluate("document.querySelector('#restoreBacksOn').checked")
         new.evaluate("document.querySelector('#restoreBacksOn').click()")
         check("a switch that could not be saved goes back and says so", "Couldn’t save" in text(new, "#status") and new.evaluate("document.querySelector('#restoreBacksOn').checked") == was, text(new, "#status"))

@@ -1,5 +1,6 @@
 // Admin: unlocking as moderator or approver (in Settings) and locking again, the shield button and the Admin screen, a moderator phone switching
 // over to a member's, and the tips members see (the tip after a song). Moved out of index.html in 3.1.15.
+import { forget, save } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { sugKey, appKey, sugUrl, sugGet, sugList, devTag } from '../inbox.js';
 import { ownerParts, shareLinks } from '../choices.js';
@@ -76,14 +77,13 @@ export function paintAdminTools() {
   $('#lyrTools').hidden = !ok;
   $('#pitchTools').hidden = !ok || $('#edFold').hidden;
 }
+const NO_ROOM = 'The key is right, but this device has no room to keep it. Free some storage, then try again.';
 async function unlockAdmin() {
   const key = $('#sugKeyIn').value,
     lu = $('#lockUrl').value.trim(),
     t = $('#lockText');
   if (lu) {
-    try {
-      localStorage.setItem('pc-sugurl', lu);
-    } catch (x) {}
+    save('pc-sugurl', lu, 'the address of the inbox');
     $('#sugUrlIn').value = lu;
   }
   const url = sugUrl();
@@ -98,9 +98,10 @@ async function unlockAdmin() {
   t.textContent = 'Checking…';
   try {
     await sugGet(url, { action: 'list', key });
-    try {
-      localStorage.setItem('pc-sugkey', key);
-    } catch (x) {}
+    if (!save('pc-sugkey', key, 'the review key')) {
+      t.textContent = NO_ROOM;
+      return;
+    }
     $('#sugKeyIn').value = '';
     t.textContent = '';
     paintAdmin();
@@ -116,9 +117,10 @@ async function unlockAdmin() {
     }
     try {
       await sugGet(url, { action: 'alist', key, parts: S.parts.join(','), dev: devTag() });
-      try {
-        localStorage.setItem('pc-appkey', key);
-      } catch (x) {}
+      if (!save('pc-appkey', key, 'the approver key')) {
+        t.textContent = NO_ROOM;
+        return;
+      }
       $('#sugKeyIn').value = '';
       t.textContent = '';
       paintAdmin();
@@ -144,10 +146,8 @@ export async function ownerRelease() {
   if (r.value !== 'go') return;
   const parts = ownerParts(),
     L = shareLinks();
-  try {
-    localStorage.removeItem('pc-owner-parts');
-    localStorage.removeItem('pc-unpub');
-  } catch (e) {}
+  forget('pc-owner-parts');
+  forget('pc-unpub');
   parts.forEach((p) => {
     if (L[p] && !getShared().some((x) => x.part === p)) setShared(L[p], p, slugOf(p));
   }); // follow each part's own share link for updates
@@ -156,7 +156,7 @@ export async function ownerRelease() {
   setStatus("This phone now works like a member's. Checking the shared versions…");
   try {
     await checkShared(false);
-  } catch (e) {}
+  } catch (e) {} // checked again later by itself
   await refreshCurBase(); // remembers the shared version of each song, so edits can be compared and suggested
   setStatus("Done: this phone works like a member's. Edits you make (or made) can be sent with Suggest my edits.");
 }
@@ -172,9 +172,7 @@ export function initAdmin() {
   });
   $('#apCheck').addEventListener('click', () => apFetch(true));
   $('#apLock').addEventListener('click', () => {
-    try {
-      localStorage.removeItem('pc-appkey');
-    } catch (x) {}
+    forget('pc-appkey');
     S.apInbox = [];
     paintSugBtn();
     paintAdmin();
@@ -182,18 +180,14 @@ export function initAdmin() {
   });
   $('#ownerRelease').addEventListener('click', ownerRelease);
   $('#adminLockBtn').addEventListener('click', () => {
-    try {
-      localStorage.removeItem('pc-sugkey');
-    } catch (x) {}
+    forget('pc-sugkey');
     S.inbox = [];
     paintSugBtn();
     paintAdmin();
     setStatus('Admin locked on this device.');
   });
   $('#endTipOff').addEventListener('click', () => {
-    try {
-      localStorage.setItem('pc-endtip-off', '1');
-    } catch (e) {}
+    save('pc-endtip-off', '1', 'that you do not want this tip');
     endTipHide();
   });
 }

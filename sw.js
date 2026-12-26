@@ -91,6 +91,7 @@ const APP_FILES = [
   'js/ui/jump-menu.js',
   'js/ui/practise-menu.js',
   'js/lib/checkup-parts.js',
+  'js/ui/haptics.js',
   'js/ui/key-column.js',
   'js/ui/key-view.js',
   'js/ui/run-numbers.js',

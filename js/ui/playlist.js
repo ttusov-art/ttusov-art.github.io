@@ -1,4 +1,5 @@
 // The repeat button (song, part, shuffle) and the next and previous song.
+import { readText, save } from '../prefs.js';
 import { prepareTempo } from './speed.js';
 import { play, stop } from './player.js';
 import { setStatus } from './messages.js';
@@ -38,16 +39,12 @@ export function paintSongLoop() {
   if (!b) return;
   if (S.pmode == null) {
     S.pmode = 'off';
-    try {
-      const v = localStorage.getItem('pc-pmode');
-      if (PMODES.includes(v)) S.pmode = v;
-    } catch (e) {}
+    const v = readText('pc-pmode');
+    if (PMODES.includes(v)) S.pmode = v;
   }
   if (S.pmode === 'song' && !isWholeLoop() && !S.songOpening) {
     S.pmode = 'off';
-    try {
-      localStorage.setItem('pc-pmode', 'off');
-    } catch (e) {}
+    save('pc-pmode', 'off', 'the playlist setting');
   }
   const m = S.pmode,
     on = m !== 'off';
@@ -64,9 +61,7 @@ export function paintSongLoop() {
 function setPMode(m) {
   const was = S.pmode;
   S.pmode = m;
-  try {
-    localStorage.setItem('pc-pmode', m);
-  } catch (e) {}
+  save('pc-pmode', m, 'the playlist setting');
   if (m === 'song') loopWholeSong();
   else if (was === 'song' && isWholeLoop()) {
     S.loop.a = S.loop.b = null;

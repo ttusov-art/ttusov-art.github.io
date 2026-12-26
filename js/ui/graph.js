@@ -1,4 +1,5 @@
 // The pitch graph: the target line, your voice, the loop, the selection, lyrics and the keys on the left.
+import { save as saveText } from '../prefs.js';
 import { S, $, app } from '../state.js';
 import { LABELW } from '../beat.js';
 import { boxOf, lane, turn, words } from './lane-box.js';
@@ -433,9 +434,7 @@ export function setWin(w, save) {
     (S.win < 10 ? S.win.toFixed(S.win < 2 ? 2 : 1).replace(/\.?0+$/, '') : Math.round(S.win)) + ' s';
   draw();
   if (save) {
-    try {
-      localStorage.setItem(winKey(), String(S.win));
-    } catch (x) {}
+    saveText(winKey(), String(S.win), 'the zoom');
   }
 }
 

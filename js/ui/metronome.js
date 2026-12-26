@@ -1,4 +1,5 @@
 // The click: which beats it plays, scheduled a little ahead, and its button.
+import { readText, save } from '../prefs.js';
 import { setStatus } from './messages.js';
 import { pct } from '../lib/format.js';
 import { loopActive } from './loop.js';
@@ -36,7 +37,7 @@ export function metCancel() {
   S.met.nodes.forEach((o) => {
     try {
       o.stop();
-    } catch (e) {}
+    } catch (e) {} // was stopped already
   });
   S.met.nodes = [];
   S.met.k = null;
@@ -69,9 +70,7 @@ function setMetMode(m) {
   b.title = 'Click: ' + (S.met.on ? 'on' : 'off') + ' (tap for on/off and volume)';
   metCancel();
   paintSoundPop();
-  try {
-    localStorage.setItem('pc-met', S.met.mode);
-  } catch (x) {}
+  save('pc-met', S.met.mode, 'the click setting');
 }
 
 // Click on or off, with a word in the status line (the switch in the sound pop-up, and the new-song wizard)
@@ -97,20 +96,14 @@ export function initMetronome() {
   $('#volMet').addEventListener('input', (e) => {
     $('#volMetV').textContent = pct(+e.target.value);
     applyGains();
-    try {
-      localStorage.setItem('pc-volmet', e.target.value);
-    } catch (x) {}
+    save('pc-volmet', e.target.value, 'the volume of the click');
   });
-  try {
-    const v = localStorage.getItem('pc-volmet');
-    if (v) {
-      $('#volMet').value = v;
-      $('#volMetV').textContent = Math.round(+v * 100) + '%';
-    }
-    {
-      // '1' (very old), 'all', and the retired 'back' and 'one' all mean on
-      const mv = localStorage.getItem('pc-met');
-      if (mv && mv !== 'off') setMetMode('all');
-    }
-  } catch (x) {}
+  const v = readText('pc-volmet');
+  if (v) {
+    $('#volMet').value = v;
+    $('#volMetV').textContent = Math.round(+v * 100) + '%';
+  }
+  // '1' (very old), 'all', and the retired 'back' and 'one' all mean on
+  const mv = readText('pc-met');
+  if (mv && mv !== 'off') setMetMode('all');
 }

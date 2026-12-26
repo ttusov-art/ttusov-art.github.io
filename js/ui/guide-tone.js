@@ -31,7 +31,7 @@ export function stopTone() {
   }
   try {
     S.tone.o.stop();
-  } catch (e) {}
+  } catch (e) {} // was stopped already
   S.tone.o.disconnect();
   S.tone.env.disconnect();
   S.tone = null;

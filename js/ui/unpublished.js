@@ -1,4 +1,5 @@
 // Moderator: which songs changed since the last share file ("Not published yet").
+import { saveJSON } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { isOwnerPart } from '../choices.js';
 import { esc } from '../lib/format.js';
@@ -9,7 +10,7 @@ export function unpubGet() {
   let u = {};
   try {
     u = JSON.parse(localStorage.getItem('pc-unpub') || '{}') || {};
-  } catch (e) {}
+  } catch (e) {} // unreadable counts as nothing changed
   for (const p in u) u[p] = (u[p] || []).map((x) => (typeof x === 'string' ? { name: x, notes: [] } : x));
   return u;
 } // older versions kept only names
@@ -27,9 +28,7 @@ export function unpubMark(part, name, note) {
   if (!had || note !== 'your own edits') {
     if (!had) e.notes.push(note);
     u[part] = l;
-    try {
-      localStorage.setItem('pc-unpub', JSON.stringify(u));
-    } catch (x) {}
+    saveJSON('pc-unpub', u, 'the list of changes to share');
   }
   paintUnpub();
 }
@@ -37,9 +36,7 @@ export function unpubClear(part) {
   const u = unpubGet();
   if (u[part]) {
     delete u[part];
-    try {
-      localStorage.setItem('pc-unpub', JSON.stringify(u));
-    } catch (e) {}
+    saveJSON('pc-unpub', u, 'the list of changes to share');
   }
   paintUnpub();
 }

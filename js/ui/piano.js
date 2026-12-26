@@ -1,5 +1,6 @@
 // The full-screen piano ("Bigger keys"): an overview strip to zoom and move the keys, the keys themselves, the sustain
 // pedal and chord mode. The loop pedal and interval practice have their own files; this one opens and closes all three.
+import { readText, save } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { keyVol, voiceOff, voiceOn } from '../sound.js';
 import { chordOf, keyName, scaleSpelling } from '../lib/music.js';
@@ -27,9 +28,7 @@ export async function pnoOpen() {
   const el = $('#pnoView');
   el.hidden = false;
   document.body.classList.add('modal-open');
-  try {
-    PN.view = Math.max(5, Math.min(PNO_NW, +localStorage.getItem('pc-pno-view') || 15));
-  } catch (e) {}
+  PN.view = Math.max(5, Math.min(PNO_NW, +readText('pc-pno-view') || 15));
   const mid = pnoVoiceMid();
   PN.w0 = Math.max(
     0,
@@ -40,10 +39,10 @@ export async function pnoOpen() {
   ); // the voice range in the middle
   try {
     if (el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen({ navigationUI: 'hide' });
-  } catch (e) {}
+  } catch (e) {} // not possible on this device: the piano works in the window
   try {
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
-  } catch (e) {}
+  } catch (e) {} // not possible on this device
   setTimeout(() => {
     $('#pnoTurn').hidden = !(innerHeight > innerWidth && !PN.turnOk);
   }, 400);
@@ -72,10 +71,10 @@ function pnoClose() {
   if ($('#keyView').hidden && $('#dlgView').hidden) document.body.classList.remove('modal-open');
   try {
     if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-  } catch (e) {}
+  } catch (e) {} // was not locked
   try {
     if (document.fullscreenElement) document.exitFullscreen();
-  } catch (e) {}
+  } catch (e) {} // was not full screen
 }
 function pnoInfo() {
   const k = pnoKey();
@@ -184,9 +183,7 @@ function pnoZoom(d) {
   const c = PN.w0 + PN.view / 2;
   PN.view = Math.max(5, Math.min(PNO_NW + 1, PN.view + d));
   PN.w0 = c - PN.view / 2;
-  try {
-    localStorage.setItem('pc-pno-view', String(PN.view));
-  } catch (e) {}
+  save('pc-pno-view', String(PN.view), 'the size of the piano');
   pnoRender();
 }
 function pnoMarks() {

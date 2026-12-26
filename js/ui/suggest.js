@@ -244,11 +244,11 @@ export async function pollSugStatus() {
     });
     if (ch) {
       await checkAlreadyPublished(open);
+      for (const s of declined) await undoDeclined(s); // before it counts as handled: when it fails, the next check does it again
       sugListUpdate(open);
-      for (const s of declined) await undoDeclined(s);
       renderLib();
     }
-  } catch (e) {}
+  } catch (e) {} // no internet, or the songs could not be read: asked again at the next check
   paintSuggest();
 }
 // the moderator did not use a suggestion: put the member's copy back to the shared version where it still holds what was sent (newer edits stay)

@@ -1,4 +1,5 @@
 // Moderator, "your own edits": step through what changed in a song since the last share file and put single changes back.
+import { saveJSON } from '../prefs.js';
 import { S, $, app, partOf } from '../state.js';
 import { openLibSong } from './open-song.js';
 import { draw } from './graph.js';
@@ -9,6 +10,7 @@ import { libGet, libListLight, libUpdate } from '../storage.js';
 import { directUrl, getShared, remoteFile } from '../share.js';
 import { openZip } from '../lib/zip.js';
 import { setStatus, dlg, busyShow, busyHide } from './messages.js';
+import { NOT_KEPT, saveReviewed } from './edits.js';
 import { liveOf } from './suggest.js';
 import { unpubGet, paintUnpub } from './unpublished.js';
 import { sugGo, reviewDone, reviewBlocks } from './review.js';
@@ -35,7 +37,7 @@ async function ownPub(rec) {
     dl: true,
   };
   rec.pub = pub;
-  await libUpdate(rec.id, { pub }, { quiet: true }).catch(() => {});
+  await libUpdate(rec.id, { pub }, { quiet: true }).catch(() => {}); // only saves a download next time: it is used from memory now
   return pub;
 }
 async function openOwnEdits(name) {
@@ -115,9 +117,7 @@ function ownClearNote(part, name) {
   if (!e.notes.length) l.splice(l.indexOf(e), 1);
   u[part] = l;
   if (!l.length) delete u[part];
-  try {
-    localStorage.setItem('pc-unpub', JSON.stringify(u));
-  } catch (x) {}
+  saveJSON('pc-unpub', u, 'the list of changes to share');
   paintUnpub();
 }
 export async function ownFinish() {
@@ -148,13 +148,15 @@ export async function ownFinish() {
   if (r.value !== 'ok') return;
   S.sug = null;
   $('#sugBar').hidden = true;
+  let kept = true;
   if (S.cur && S.cur.libId != null)
-    await libUpdate(S.cur.libId, {
-      contour: Float32Array.from(S.tM),
-      contourOrig: Float32Array.from(S.tMorig),
-      lyrics: S.lyrics.map((l) => ({ t: l.t, text: l.text })),
-    }).catch(() => {});
+    kept = await saveReviewed();
   reviewDone();
+  if (!kept) {
+    draw();
+    setStatus(NOT_KEPT, true);
+    return;
+  }
   const rec = S.cur && S.cur.libId != null ? await libGet(S.cur.libId) : null,
     left =
       rec && rec.pub

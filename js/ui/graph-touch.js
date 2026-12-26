@@ -2,6 +2,8 @@
 //   tap: play or pause (not when it closes a pop-up or menu over the graph, or catches a flick: then it only stops the movement) · drag sideways: move in the song (fast: it glides on) · drag up or down: scroll the page
 //   two fingers: zoom · hold: set the loop, or select in the editor · handles: loop ends, edges of the selection, lyric labels
 //   right or middle mouse button in the editor: select
+import { buzz } from './haptics.js';
+import { save } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { stop, play, seek, updateTime } from './player.js';
 import { holdLoopPoint, updateLoopUI } from './loop.js';
@@ -39,11 +41,6 @@ const pinchMid = () => {
   return (v[0].x + v[1].x) / 2;
 };
 const pxPerSec = () => (boxOf(canvas).width - lane.label) / S.win;
-const buzz = (ms) => {
-  try {
-    navigator.vibrate && navigator.vibrate(ms);
-  } catch (e) {}
-};
 function goTo(t) {
   S.pos = inTake(Math.max(0, Math.min(S.dur, t)));
   updateTime();
@@ -327,7 +324,7 @@ function startDrag(e) {
 function moveDrag(e) {
   const d = drag;
   if (d.scroll) {
-    pageDrag(d, e.screenY);
+    pageDrag(d, e.screenY, e.timeStamp);
     return;
   }
   const dx = Math.abs(e.clientX - d.x);
@@ -338,7 +335,7 @@ function moveDrag(e) {
       clearTimeout(d.timer);
       d.sy = d.sy0;
       d.ys = [];
-      pageDrag(d, e.screenY);
+      pageDrag(d, e.screenY, e.timeStamp);
       return;
     }
     if (dx <= 6) return; // a finger is never quite still
@@ -461,16 +458,14 @@ function onUp(e) {
   if (drag && drag.scroll) {
     const d = drag;
     drag = null;
-    startPageFling(d);
+    startPageFling(d, e.timeStamp);
     if (d.resume) play();
     return;
   }
   if (pinch) {
     if (touchPts.size < 2) {
       pinch = null;
-      try {
-        localStorage.setItem(winKey(), String(S.win));
-      } catch (x) {}
+      save(winKey(), String(S.win), 'the zoom');
     }
     if (touchPts.size === 0) endPinch();
     return;

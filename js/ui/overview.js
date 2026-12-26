@@ -138,7 +138,7 @@ function ovStart(e) {
   if (S.playing) stop();
   try {
     ovw.setPointerCapture(e.pointerId);
-  } catch (x) {}
+  } catch (x) {} // the finger is gone already
   S.pos = inTake(ovTime(e));
   updateTime();
   tapFollow();

@@ -175,6 +175,20 @@ def main():
         mem.wait_for_timeout(600)
         check("Discard: the shared version replaces them", mem.evaluate(LIVE) == mod.evaluate(STATE, "Evening") and len(waiting()) == 1)
 
+        # ---------- declined while there is no room to save the song: put back at the next check (3.16.4) ----------
+        shared = mem.evaluate(LIVE)
+        edit(mem, 450, 550, 1)
+        mem.evaluate("void suggestCurrent(true)")
+        settle(mem)
+        world.ask({"post": json.dumps({"action": "review", "key": "review-test", "id": mem.evaluate("sugList()[0].id"), "status": "rejected"})})
+        mem.evaluate("() => { window.realPut = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new Error('full'); }; }")
+        mem.evaluate("pollSugStatus()")
+        check("no room: the decision is not marked as handled", mem.evaluate("sugList()[0].status") == "sent" and mem.evaluate(LIVE) != shared, mem.evaluate("sugList()[0].status"))
+        mem.evaluate("() => { IDBObjectStore.prototype.put = window.realPut; }")
+        mem.evaluate("pollSugStatus()")
+        mem.wait_for_timeout(500)
+        check("room again: marked, and the shared notes are back", mem.evaluate("sugList()[0].status") == "rejected" and mem.evaluate(LIVE) == shared, str(mem.evaluate(LIVE)))
+
         # ---------- asking to become an approver ----------
         mem.evaluate("reqSend()")
         check("a request needs a name", "Type your name" in text(mem, "#reqText"))

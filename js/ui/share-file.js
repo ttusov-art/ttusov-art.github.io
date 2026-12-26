@@ -1,4 +1,5 @@
 // Share files and backups (zip): making one, and putting the songs of one into the library.
+import { saveJSON } from '../prefs.js';
 import { bookmarks, saveBookmarks } from '../bookmarks.js';
 import { S, $, app, partOf } from '../state.js';
 import { ensurePart, partsSave, renderLib } from './library.js';
@@ -129,13 +130,8 @@ export async function backupLibrary(fixedName, btn0, txt0) {
     if (sharePart) man.order = sortSongs(songs.slice()).map((x) => x.uid);
     else man.bookmarks = bookmarks(); // a whole-library backup (for moving to another browser or phone) also keeps your bookmarks; share files never do   // the running order (uids were filled in above)
     if (sharePart) {
-      try {
-        const o = ownerParts();
-        if (!o.includes(sharePart)) {
-          o.push(sharePart);
-          localStorage.setItem('pc-owner-parts', JSON.stringify(o));
-        }
-      } catch (e) {}
+      const o = ownerParts();
+      if (!o.includes(sharePart)) saveJSON('pc-owner-parts', o.concat(sharePart), 'that this part is yours');
     }
     entries.unshift({ name: 'part-coach-backup.json', data: new TextEncoder().encode(JSON.stringify(man)) });
     const zip = await zipBlob(entries, (p) => {

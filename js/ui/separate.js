@@ -92,7 +92,7 @@ async function getModel(my) {
       }
       const b = new Blob(blobs);
       if (b.size === MODEL_BYTES) m = b;
-    } catch (e) {}
+    } catch (e) {} // the error of the first address is shown below
   }
   if (!m) {
     throw new Error(
@@ -122,11 +122,11 @@ export async function separateSong(file, name) {
   let wurl = null;
   try {
     if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
-  } catch (e) {}
+  } catch (e) {} // the screen may switch off; it works on
   try {
     try {
       navigator.storage && navigator.storage.persist && navigator.storage.persist();
-    } catch (e) {}
+    } catch (e) {} // only a wish to the browser
     sepUI('Reading the song…', 0);
     const mix = await decode(await file.arrayBuffer());
     if (my !== S.sep.token) return null;
@@ -282,7 +282,7 @@ export async function separateSong(file, name) {
     if (wurl) URL.revokeObjectURL(wurl);
     try {
       wake && wake.release();
-    } catch (e) {}
+    } catch (e) {} // was released already
     if (my === S.sep.token) {
       // after Cancel a newer one may be running already
       S.sep.busy = false;

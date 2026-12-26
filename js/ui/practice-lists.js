@@ -84,7 +84,7 @@ function resume(o) {
 async function findPhraseEnds() {
   const need = all.filter((x) => x.bm.b == null && x.bm.pe == null);
   for (const id of new Set(need.map((x) => x.s.id))) {
-    const song = await libGet(id).catch(() => null);
+    const song = await libGet(id).catch(() => null); // this song is skipped; tried again next time
     if (!song) continue;
     for (const { bm } of need.filter((x) => x.s.id === id)) {
       bm.pe = phraseEnd(bm.a, song.lyrics, song.dur);

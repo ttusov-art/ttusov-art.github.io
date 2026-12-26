@@ -1,4 +1,5 @@
 // Share links: addresses, downloading from Dropbox, and which links this device follows.
+import { saveJSON } from './prefs.js';
 
 // the address the file itself can be downloaded from; throws with the reason when a link can't work
 export function directUrl(u) {
@@ -37,7 +38,7 @@ export async function fetchBlob(url, onProg, ask) {
   if (ask && !(await ask(total))) {
     try {
       r.body && r.body.cancel();
-    } catch (e) {}
+    } catch (e) {} // nothing was read yet, so nothing is lost
     return null;
   }
   if (!r.body) return await r.blob();
@@ -59,14 +60,14 @@ export async function remoteFile(url) {
   try {
     const h = await fetch(url, { method: 'HEAD', cache: 'no-store' });
     if (h.ok) size = +h.headers.get('content-length') || 0;
-  } catch (e) {}
+  } catch (e) {} // some servers refuse HEAD: asked in another way below
   if (!size) {
     try {
       const ac = new AbortController(),
         r = await fetch(url, { signal: ac.signal, cache: 'no-store' });
       size = +r.headers.get('content-length') || 0;
       ac.abort();
-    } catch (e) {}
+    } catch (e) {} // size unknown: the whole file is downloaded instead
   }
   if (!size || size < 22) return null;
   const stats = { bytes: 0 },
@@ -76,7 +77,7 @@ export async function remoteFile(url) {
     if (r.status !== 206) {
       try {
         r.body && r.body.cancel();
-      } catch (e) {}
+      } catch (e) {} // nothing was read yet
       return null;
     }
     const buf = await r.arrayBuffer();
@@ -135,16 +136,14 @@ export function getShared() {
   let v = null;
   try {
     v = JSON.parse(localStorage.getItem('pc-shared') || 'null');
-  } catch (e) {}
+  } catch (e) {} // unreadable counts as no links
   if (!v) return [];
   return Array.isArray(v) ? v : [v];
 }
 export function setShared(url, part, slug) {
   const list = getShared().filter((x) => x.url !== url && !(part && x.part === part) && !(slug && x.slug === slug));
   list.push({ url, part: part || null, slug: slug || null, saved: Date.now() });
-  try {
-    localStorage.setItem('pc-shared', JSON.stringify(list));
-  } catch (e) {}
+  saveJSON('pc-shared', list, 'the link to your songs');
 }
 export function shareUrlFor(link) {
   return location.origin + location.pathname + '?lib=' + encodeURIComponent(link.trim());

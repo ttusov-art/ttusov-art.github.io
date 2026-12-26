@@ -1,5 +1,6 @@
 // The usage count: once a day this phone sends its random tag and the date to the inbox (members only, after a yes; can
 // be switched off). The moderator sees phones per day for the last 30 days. Moved out of index.html in 3.1.15.
+import { readText, save } from '../prefs.js';
 import { $ } from '../state.js';
 import { sugKey, sugUrl, sugGet, sugPost, devTag } from '../inbox.js';
 import { setStatus } from './messages.js';
@@ -19,13 +20,11 @@ export async function usageHello() {
   const url = sugUrl();
   if (!url || sugKey() || !usageOn()) return;
   const day = dayStr();
-  try {
-    if (localStorage.getItem('pc-hello') === day) return;
-  } catch (e) {}
+  if (readText('pc-hello') === day) return;
   try {
     await sugPost(url, { action: 'hello', dev: devTag(), day });
     localStorage.setItem('pc-hello', day);
-  } catch (e) {}
+  } catch (e) {} // no internet: sent at the next start
 }
 export function usageNote() {
   if (!sugUrl() || sugKey()) return;
@@ -89,9 +88,7 @@ export async function usageFetch() {
 }
 function useAnswer(yes) {
   $('#useNote').hidden = true;
-  try {
-    localStorage.setItem('pc-usage', yes ? '1' : '0');
-  } catch (e) {}
+  if (!save('pc-usage', yes ? '1' : '0', 'your answer')) return; // nothing is counted without a kept yes; asked again
   $('#usageOn').checked = yes;
   setStatus(yes ? 'Thank you! This phone is counted once a day.' : 'OK, this phone is not counted.');
   if (yes) usageHello();
@@ -101,9 +98,10 @@ function useAnswer(yes) {
 export function initUsage() {
   $('#usageOn').checked = usageOn();
   $('#usageOn').addEventListener('change', (e) => {
-    try {
-      localStorage.setItem('pc-usage', e.target.checked ? '1' : '0');
-    } catch (x) {}
+    if (!save('pc-usage', e.target.checked ? '1' : '0', 'this setting')) {
+      e.target.checked = usageOn();
+      return;
+    }
     $('#useNote').hidden = true;
     setStatus(e.target.checked ? 'This phone is counted once a day. Thank you!' : 'This phone is not counted.');
     if (e.target.checked) usageHello();

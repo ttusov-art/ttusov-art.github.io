@@ -1,4 +1,5 @@
 // Becoming an approver: a member asks, the moderator says yes, the member's app receives the key.
+import { forget, save, saveJSON } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { esc } from '../lib/format.js';
 import { newSugId, sugUrl, sugKey, appKey, devTag, sugPost, sugGet } from '../inbox.js';
@@ -14,10 +15,8 @@ function reqGet() {
   }
 }
 function reqSave(r) {
-  try {
-    if (r) localStorage.setItem('pc-apreq', JSON.stringify(r));
-    else localStorage.removeItem('pc-apreq');
-  } catch (e) {}
+  if (r) saveJSON('pc-apreq', r, 'your request');
+  else forget('pc-apreq');
 }
 export function paintReq() {
   const box = $('#reqBox');
@@ -85,9 +84,7 @@ export async function reqPoll() {
   try {
     const j = await sugGet(url, { action: 'rstatus', id: r.id });
     if (j.status === 'granted' && j.key) {
-      try {
-        localStorage.setItem('pc-appkey', j.key);
-      } catch (e) {}
+      if (!save('pc-appkey', j.key, 'your approver key')) return; // the request stays, so the key is asked for again
       reqSave(null);
       paintAdmin();
       apFetch(false);
@@ -104,7 +101,7 @@ export async function reqPoll() {
       reqSave(r);
       paintReq();
     }
-  } catch (e) {}
+  } catch (e) {} // no internet: asked again at the next check
 }
 // moderator: open requests
 S.reqs = [];
@@ -127,7 +124,7 @@ export async function reqFetch() {
         (fresh.length > 1 ? fresh.length + ' members ask' : fresh[0].name + ' (' + fresh[0].part + ') asks') +
           ' to become an approver. See Approver requests in Admin.',
       );
-  } catch (e) {}
+  } catch (e) {} // no internet: asked again at the next check
 }
 export function paintReqAdmin() {
   const box = $('#reqAdmin'),

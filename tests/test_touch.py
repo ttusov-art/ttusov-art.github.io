@@ -192,12 +192,11 @@ def main():
         hand.up()
         check("dragging up scrolls the page, not the song", js("scrollY") > 80 and js("S.pos") == 10, str(js("[scrollY, S.pos]")))
         js("scrollTo(0, 0)")
-        # the finger's steps all at once in the page, so a slow test machine cannot make the flick look slow
-        js("""([x, y]) => { const c = document.querySelector('#lane'), ev = (type, dy) => c.dispatchEvent(new PointerEvent(type,
-            { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y - dy, screenX: x, screenY: y - dy, bubbles: true, cancelable: true, isPrimary: true }));
-            c.setPointerCapture = () => {}; ev('pointerdown', 0); const t = performance.now();
-            for (const k of [1, 2, 3, 4]) { while (performance.now() - t < k * 12) {} ev('pointermove', k * 30); } ev('pointerup', 120); delete c.setPointerCapture; }""",
-           [box["x"] + 250, y(0.8)])
+        # the page is busy meanwhile: the finger's own time counts, so the flick is still quick (3.16.4)
+        js("setTimeout(() => { const t = performance.now(); while (performance.now() - t < 300) {} }, 0)")
+        hand.down(box["x"] + 250, y(0.8))
+        hand.move(box["x"] + 252, y(0.8) - 120, steps=5)
+        hand.up(quick=True)
         y1 = js("scrollY")
         page.wait_for_timeout(60)
         y2 = js("scrollY")

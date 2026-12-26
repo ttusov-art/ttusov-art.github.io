@@ -84,7 +84,7 @@ function startSources(pos) {
   S.srcs.forEach((s) => {
     try {
       s.stop();
-    } catch (e) {}
+    } catch (e) {} // was stopped already
     s.disconnect();
   });
   S.srcs = [];
@@ -160,7 +160,7 @@ export function stop() {
   S.srcs.forEach((s) => {
     try {
       s.stop();
-    } catch (e) {}
+    } catch (e) {} // was stopped already
     s.disconnect();
   });
   S.srcs = [];

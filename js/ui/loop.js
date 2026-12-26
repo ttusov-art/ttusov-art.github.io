@@ -1,4 +1,5 @@
 // The loop: setting, changing and clearing it, and the line that describes it.
+import { buzz } from './haptics.js';
 import { offerLoop } from './practice.js';
 import { sheetLoopMark } from './sheet-loop.js';
 import { paintSongLoop } from './playlist.js';
@@ -36,9 +37,7 @@ export function holdLoopPoint(t) {
     S.ghost = [];
     updateLoopUI();
     draw();
-    try {
-      navigator.vibrate && navigator.vibrate(30);
-    } catch (e) {}
+    buzz(30);
     setStatus('Loop cleared.');
     return;
   }
@@ -52,9 +51,7 @@ export function holdLoopPoint(t) {
     S.ghost = [];
   }
   setLoopPoint(which, t);
-  try {
-    navigator.vibrate && navigator.vibrate(30);
-  } catch (e) {}
+  buzz(30);
   setStatus(
     which === 'a'
       ? 'Loop start set at ' + fmtT1(L.a) + '. Hold again where the loop should end.'

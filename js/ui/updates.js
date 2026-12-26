@@ -51,7 +51,7 @@ async function runUpdates() {
 }
 export async function checkShared(manual) {
   if (!manual) await app.bgIdle();
-  const lib0 = await libMeta().catch(() => []),
+  const lib0 = await libMeta().catch(() => []), // the check itself says when the songs cannot be read
     hasPart = (p) => (lib0 || []).some((x) => partOf(x) === p);
   const list = getShared().filter((x) => !(x.part && isOwnerPart(x.part) && hasPart(x.part))); // your own parts are not updated from Dropbox, unless this phone has none of their songs yet
   if (!list.length) {

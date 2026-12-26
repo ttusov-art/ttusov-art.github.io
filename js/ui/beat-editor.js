@@ -1,4 +1,5 @@
 // The Beats row under the editor: finding the beat, Tap tempo, BPM, beat 1 and tempo sections; and the tempo menu.
+import { buzz } from './haptics.js';
 import { S, $ } from '../state.js';
 import { curSongName } from './open-song.js';
 import { paintSetup } from './setup-guide.js';
@@ -371,9 +372,7 @@ function beatOneConfirm(t) {
       b.classList.remove('confirmed');
     }, 2500);
   });
-  try {
-    navigator.vibrate && navigator.vibrate(30);
-  } catch (e) {}
+  buzz(30);
 }
 // called once at the start
 export function initBeatEditor() {

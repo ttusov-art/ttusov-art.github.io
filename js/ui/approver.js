@@ -1,4 +1,5 @@
 // Approvers: trusted members decide on other members' suggestions for their part; the moderator applies them with one tap.
+import { forget } from '../prefs.js';
 import { S, $ } from '../state.js';
 import { esc, fmtT1 } from '../lib/format.js';
 import { diffText } from '../lib/diff.js';
@@ -39,9 +40,7 @@ export async function apFetch(manual) {
     }
   } catch (e) {
     if (/wrong approver key/.test(e.message || '')) {
-      try {
-        localStorage.removeItem('pc-appkey');
-      } catch (x) {}
+      forget('pc-appkey');
       S.apInbox = [];
       paintSugBtn();
       paintAdmin();

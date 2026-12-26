@@ -1,4 +1,5 @@
 // Lock screen and headset buttons, and keeping the phone playing while the screen is off.
+import { save } from '../prefs.js';
 import { prepareTempo } from './speed.js';
 import { play, seek, stop } from './player.js';
 import { setStatus } from './messages.js';
@@ -48,7 +49,7 @@ function mediaPos() {
         playbackRate: S.rate || 1,
         position: Math.max(0, Math.min(S.dur, curT())),
       });
-  } catch (e) {}
+  } catch (e) {} // lock screen only: the song plays anyway
 }
 export function mediaOn() {
   try {
@@ -60,7 +61,7 @@ export function mediaOn() {
     clearTimeout(S.keepOffT);
     if (S.keep.paused) {
       const p = S.keep.play();
-      if (p && p.catch) p.catch(() => {});
+      if (p && p.catch) p.catch(() => {}); // refused before the first touch: tried again with the next Play
     }
     if ('mediaSession' in navigator) {
       mediaMeta();
@@ -71,7 +72,7 @@ export function mediaOn() {
         const H = (a, f) => {
           try {
             navigator.mediaSession.setActionHandler(a, f);
-          } catch (e) {}
+          } catch (e) {} // this phone does not know this button
         };
         H('play', () => {
           if (!S.playing && !S.review) play();
@@ -100,7 +101,7 @@ export function mediaOn() {
         });
       }
     }
-  } catch (e) {}
+  } catch (e) {} // lock screen only
 }
 function mediaMeta(title, paused) {
   try {
@@ -114,7 +115,7 @@ function mediaMeta(title, paused) {
         { src: pic + '-512.png', sizes: '512x512', type: 'image/png' },
       ],
     });
-  } catch (e) {}
+  } catch (e) {} // lock screen only
 }
 // lock screen ⏮ ⏭: the title changes at once; quick taps add up (⏭⏭ = two songs on); the song opens once the taps stop.
 // Meanwhile the silent media keeps playing, so the phone keeps the controls and does not put the page to sleep.
@@ -142,7 +143,7 @@ async function mediaSkip(dir) {
   mediaMeta(list[sk.pos].name + ' – loading…');
   try {
     navigator.mediaSession.playbackState = sk.was ? 'playing' : 'paused';
-  } catch (e) {}
+  } catch (e) {} // lock screen only
   setStatus('Next: ' + list[sk.pos].name + ' (' + (sk.pos + 1) + ' of ' + list.length + ' in ' + part + ')…');
   clearTimeout(sk.t);
   sk.t = setTimeout(mediaSkipRun, 500);
@@ -213,11 +214,11 @@ export function mediaOff() {
         S.keepOffT = setTimeout(() => {
           try {
             if (!S.playing && !S.review && S.keep) S.keep.pause();
-          } catch (e) {}
+          } catch (e) {} // tried again with the next pause
         }, 10 * 60e3);
       else S.keep.pause();
     }
-  } catch (e) {}
+  } catch (e) {} // lock screen only
 }
 
 // ===== the screen stays on while a song plays =====
@@ -231,7 +232,7 @@ export async function screenOn() {
     if (!wantOn || (lock && !lock.released))
       got.release(); // paused again before the answer came
     else lock = got;
-  } catch (e) {}
+  } catch (e) {} // the screen may switch off; asked again with the next Play
 }
 export function screenOff() {
   wantOn = false;
@@ -243,16 +244,14 @@ export function screenOff() {
 export function initMedia() {
   $('#hsResume').checked = hsResume();
   $('#hsResume').addEventListener('change', (e) => {
-    try {
-      localStorage.setItem('pc-hsresume', e.target.checked ? '1' : '0');
-    } catch (x) {}
+    save('pc-hsresume', e.target.checked ? '1' : '0', 'the headset setting');
     if (!S.playing && !S.review) {
       if (e.target.checked) mediaOff();
       else {
         clearTimeout(S.keepOffT);
         try {
           S.keep && S.keep.pause();
-        } catch (x) {}
+        } catch (x) {} // was not playing
       }
     }
   });

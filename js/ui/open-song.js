@@ -63,7 +63,7 @@ async function useBacking(i) {
     $('#backName').textContent = b.name + ' (from library)';
     $('#backClear').hidden = false;
     renderBackPick();
-    if (S.cur.libId != null) libSetBacks(S.cur.libId, S.curBacks, i).catch(() => {});
+    if (S.cur.libId != null) libSetBacks(S.cur.libId, S.curBacks, i).catch(() => setStatus('This backing plays now, but the choice could not be saved on this device.', true));
     setStatus('Backing: ' + b.name + '.');
   } catch (e) {
     setStatus('Could not open this backing.', true);

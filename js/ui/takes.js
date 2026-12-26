@@ -342,7 +342,7 @@ export function stopReview(ended = false) {
   S.review.nodes.forEach((n) => {
     try {
       n.stop && n.stop();
-    } catch (e) {}
+    } catch (e) {} // was stopped already
     n.disconnect();
   });
   S.review = null;

@@ -42,7 +42,7 @@ async function showStorage() {
       ' on this device' +
       (e.quota ? ' · room for about ' + fmtMB(Math.max(0, e.quota - (e.usage || 0))) + ' more' : '') +
       '.';
-  } catch (x) {}
+  } catch (x) {} // only information in Settings
 }
 // ===== parts (separate libraries, e.g. Soprano 1, Alto 2, Tenor) =====
 export function partsSave() {
@@ -54,7 +54,7 @@ export async function initParts() {
   let parts = null;
   try {
     parts = JSON.parse(readText('pc-parts') || 'null');
-  } catch (e) {}
+  } catch (e) {} // unreadable: the parts are found again from the songs below
   if (!Array.isArray(parts)) {
     parts = [];
     const untagged = songs.filter((x) => !x.part);
@@ -459,9 +459,7 @@ async function moveSong(id, dir) {
 export function setPartRange(v) {
   const L = partRanges();
   L[S.part] = v;
-  try {
-    localStorage.setItem('pc-partrange', JSON.stringify(L));
-  } catch (e) {}
+  saveJSON('pc-partrange', L, 'the voice range');
   if (!S.curPart || S.curPart === S.part) RT.cm = null;
   renderParts._last && renderLib();
   setStatus(S.part + ' now uses ' + RANGES[v].label.toLowerCase() + '. New pitch lines in this part use it; for an existing song use Find pitch line again in the editor.');

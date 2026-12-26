@@ -2,6 +2,14 @@
 
 Earlier changes are in the git history.
 
+## 3.16.4 (26/12/2026)
+- **After an up or down flick on the graph the page scrolls on, also when the phone is busy.** The finger's own time counts now, as for the song.
+- **Fixed (moderator): accepted changes that could not be saved were called "Saved".** The app now asks to free some storage and try again, also for Apply all approved and for your own edits that you put back.
+- **Fixed: a declined suggestion is put back at the next check** when there was no room to save the song the first time.
+- A review key, an approver key or your answer about the usage count that could not be kept no longer looks as if it was.
+- Other settings and lists that could not be saved say so.
+- Cleanup: the short buzz of the phone is in one file (`js/ui/haptics.js`).
+
 ## 3.16.3 (26/12/2026)
 - **A tap that catches a flick only stops it (your wish).** The song stays paused, or plays on from there if it was playing before the flick. Holding the finger still keeps the graph still and sets no loop. The same when the page is still scrolling after an up or down flick on the graph.
 
